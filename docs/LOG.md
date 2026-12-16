@@ -2,6 +2,55 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-16 14:52 UTC (7차)
+
+출발점: 6차 복구 지침. **푸시 통과**(시작 직후 복구 커밋 50a8ab9로 시험). 원본 `plywood-configurator` main은 여전히 f6ebb29(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). 테스트 19개 통과, 빌드 정상. 테스트 주소의 [SIM] 메일 6통에 YJ 답장 없음.
+
+복구
+- 프로젝트 문서 3개 기준으로 PLAN, prospects.csv(24곳), SIM(6차 절), OPS(배송 수치), SESSIONS, 대시보드 데이터를 6차 상태로 맞춤.
+- 유실로 남긴 것: 6차가 본 업계 사이트 2곳의 이름과 화면 기록, 배송 수치의 출처 URL, 5차 채점의 세부 근거, 6차 메일 시안의 채점표.
+
+평가 (직전 6차: 17점, 근거는 `docs/SESSIONS.md`)
+- 승인 기한 1월 22일, 마진 12.0 %(판 통째 8.0 %): **유지.** 다시 계산해 일치.
+- 배송비 별도 한 줄: **유지**, 근거 보강(공공 가구 기본계약 지침의 소액 주문 운임 규칙).
+- 배송 기준 수치(밴 995 kr, 팔레트 780 kr): **수정.** 출처가 남지 않아 재확인 전에는 견적에 쓰지 않음.
+- 치수 바로가기: **유지**, 다시 구현.
+
+역할 분담
+- 리서치(sonnet) 3건: 품목·판매 방식 → `docs/research/products-sales-models.md`. 보험·사업자 비용·잠재 고객 → `docs/research/ops-insurance-prospects.md`. 구성기 사이트 벤치마크는 5곳 모두 열람 실패(아래)라 총괄이 검색 결과 주소로 2곳을 직접 열어 기록.
+- 마케팅·영업(opus): 변경 확인 메일과 목공소 revision B 메일(각 두 판과 채점) → `docs/outreach/change-confirmation.md`. 총괄이 "지연 없음" 문장을 목공소 확인 전이라 고쳐서 발송.
+- 점검(haiku): 이번에는 위임하지 않음. 금액·면적·마진은 사이트 계산 코드로 직접 대조.
+
+바꾼 것
+- 사이트: 포디움·벤치 화면에 자주 쓰는 치수 바로가기 4개씩, 버튼에 가격 표시, 영어·스웨덴어 문구, 테스트 2개(`src/products/*.ts`의 `presets`, `src/components/Configurator.tsx`).
+- 시뮬레이션: 고객이 포디움 1개 높이를 1000 → 1200으로 바꾼다고 가정. 새 합계 21,840 kr(+400), 판 4장 그대로, 마진 13.0 %(목공소가 15,200 kr 유지 시).
+- 계획: PLAN 9절 신설(판매 방식 7항목의 현재 최선, 품목 확장 순서 6개).
+- 운영: OPS 1번(AB 자본·수수료), 6번(운임 규칙), 7번(보험·제품안전·경쟁 하중 표기).
+- 벤치마크: cutmy.co.uk, pickawood.com 화면 기록, displayexperten.se 덮개.
+- 잠재 고객: 24 → 32곳. 기존 3곳 연락 경로 확인(Dunkers, Kalmar, Ystad).
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 8통)
+- [SIM] Order [ORDERNUMMER]: ett podie blir 1200 mm – ny summa 21 840 kr exkl. moms (고객용)
+- [SIM] Revision B: ett podie 1000 → 1200 mm – bekräfta pris och leverans senast [DATUM] (목공소용)
+
+막힌 것 (오류 문구 그대로)
+- 주소를 직접 넣은 열람 5곳(pickawood.com, formbar.de, plykea.com, mykilos.com, opendesk.cc 첫 화면): `{"error_type":"PROVENANCE_REQUIRED","source":"target"}` "The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry." 검색 결과에 나온 주소는 열림.
+- Malmö Konstmuseum, Malmö Museer 연락 페이지: `There was an error while fetching.` (SERVER_ERROR). Blekinge museum, SMK 연락 페이지: `ROBOTS_UNREACHABLE`.
+- 보험료, enskild firma 등록비, F-skatt 처리 기간, 아크릴 덮개 400·500 mm 가격: 공개 자료에서 찾지 못함.
+
+알려진 한계
+- 바로가기의 치수 네 가지는 총괄이 고른 값이다(시뮬레이션 주문에 나온 치수와 기본 치수). 실제 수요 자료가 아니다.
+- PLAN 9절의 "현재 최선"은 권고이고, 금액 기준은 전부 YJ 결정.
+- 6차가 본 벤치마크 2곳을 모르므로 7차의 2곳과 겹칠 수 있다.
+
+다음에 볼 것 (8차)
+- 7차를 채점. 특히 PLAN 9절의 근거 링크가 실제 내용과 맞는지 한두 개 열어 볼 것.
+- SIM: 목공소가 "+600 kr, 판 5장"으로 답했다고 가정(SIM의 (나)) → 마진 재계산, 고객에게 말한 +400 kr을 지킬지, 판 배치 계산의 가정값을 누가 책임지는지.
+- 벤치마크: **먼저 검색하고 결과 주소를 열 것.** Solits 규격표·하중 표기, 갤러리 좌대 전문 1곳. 구현 후보는 BENCHMARK "다음 차례".
+- OPS: 6번 운임을 출처와 함께 다시 확인, 3번 전자청구서.
+- 품목: 세트 구성을 바로가기로 시험할지 설계(포개지는 치수 간격은 가정으로 표시).
+- 잠재 고객: Malmö Konstmuseum·Malmö Museer·SMK·Blekinge 연락 경로는 네 번째 실패. YJ 확인 목록으로 넘김. 덴마크 판매 조건(국경 간 부가세) 조사.
+
 ## 2026-12-16 12:55 UTC (6차) — 저장소에 기록되지 못한 세션, 13:30 UTC에 총괄이 요약만 남김
 
 6차는 정상적으로 일했으나 **푸시가 거부되어(403: 예약 실행은 만들어질 때 허용된 저장소만 쓸 수 있음) 저장소에 아무것도 남지 않았다.** 결과는 프로젝트 문서 3개(claude/sockel-dashboard.md, claude/sockel-success-plan.md, claude/sockel-prospects.md)와 대시보드 아티팩트에만 있다. 00:51, 06:51 UTC 세션이 결과 없이 끝난 것도 같은 원인으로 보인다. 13:30 UTC에 두 저장소가 붙은 대화에서 예약 작업을 새로 만들어 해결을 시도했다.

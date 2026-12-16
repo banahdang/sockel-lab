@@ -62,6 +62,24 @@ describe('every product, across its range', () => {
   }
 })
 
+describe('common sizes', () => {
+  it('every shortcut is a valid size that survives normalising unchanged', () => {
+    for (const product of products) {
+      for (const p of product.presets ?? []) {
+        const d = normalise({ ...defaultDesign(product.id), ...p })
+        expect([d.width, d.depth, d.height]).toEqual([p.width, p.depth, p.height])
+        expect(quote(d).priceExVat).toBeGreaterThan(0)
+      }
+    }
+  })
+  it('includes each product default, so the first screen shows one shortcut selected', () => {
+    for (const product of products.filter((p) => p.presets)) {
+      const d = defaultDesign(product.id)
+      expect(product.presets!.some((p) => p.width === d.width && p.depth === d.depth && p.height === d.height)).toBe(true)
+    }
+  })
+})
+
 describe('pricing', () => {
   it('adds up: lines sum to cost, VAT is 25% of the ex-VAT price', () => {
     const q = quote(defaultDesign('podium'))

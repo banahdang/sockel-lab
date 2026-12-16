@@ -18,6 +18,12 @@ export const bench: ProductDefinition = {
     depth: { min: 250, max: 500, default: 350, step: 10 },
     height: { min: 350, max: 500, default: 450, step: 10 },
   },
+  presets: [
+    { width: 900, depth: 350, height: 450 },
+    { width: 1200, depth: 350, height: 450 },
+    { width: 1500, depth: 350, height: 450 },
+    { width: 1800, depth: 350, height: 450 },
+  ],
   build({ width: L, depth: D, height: H }, t): Assembly {
     const legH = H - t
     const legY = legH / 2

@@ -132,6 +132,30 @@ export function Configurator() {
         </header>
 
         <section>
+          {product.presets && (
+            <div className="presets">
+              <h2>{t.config.presets}</h2>
+              <div className="preset-list">
+                {product.presets.map((p) => {
+                  const on = p.width === design.width && p.depth === design.depth && p.height === design.height
+                  return (
+                    <button
+                      key={`${p.width}-${p.depth}-${p.height}`}
+                      className={on ? 'on' : ''}
+                      aria-pressed={on}
+                      onClick={() => update(p)}
+                    >
+                      <b>
+                        {p.width} × {p.depth} × {p.height}
+                      </b>
+                      <span>{money(quote({ ...design, ...p }).priceExVat)}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="muted small">{t.config.presetsHint}</p>
+            </div>
+          )}
           <DimensionInput
             label={product.id === 'podium' || product.id === 'cabinet' ? t.config.width : t.config.length}
             value={design.width}

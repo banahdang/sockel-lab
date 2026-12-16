@@ -54,6 +54,8 @@ export interface ProductDefinition {
   name: string
   tagline: string
   ranges: { width: Range; depth: Range; height: Range }
+  /** Sizes people ask for often. A shortcut fills them in; every one stays editable. */
+  presets?: Dimensions[]
   build(dim: Dimensions, t: number): Assembly
 }
 

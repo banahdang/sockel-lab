@@ -16,6 +16,12 @@ export const podium: ProductDefinition = {
     depth: { min: 300, max: 1200, default: 500, step: 10 },
     height: { min: 300, max: 1200, default: 900, step: 10 },
   },
+  presets: [
+    { width: 300, depth: 300, height: 1000 },
+    { width: 400, depth: 400, height: 1000 },
+    { width: 500, depth: 500, height: 900 },
+    { width: 600, depth: 600, height: 800 },
+  ],
   build({ width: W, depth: D, height: H }, t): Assembly {
     const wallH = H - t
     const wallY = wallH / 2

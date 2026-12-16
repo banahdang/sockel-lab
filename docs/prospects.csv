@@ -1,8 +1,8 @@
 id,기관,도시,국가,유형,전시 성격,구매 담당 역할,공개 연락 경로,출처 URL,적합도와 이유,상태,다음 행동,비고,확인일
 P-01,Malmö Konsthall,Malmö,SE,시립 쿤스트할,"현대미술, 대형 전시 공간",utställningstekniker (추정),info.konsthall@malmo.se,https://malmokonsthall.se/en/visit-us/,"5: 전시마다 좌대 재구성, 가까움",시뮬 접촉,S-01 가상 건의 모델 기관 유형. 실제 접촉 전 목공소 견적 확보,가상 파이프라인 S-01은 '시립 쿤스트할' 유형이며 이 기관으로 특정한 것은 아님,2026-12-15
-P-02,Moderna Museet Malmö,Malmö,SE,국립 미술관 분관,컬렉션·기획전,utställningsproducent (추정),웹 연락 양식,https://www.modernamuseet.se/malmo/en/about-the-museum/contact/,"4: 순환 전시, 조달 절차 엄격 가능",미접촉,공개 대표 메일 확인,,2026-12-15
-P-03,Malmö Konstmuseum,Malmö,SE,시립 미술관,컬렉션·전시,utställningstekniker (추정),미확인,https://malmo.se/Uppleva-och-gora/Konst-och-museer/Malmo-Konstmuseum/Om-Malmo-Konstmuseum/Kontakta-oss.html,3: 연락 경로 미확인,미접촉,연락 경로 확인,사이트 열람 차단,2026-12-15
-P-04,Malmö Museer,Malmö,SE,시립 박물관,역사·기술 전시,utställningstekniker (추정),미확인,https://malmo.se/Uppleva-och-gora/Konst-och-museer/Malmo-Museer/Om-oss/Kontakta-oss.html,3: 벤치·전시대 수요 가능,미접촉,연락 경로 확인,사이트 열람 차단,2026-12-15
+P-02,Moderna Museet Malmö,Malmö,SE,국립 미술관 분관,컬렉션·기획전,utställningsproducent (추정),웹 연락 양식(메일은 난독화),https://www.modernamuseet.se/en/malmo/about-the-museum/contact-malmo/,"4: 순환 전시, 조달 절차 엄격 가능",미접촉,연락 양식 사용(대표 메일 공개 안 됨),,2026-12-16
+P-03,Malmö Konstmuseum,Malmö,SE,시립 미술관,컬렉션·전시,utställningstekniker (추정),미확인,https://malmo.se/Uppleva-och-gora/Konst-och-museer/Malmo-Konstmuseum/Om-Malmo-Konstmuseum/Kontakta-oss.html,3: 연락 경로 미확인,미접촉,연락 경로 확인,7차 열람 실패: There was an error while fetching. (SERVER_ERROR),2026-12-16
+P-04,Malmö Museer,Malmö,SE,시립 박물관,역사·기술 전시,utställningstekniker (추정),미확인,https://malmo.se/Uppleva-och-gora/Konst-och-museer/Malmo-Museer/Om-oss/Kontakta-oss.html,3: 벤치·전시대 수요 가능,미접촉,연락 경로 확인,7차 열람 실패: There was an error while fetching. (SERVER_ERROR),2026-12-16
 P-05,Form/Design Center,Malmö,SE,디자인 센터,디자인·공예 전시,utställningsproducent (추정),form@formdesigncenter.com,https://formdesigncenter.com/en/contact,5: 합판 소재가 맥락과 맞음,미접촉,1차 파일럿 후보,,2026-12-15
 P-06,Malmö Art Academy,Malmö,SE,대학(룬드대 소속),학생·졸업 전시,전시 코디 (추정),미확인,https://www.khm.lu.se/en/contact-us,2: 이해충돌 확인 필요,보류,룬드대 인사 부서 확인 후,,2026-12-15
 P-07,Skissernas Museum,Lund,SE,미술관(룬드대 연관 추정),스케치·공공미술 자료,utställningstekniker (추정),웹 연락 페이지,https://skissernasmuseum.se/en/about/contact/,2: 이해충돌 가능,보류,소속 확인,,2026-12-15
@@ -11,7 +11,7 @@ P-09,Kulturen i Lund,Lund,SE,문화사 박물관(협회),"기획전, 어린이 �
 P-10,Kunsthal Charlottenborg,København,DK,쿤스트할,국제 현대미술,udstillingsproducent (추정),info@kunsthalcharlottenborg.dk,https://kunsthalcharlottenborg.dk/en/information-2/contact/,3: 국경 간 부가세·배송 미확인,미접촉,덴마크 판매 조건 조사 후,,2026-12-15
 P-11,Designmuseum Danmark,København,DK,디자인 박물관,디자인 전시,udstillingstekniker (추정),info@designmuseum.dk,https://designmuseum.dk/en/about-the-museum/contact/,"3: 맥락 적합, 덴마크 조건 미확인",미접촉,덴마크 판매 조건 조사 후,,2026-12-15
 P-12,Danish Architecture Centre,København,DK,건축 센터,건축 전시,udstillingsproducent (추정),info@dac.dk,https://dac.dk/en/contact,3: 모형용 좌대·테이블,미접촉,덴마크 판매 조건 조사 후,,2026-12-15
-P-13,Statens Museum for Kunst,København,DK,국립 미술관,미확인,미확인,미확인,,2: 연락 경로 미확인,미접촉,연락 경로 확인,,2026-12-15
+P-13,Statens Museum for Kunst,København,DK,국립 미술관,미확인,미확인,미확인,https://connect.smk.dk/om/kontakt,2: 연락 경로 미확인,미접촉,연락 경로 확인,7차 열람 실패: ROBOTS_UNREACHABLE,2026-12-16
 P-14,Copenhagen Contemporary,København,DK,현대미술 센터(재단 운영),미확인,미확인,contact@cphco.org,https://copenhagencontemporary.org/en/about/,"3: 대형 공간, 덴마크 조건 미확인",미접촉,덴마크 판매 조건 조사 후,연락 경로 6차 확인,2026-12-16
 P-15,Vandalorum,Värnamo,SE,미술·디자인 박물관(소유 형태 미확인),미술·디자인 전시,utställningsproducent (추정),info@vandalorum.se / 연락 양식,https://vandalorum.se/en/besok,5: 디자인 전시 병행이라 합판 맞춤 가구와 맞음(제안),미접촉,2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후),,2026-12-16
 P-16,Hallands Konstmuseum,Halmstad,SE,지역 미술관,"소장품 중심, 여러 전시 동시 진행",utställningstekniker (추정),info@hallandskonstmuseum.se,https://hallandskonstmuseum.se/en/visit-us/,4: 상설+기획 병행(제안),미접촉,2차 파일럿 후보,,2026-12-16
@@ -19,7 +19,15 @@ P-17,Växjö Konsthall,Växjö,SE,시립 쿤스트할,현대미술 순환 전시
 P-18,Regionmuseet Kristianstad / Kristianstads konsthall,Kristianstad,SE,지역 박물관 + 시립 쿤스트할(같은 건물),상설·임시 전시와 동시대 미술,utställningstekniker (추정),info@regionmuseet.se,https://regionmuseet.se/?p=2053479,"4: 한 건물에 두 전시 기능, 스코네 안(제안)",미접촉,1차 파일럿 후보(스코네 직접 배송 범위),출처는 캐시본,2026-12-16
 P-19,Wanås Konst,Knislinge,SE,재단(추정),미확인,미확인,info@wanaskonst.se,https://wanaskonst.se/en/?p=3381,3: 야외 조각 중심으로 보여 실내 가구 수요 불확실(제안),미접촉,전시 성격 확인,,2026-12-16
 P-20,Landskrona konsthall,Landskrona,SE,지자체(추정),연 수회 전시,미확인,kontaktcenter@landskrona.se (시 대표 창구),https://ilandskrona.se/en/visit/culture/landskrona-art-gallery/,"3: 소규모, 전시 때만 개관(제안)",미접촉,쿤스트할 자체 연락 경로 확인,출처가 방문자 사이트,2026-12-16
-P-21,Dunkers Kulturhus,Helsingborg,SE,아트센터(운영 주체 미확인),미확인,미확인,미확인,https://www.e-flux.com/directory/70974/dunkers-kulturhus,5: 규모 큰 전시 공간으로 서술됨(제안),미접촉,연락 경로 확인(자체 사이트 열람 실패),제3자 출처,2026-12-16
-P-22,Kalmar konstmuseum,Kalmar,SE,미술관(유형 미확인),현대미술·소장품 순환 전시,미확인,미확인,https://www.visitsmaland.se/en/to-do/kalmar-konstmuseum/,4: 순환 전시(제안),미접촉,연락 경로 확인(자체 사이트 열람 실패),제3자 출처,2026-12-16
-P-23,Ystads konstmuseum,Ystad,SE,지자체(추정),미확인,미확인,미확인,https://ystad.se/uppleva-och-gora/kultur-och-upplevelser/ystads-konstmuseum/barn-och-unga/varldsmedborgare-eng,3: 중소 규모(제안),미접촉,연락 경로 확인,,2026-12-16
-P-24,Blekinge museum,Karlskrona,SE,지역 박물관,문화사 상설 전시,미확인,미확인(전화만 제3자 사이트에 있음),https://www.visitblekinge.se/en/blekinge-museum,2: 문화사 중심(제안),미접촉,연락 경로 확인(자체 사이트 열람 실패),제3자 출처,2026-12-16
+P-21,Dunkers Kulturhus,Helsingborg,SE,아트센터(시 운영 추정),미확인,미확인,kontaktcenter@helsingborg.se (시 대표 창구),https://dunkerskulturhus.se/om-oss/kontakta-oss/,5: 규모 큰 전시 공간으로 서술됨(제안),미접촉,2차 파일럿 후보. 전시 부서 직접 경로는 미확인,7차 자체 사이트 확인,2026-12-16
+P-22,Kalmar konstmuseum,Kalmar,SE,미술관(유형 미확인),현대미술·소장품 순환 전시,미확인,info@kalmarkonstmuseum.se,https://www.kalmarkonstmuseum.se/om-kalmar-konstmuseum/kontakt/,4: 순환 전시(제안),미접촉,2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후),7차 자체 사이트 확인,2026-12-16
+P-23,Ystads konstmuseum,Ystad,SE,지자체(추정),미확인,미확인,"kommunen@ystad.se (시 대표 창구, 미술관 전용 주소 없음)",https://ystad.se/uppleva-och-gora/kultur-och-upplevelser/ystads-konstmuseum/om-konstmuseet,3: 중소 규모(제안),미접촉,1차 파일럿 후보(스코네 직접 배송 범위),7차 자체 사이트 확인,2026-12-16
+P-24,Blekinge museum,Karlskrona,SE,지역 박물관,문화사 상설 전시,미확인,미확인(전화만 제3자 사이트에 있음),https://www.visitblekinge.se/en/blekinge-museum,2: 문화사 중심(제안),미접촉,연락 경로 확인(자체 사이트 열람 실패),제3자 출처. 7차 열람 실패: ROBOTS_UNREACHABLE,2026-12-16
+P-25,Göteborgs Konsthall,Göteborg,SE,시립 쿤스트할,동시대 미술 기획전,utställningstekniker (추정),goteborgs.konsthall@kultur.goteborg.se,https://goteborgskonsthall.se/en/contact/,5: 전시 교체가 잦아 좌대 수요(제안),미접촉,3차 후보(스웨덴 전역: 팔레트 운임 확인 후),,2026-12-16
+P-26,Röhsska museet,Göteborg,SE,"시립(출처 상충, 확인 필요)",디자인·공예,utställningsproducent (추정),info.rohsskamuseet@kultur.goteborg.se,https://rohsska.se/en/contact,5: 디자인·공예 맥락이 합판 가구와 맞음(제안),미접촉,3차 후보,"소유 형태: 박물관 페이지는 예테보리시, 검색 결과는 정부기관 목록",2026-12-16
+P-27,Göteborgs konstmuseum,Göteborg,SE,시립 미술관,소장품과 기획전,utställningstekniker (추정),info.konstmuseum@kultur.goteborg.se,https://goteborgskonstmuseum.se/en/visit-the-museum/contact/,4: 기획전 빈도(제안),미접촉,3차 후보,푸터에 다른 표기가 있어 주소 재확인 필요,2026-12-16
+P-28,Liljevalchs,Stockholm,SE,시립(법적 형태 미확인),대형 기획전,utställningsproducent (추정),info.liljevalchs@stockholm.se,https://liljevalchs.se/en/about/contact/,4: 대형 전시가 많아 좌대·벤치 수량 가능(제안),미접촉,3차 후보,,2026-12-16
+P-29,Bonniers Konsthall,Stockholm,SE,민간·재단(추정),동시대 미술,미확인,info@bonnierskonsthall.se,https://bonnierskonsthall.se/en/about-us/contact/,4: 민간이면 구매 절차가 단순할 수 있음(추정),미접촉,3차 후보,,2026-12-16
+P-30,Norrköpings Konstmuseum,Norrköping,SE,시립 미술관,소장품과 기획전,utställningstekniker (추정),konstmuseet@norrkoping.se,https://www.norrkopingskonstmuseum.se/om/kontakt/,"3: 중간 규모, 수요 미확인(제안)",미접촉,3차 후보,,2026-12-16
+P-31,Örebro konsthall,Örebro,SE,시립 쿤스트할,동시대 미술 기획전,미확인,konsthallen@orebro.se,https://extra.orebro.se/orebrokonsthall/besokoss.4.1571b2ba1590bfb17fedd7.html,3: 소규모(제안),미접촉,3차 후보,,2026-12-16
+P-32,Bildmuseet,Umeå,SE,대학 미술관(Umeå universitet 추정),국제 동시대 미술,미확인,info@bildmuseet.umu.se,https://www.bildmuseet.umu.se/en/about-bildmuseet/contact-us/,3: 거리 멀고 대학 조달 절차(제안),미접촉,3차 후보,룬드대 소속이 아니므로 보류 대상 아님(소유는 페이지로 미검증),2026-12-16
