@@ -1,0 +1,419 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { Note } from './core/types'
+
+/**
+ * All customer-facing copy, in English and Swedish. The internal view and the
+ * stored order record stay in English.
+ */
+const en = {
+  langName: 'English',
+  nav: { order: 'Order', addAnother: 'Add another piece' },
+  landing: {
+    audience: 'For museums, galleries, universities and professionals',
+    headline: 'Furniture made to show things.',
+    claim: 'A better standard for exhibitions.',
+    lede: 'Podiums, benches, cabinets and tables in plywood, built to your measurements. Set the size, see the price, send the request.',
+    cta: 'Start a design',
+    heroAlt: 'Plywood book display wall and plinth in a reading corner',
+    choose: 'Choose a piece',
+    go: 'Design yours →',
+    steps: [
+      { title: 'Design', text: 'Pick a piece and set width, depth and height to the millimetre. The price updates as you go.' },
+      { title: 'Request', text: 'Send us the design. We check it and return drawings for your approval.' },
+      { title: 'We build', text: 'Made to order in plywood by our workshop, then delivered ready to use.' },
+    ],
+    footer: 'Birch plywood BB/BB. Prices are indicative until we confirm your order.',
+    instTitle: 'How ordering works for institutions',
+    inst: [
+      { title: 'Design and price', text: 'Set the sizes and finish. The price is shown at once.' },
+      { title: 'Send a request', text: 'Add your opening date if you have one, and your reference or purchase order number if you use one.' },
+      { title: 'Quote', text: 'We send a written quote with the confirmed price, delivery and lead time.' },
+      { title: 'Drawings', text: 'We send drawings with all measurements. Nothing is built until you approve them.' },
+      { title: 'Invoice', text: 'After approval we send the invoice to the address you give us.' },
+      { title: 'Production and delivery', text: 'The piece is built in a contracted workshop and delivered as agreed in the quote.' },
+    ],
+    faqTitle: 'Questions',
+    faq: [
+      {
+        q: 'What is BB/BB birch plywood, and what does it look like?',
+        a: 'BB/BB is a common grade for birch plywood. Both faces are BB. The surface is smooth and even, with some natural colour variation. You may see small sound knots and neat oval patches where the veneer has been repaired.',
+      },
+      {
+        q: 'Which finishes can I choose?',
+        a: 'Clear oil, white stain, grey stain or black stain. Clear oil keeps the light birch colour. The stains let the grain show through. Colour varies a little between sheets.',
+      },
+      {
+        q: 'Which sizes can I order?',
+        a: 'You set width, depth and height within the limits shown for each piece. If you need a size outside those limits, send a request and we will look at it.',
+      },
+      {
+        q: 'How is a podium built, and does it arrive assembled?',
+        a: 'A podium is a box, open at the base, with butt joints and no fixings visible from outside. It is delivered assembled. The approximate weight of your design is shown with the price.',
+      },
+      {
+        q: 'How much weight does it carry?',
+        a: 'The pieces have not been load-tested yet, so we give no load figure. Tell us what will stand on it, how much it weighs and how it meets the top, and we will take that into the drawings.',
+      },
+      {
+        q: 'How long does it take?',
+        a: 'Lead time is confirmed with your order. Give your opening date in the request, and the quote will say whether we can meet it.',
+      },
+      {
+        q: 'How do I care for it?',
+        a: 'Wipe with a dry or slightly damp cloth. Avoid standing water. Oiled surfaces can be re-oiled when they become worn.',
+      },
+      {
+        q: 'Can I change my order?',
+        a: 'Yes, until you approve the drawings. After approval, changes may affect price and lead time.',
+      },
+    ],
+  },
+  products: {
+    podium: { name: 'Podium', tagline: 'Box plinth for display, open at the base' },
+    bench: { name: 'Bench', tagline: 'Seat on two end panels with a stretcher' },
+    cabinet: { name: 'Display cabinet', tagline: 'Open-front cabinet with fixed shelves' },
+    table: { name: 'Display table', tagline: 'Table for books, objects and print' },
+  } as Record<string, { name: string; tagline: string }>,
+  finishes: {
+    birch: 'Birch, clear oil',
+    white: 'Birch, white stain',
+    grey: 'Birch, grey stain',
+    black: 'Birch, black stain',
+  } as Record<string, string>,
+  config: {
+    width: 'Width',
+    length: 'Length',
+    depth: 'Depth',
+    height: 'Height',
+    inMm: (label: string) => `${label} in millimetres`,
+    thickness: 'Plywood thickness',
+    finish: 'Material and finish',
+    priceLabel: 'Estimated price, excl. VAT',
+    priceIncl: (amount: string, pct: number) => `${amount} incl. ${pct}% VAT · delivery not included`,
+    priceLabelExempt: 'Estimated price',
+    weight: (kg: number) => `Weighs about ${kg} kg`,
+    priceExempt: 'No VAT is charged · delivery not included',
+    demo: 'Indicative price. We confirm it together with your drawings.',
+    add: 'Add to order',
+    copy: 'Copy link to this design',
+    copied: 'Link copied',
+    copyPrompt: 'Copy this link',
+    figure: 'Person for scale',
+    man: 'Man, 175 cm',
+    woman: 'Woman, 165 cm',
+    none: 'None',
+    hint: 'Drag to rotate, also from below · scroll to zoom',
+  },
+  notes: (n: Note): string => {
+    const [a = 0, b = 0] = n.values ?? []
+    switch (n.id) {
+      case 'rib':
+        return `Sides over ${a} mm get an internal rib to support the top.`
+      case 'midSupport':
+        return `Benches over ${a} mm get a middle support.`
+      case 'benchProvisional':
+        return 'Bench spans and thicknesses are provisional until load-tested.'
+      case 'tableProvisional':
+        return 'Table spans are provisional until load-tested.'
+      case 'shelves':
+        return `${a} fixed ${a === 1 ? 'shelf' : 'shelves'}, about ${b} mm clear between them.`
+    }
+  },
+  order: {
+    title: 'Order',
+    eyebrow: 'Your order',
+    heading: 'Order summary',
+    size: 'Size',
+    plywood: 'Plywood',
+    finish: 'Finish',
+    unit: 'Unit price',
+    fewer: 'One fewer',
+    more: 'One more',
+    qty: 'Quantity',
+    view: 'View in 3D',
+    remove: 'Remove',
+    subtotal: 'Subtotal, excl. VAT',
+    vat: (pct: number) => `VAT ${pct}%`,
+    total: 'Total, incl. VAT',
+    totalExempt: 'Total · no VAT is charged',
+    demo: 'Indicative prices, confirmed together with your drawings. Delivery is quoted separately.',
+    print: 'Print or save as PDF',
+    printMeta: (date: string) => `Price summary from Sockel, printed ${date}. Not an order confirmation.`,
+    printNoValidity: 'Prices are confirmed together with the drawings.',
+    printValid: (date: string) => `Prices valid until ${date}.`,
+    who: 'Who is ordering?',
+    organisation: 'Organisation',
+    private: 'Private',
+    orgNote: 'We check the order, send drawings for approval, then invoice your organisation.',
+    privateNote:
+      'We check the order and send drawings for approval. Card payment is being set up; until then we send a payment link.',
+    optional: 'optional',
+    orgNumber: 'Organisation number',
+    reference: 'Your reference or PO number',
+    invoiceTo: 'Invoice address or e-invoice ID (Peppol / GLN)',
+    contact: 'Contact name',
+    email: 'Email',
+    phone: 'Phone',
+    delivery: 'Delivery address',
+    deadline: 'Deadline',
+    deadlineField: 'Exhibition opening or date needed',
+    tight: (weeks: number) =>
+      `That is sooner than our usual ${weeks} weeks. Send the order anyway: we will tell you whether we can make the date before anything is built.`,
+    usual: (weeks: number) => `Usual production time is about ${weeks} weeks from approved drawings.`,
+    approveBy: (date: string, weeks: number) =>
+      `With about ${weeks} weeks of production, the drawings need your approval by ${date} at the latest. Earlier leaves room for delivery.`,
+    notes: 'Notes',
+    failed: 'The order could not be sent. Your details are still here: please try again in a moment.',
+    sending: 'Sending…',
+    send: 'Send order request',
+    privacy: 'We use these details only to handle this order. Nothing is built before you approve the drawings.',
+    doneEyebrow: 'Order received',
+    doneHeading: 'Thank you.',
+    doneBefore: 'Your reference is',
+    doneAfter:
+      'We check every order by hand and will email you drawings for approval. Nothing is built, and nothing is charged, before you approve them.',
+    doneCount: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total} excl. VAT`,
+    doneCountExempt: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total}, no VAT is charged`,
+    back: 'Back to start',
+    emptyHeading: 'Nothing here yet.',
+    emptyText: 'Design a piece and add it to your order. It will be listed here.',
+    choose: 'Choose a piece',
+  },
+}
+
+type Dict = typeof en
+
+const sv: Dict = {
+  langName: 'Svenska',
+  nav: { order: 'Beställning', addAnother: 'Lägg till fler möbler' },
+  landing: {
+    audience: 'För museer, gallerier, universitet och yrkesverksamma',
+    headline: 'Möbler gjorda för att visa.',
+    claim: 'En bättre standard för utställningar.',
+    lede: 'Podier, bänkar, skåp och bord i plywood, byggda efter dina mått. Ange storlek, se priset, skicka förfrågan.',
+    cta: 'Börja designa',
+    heroAlt: 'Bokvägg och podium i plywood i en läshörna',
+    choose: 'Välj möbel',
+    go: 'Designa din →',
+    steps: [
+      { title: 'Designa', text: 'Välj en möbel och ange bredd, djup och höjd på millimetern. Priset uppdateras direkt.' },
+      { title: 'Beställ', text: 'Skicka designen till oss. Vi granskar den och återkommer med ritningar för godkännande.' },
+      { title: 'Vi bygger', text: 'Tillverkas på beställning i plywood av vår verkstad och levereras färdig att använda.' },
+    ],
+    footer: 'Björkplywood BB/BB. Priserna är preliminära tills vi har bekräftat din beställning.',
+    instTitle: 'Så beställer institutioner',
+    inst: [
+      { title: 'Utforma och se priset', text: 'Välj mått och yta. Priset visas direkt.' },
+      { title: 'Skicka en förfrågan', text: 'Ange öppningsdatum om ni har ett, och er referens eller inköpsordernummer om ni använder det.' },
+      { title: 'Offert', text: 'Vi skickar en skriftlig offert med bekräftat pris, leverans och leveranstid.' },
+      { title: 'Ritningar', text: 'Vi skickar ritningar med alla mått. Inget byggs förrän ni har godkänt dem.' },
+      { title: 'Faktura', text: 'Efter godkännande skickar vi fakturan till den adress ni anger.' },
+      { title: 'Tillverkning och leverans', text: 'Möbeln byggs i en anlitad verkstad och levereras enligt offerten.' },
+    ],
+    faqTitle: 'Frågor',
+    faq: [
+      {
+        q: 'Vad är björkplywood BB/BB, och hur ser den ut?',
+        a: 'BB/BB är en vanlig kvalitet för björkplywood. Båda sidor har kvalitet BB. Ytan är slät och jämn, med viss naturlig färgvariation. Små friska kvistar och prydliga ovala lagningar i fanéret kan synas.',
+      },
+      {
+        q: 'Vilka ytor kan jag välja?',
+        a: 'Klar olja, vitbets, gråbets eller svartbets. Klar olja behåller björkens ljusa färg. Betsen låter ådringen synas igenom. Färgen kan variera något mellan skivor.',
+      },
+      {
+        q: 'Vilka mått kan jag beställa?',
+        a: 'Du väljer bredd, djup och höjd inom de gränser som visas för varje möbel. Behöver du ett mått utanför gränserna, skicka en förfrågan så tittar vi på det.',
+      },
+      {
+        q: 'Hur är ett podium byggt, och kommer det monterat?',
+        a: 'Ett podium är en låda, öppen i botten, med stumfogar och inga synliga förbindningar på utsidan. Det levereras monterat. Ungefärlig vikt för din design visas vid priset.',
+      },
+      {
+        q: 'Hur mycket tål möblerna?',
+        a: 'Möblerna är inte belastningsprovade än, så vi anger ingen siffra. Berätta vad som ska stå på möbeln, vad det väger och hur det står mot skivan, så tar vi med det i ritningarna.',
+      },
+      {
+        q: 'Hur lång är leveranstiden?',
+        a: 'Leveranstiden bekräftas med din beställning. Ange öppningsdatum i förfrågan, så svarar vi i offerten om vi hinner.',
+      },
+      {
+        q: 'Hur sköter jag möblerna?',
+        a: 'Torka av med en torr eller lätt fuktad trasa. Undvik stående vatten. Oljade ytor kan oljas om när de blivit slitna.',
+      },
+      {
+        q: 'Kan jag ändra min beställning?',
+        a: 'Ja, tills du har godkänt ritningarna. Efter godkännande kan ändringar påverka pris och leveranstid.',
+      },
+    ],
+  },
+  products: {
+    podium: { name: 'Podium', tagline: 'Utställningspodium, öppet i botten' },
+    bench: { name: 'Bänk', tagline: 'Sits på två gavlar med sarg' },
+    cabinet: { name: 'Utställningsskåp', tagline: 'Öppet skåp med fasta hyllor' },
+    table: { name: 'Utställningsbord', tagline: 'Bord för böcker, föremål och trycksaker' },
+  },
+  finishes: {
+    birch: 'Björk, klar olja',
+    white: 'Björk, vitbets',
+    grey: 'Björk, gråbets',
+    black: 'Björk, svartbets',
+  },
+  config: {
+    width: 'Bredd',
+    length: 'Längd',
+    depth: 'Djup',
+    height: 'Höjd',
+    inMm: (label) => `${label} i millimeter`,
+    thickness: 'Plywoodtjocklek',
+    finish: 'Material och ytbehandling',
+    priceLabel: 'Uppskattat pris, exkl. moms',
+    priceIncl: (amount, pct) => `${amount} inkl. ${pct} % moms · frakt tillkommer`,
+    priceLabelExempt: 'Uppskattat pris',
+    weight: (kg) => `Väger cirka ${kg} kg`,
+    priceExempt: 'Ingen moms debiteras · frakt tillkommer',
+    demo: 'Preliminärt pris. Vi bekräftar det tillsammans med ritningarna.',
+    add: 'Lägg till i beställning',
+    copy: 'Kopiera länk till designen',
+    copied: 'Länken är kopierad',
+    copyPrompt: 'Kopiera länken',
+    figure: 'Person som skala',
+    man: 'Man, 175 cm',
+    woman: 'Kvinna, 165 cm',
+    none: 'Ingen',
+    hint: 'Dra för att rotera, även underifrån · scrolla för att zooma',
+  },
+  notes: (n) => {
+    const [a = 0, b = 0] = n.values ?? []
+    switch (n.id) {
+      case 'rib':
+        return `Sidor över ${a} mm får en invändig förstärkning som stöd för toppskivan.`
+      case 'midSupport':
+        return `Bänkar över ${a} mm får ett mittstöd.`
+      case 'benchProvisional':
+        return 'Bänkens spännvidder och tjocklekar är preliminära tills de har belastningstestats.'
+      case 'tableProvisional':
+        return 'Bordets spännvidder är preliminära tills de har belastningstestats.'
+      case 'shelves':
+        return `${a} ${a === 1 ? 'fast hylla' : 'fasta hyllor'}, cirka ${b} mm fritt mellan dem.`
+    }
+  },
+  order: {
+    title: 'Beställning',
+    eyebrow: 'Din beställning',
+    heading: 'Sammanställning',
+    size: 'Mått',
+    plywood: 'Plywood',
+    finish: 'Ytbehandling',
+    unit: 'Styckpris',
+    fewer: 'En färre',
+    more: 'En till',
+    qty: 'Antal',
+    view: 'Visa i 3D',
+    remove: 'Ta bort',
+    subtotal: 'Delsumma, exkl. moms',
+    vat: (pct) => `Moms ${pct} %`,
+    total: 'Totalt, inkl. moms',
+    totalExempt: 'Totalt · ingen moms debiteras',
+    demo: 'Preliminära priser som bekräftas tillsammans med ritningarna. Frakt offereras separat.',
+    print: 'Skriv ut eller spara som PDF',
+    printMeta: (date) => `Prissammanställning från Sockel, utskriven ${date}. Inte en orderbekräftelse.`,
+    printNoValidity: 'Priserna bekräftas tillsammans med ritningarna.',
+    printValid: (date) => `Priserna gäller till och med ${date}.`,
+    who: 'Vem beställer?',
+    organisation: 'Organisation',
+    private: 'Privatperson',
+    orgNote: 'Vi granskar beställningen, skickar ritningar för godkännande och fakturerar sedan er organisation.',
+    privateNote:
+      'Vi granskar beställningen och skickar ritningar för godkännande. Kortbetalning är på väg; tills dess skickar vi en betalningslänk.',
+    optional: 'valfritt',
+    orgNumber: 'Organisationsnummer',
+    reference: 'Er referens eller inköpsordernummer',
+    invoiceTo: 'Fakturaadress eller e-faktura-ID (Peppol / GLN)',
+    contact: 'Kontaktperson',
+    email: 'E-post',
+    phone: 'Telefon',
+    delivery: 'Leveransadress',
+    deadline: 'Deadline',
+    deadlineField: 'Utställningens öppning eller önskat datum',
+    tight: (weeks) =>
+      `Det är tidigare än våra vanliga ${weeks} veckor. Skicka beställningen ändå: vi meddelar om vi hinner till datumet innan något byggs.`,
+    usual: (weeks) => `Normal produktionstid är cirka ${weeks} veckor från godkända ritningar.`,
+    approveBy: (date, weeks) =>
+      `Med cirka ${weeks} veckors tillverkning behöver ritningarna vara godkända senast ${date}. Tidigare ger utrymme för leveransen.`,
+    notes: 'Meddelande',
+    failed: 'Beställningen kunde inte skickas. Dina uppgifter finns kvar: försök igen om en stund.',
+    sending: 'Skickar…',
+    send: 'Skicka beställningsförfrågan',
+    privacy: 'Vi använder uppgifterna enbart för att hantera den här beställningen. Inget byggs innan du har godkänt ritningarna.',
+    doneEyebrow: 'Beställning mottagen',
+    doneHeading: 'Tack.',
+    doneBefore: 'Din referens är',
+    doneAfter:
+      'Vi granskar varje beställning för hand och mejlar ritningar för godkännande. Inget byggs och inget debiteras innan du har godkänt dem.',
+    doneCount: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total} exkl. moms`,
+    doneCountExempt: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total}, ingen moms debiteras`,
+    back: 'Till startsidan',
+    emptyHeading: 'Här är det tomt än så länge.',
+    emptyText: 'Designa en möbel och lägg till den i beställningen, så visas den här.',
+    choose: 'Välj möbel',
+  },
+}
+
+const dictionaries = { en, sv }
+export type Lang = keyof typeof dictionaries
+const KEY = 'sockel-lang'
+
+/** `?lang=` wins, then the visitor's earlier choice, then the browser's language. */
+function initialLang(): Lang {
+  const fromUrl = new URLSearchParams(window.location.search).get('lang')
+  if (fromUrl === 'en' || fromUrl === 'sv') return fromUrl
+  try {
+    const stored = window.localStorage.getItem(KEY)
+    if (stored === 'en' || stored === 'sv') return stored
+  } catch {
+    // Storage unavailable: fall through to the browser's language.
+  }
+  return navigator.language.toLowerCase().startsWith('sv') ? 'sv' : 'en'
+}
+
+const LangContext = createContext<{ lang: Lang; t: Dict; setLang: (l: Lang) => void }>({
+  lang: 'en',
+  t: en,
+  setLang: () => {},
+})
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(initialLang)
+  useEffect(() => {
+    document.documentElement.lang = lang
+    try {
+      window.localStorage.setItem(KEY, lang)
+    } catch {
+      // The choice still holds for this page view.
+    }
+  }, [lang])
+  return <LangContext.Provider value={{ lang, t: dictionaries[lang], setLang }}>{children}</LangContext.Provider>
+}
+
+export const useLang = () => useContext(LangContext)
+
+/** The EN / SV switch shown in every header. */
+export function LangSwitch() {
+  const { lang, setLang } = useLang()
+  return (
+    <span className="lang" role="group" aria-label="Language">
+      {(Object.keys(dictionaries) as Lang[]).map((l) => (
+        <button
+          key={l}
+          className={l === lang ? 'on' : ''}
+          onClick={() => setLang(l)}
+          lang={l}
+          aria-label={dictionaries[l].langName}
+          aria-pressed={l === lang}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </span>
+  )
+}

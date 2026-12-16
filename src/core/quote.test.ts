@@ -1,0 +1,146 @@
+import { describe, expect, it } from 'vitest'
+import { products } from '../products'
+import { defaultDesign, normalise, quote } from './quote'
+import { approveBy } from './schedule'
+import { nestSheets, workOrder } from './workorder'
+import { designFromQuery, designToQuery } from './url'
+import type { Panel } from './types'
+
+const overlapVolume = (a: Panel, b: Panel) =>
+  [0, 1, 2].reduce((v, i) => {
+    const lo = Math.max(a.center[i] - a.size[i] / 2, b.center[i] - b.size[i] / 2)
+    const hi = Math.min(a.center[i] + a.size[i] / 2, b.center[i] + b.size[i] / 2)
+    return v * Math.max(0, hi - lo)
+  }, 1)
+
+describe('podium', () => {
+  it('builds the five panels of a 500 x 500 x 900 box in 18 mm', () => {
+    const q = quote(defaultDesign('podium'))
+    expect(q.assembly.panels).toHaveLength(5)
+    // top 0.25 + front/back 2 x (0.5 x 0.882) + sides 2 x (0.464 x 0.882)
+    expect(q.areaM2).toBeCloseTo(0.25 + 0.882 + 0.818496, 5)
+    expect(q.cutList.find((p) => p.name === 'Left side')).toMatchObject({ lengthMm: 882, widthMm: 464 })
+  })
+
+  it('adds a rib once a side passes 900 mm', () => {
+    const q = quote({ ...defaultDesign('podium'), width: 1000 })
+    expect(q.assembly.panels.some((p) => p.id === 'rib')).toBe(true)
+  })
+})
+
+describe('bench', () => {
+  it('adds a middle support over 1200 mm and splits the stretcher', () => {
+    const short = quote(defaultDesign('bench'))
+    const long = quote({ ...defaultDesign('bench'), width: 1600 })
+    expect(short.assembly.panels.map((p) => p.id)).toEqual(['seat', 'end-l', 'end-r', 'str'])
+    expect(long.assembly.panels.map((p) => p.id)).toContain('mid')
+    expect(long.cutList.find((p) => p.name === 'Stretcher')?.qty).toBe(2)
+  })
+})
+
+describe('every product, across its range', () => {
+  for (const product of products) {
+    it(`${product.id}: panels never intersect and stay inside the outer size`, () => {
+      const { width, depth, height } = product.ranges
+      for (const w of [width.min, width.default, width.max])
+        for (const d of [depth.min, depth.default, depth.max])
+          for (const h of [height.min, height.default, height.max])
+            for (const t of [18, 21, 24] as const) {
+              const { panels } = product.build({ width: w, depth: d, height: h }, t)
+              for (const p of panels) {
+                expect(Math.min(...p.size)).toBe(t)
+                expect(Math.abs(p.center[0]) + p.size[0] / 2).toBeLessThanOrEqual(w / 2 + 1e-6)
+                expect(Math.abs(p.center[2]) + p.size[2] / 2).toBeLessThanOrEqual(d / 2 + 1e-6)
+                expect(p.center[1] - p.size[1] / 2).toBeGreaterThanOrEqual(-1e-6)
+                expect(p.center[1] + p.size[1] / 2).toBeLessThanOrEqual(h + 1e-6)
+              }
+              for (let i = 0; i < panels.length; i++)
+                for (let j = i + 1; j < panels.length; j++)
+                  expect(overlapVolume(panels[i], panels[j])).toBeLessThan(1e-6)
+            }
+    })
+  }
+})
+
+describe('pricing', () => {
+  it('adds up: lines sum to cost, VAT is 25% of the ex-VAT price', () => {
+    const q = quote(defaultDesign('podium'))
+    expect(q.lines.reduce((s, l) => s + l.amount, 0)).toBeCloseTo(q.cost, 6)
+    expect(q.priceExVat * 1.25).toBeCloseTo(q.priceIncVat, 6)
+    expect(q.priceExVat % 50).toBe(0)
+  })
+
+  it('costs more when bigger or thicker', () => {
+    const base = quote(defaultDesign('podium'))
+    expect(quote({ ...defaultDesign('podium'), height: 1200 }).cost).toBeGreaterThan(base.cost)
+    expect(quote({ ...defaultDesign('podium'), thickness: 24 }).cost).toBeGreaterThan(base.cost)
+  })
+})
+
+describe('input handling', () => {
+  it('clamps out-of-range and junk values', () => {
+    const d = normalise({ ...defaultDesign('bench'), width: 99999, depth: NaN, height: 351 })
+    expect(d).toMatchObject({ width: 1800, depth: 350, height: 350 })
+  })
+
+  it('keeps the default joinery out of the URL', () => {
+    expect(designToQuery(defaultDesign('podium'))).not.toContain('j=')
+  })
+
+  it('round-trips a design through the URL', () => {
+    const d = { ...defaultDesign('bench'), width: 1500, finish: 'black' as const, joinery: 'screw' as const }
+    expect(designFromQuery(designToQuery(d))).toEqual(d)
+  })
+
+  it('falls back to defaults for an unknown product or empty query', () => {
+    expect(designFromQuery('?p=nope&w=abc')).toEqual(defaultDesign('podium'))
+    expect(designFromQuery('')).toEqual(defaultDesign('podium'))
+  })
+})
+
+describe('schedule', () => {
+  it('counts the production time back from the opening date', () => {
+    // Opening Saturday 13 March 2027, five weeks: approve by Saturday 6 February.
+    expect(approveBy('2027-03-13', 5)).toBe('2027-02-06')
+    expect(approveBy('2027-01-10', 5)).toBe('2026-12-06')
+    expect(approveBy('', 5)).toBe('')
+  })
+})
+
+describe('work order', () => {
+  const podium = (width: number, depth: number, height: number) => ({ ...defaultDesign('podium'), width, depth, height })
+
+  it('adds up parts, price and weight across the items of an order', () => {
+    const items = [
+      { design: podium(400, 400, 1000), qty: 4 },
+      { design: podium(600, 600, 800), qty: 1 },
+    ]
+    const w = workOrder(items)
+    expect(w.pieces).toBe(5)
+    expect(w.panels).toBe(25)
+    expect(w.priceExVat).toBe(4 * 5250 + 5800)
+    expect(w.parts.find((p) => p.piece === 'Podium 400 x 400 x 1000' && p.name === 'Front')).toMatchObject({
+      lengthMm: 982,
+      widthMm: 400,
+      qty: 4,
+    })
+    expect(w.sheets).toHaveLength(1)
+    expect(w.sheets[0].sheetsNested).toBe(4)
+    // Buying whole sheets can only cost the same or more than paying by area used.
+    expect(w.costWholeSheets).toBeGreaterThan(w.cost)
+  })
+
+  it('lays parts out on real sheets, which can take more sheets than area alone suggests', () => {
+    // One 2480 x 1230 usable sheet holds two 1200 x 600 parts side by side in a row, and two rows.
+    expect(nestSheets([{ lengthMm: 1200, widthMm: 600, qty: 4 }])).toBe(1)
+    expect(nestSheets([{ lengthMm: 1200, widthMm: 600, qty: 5 }])).toBe(2)
+    // The default podium fills one sheet per piece although its area is 62 % of a sheet.
+    const six = workOrder([{ design: defaultDesign('podium'), qty: 6 }])
+    expect(six.sheets[0].sheetsByArea).toBe(5)
+    expect(six.sheets[0].sheetsNested).toBe(6)
+  })
+
+  it('refuses a part larger than a sheet', () => {
+    expect(() => nestSheets([{ lengthMm: 2600, widthMm: 300, qty: 1 }])).toThrow()
+  })
+})

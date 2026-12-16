@@ -1,0 +1,385 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { costs, currency, finishes } from '../config/pricing'
+import { brand } from '../config/site'
+import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
+import { quote } from '../core/quote'
+import { approveBy } from '../core/schedule'
+import { designToQuery } from '../core/url'
+import { workOrder } from '../core/workorder'
+import { LangSwitch, useLang } from '../i18n'
+import { productById } from '../products'
+import { Logo } from './Logo'
+import { ProductIcon } from './ProductIcon'
+
+const money = (amount: number) =>
+  new Intl.NumberFormat(currency.locale, {
+    style: 'currency',
+    currency: currency.code,
+    maximumFractionDigits: 0,
+  }).format(amount)
+
+type CustomerType = 'organisation' | 'private'
+
+/** `?order&internal` adds the workshop sheet: every part of the order and the sheets to buy. English only. */
+const internal = new URLSearchParams(window.location.search).has('internal')
+
+function WorkSheet({ items }: { items: OrderItem[] }) {
+  const w = workOrder(items)
+  const pct = (share: number) => `${(share * 100).toFixed(1)} %`
+  return (
+    <section className="internal worksheet">
+      <p className="internal-tag">Internal view · workshop sheet</p>
+      <p>
+        {w.pieces} pieces · {w.panels} panels · {w.fixings} fixings · about {Math.round(w.weightKg)} kg
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Piece</th>
+            <th>Part</th>
+            <th className="num">Length</th>
+            <th className="num">Width</th>
+            <th className="num">Thick.</th>
+            <th className="num">Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          {w.parts.map((p) => (
+            <tr key={`${p.piece}|${p.name}|${p.thicknessMm}`}>
+              <td>{p.piece}</td>
+              <td>{p.name}</td>
+              <td className="num">{p.lengthMm}</td>
+              <td className="num">{p.widthMm}</td>
+              <td className="num">{p.thicknessMm}</td>
+              <td className="num">{p.qty}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {w.sheets.map((s) => (
+        <p key={s.thicknessMm}>
+          {s.thicknessMm} mm: {s.areaM2.toFixed(2)} m² net · {s.sheetsNested} sheets laid out in rows ({s.sheetsByArea} by
+          area) · {pct(s.yield)} of the sheets used · {money(s.sheetCost)} to buy whole
+        </p>
+      ))}
+      <p>
+        Cost as priced {money(w.cost)} ({pct(1 - w.cost / w.priceExVat)} margin) · with whole sheets{' '}
+        {money(w.costWholeSheets)} ({pct(1 - w.costWholeSheets / w.priceExVat)} margin)
+      </p>
+      <p className="muted small">
+        Grain runs along each part's length. Layout allows 4 mm per cut and 10 mm trimmed off each sheet edge:
+        assumptions, not the workshop's figures.
+      </p>
+    </section>
+  )
+}
+
+const isoDate = (d: Date) => d.toISOString().slice(0, 10)
+
+/** One line of plain text per item, for the order record and the notification email. */
+function describe(item: OrderItem, link: string): string {
+  const d = item.design
+  const finish = finishes.find((f) => f.id === d.finish)!.label
+  const unit = quote(d).priceExVat
+  return (
+    `${item.qty} x ${productById(d.product).name}, ${d.width} x ${d.depth} x ${d.height} mm, ` +
+    `${d.thickness} mm, ${finish}, ${unit} ${currency.code} each ${brand.vatMode === 'exempt' ? '(no VAT charged)' : 'ex VAT'}\n${link}`
+  )
+}
+
+export function Order() {
+  const { t, lang } = useLang()
+  const o = t.order
+  const [items, setItems] = useState<OrderItem[]>(loadOrder)
+  const [customer, setCustomer] = useState<CustomerType>('organisation')
+  const [deadline, setDeadline] = useState('')
+  const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
+  const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number } | null>(null)
+
+  useEffect(() => {
+    document.title = `${o.title} | ${brand.name}`
+  }, [o.title])
+  useEffect(() => saveOrder(items), [items])
+
+  const lines = useMemo(
+    () => items.map((item) => ({ item, unit: quote(item.design).priceExVat })),
+    [items],
+  )
+  const subtotal = lines.reduce((sum, l) => sum + l.unit * l.item.qty, 0)
+  const vat = subtotal * costs.vatRate
+
+  const today = new Date()
+  const earliest = new Date(today.getTime() + brand.leadTimeWeeks * 7 * 24 * 3600 * 1000)
+  const tight = deadline !== '' && deadline < isoDate(earliest)
+  const dateLocale = lang === 'sv' ? 'sv-SE' : 'en-GB'
+  const exempt = brand.vatMode === 'exempt'
+  const approval = deadline !== '' && !tight ? approveBy(deadline, brand.leadTimeWeeks) : ''
+
+  const setQty = (index: number, qty: number) =>
+    setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
+  const remove = (index: number) => setItems((list) => list.filter((_, i) => i !== index))
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const ref = `SK-${isoDate(today).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+    const base = `${window.location.origin}${window.location.pathname}`
+    const body = new URLSearchParams()
+    for (const [key, value] of form.entries()) body.set(key, String(value))
+    body.set('form-name', 'order')
+    body.set('customerType', customer)
+    body.set('orderRef', ref)
+    body.set('language', lang)
+    body.set('items', items.map((it) => describe(it, `${base}?${designToQuery(it.design)}&internal`)).join('\n\n'))
+    body.set('totalExVat', `${subtotal} ${currency.code}`)
+
+    setStatus('sending')
+    try {
+      const response = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      setSent({ ref, items, total: subtotal })
+      setItems([])
+      setStatus('editing')
+      window.scrollTo(0, 0)
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  const header = (
+    <header className="site-head">
+      <Logo />
+      <nav>
+        <a href="/#pieces">{t.nav.addAnother}</a>
+      </nav>
+      <LangSwitch />
+    </header>
+  )
+
+  if (sent) {
+    return (
+      <div className="order">
+        {header}
+        <main className="order-done">
+          <p className="eyebrow">{o.doneEyebrow}</p>
+          <h1>{o.doneHeading}</h1>
+          <p className="lede">
+            {o.doneBefore} <strong>{sent.ref}</strong>. {o.doneAfter}
+          </p>
+          <p className="muted">
+            {(exempt ? o.doneCountExempt : o.doneCount)(
+              sent.items.reduce((n, i) => n + i.qty, 0),
+              money(sent.total),
+            )}
+          </p>
+          <a className="cta" href="/">
+            {o.back}
+          </a>
+        </main>
+      </div>
+    )
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="order">
+        {header}
+        <main className="order-done">
+          <p className="eyebrow">{o.eyebrow}</p>
+          <h1>{o.emptyHeading}</h1>
+          <p className="lede">{o.emptyText}</p>
+          <a className="cta" href="/#pieces">
+            {o.choose}
+          </a>
+        </main>
+      </div>
+    )
+  }
+
+  return (
+    <div className="order">
+      {header}
+      <main className="order-grid">
+        <section className="order-items">
+          <p className="eyebrow">{o.eyebrow}</p>
+          <h1>{o.heading}</h1>
+          <p className="print-only quote-meta">
+            {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
+            {brand.quoteValidDays === null
+              ? o.printNoValidity
+              : o.printValid(
+                  new Date(today.getTime() + brand.quoteValidDays * 24 * 3600 * 1000).toLocaleDateString(dateLocale, {
+                    dateStyle: 'long',
+                  }),
+                )}
+          </p>
+
+          {lines.map(({ item, unit }, index) => {
+            const d = item.design
+            const product = productById(d.product)
+            const finish = finishes.find((f) => f.id === d.finish)!
+            return (
+              <article key={designToQuery(d)} className="order-item">
+                <a className="order-thumb" href={`?${designToQuery(d)}`} aria-label={t.products[product.id].name}>
+                  <ProductIcon product={product} />
+                </a>
+                <div className="order-spec">
+                  <h2>{t.products[product.id].name}</h2>
+                  <dl>
+                    <dt>{o.size}</dt>
+                    <dd>
+                      {d.width} × {d.depth} × {d.height} mm
+                    </dd>
+                    <dt>{o.plywood}</dt>
+                    <dd>{d.thickness} mm</dd>
+                    <dt>{o.finish}</dt>
+                    <dd>{t.finishes[finish.id]}</dd>
+                    <dt>{o.unit}</dt>
+                    <dd>{money(unit)}</dd>
+                  </dl>
+                  <div className="order-actions">
+                    <span className="qty">
+                      <button type="button" onClick={() => setQty(index, item.qty - 1)} aria-label={o.fewer}>
+                        −
+                      </button>
+                      <span aria-label={o.qty}>{item.qty}</span>
+                      <button type="button" onClick={() => setQty(index, item.qty + 1)} aria-label={o.more}>
+                        +
+                      </button>
+                    </span>
+                    <a href={`?${designToQuery(d)}`}>{o.view}</a>
+                    <button type="button" className="link" onClick={() => remove(index)}>
+                      {o.remove}
+                    </button>
+                  </div>
+                </div>
+                <p className="order-line">{money(unit * item.qty)}</p>
+              </article>
+            )
+          })}
+
+          <table className="order-total">
+            <tbody>
+              <tr>
+                <td>{o.subtotal}</td>
+                <td className="num">{money(subtotal)}</td>
+              </tr>
+              {!exempt && (
+                <tr>
+                  <td>{o.vat(costs.vatRate * 100)}</td>
+                  <td className="num">{money(vat)}</td>
+                </tr>
+              )}
+              <tr className="sum">
+                <td>{exempt ? o.totalExempt : o.total}</td>
+                <td className="num">{money(exempt ? subtotal : subtotal + vat)}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="demo">{o.demo}</p>
+          <button type="button" className="secondary no-print" onClick={() => window.print()}>
+            {o.print}
+          </button>
+          {internal && <WorkSheet items={items} />}
+        </section>
+
+        <form className="order-form" onSubmit={submit}>
+          <h2>{o.who}</h2>
+          <div className="choices">
+            <button type="button" className={customer === 'organisation' ? 'on' : ''} onClick={() => setCustomer('organisation')}>
+              {o.organisation}
+            </button>
+            <button type="button" className={customer === 'private' ? 'on' : ''} onClick={() => setCustomer('private')}>
+              {o.private}
+            </button>
+          </div>
+          <p className="muted small">
+            {customer === 'organisation' ? o.orgNote : o.privateNote}
+          </p>
+
+          {/* Honeypot: hidden from people, filled in by bots. */}
+          <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
+
+          {customer === 'organisation' && (
+            <>
+              <label>
+                {o.organisation}
+                <input name="organisation" required autoComplete="organization" />
+              </label>
+              <label>
+                {o.orgNumber} <span className="opt">{o.optional}</span>
+                <input name="orgNumber" />
+              </label>
+              <label>
+                {o.reference} <span className="opt">{o.optional}</span>
+                <input name="reference" />
+              </label>
+              <label>
+                {o.invoiceTo}
+                <textarea name="invoiceTo" rows={2} required />
+              </label>
+            </>
+          )}
+
+          <label>
+            {o.contact}
+            <input name="name" required autoComplete="name" />
+          </label>
+          <label>
+            {o.email}
+            <input name="email" type="email" required autoComplete="email" />
+          </label>
+          <label>
+            {o.phone} <span className="opt">{o.optional}</span>
+            <input name="phone" type="tel" autoComplete="tel" />
+          </label>
+          <label>
+            {o.delivery}
+            <textarea name="deliveryAddress" rows={2} required />
+          </label>
+
+          <h2>{o.deadline}</h2>
+          <label>
+            {o.deadlineField} <span className="opt">{o.optional}</span>
+            <input
+              name="deadline"
+              type="date"
+              min={isoDate(today)}
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+            />
+          </label>
+          <p className={tight ? 'warn' : 'muted small'}>
+            {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
+          </p>
+          {approval && (
+            <p className="muted small">
+              {o.approveBy(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), brand.leadTimeWeeks)}
+            </p>
+          )}
+
+          <label>
+            {o.notes} <span className="opt">{o.optional}</span>
+            <textarea name="notes" rows={3} />
+          </label>
+
+          {status === 'failed' && (
+            <p className="warn" role="alert">
+              {o.failed}
+            </p>
+          )}
+          <button className="primary" disabled={status === 'sending'}>
+            {status === 'sending' ? o.sending : o.send}
+          </button>
+          <p className="muted small">
+            {o.privacy}
+          </p>
+        </form>
+      </main>
+    </div>
+  )
+}

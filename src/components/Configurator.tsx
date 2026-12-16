@@ -1,0 +1,304 @@
+import { useEffect, useMemo, useState } from 'react'
+import { costs, currency, finishes, joinery, sheet, thicknesses } from '../config/pricing'
+import { brand } from '../config/site'
+import { addToOrder, loadOrder, saveOrder } from '../core/cart'
+import { defaultDesign, normalise, quote } from '../core/quote'
+import type { Design, Range } from '../core/types'
+import { designFromQuery, designToQuery } from '../core/url'
+import { LangSwitch, useLang } from '../i18n'
+import { productById, products } from '../products'
+import { Logo } from './Logo'
+import { FIGURES, Viewer, type FigureId } from './Viewer'
+
+const money = (amount: number) =>
+  new Intl.NumberFormat(currency.locale, {
+    style: 'currency',
+    currency: currency.code,
+    maximumFractionDigits: 0,
+  }).format(amount)
+
+function DimensionInput(props: { label: string; value: number; range: Range; onChange: (v: number) => void }) {
+  const { label, value, range, onChange } = props
+  const { t } = useLang()
+  // The text box holds whatever is being typed; it is clamped when the user leaves it.
+  const [draft, setDraft] = useState(String(value))
+  useEffect(() => setDraft(String(value)), [value])
+  const commit = () => {
+    const n = Number(draft)
+    if (draft.trim() === '' || !Number.isFinite(n)) setDraft(String(value))
+    else onChange(n)
+  }
+
+  return (
+    <label className="dim">
+      <span className="dim-head">
+        <span>{label}</span>
+        <span className="dim-value">
+          <input
+            inputMode="numeric"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            aria-label={t.config.inMm(label)}
+          />
+          mm
+        </span>
+      </span>
+      <input
+        type="range"
+        min={range.min}
+        max={range.max}
+        step={range.step}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label={label}
+      />
+      <span className="dim-range">
+        <span>{range.min}</span>
+        <span>{range.max}</span>
+      </span>
+    </label>
+  )
+}
+
+/**
+ * `?internal` in the URL adds what the customer does not see: the joinery
+ * choice, the cost breakdown and the cut list.
+ */
+const internal = new URLSearchParams(window.location.search).has('internal')
+const exempt = brand.vatMode === 'exempt'
+
+export function Configurator() {
+  const { t } = useLang()
+  const [design, setDesign] = useState<Design>(() => designFromQuery(window.location.search))
+  const [copied, setCopied] = useState(false)
+  const [figure, setFigure] = useState<FigureId | null>('man')
+  const product = productById(design.product)
+  const q = useMemo(() => quote(design), [design])
+  const finish = finishes.find((f) => f.id === design.finish)!
+
+  useEffect(() => {
+    window.history.replaceState(null, '', `?${designToQuery(design)}${internal ? '&internal' : ''}`)
+    document.title = `${t.products[product.id].name} | ${brand.name}`
+  }, [design, product.id, t])
+
+  const update = (patch: Partial<Design>) => setDesign((d) => normalise({ ...d, ...patch }))
+
+  const addAndReview = () => {
+    saveOrder(addToOrder(loadOrder(), design))
+    window.location.assign('?order')
+  }
+
+  const copyLink = async () => {
+    const link = `${window.location.origin}${window.location.pathname}?${designToQuery(design)}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      window.prompt(t.config.copyPrompt, link)
+    }
+  }
+
+  return (
+    <div className="app">
+      <aside className="panel">
+        <header>
+          <div className="panel-top">
+            <Logo back />
+            <LangSwitch />
+          </div>
+          <nav className="tabs" aria-label="Product">
+            {products.map((p) => (
+              <button
+                key={p.id}
+                className={p.id === product.id ? 'on' : ''}
+                onClick={() =>
+                  setDesign((d) => ({
+                    ...defaultDesign(p.id),
+                    thickness: d.thickness,
+                    finish: d.finish,
+                    joinery: d.joinery,
+                  }))
+                }
+              >
+                {t.products[p.id].name}
+              </button>
+            ))}
+          </nav>
+          <h1>{t.products[product.id].name}</h1>
+          <p className="muted">{t.products[product.id].tagline}</p>
+        </header>
+
+        <section>
+          <DimensionInput
+            label={product.id === 'podium' || product.id === 'cabinet' ? t.config.width : t.config.length}
+            value={design.width}
+            range={product.ranges.width}
+            onChange={(width) => update({ width })}
+          />
+          <DimensionInput
+            label={t.config.depth}
+            value={design.depth}
+            range={product.ranges.depth}
+            onChange={(depth) => update({ depth })}
+          />
+          <DimensionInput
+            label={t.config.height}
+            value={design.height}
+            range={product.ranges.height}
+            onChange={(height) => update({ height })}
+          />
+        </section>
+
+        <section>
+          <h2>{t.config.thickness}</h2>
+          <div className="choices">
+            {thicknesses.map((t) => (
+              <button
+                key={t.mm}
+                className={t.mm === design.thickness ? 'on' : ''}
+                onClick={() => update({ thickness: t.mm })}
+              >
+                {t.mm} mm
+              </button>
+            ))}
+          </div>
+
+          <h2>{t.config.finish}</h2>
+          <div className="swatches">
+            {finishes.map((f) => (
+              <button
+                key={f.id}
+                className={f.id === design.finish ? 'on' : ''}
+                onClick={() => update({ finish: f.id })}
+                aria-pressed={f.id === design.finish}
+              >
+                <i style={{ background: f.color }} />
+                {t.finishes[f.id]}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="price">
+          <p className="muted small">{exempt ? t.config.priceLabelExempt : t.config.priceLabel}</p>
+          <p className="total">{money(q.priceExVat)}</p>
+          <p className="muted small">
+            {exempt ? t.config.priceExempt : t.config.priceIncl(money(q.priceIncVat), costs.vatRate * 100)}
+          </p>
+          <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
+          <p className="demo">{t.config.demo}</p>
+          <button className="primary" onClick={addAndReview}>
+            {t.config.add}
+          </button>
+          <button className="secondary" onClick={copyLink}>
+            {copied ? t.config.copied : t.config.copy}
+          </button>
+        </section>
+
+        {internal && (
+          <section className="internal">
+            <p className="internal-tag">Internal view</p>
+            <h2>Joinery</h2>
+            <div className="choices">
+              {joinery.map((j) => (
+                <button
+                  key={j.id}
+                  className={j.id === design.joinery ? 'on' : ''}
+                  onClick={() => update({ joinery: j.id })}
+                >
+                  {j.label}
+                </button>
+              ))}
+            </div>
+
+            <h2>Cost breakdown</h2>
+            <table>
+              <tbody>
+                {q.lines.map((l) => (
+                  <tr key={l.label}>
+                    <td>{l.label}</td>
+                    <td className="num">{money(l.amount)}</td>
+                  </tr>
+                ))}
+                <tr className="sum">
+                  <td>Production cost</td>
+                  <td className="num">{money(q.cost)}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h2>Cut list</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th className="num">Qty</th>
+                  <th className="num">Size (mm)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {q.cutList.map((p) => (
+                  <tr key={`${p.name}-${p.lengthMm}-${p.widthMm}`}>
+                    <td>{p.name}</td>
+                    <td className="num">{p.qty}</td>
+                    <td className="num">
+                      {p.lengthMm} × {p.widthMm} × {p.thicknessMm}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted small">
+              {q.areaM2.toFixed(2)} m² of panel · about {q.sheetsNeeded}{' '}
+              {q.sheetsNeeded === 1 ? 'sheet' : 'sheets'} of {sheet.widthMm} × {sheet.lengthMm} mm · roughly{' '}
+              {q.weightKg.toFixed(1)} kg
+            </p>
+          </section>
+        )}
+
+        {q.assembly.notes.length > 0 && (
+          <section>
+            {q.assembly.notes.map((n) => (
+              <p key={n.id} className="note">
+                {t.notes(n)}
+              </p>
+            ))}
+          </section>
+        )}
+      </aside>
+
+      {/* Phones: the price and the order button stay in view while the sizes are set. */}
+      <div className="buybar">
+        <span>
+          <strong>{money(q.priceExVat)}</strong>
+          <small>{t.config.priceLabel}</small>
+        </span>
+        <button className="primary" onClick={addAndReview}>
+          {t.config.add}
+        </button>
+      </div>
+
+      <main className="stage">
+        <Viewer panels={q.assembly.panels} color={finish.color} grain={finish.grain} figure={figure} />
+        <div className="figure-pick" role="group" aria-label={t.config.figure}>
+          <span>{t.config.figure}</span>
+          {(Object.keys(FIGURES) as FigureId[]).map((id) => (
+            <button key={id} className={figure === id ? 'on' : ''} onClick={() => setFigure(id)}>
+              {t.config[id]}
+            </button>
+          ))}
+          <button className={figure === null ? 'on' : ''} onClick={() => setFigure(null)}>
+            {t.config.none}
+          </button>
+        </div>
+        <p className="readout">
+          {design.width} × {design.depth} × {design.height} mm
+        </p>
+        <p className="hint">{t.config.hint}</p>
+      </main>
+    </div>
+  )
+}
