@@ -88,6 +88,10 @@ const en = {
     inMm: (label: string) => `${label} in millimetres`,
     presets: 'Common sizes',
     presetsHint: 'A starting point. Every measurement stays adjustable to the millimetre.',
+    objectHeight: 'Height of the object (optional)',
+    objectHint: (h: number) => `The top surface is ${h} mm above the floor. Enter the object's height to see where its middle and top end up.`,
+    objectResult: (centre: number, top: number) =>
+      `On this podium the middle of the object is ${centre} mm above the floor and its top is at ${top} mm. Compare with the figure in the view.`,
     thickness: 'Plywood thickness',
     finish: 'Material and finish',
     priceLabel: 'Estimated price, excl. VAT',
@@ -268,6 +272,10 @@ const sv: Dict = {
     inMm: (label) => `${label} i millimeter`,
     presets: 'Vanliga mått',
     presetsHint: 'En utgångspunkt. Alla mått går fortfarande att ändra på millimetern.',
+    objectHeight: 'Föremålets höjd (valfritt)',
+    objectHint: (h) => `Ovansidan är ${h} mm över golvet. Ange föremålets höjd för att se var dess mitt och topp hamnar.`,
+    objectResult: (centre, top) =>
+      `På det här podiet hamnar föremålets mitt ${centre} mm över golvet och dess topp på ${top} mm. Jämför med figuren i vyn.`,
     thickness: 'Plywoodtjocklek',
     finish: 'Material och ytbehandling',
     priceLabel: 'Uppskattat pris, exkl. moms',

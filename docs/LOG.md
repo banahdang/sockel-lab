@@ -2,6 +2,49 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-16 18:52 UTC (8차)
+
+출발점: 7차의 "다음에 볼 것". **푸시 통과**(시작 직후 `git push origin main`: "Everything up-to-date", 권한 오류 없음. 남아 있던 작업 폴더가 분리된 HEAD 상태라 처음 한 번은 non-fast-forward로 거부됐고 `git checkout -B main origin/main` 뒤 통과). 프로젝트 문서와 저장소의 갱신 시각이 같아(15:20 UTC) 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트 21개·빌드 통과. 테스트 주소의 [SIM] 메일 8통에 YJ 답장 없음.
+
+평가 (직전 7차: 19점, 근거는 `docs/SESSIONS.md`)
+- 고객가 21,840 kr: **유지.** / "판 4장" 주장: **수정**(계산은 맞으나 목공소 확인 전 고객에게 말하지 않음). / 변경 규정: **유지**하고 "변경 가격은 목공소 답 뒤에" 추가. / 배송 수치: 팔레트 값은 출처 확인, 밴 995 kr **폐기**. / 덴마크: **보류**로 변경.
+
+역할 분담
+- 리서치(sonnet) 2건: 벤치마크 → `docs/research/benchmark-solits-cutmy.md`, 운임·전자청구서·덴마크 → `docs/research/ops-freight-einvoice-denmark.md`.
+- 마케팅·영업(opus): 고객 최종 확인과 목공소 메일(각 두 판·채점·과잉 약속 점검) → `docs/outreach/revision-b-final.md`. 총괄이 두 곳을 고쳐 발송(파일 맨 위에 적음).
+- 점검(haiku): 위임하지 않음. 금액·판 수는 사이트 계산 코드로, PLAN 9절 출처 2건은 총괄이 직접 열어 확인.
+
+바꾼 것
+- 시뮬레이션: 목공소가 revision B에 +600 kr(15,800 kr)·판 5장이라고 답했다고 가정. 고객가 유지 → 마진 10.3 %(면적 기준) / 6.9 %(판 4장) / 1.8 %(판 5장). 5번째 판은 목공소 배치도를 본 뒤 결정.
+- 사이트: 포디움 화면에 "전시물 높이(선택)" 입력과 가운데·윗끝 높이 계산(영어·스웨덴어), 변경 주문이 톱날 8 mm·가장자리 25 mm에서도 판 4장임을 고정하는 테스트. 테스트 19 → 21개.
+- 운영: OPS 3번(전자청구서 법·무료 경로), 6번(DHL 팔레트 표로 출처 복구, 밴 수치 폐기), 8번 신설(덴마크).
+- 계획: PLAN 9절에 8차 표(변경 가격, 판 수 위험, 할인, 전자청구서, 덴마크, 경쟁 위치), 7절에 결정 2건.
+- 벤치마크: Solits(구성기 보유 확인, 제품 쪽은 미열람), cutmy 다른 쪽.
+- 잠재 고객: 수는 32곳 그대로. 덴마크 4곳의 다음 행동을 "보류에 준함"으로.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 10통)
+- [SIM] Order [ORDERNUMMER]: revision B bekräftad, 21 840 kr exkl. moms, klara för leverans till 5 mars (고객용)
+- [SIM] Revision B: vi accepterar 15 800 kr, fråga om 4 eller 5 skivor (목공소용)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `hint: Updates were rejected because the tip of your current branch is behind its remote counterpart.` 원인은 분리된 HEAD였고 해결됨. 권한 문제 아님.
+- 열람 실패 2건: 잘못 친 Skatteverket 주소, inexchange.com/en/prices/customer-invoice: `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. ..."}`
+- 찾지 못함: 밴 대여 개인사업자 시세, 말뫼의 DHL Zon, 연료 할증률, 부가세 번호 없는 덴마크 기관 판매의 처리, Solits 제품 가격·하중, 갤러리 좌대 전문점(검색에 안 나옴).
+
+알려진 한계
+- 리서치 열람은 페이지 요약(일부는 저장본)이다. DHL 표와 B2Brouter 가격은 YJ가 실제로 쓰기 전에 원문을 다시 볼 것.
+- 7차 고객 메일의 **발송본**에 "samma antal skivor" 문장이 있었는지는 대조하지 않았다(시안 파일에는 있음).
+- "전시물 높이" 계산은 권고가 아니라 덧셈이다. 적정 높이 기준은 넣지 않았다(출처가 판매자 한 곳뿐).
+- 세트 구성 시험(7차가 넘긴 일)은 이번에도 하지 않았다.
+
+다음에 볼 것 (9차)
+- 8차를 채점. 특히 마진 세 값(10.3 / 6.9 / 1.8 %)을 다시 계산하고, DHL 표 PDF를 직접 열어 780·1,385 kr 확인.
+- SIM: (가) 목공소가 "포디움 둘레로 결을 잇는 것이 기본이라 5장"이라고 답했다고 가정 → 도면에 결 방향·품질 기준이 없는 문제, 5번째 판 구매와 자투리 처리. 고객 "godkänt" 수신을 가정하고 **운송사 견적 요청 메일**(팔레트 2개, 말뫼 시내, 하역장 평일 8–15시) 작성.
+- 벤치마크: Solits 제품 쪽 1개와 "Egen design" 구성기(검색어 "podierochmontrar.se" 확장 검색), 제조사 낱말로 좌대 전문점 검색. 구현 후보는 BENCHMARK "다음 차례".
+- OPS: DHL Zon 표, 4번 자재 반입, 목공소 배치 사양서 초안(5번).
+- 품목: 세트 구성 바로가기 시험 설계(두 번 미룸).
+- 잠재 고객: 스코네 1차 파일럿 후보(P-05, P-08, P-09, P-18, P-23)의 전시 일정 공개 여부 확인(개막일이 있어야 승인 기한을 계산해 제안할 수 있음).
+
 ## 2026-12-16 14:52 UTC (7차)
 
 출발점: 6차 복구 지침. **푸시 통과**(시작 직후 복구 커밋 50a8ab9로 시험). 원본 `plywood-configurator` main은 여전히 f6ebb29(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). 테스트 19개 통과, 빌드 정상. 테스트 주소의 [SIM] 메일 6통에 YJ 답장 없음.

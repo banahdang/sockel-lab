@@ -117,3 +117,14 @@ export function quote(input: Design): Quote {
     priceIncVat,
   }
 }
+
+/**
+ * Where an object standing on a plinth ends up above the floor: its middle and its top.
+ * Used by the configurator so a visitor can judge the plinth height against the object.
+ */
+export function objectPosition(plinthHeightMm: number, objectHeightMm: number): { centreMm: number; topMm: number } {
+  return {
+    centreMm: Math.round(plinthHeightMm + objectHeightMm / 2),
+    topMm: Math.round(plinthHeightMm + objectHeightMm),
+  }
+}

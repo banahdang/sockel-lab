@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { costs, currency, finishes, joinery, sheet, thicknesses } from '../config/pricing'
 import { brand } from '../config/site'
 import { addToOrder, loadOrder, saveOrder } from '../core/cart'
-import { defaultDesign, normalise, quote } from '../core/quote'
+import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
 import type { Design, Range } from '../core/types'
 import { designFromQuery, designToQuery } from '../core/url'
 import { LangSwitch, useLang } from '../i18n'
@@ -16,6 +16,35 @@ const money = (amount: number) =>
     currency: currency.code,
     maximumFractionDigits: 0,
   }).format(amount)
+
+/**
+ * Lets the visitor enter how tall the exhibited object is and shows where its
+ * middle and top end up above the floor. Plain arithmetic, no recommendation.
+ */
+function ObjectHeight({ plinthHeight }: { plinthHeight: number }) {
+  const { t } = useLang()
+  const [draft, setDraft] = useState('')
+  const n = Number(draft)
+  const ok = draft.trim() !== '' && Number.isFinite(n) && n > 0 && n <= 3000
+  const pos = ok ? objectPosition(plinthHeight, n) : null
+  return (
+    <div className="object-height">
+      <label>
+        <span>{t.config.objectHeight}</span>
+        <input
+          inputMode="numeric"
+          value={draft}
+          placeholder="mm"
+          onChange={(e) => setDraft(e.target.value)}
+          aria-label={t.config.inMm(t.config.objectHeight)}
+        />
+      </label>
+      <p className="muted small" aria-live="polite">
+        {pos ? t.config.objectResult(pos.centreMm, pos.topMm) : t.config.objectHint(plinthHeight)}
+      </p>
+    </div>
+  )
+}
 
 function DimensionInput(props: { label: string; value: number; range: Range; onChange: (v: number) => void }) {
   const { label, value, range, onChange } = props
@@ -174,6 +203,7 @@ export function Configurator() {
             range={product.ranges.height}
             onChange={(height) => update({ height })}
           />
+          {product.id === 'podium' && <ObjectHeight plinthHeight={design.height} />}
         </section>
 
         <section>

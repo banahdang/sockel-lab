@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
-import { defaultDesign, normalise, quote } from './quote'
+import { defaultDesign, normalise, objectPosition, quote } from './quote'
 import { approveBy } from './schedule'
-import { nestSheets, workOrder } from './workorder'
+import { nesting, nestSheets, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 
@@ -156,6 +156,32 @@ describe('work order', () => {
     const six = workOrder([{ design: defaultDesign('podium'), qty: 6 }])
     expect(six.sheets[0].sheetsByArea).toBe(5)
     expect(six.sheets[0].sheetsNested).toBe(6)
+  })
+
+  it('keeps the changed S-01 order on four sheets even with a wide kerf and edge trim', () => {
+    // Revision B of the simulated order: one of the four 400 x 400 plinths becomes 1200 high.
+    const p = (width: number, depth: number, height: number) => ({ ...defaultDesign('podium'), width, depth, height })
+    const items = [
+      { design: p(400, 400, 1000), qty: 3 },
+      { design: p(400, 400, 1200), qty: 1 },
+      { design: p(600, 600, 800), qty: 1 },
+    ]
+    const before = { ...nesting }
+    try {
+      for (const [kerfMm, edgeTrimMm] of [[4, 10], [8, 10], [4, 25], [8, 25]]) {
+        Object.assign(nesting, { kerfMm, edgeTrimMm })
+        const w = workOrder(items)
+        expect(w.priceExVat).toBe(27300)
+        expect(w.sheets[0].sheetsNested).toBe(4)
+      }
+    } finally {
+      Object.assign(nesting, before)
+    }
+  })
+
+  it('places an object on a plinth: middle and top above the floor', () => {
+    expect(objectPosition(1000, 400)).toEqual({ centreMm: 1200, topMm: 1400 })
+    expect(objectPosition(900, 155)).toEqual({ centreMm: 978, topMm: 1055 })
   })
 
   it('refuses a part larger than a sheet', () => {
