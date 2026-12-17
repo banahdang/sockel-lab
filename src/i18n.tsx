@@ -173,6 +173,22 @@ const en = {
     email: 'Email',
     phone: 'Phone',
     delivery: 'Delivery address',
+    handover: 'Delivery or collection',
+    deliver: 'Deliver to us',
+    collect: 'We collect',
+    deliverNote:
+      'Freight is a separate line on the quote, at the carrier\'s price for your address. You see the total before you approve anything.',
+    collectNote:
+      'No freight line. You collect near Malmö at a time we book together; the quote gives the place and the week. Pieces are handed over assembled and wrapped, and we check them together when you collect.',
+    freightDeliver: 'Freight: separate line on the quote',
+    freightCollect: 'Collection near Malmö: no freight',
+    printLook: 'Appearance, unless the quote says otherwise',
+    printLookLines: [
+      'Birch plywood BB/BB as graded: small knots, oval patches and some colour variation can show.',
+      'Grain runs vertically on the sides and front to back on the top.',
+      'The panels of one piece can come from different sheets. Colour and grain are not matched between faces.',
+      'Plywood edges show at the joints. Matching per piece is an option priced in the quote.',
+    ],
     deadline: 'Deadline',
     deadlineField: 'Exhibition opening or date needed',
     tight: (weeks: number) =>
@@ -369,6 +385,22 @@ const sv: Dict = {
     email: 'E-post',
     phone: 'Telefon',
     delivery: 'Leveransadress',
+    handover: 'Leverans eller hämtning',
+    deliver: 'Leverera till oss',
+    collect: 'Vi hämtar själva',
+    deliverNote:
+      'Frakten står som en egen rad i offerten, till transportörens pris för er adress. Ni ser totalen innan ni godkänner något.',
+    collectNote:
+      'Ingen fraktrad. Ni hämtar nära Malmö på en tid vi bokar tillsammans; offerten anger plats och vecka. Möblerna lämnas över monterade och inplastade, och vi går igenom dem tillsammans vid hämtningen.',
+    freightDeliver: 'Frakt: egen rad i offerten',
+    freightCollect: 'Hämtning nära Malmö: ingen frakt',
+    printLook: 'Utseende, om offerten inte anger annat',
+    printLookLines: [
+      'Björkplywood BB/BB som den är sorterad: små kvistar, ovala lagningar och viss färgvariation kan synas.',
+      'Fibrerna går lodrätt på sidorna och framifrån och bakåt på toppen.',
+      'Delarna till en möbel kan komma från olika skivor. Färg och ådring matchas inte mellan sidorna.',
+      'Plywoodkanterna syns i fogarna. Matchning per möbel är ett tillval som prissätts i offerten.',
+    ],
     deadline: 'Deadline',
     deadlineField: 'Utställningens öppning eller önskat datum',
     tight: (weeks) =>

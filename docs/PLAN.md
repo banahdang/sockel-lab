@@ -140,9 +140,12 @@
    **세트 할인을 줄지**: 판 수가 줄어드는 조합에 한해 판 1장 값(1,131 kr)의 일부. 지금은 할인 없음.
    **색·결 맞춤을 유료 선택으로 팔지**와 그 값(목공소 추가 작업비를 물어야 함). **치수 공차 값**(목공소와 합의).
    **보험 견적 2곳**: 물을 항목 12개는 OPS 7번.
+11. (11차) **색·결 맞춤의 값 방식**: 주문마다 계산(판 수 차이 × 판 값 + 작업비)할지, 단순한 정액으로 할지. **직접 수령을 받을지**(YJ가 인도 때 입회해야 하고 목공소 위치가 고객에게 알려짐). **숨은 하자 통지 기한**(며칠).
+   **F-skatt·부가세 등록 신청 시기**: 무료, 처리 최대 6주(Skatteverket). 1월 접촉·2월 청구를 원하면 지금.
+   **기관이 도착지 인도 약관을 요구할 때**: 운임 포함가로 응할지, 그런 주문은 받지 않을지.
 
 ## 8. 잠재 고객 (6차)
-14곳 → 24곳(6차) → 32곳 → **36곳**(10차: Uppsala konstmuseum, Västerås konstmuseum, Eskilstuna konstmuseum, Borås Konstmuseum 추가. 3차 후보 7곳의 2027 일정 확인: 4~9월 개막을 공개한 곳 없음). 32곳(7차: 예테보리 3, 스톡홀름 2, 노르셰핑, 외레브로, 우메오 추가. 기존 3곳 연락 경로 확인). 스웨덴 남부 10곳 추가(Vandalorum, Hallands Konstmuseum, Växjö Konsthall, Regionmuseet Kristianstad, Wanås Konst, Landskrona konsthall, Dunkers Kulturhus, Kalmar konstmuseum, Ystads konstmuseum, Blekinge museum). 공개 연락 경로(대표 메일 또는 연락 양식)가 확인된 곳은 27곳. 목록은 `docs/prospects.csv`.
+14곳 → 24곳(6차) → 32곳 → 36곳 → **40곳**(11차: Teckningsmuseet i Laholm, Tomelilla konsthall, Mjellby konstmuseum, Kulturcentrum Ronneby konsthall 추가. 2027년 4~9월 개막을 공개한 곳이 처음 나옴: Ystads konstmuseum 6월 5일, Bonniers Konsthall 8월 25일). 36곳(10차: Uppsala konstmuseum, Västerås konstmuseum, Eskilstuna konstmuseum, Borås Konstmuseum 추가. 3차 후보 7곳의 2027 일정 확인: 4~9월 개막을 공개한 곳 없음). 32곳(7차: 예테보리 3, 스톡홀름 2, 노르셰핑, 외레브로, 우메오 추가. 기존 3곳 연락 경로 확인). 스웨덴 남부 10곳 추가(Vandalorum, Hallands Konstmuseum, Växjö Konsthall, Regionmuseet Kristianstad, Wanås Konst, Landskrona konsthall, Dunkers Kulturhus, Kalmar konstmuseum, Ystads konstmuseum, Blekinge museum). 공개 연락 경로(대표 메일 또는 연락 양식)가 확인된 곳은 27곳. 목록은 `docs/prospects.csv`.
 
 ## 9. 품목과 판매 방식 (7차, 근거는 `docs/research/products-sales-models.md`)
 
@@ -195,5 +198,15 @@
 | 납기 표시 | 구성기 가격 아래 "보통 약 N주, 견적에서 확정"(Tylko의 제품 단계 납기 표시를 따름) | `docs/BENCHMARK.md` 10차. N은 임시값 5 | 목공소 실제 납기(6차 가정은 6주) |
 | 사례 제시 | 실물이 생기면 "사례 1건 = 글 1개"(치수·수량·마감·납기, 고객명은 허락받은 경우만) | 전시 디자인사(Kvorning)와 좌대 제작사(Gallery Products)는 사례·고객명으로 신뢰를 만듦 | 실물·허락 |
 | 접촉 시기(9차 보강) | 스웨덴 전역 3차 후보 7곳 중 **2027년 4~9월 개막을 공개한 곳은 0**. Göteborgs Konsthall은 2027-03-20 새 장소 개관(늦음). → 일정 공개를 기다리지 말고 "다음 전시 준비 시기"를 묻는 접촉이 필요 | `docs/research/ops-bbgrade-insurance-prospects-2027.md` | Bonniers 2027 프로그램 쪽, Liljevalchs Vårsalongen 날짜 |
+
+### 11차 추가: 선택 사양의 값, 직접 수령 조건, 공공 약관
+| 항목 | 현재 최선 | 근거 | 미확인 |
+| --- | --- | --- | --- |
+| 색·결 맞춤(matched) | **유료 선택, 값은 주문마다 계산**: (맞춤일 때 판 수 − 기본 판 수) × 판 값 + 목공소 추가 작업비, 그 위에 마진. 정액표를 만들지 않는다 | S-01(11차 가정): 원가 2,031 kr(판 1,131 + 작업 900) → +2,500 kr, 남는 돈 469 kr(18.8 %). 목표 35 %면 3,125 kr. 10차 시안의 1,400 kr이었다면 631 kr 손해 | 목공소 실제 작업비, 판 수가 늘지 않는 주문의 값 |
+| 직접 수령 | 선택지로 유지하되 **조건을 견적에 적는다**: 장소·주, 예약, 포장 상태, Sockel 입회, 수령 확인서, 인수 시 위험 이전. 주문 화면에 선택을 넣음 | köplagen 6·13 §(요약 열람), 목공소는 고객에게 서명하지 않으려 함(가정) | 입회 시간의 값, 목공소 위치 노출을 감수할지, 숨은 하자 통지 기한 |
+| 공공 구매자의 인도 조건 | 기본 제안은 "운임 실비 별도 줄 또는 직접 수령". 기관이 자기 약관(도착지 인도)을 요구하면 **운임 포함가로 다시 견적**하고 운송보험을 든다 | ALOS 05: "levererat förtullat (DDP ...)"가 기본 | 지자체들이 실제로 ALOS 05를 소액 직접 구매에 쓰는지, 최신판 |
+| 판매 방식: 견적 문서 | 견적 한 장에 **가격·운임 줄(또는 수령)·외관 기준·인도 조건·변경 규정·유효기간**이 처음부터 있어야 한다. S-01은 이 여섯 가지를 메일 여섯 통에 나눠 알렸다 | SIM 3~11차 | 유효기간·공차 값(YJ) |
+| 등록 시기 | F-skatt·부가세 등록은 무료, 처리 최대 6주 → **첫 접촉(1월) 전에 신청** | Skatteverket(요약 열람) | 룬드대 부업 신고 절차 |
+| 품목 확장 | 대여 모델 조사는 열람 실패로 진전 없음. 품목은 늘리지 않음(유지) | rentevent.se 차단 | 대여 가격 구조 |
 
 총괄 의견: 실물과 하중 수치가 없는 동안 품목을 늘리지 않는다. 1번(세트)만 구성기의 바로가기로 먼저 시험해 볼 수 있다.

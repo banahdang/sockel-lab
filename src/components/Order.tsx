@@ -112,6 +112,7 @@ export function Order() {
   const o = t.order
   const [items, setItems] = useState<OrderItem[]>(loadOrder)
   const [customer, setCustomer] = useState<CustomerType>('organisation')
+  const [handover, setHandover] = useState<'deliver' | 'collect'>('deliver')
   const [deadline, setDeadline] = useState('')
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
   const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number } | null>(null)
@@ -148,6 +149,7 @@ export function Order() {
     for (const [key, value] of form.entries()) body.set(key, String(value))
     body.set('form-name', 'order')
     body.set('customerType', customer)
+    body.set('handover', handover)
     body.set('orderRef', ref)
     body.set('language', lang)
     body.set('items', items.map((it) => describe(it, `${base}?${designToQuery(it.design)}&internal`)).join('\n\n'))
@@ -300,7 +302,16 @@ export function Order() {
               </tr>
             </tbody>
           </table>
+          <p className="muted small freight-line">{handover === 'deliver' ? o.freightDeliver : o.freightCollect}</p>
           <p className="demo">{o.demo}</p>
+          <div className="print-only print-look">
+            <h3>{o.printLook}</h3>
+            <ul>
+              {o.printLookLines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>
@@ -357,10 +368,22 @@ export function Order() {
             {o.phone} <span className="opt">{o.optional}</span>
             <input name="phone" type="tel" autoComplete="tel" />
           </label>
-          <label>
-            {o.delivery}
-            <textarea name="deliveryAddress" rows={2} required />
-          </label>
+          <h2>{o.handover}</h2>
+          <div className="choices">
+            <button type="button" className={handover === 'deliver' ? 'on' : ''} onClick={() => setHandover('deliver')}>
+              {o.deliver}
+            </button>
+            <button type="button" className={handover === 'collect' ? 'on' : ''} onClick={() => setHandover('collect')}>
+              {o.collect}
+            </button>
+          </div>
+          <p className="muted small">{handover === 'deliver' ? o.deliverNote : o.collectNote}</p>
+          {handover === 'deliver' && (
+            <label>
+              {o.delivery}
+              <textarea name="deliveryAddress" rows={2} required />
+            </label>
+          )}
 
           <h2>{o.deadline}</h2>
           <label>

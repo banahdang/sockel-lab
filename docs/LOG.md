@@ -2,6 +2,56 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-17 12:52 UTC (11차)
+
+출발점: 10차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(07:20 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트 23개·빌드 통과. 테스트 주소의 [SIM] 메일에 YJ 답장 없음(yjlih.inter 발신 검색 0건).
+
+평가 (직전 10차: 20점, 근거는 `docs/SESSIONS.md`)
+- 운임 실비 별도 줄 **유지**(주문 화면에 구현) / 직접 수령 선택지 **수정**(조건 없이 제시됨 → 입회·수령 확인서·위험 이전 조건을 붙임) / "무응답이면 배송" **폐기**(고객이 쓴 대로 수령) / 맞춤 값은 목공소 답 뒤 **유지** → +2,500 kr로 정함 / 세트 할인 없음 **유지** / BB 수치를 고객 문서에 쓰지 않음 **유지**(UPM은 척도가 달라 더 확실해짐) / 타일 렌더 이미지 **폐기**(후보에서 내림).
+- 10차 숫자 재계산: 21,840 + 2,900 = 24,740, 부가세 6,185, 합 30,925 일치. 400×400 세 높이(600/900/1200)를 손으로 배치: 폭 1250에 400 띠 3줄, 첫 판에 1200×4·900×2·600×1, 둘째 판에 900×2·600×3·상판 400×3 → **2장 맞음**.
+
+역할 분담
+- 리서치(sonnet) 3건: 벤치마크 → `docs/research/benchmark-formbar-attempt.md`(목표 3곳 모두 열람 실패), 위험 이전·공차·등록·포장 → `docs/research/ops-risk-tolerance-registration-packaging.md`, 잠재 고객 → `docs/research/prospects-2027-bonniers-new.md`.
+- 마케팅·영업(opus): 고객 메일과 목공소 메일(각 두 판·채점·과잉 약속 점검) → `docs/outreach/matched-price-and-collection.md`. 총괄이 고객 메일 두 문장을 고쳐 발송(파일 맨 위에 차이 기록).
+- 점검(haiku): 위임하지 않음. 금액과 판 수는 총괄이 직접 계산.
+
+바꾼 것
+- 시뮬레이션: 고객이 맞춤 가격을 묻고 직접 수령을 택함, 목공소는 판 5장 + 900 kr·평일 예약 수령·고객에게 서명 없음(전부 가정). **맞춤 +2,500 kr**(원가 2,031 kr, 남는 돈 469 kr), 맞춤이면 마진 8.2 %, 표준 6.9 %. 직접 수령 조건과 수령 확인서 양식을 고객에게 보냄.
+- 사이트(고객 화면 2건, 영어·스웨덴어): 주문 화면의 **배송 / 직접 수령 선택**(주소 칸·안내문·합계 아래 한 줄이 바뀜, 요청서에 `handover`), 인쇄 요약의 **외관 기준 4줄**. 화면을 띄워 확인.
+- 운영: OPS 1번(**F-skatt·부가세 등록 무료, 처리 최대 6주**, Bolagsverket 등록은 선택·상호 등록 1 200 kr: 세 번째 시도에서 확인), 5번(공차 출처: 판재 ±1 mm·두께 17.1~18.1 mm, 소목 등급표 / BB는 제조사마다 척도가 다름), 6번(köplagen 6·7·13 §, **ALOS 05의 기본은 DDP**, 직접 수령 조건 문안, 포장 재료 공개가).
+- 계획: PLAN 9절에 11차 표(맞춤 값 방식, 직접 수령, 공공 약관, 견적 문서 여섯 항목, 등록 시기), 7절에 결정 11번.
+- 벤치마크: form.bar 제품 쪽 1개만(Service 메뉴 구조, "70 geprüfte Meisterbetriebe"). 나머지는 열람 실패.
+- 잠재 고객: 36 → **40곳**(Laholm, Tomelilla, Mjellby, Ronneby). Bonniers 2027 프로그램 열람(8월 25일 개막 1건), Ystad 6월 5일 개막 1건: **4~9월 개막이 공개된 첫 두 곳**. Uppsala·Västerås·Eskilstuna·Göteborg 주소를 자체 쪽에서 재확인.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 16통)
+- [SIM] Order [ORDERNUMMER]: pris för matchat, hämtning v. 9 och två val senast [DATUM] (고객용)
+- [SIM] Order [ORDERNUMMER]: 4 eller 5 skivor efter kundens val senast [DATUM], hämtning v. 9 (목공소용)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `! [rejected] main -> main (non-fast-forward)` 계열(분리된 HEAD). 해결됨.
+- 열람 차단: formbar.de, rentevent.se, kvorning.dk, riksdagen.se의 köplagen 쪽, lagen.nu/1990:931, blekingemuseum.se, ronneby.se 쿤스트할 쪽, jonkopingslansmuseum.se → `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}`
+- malmo.se 4건(Malmö Konstmuseum·Malmö Museer 연락 쪽) → `{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}` (여섯 번째)
+- blekingemuseum.se/contact/, boraskonstmuseum.se/om-museet.html → `{"error_type":"ROBOTS_UNREACHABLE","source":"target","message":"This site's rules for automated access (robots.txt) could not be read, so the page was not fetched. Possible causes: the site had an error or did not answer in time, or the web address does not exist."}`
+- 찾지 못함: 대여 가격 구조(스웨덴 대여 업체), 가구 제작사의 수령 약관 예, EN 315 본문, AMA Hus 소목 공차, Bolagsverket 현재 요금표, 종이 모서리 보호재·EUR 팔레트 가격.
+
+알려진 한계
+- 리서치 열람은 전부 페이지 요약이다. köplagen 조문은 data.riksdagen.se 본문의 요약이고 도구가 일부를 의역했다고 밝혔다: 그래서 고객 메일에서 법 언급을 뺐다. 계약 문안으로 쓰기 전에 YJ가 원문을 볼 것.
+- +2,500 kr, 900 kr, 1.5시간은 **가정**이다. 수령 확인서와 위험 이전 문구는 법률 검토를 받지 않았다.
+- 고객 메일은 목공소가 답하기 전에 "9주차 평일, 3영업일 전 예약"을 말한다(시안의 과잉 약속 점검 1·2번). 시뮬레이션에서는 목공소가 평일 예약 수령이 된다고 답한 것으로 가정했으나 9주차의 요일은 받지 않았다.
+- 주문 화면의 직접 수령 문단은 "말뫼 인근"이라고 쓴다. 실제 수령 장소는 YJ가 목공소를 정해야 안다.
+- 벤치마크는 사실상 실패했다(화면 1개). 품목·판매 방식(대여) 조사도 진전 없음.
+- 스웨덴어 새 문안(주문 화면 6줄, 인쇄 4줄)은 원어민 검토 전.
+
+다음에 볼 것 (12차)
+- 11차를 채점. 특히 맞춤 원가(1,131 + 900)와 마진 8.2 %, 주문 화면에서 직접 수령을 고른 요청서에 `handover=collect`가 실제로 실리는지(Netlify 양식은 로그인 필요라 로컬에서 요청 본문만 확인).
+- 시작할 때 `git checkout -B main origin/main` 먼저.
+- SIM: **(가)를 가정**: 고객 "standard, 3월 3일 수령". 목공소가 포장비·공차·9주차 시간대를 답함(값은 자리표시) → 재단 지시(revision C), 수령 예약 확인서, 청구 준비 점검표(전자청구서 경로, 부가세 번호, 지급 조건). 메일 2통 이내.
+- 사이트: BENCHMARK "다음 차례" ①(인쇄 요약에 인도 방식) 과 ③("How it works"에 제작·조립·기관 구매 안내 모으기) 중 하나.
+- OPS: 3번 전자청구서(B2Brouter 무료 제약, 지자체 Peppol ID 찾기), 7번 운송보험(DDP 요구 시).
+- 벤치마크: podierochmontrar.se 제품·규격 쪽, madeinply.co.uk. 이번에 차단된 도메인은 다시 시도하지 않는다.
+- 품목: 대여는 다른 스웨덴 업체를 회사명으로 한 번만 더, 안 되면 YJ 확인 목록으로.
+- 잠재 고객: Ystad(6월 개막)·Bonniers(8월 개막)에 맞춘 접촉 시기를 PLAN 4절 일정에 반영. Trelleborg·Österlen·Helsingborg·Smålands museum 조사.
+
 ## 2026-12-17 06:52 UTC (10차)
 
 출발점: 9차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `! [rejected] main -> main (non-fast-forward)` / `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(01:25 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과. 테스트 주소의 [SIM] 메일에 YJ 답장 없음(스레드마다 메시지 1개).
