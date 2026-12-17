@@ -3,6 +3,7 @@ import { costs, currency, finishes, joinery, sheet, thicknesses } from '../confi
 import { brand } from '../config/site'
 import { addToOrder, loadOrder, saveOrder } from '../core/cart'
 import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
+import { addSetToOrder, setsFor, type DesignSet } from '../core/sets'
 import type { Design, Range } from '../core/types'
 import { designFromQuery, designToQuery } from '../core/url'
 import { LangSwitch, useLang } from '../i18n'
@@ -119,6 +120,11 @@ export function Configurator() {
     window.location.assign('?order')
   }
 
+  const addSetAndReview = (set: DesignSet) => {
+    saveOrder(addSetToOrder(loadOrder(), set))
+    window.location.assign('?order')
+  }
+
   const copyLink = async () => {
     const link = `${window.location.origin}${window.location.pathname}?${designToQuery(design)}`
     try {
@@ -203,7 +209,22 @@ export function Configurator() {
             range={product.ranges.height}
             onChange={(height) => update({ height })}
           />
+          <p className="muted small">{t.config.outOfRange}</p>
           {product.id === 'podium' && <ObjectHeight plinthHeight={design.height} />}
+          {setsFor(design).length > 0 && (
+            <div className="presets sets">
+              <h2>{t.config.sets}</h2>
+              <div className="preset-list">
+                {setsFor(design).map((s) => (
+                  <button key={s.id} onClick={() => addSetAndReview(s)}>
+                    <b>{t.config.setName[s.id](design.width, design.depth, design.height)}</b>
+                    <span>{money(s.priceExVat)}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="muted small">{t.config.setsHint}</p>
+            </div>
+          )}
         </section>
 
         <section>
@@ -243,6 +264,7 @@ export function Configurator() {
             {exempt ? t.config.priceExempt : t.config.priceIncl(money(q.priceIncVat), costs.vatRate * 100)}
           </p>
           <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
+          <p className="muted small">{t.config.leadTime(brand.leadTimeWeeks)}</p>
           <p className="demo">{t.config.demo}</p>
           <button className="primary" onClick={addAndReview}>
             {t.config.add}

@@ -39,6 +39,10 @@ const en = {
         a: 'BB/BB is a common grade for birch plywood. Both faces are BB. The surface is smooth and even, with some natural colour variation. You may see small sound knots and neat oval patches where the veneer has been repaired.',
       },
       {
+        q: 'Do the faces of one piece match in colour and grain?',
+        a: 'Not by default. The grain runs vertically on the sides and front to back on the top. The panels of one piece can come from different sheets, so colour and grain can differ from one face to the next, and the plywood edges show at the joints. If you want the faces of each piece matched, say so in your request and the quote will show what it adds.',
+      },
+      {
         q: 'Which finishes can I choose?',
         a: 'Clear oil, white stain, grey stain or black stain. Clear oil keeps the light birch colour. The stains let the grain show through. Colour varies a little between sheets.',
       },
@@ -88,6 +92,14 @@ const en = {
     inMm: (label: string) => `${label} in millimetres`,
     presets: 'Common sizes',
     presetsHint: 'A starting point. Every measurement stays adjustable to the millimetre.',
+    outOfRange: 'Need a size outside these limits? Add the closest size and write the size you need under "Notes" in the request. We answer with a quote.',
+    sets: 'Sets',
+    setName: {
+      steps: (w: number, d: number, _h: number) => `Three heights: ${w} × ${d} × 600 / 900 / 1200`,
+      three: (w: number, d: number, h: number) => `Three alike: 3 × ${w} × ${d} × ${h}`,
+    },
+    setsHint: 'Adds three podiums to your order in one step, in the thickness and finish chosen here. The price is the sum of the three. You can change or remove each one in the order.',
+    leadTime: (weeks: number) => `Usually about ${weeks} weeks from approved drawings. The quote confirms the time for your order.`,
     objectHeight: 'Height of the object (optional)',
     objectHint: (h: number) => `The top surface is ${h} mm above the floor. Enter the object's height to see where its middle and top end up.`,
     objectResult: (centre: number, top: number) =>
@@ -223,6 +235,10 @@ const sv: Dict = {
         a: 'BB/BB är en vanlig kvalitet för björkplywood. Båda sidor har kvalitet BB. Ytan är slät och jämn, med viss naturlig färgvariation. Små friska kvistar och prydliga ovala lagningar i fanéret kan synas.',
       },
       {
+        q: 'Matchar sidorna på en möbel varandra i färg och ådring?',
+        a: 'Inte som standard. Fibrerna går lodrätt på sidorna och framifrån och bakåt på toppen. Delarna till en möbel kan komma från olika skivor, så färg och ådring kan skilja sig mellan sidorna, och plywoodkanterna syns i fogarna. Vill du ha sidorna matchade per möbel, skriv det i förfrågan så visar offerten vad det kostar.',
+      },
+      {
         q: 'Vilka ytor kan jag välja?',
         a: 'Klar olja, vitbets, gråbets eller svartbets. Klar olja behåller björkens ljusa färg. Betsen låter ådringen synas igenom. Färgen kan variera något mellan skivor.',
       },
@@ -272,6 +288,14 @@ const sv: Dict = {
     inMm: (label) => `${label} i millimeter`,
     presets: 'Vanliga mått',
     presetsHint: 'En utgångspunkt. Alla mått går fortfarande att ändra på millimetern.',
+    outOfRange: 'Behöver du ett mått utanför gränserna? Lägg till närmaste mått och skriv det mått du behöver under "Meddelande" i förfrågan. Vi svarar med en offert.',
+    sets: 'Set',
+    setName: {
+      steps: (w: number, d: number, _h: number) => `Tre höjder: ${w} × ${d} × 600 / 900 / 1200`,
+      three: (w: number, d: number, h: number) => `Tre lika: 3 × ${w} × ${d} × ${h}`,
+    },
+    setsHint: 'Lägger tre podier i beställningen på en gång, i den tjocklek och yta du har valt här. Priset är summan av de tre. Du kan ändra eller ta bort var och en i beställningen.',
+    leadTime: (weeks: number) => `Vanligtvis cirka ${weeks} veckor från godkända ritningar. Offerten bekräftar tiden för din beställning.`,
     objectHeight: 'Föremålets höjd (valfritt)',
     objectHint: (h) => `Ovansidan är ${h} mm över golvet. Ange föremålets höjd för att se var dess mitt och topp hamnar.`,
     objectResult: (centre, top) =>

@@ -2,6 +2,53 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-17 06:52 UTC (10차)
+
+출발점: 9차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `! [rejected] main -> main (non-fast-forward)` / `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(01:25 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과. 테스트 주소의 [SIM] 메일에 YJ 답장 없음(스레드마다 메시지 1개).
+
+평가 (직전 9차: 19점, 근거는 `docs/SESSIONS.md`)
+- 판 4장 **유지** / 재단 기준 **유지**하고 고객에게 공개(사이트 FAQ, 고객 메일) / 운임은 견적서로만 **유지** → 2,900 kr(가정) 실비 별도 줄 / 맞춤은 유료 선택 **유지**, 값은 목공소 답 뒤 / 세트 설계 **수정**(400×400 고정 → 지금 고른 폭·깊이)해 구현.
+
+역할 분담
+- 리서치(sonnet) 2건: 벤치마크 → `docs/research/benchmark-tylko-kvorning.md`, BB 등급·보험 질문·2027 일정·새 후보 → `docs/research/ops-bbgrade-insurance-prospects-2027.md`.
+- 마케팅·영업(opus): 고객 총액 메일과 목공소 메일(각 두 판·채점·과잉 약속 점검) → `docs/outreach/final-total-freight-appearance.md`. 총괄이 고객 메일에서 "+1 400 kr" 확정 표기를 빼고 발송(파일 맨 위에 차이 기록).
+- 점검(haiku): 위임하지 않음. 9차의 판 수와 세트 판 수는 총괄이 손 계산·사이트 계산으로 확인.
+
+바꾼 것
+- 시뮬레이션: 운송사 2,900 kr 스팟 견적·목공소 4장 수락(가정). **운임 포함 총액 24,740 kr(부가세 포함 30,925 kr)을 고객에게 통지**: 네 번 미룬 답. 외관 기준을 재단 전에 알림. 마진 6.9 % 그대로(운임은 실비 전달). 상한 2,000 kr을 따랐다면 2.8 %.
+- 사이트(고객 화면 4건, 영어·스웨덴어): 가격 아래 납기 한 줄, 범위 밖 치수 안내, FAQ "면끼리 색·결이 맞는가", 포디움 세트 바로가기 2개. `src/core/sets.ts`, 테스트 22 → 23개. 화면을 띄워 세트 버튼 → 주문 목록 3줄(17,000 kr) 확인.
+- 세트 판 수: 400×400 세 높이는 낱개 3장 → 2장. 500×500·600×600 같은 치수 3개는 줄지 않음(BENCHMARK 10차 구현).
+- 운영: OPS 5번(BB 등급 출처: Metsä Wood, 패치 3 %·옹이 6 mm·색 차이 허용. 책임 나누기), 6번(운임 규정 보강, 위험 이전 시점), 7번(**보험 견적 질문 12개**: 두 번 미룬 일).
+- 계획: PLAN 9절에 10차 표(운임 표시, 외관 공개, 세트 결과, 납기 표시, 사례 제시, 접촉 시기), 7절에 결정 4건.
+- 벤치마크: Tylko(제품 쪽에 "Ships in 8-9 weeks", 후기·보증·견본), Kvorning(사례를 뉴스 글로, 고객명·수상).
+- 잠재 고객: 32 → **36곳**(Uppsala, Västerås, Eskilstuna, Borås). 3차 후보 7곳의 2027 일정: 4~9월 개막을 공개한 곳 없음.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 14통)
+- [SIM] Order [ORDERNUMMER]: totalpris inkl. frakt och två val att bekräfta senast [DATUM] (고객용)
+- [SIM] Order [ORDERNUMMER]: utseendeansvar, vänta med tillskärning till [DATUM], upphämtning v. 9 (목공소용)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `! [rejected] main -> main (non-fast-forward)`. 분리된 HEAD 때문이며 해결됨.
+- 열람: 리다이렉트 1건(funnelfeedr.com 기업정보, `REDIRECT DETECTED ... 302 Found`, 재시도 안 함). `PROVENANCE_REQUIRED`는 이번에 없음.
+- 열지 못함·찾지 못함: Tylko 구성기 조작 화면(두 번째), 스웨덴 전시 시공사의 자체 사이트(검색에 안 나옴), UPM·Finieris 등급 문서(미열람), 보험료 수치, 외주 제작의 보험 보장 여부, 공공 구매자의 보험금액 요구 수준, Borås Konstmuseum·Göteborgs Konsthall(새 장소) 일반 연락 주소 재확인, Bonniers 2027 프로그램 쪽(미열람).
+
+알려진 한계
+- 리서치 열람은 전부 페이지 요약이다. Metsä의 3 %·6 mm는 원문 PDF 대조 전이고 WBP 판의 제조사도 모른다: 고객 문서에는 수치를 쓰지 않았다.
+- 2,900 kr, NSAB 2015 한도, 견적 30일 유효는 **가정**이다. 실제 견적이 아니다.
+- 납기 한 줄의 5주는 임시값(`leadTimeWeeks`). 시뮬레이션의 목공소는 6주라고 답했다: 화면 값과 가정이 다르다. "견적에서 확정"이라고 썼지만 YJ가 실제 값을 받으면 먼저 고칠 곳.
+- 세트 버튼은 판 수가 줄지 않는 조합에도 똑같이 보인다. 세트의 이점을 고객에게 말하지 않는다(할인 없음).
+- 스웨덴어 새 문안 4건은 원어민 검토 전.
+- 제품 타일 렌더 이미지(세 번 넘김)는 이번에도 하지 않았다.
+
+다음에 볼 것 (11차)
+- 10차를 채점. 특히 세트 판 수(400×400 세 높이 2장)를 손으로 한 번 배치해 볼 것, 고객 메일의 금액(24,740 / 6,185 / 30,925) 재계산.
+- 시작할 때 `git checkout -B main origin/main` 먼저.
+- SIM: **(나)를 가정**: 고객이 "matchat 가격을 달라, 총액이 한도를 넘어 직접 가져가겠다"고 답함. 목공소 추가 작업비(가정) → 맞춤 가격, 직접 수령의 인도 시점·파손 책임·수령 확인서 문안. 메일 2통 이내.
+- 사이트: BENCHMARK "다음 차례" ①(타일 렌더 이미지) 또는 ②(주문 화면의 배송/직접 수령 선택) 중 하나는 반드시. ③ 인쇄 요약의 외관 기준.
+- OPS: 6번 위험 이전 문안, 5번 치수 공차 출처, 1번 등록비(세 번째 시도).
+- 품목: 대여 모델(rentevent.se) 가격 구조, 세트 할인의 상한 계산.
+- 잠재 고객: Bonniers 2027 프로그램, 새 4곳의 연락 주소를 기관 자체 쪽에서 재확인, 스코네 1차 후보(P-08, P-09, P-23) 일정 재확인.
+
 ## 2026-12-17 00:52 UTC (9차)
 
 출발점: 8차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because the tip of your current branch is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(19:15 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과. 테스트 주소에 YJ 답장 없음.

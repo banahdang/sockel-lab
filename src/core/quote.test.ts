@@ -1,3 +1,4 @@
+import { addSetToOrder, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
@@ -197,6 +198,23 @@ describe('work order', () => {
   it('places an object on a plinth: middle and top above the floor', () => {
     expect(objectPosition(1000, 400)).toEqual({ centreMm: 1200, topMm: 1400 })
     expect(objectPosition(900, 155)).toEqual({ centreMm: 978, topMm: 1055 })
+  })
+
+  it('prices a set as the sum of its pieces and shows what it does to the sheet count', () => {
+    // Session 10 trial: set shortcuts carry no discount.
+    const base = { ...defaultDesign('podium'), width: 400, depth: 400, height: 1000 }
+    const [steps, three] = setsFor(base)
+    expect(steps.designs.map((d) => d.height)).toEqual([600, 900, 1200])
+    expect(steps.priceExVat).toBe(steps.designs.reduce((n, d) => n + quote(d).priceExVat, 0))
+    expect(three.priceExVat).toBe(3 * quote(base).priceExVat)
+    const order = addSetToOrder([], steps)
+    expect(order).toHaveLength(3)
+    expect(addSetToOrder([], three)).toEqual([{ design: base, qty: 3 }])
+    // Three heights of 400 x 400: 2 sheets either way, against 3 when the three are ordered one at a time.
+    const w = workOrder(order)
+    expect(w.sheets[0].sheetsNested).toBe(2)
+    expect(w.sheets[0].sheetsPieceMatched).toBe(2)
+    expect(setsFor(defaultDesign('bench'))).toEqual([])
   })
 
   it('refuses a part larger than a sheet', () => {
