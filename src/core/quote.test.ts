@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
 import { approveBy } from './schedule'
-import { nesting, nestSheets, workOrder } from './workorder'
+import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 
@@ -177,6 +177,21 @@ describe('work order', () => {
     } finally {
       Object.assign(nesting, before)
     }
+  })
+
+  it('counts the extra sheet when every piece must come out of one sheet', () => {
+    // Session 9: the simulated workshop cuts each plinth from a single sheet by default.
+    const p = (width: number, depth: number, height: number) => ({ ...defaultDesign('podium'), width, depth, height })
+    const w = workOrder([
+      { design: p(400, 400, 1000), qty: 3 },
+      { design: p(400, 400, 1200), qty: 1 },
+      { design: p(600, 600, 800), qty: 1 },
+    ])
+    expect(w.sheets[0].sheetsNested).toBe(4)
+    expect(w.sheets[0].sheetsPieceMatched).toBe(5)
+    expect(w.parcels.reduce((n, x) => n + x.qty, 0)).toBe(5)
+    // Two small parts that share a sheet either way.
+    expect(nestSheetsByPiece([[{ lengthMm: 500, widthMm: 500, qty: 1 }], [{ lengthMm: 500, widthMm: 500, qty: 1 }]])).toBe(1)
   })
 
   it('places an object on a plinth: middle and top above the floor', () => {

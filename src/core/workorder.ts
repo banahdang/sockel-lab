@@ -2,6 +2,9 @@ import { costs, sheet, thicknesses } from '../config/pricing'
 import { productById } from '../products'
 import type { OrderItem } from './cart'
 import { quote } from './quote'
+import type { CutPart } from './types'
+
+type CutUnit = CutPart[]
 
 /** One row of the workshop's cutting list for a whole order. */
 export interface WorkPart {
@@ -26,10 +29,26 @@ export interface SheetUse {
   yield: number
   /** What the nested sheets cost to buy whole. */
   sheetCost: number
+  /**
+   * Sheets if every piece must be cut from a single sheet, so that its faces match in
+   * colour and figure. A stricter rule some workshops apply by default; never fewer than sheetsNested.
+   */
+  sheetsPieceMatched: number
+}
+
+/** One finished piece as freight: outer size and weight. */
+export interface Parcel {
+  piece: string
+  widthMm: number
+  depthMm: number
+  heightMm: number
+  weightKg: number
+  qty: number
 }
 
 export interface WorkOrder {
   parts: WorkPart[]
+  parcels: Parcel[]
   sheets: SheetUse[]
   pieces: number
   panels: number
@@ -90,9 +109,35 @@ export function nestSheets(parts: { lengthMm: number; widthMm: number; qty: numb
   return sheets.length
 }
 
+type Rect = { lengthMm: number; widthMm: number; qty: number }
+
+/**
+ * Sheets needed when each piece (one plinth, one bench) has to come out of one sheet.
+ * Pieces are packed largest first into the first sheet that still holds them whole.
+ * A piece too large for one sheet takes as many sheets as it needs on its own.
+ */
+export function nestSheetsByPiece(pieces: Rect[][]): number {
+  const area = (rs: Rect[]) => rs.reduce((sum, r) => sum + r.lengthMm * r.widthMm * r.qty, 0)
+  const bins: Rect[][] = []
+  let sheets = 0
+  for (const piece of [...pieces].sort((a, b) => area(b) - area(a))) {
+    const alone = nestSheets(piece)
+    if (alone > 1) {
+      sheets += alone
+      continue
+    }
+    const bin = bins.find((b) => nestSheets([...b, ...piece]) === 1)
+    if (bin) bin.push(...piece)
+    else bins.push([...piece])
+  }
+  return sheets + bins.length
+}
+
 /** Everything the workshop needs for one order: parts, sheets to buy, and what that does to the cost. */
 export function workOrder(items: OrderItem[]): WorkOrder {
   const parts = new Map<string, WorkPart>()
+  const parcels: Parcel[] = []
+  const units: CutUnit[] = []
   let pieces = 0
   let panels = 0
   let fixings = 0
@@ -111,6 +156,8 @@ export function workOrder(items: OrderItem[]): WorkOrder {
     cost += q.cost * qty
     materialByArea += q.lines[0].amount * qty
     priceExVat += q.priceExVat * qty
+    parcels.push({ piece, widthMm: design.width, depthMm: design.depth, heightMm: design.height, weightKg: q.weightKg, qty })
+    for (let i = 0; i < qty; i++) units.push(q.cutList)
     for (const c of q.cutList) {
       const key = `${piece}|${c.name}|${c.lengthMm}|${c.widthMm}|${c.thicknessMm}`
       const existing = parts.get(key)
@@ -126,6 +173,7 @@ export function workOrder(items: OrderItem[]): WorkOrder {
       const mine = all.filter((p) => p.thicknessMm === t.mm)
       const areaM2 = mine.reduce((sum, p) => sum + (p.lengthMm * p.widthMm * p.qty) / 1e6, 0)
       const sheetsNested = mine.length ? nestSheets(mine) : 0
+      const perPiece = units.map((u) => u.filter((c) => c.thicknessMm === t.mm)).filter((u) => u.length > 0)
       return {
         thicknessMm: t.mm,
         areaM2,
@@ -133,6 +181,7 @@ export function workOrder(items: OrderItem[]): WorkOrder {
         sheetsNested,
         yield: sheetsNested ? areaM2 / (sheetsNested * sheetAreaM2) : 0,
         sheetCost: sheetsNested * t.sheetPrice,
+        sheetsPieceMatched: Math.max(sheetsNested, nestSheetsByPiece(perPiece)),
       }
     })
     .filter((s) => s.areaM2 > 0)
@@ -140,6 +189,7 @@ export function workOrder(items: OrderItem[]): WorkOrder {
   const wholeSheets = sheets.reduce((sum, s) => sum + s.sheetCost, 0)
   return {
     parts: all,
+    parcels,
     sheets,
     pieces,
     panels,

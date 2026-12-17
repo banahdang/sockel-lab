@@ -2,6 +2,49 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-17 00:52 UTC (9차)
+
+출발점: 8차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because the tip of your current branch is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(19:15 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과. 테스트 주소에 YJ 답장 없음.
+
+평가 (직전 8차: 20점, 근거는 `docs/SESSIONS.md`)
+- 고객가·목공소 수락 **유지** / 5번째 판 → **4장 확정** / "이유는 모델 밖" **폐기** / 운임 참고값 1,385 kr **폐기** / "구성기는 차별점 아님" **수정**.
+
+역할 분담
+- 리서치(sonnet) 2건: 벤치마크 → `docs/research/benchmark-solits-configurator.md`, 운임 구역·WBP·전시 일정 → `docs/research/ops-freight-zones-prospect-calendars.md`.
+- 마케팅·영업(opus): 운송사 견적 요청과 목공소 기준 통지(각 두 판·채점·과잉 약속 점검) → `docs/outreach/freight-quote-and-grain-standard.md`. FINAL 본문 그대로 발송(굵은 글씨 제목만 대문자로, 맨 위에 시뮬레이션 머리말 추가).
+- 점검(haiku): 위임하지 않음. 마진·무게·요일은 총괄이 직접 계산.
+
+바꾼 것
+- 시뮬레이션: 목공소 "한 점은 한 판에서가 기본이라 5장"(가정), 고객 "godkänt"(가정). 재단 기준을 글로 정해 **4장** 결정, 마진 6.9 % 유지. 운송 견적 요청.
+- 사이트(내부 화면): 재단표에 결 방향 열, "한 점은 한 판" 규칙의 판 수(S-01: 5장), 재단 기준 초안, 화물 목록. `nestSheetsByPiece`·`parcels`, 테스트 21 → 22개. 고객 화면 변경 없음.
+- 운영: OPS 4번(WBP 웹사이트 없음, 판 1장 여유의 가격 영향), 5번(재단 기준 초안), 6번(말뫼 Zon 2, 연료 할증 58.7 %/30.4 %, 계약 없는 발송 미확인, 운임은 견적서로만).
+- 계획: PLAN 9절에 9차 표(외관 기준, 운임, 접촉 시기, 경쟁 위치 수정, 세트 시험 설계), 7절에 결정 3건.
+- 벤치마크: Solits 제품 쪽·구성기(가격 미표시), Gallery Products, Crown Fine Art, Tylko FAQ.
+- 잠재 고객: 32곳 그대로. P-05·P-18에 공개 전시 일정, P-08·P-09·P-23은 2027 일정 미공개로 기록.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 12통)
+- [SIM] Offertförfrågan: 2 pallar utställningssocklar, hämtning nära Malmö, leverans Malmö v. 9 2027 (운송사용)
+- [SIM] S-01: fiberriktning och skivåtgång, vi kör på 4 skivor (rev C) (목공소용)
+
+막힌 것 (오류 문구 그대로)
+- 열람 실패: malmo.se 3건(Malmö Museer·Konstmuseum 연락 쪽, 예정 전시 쪽) `{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}` / podierochmontrar.se 배송 쪽 `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings."}`
+- 찾지 못함: WBP Trading 자체 웹사이트, DHL 구역별 가격 행렬과 할증 적용 월, 계약 없는 1회 팔레트 발송 가능 여부, 스코네 안 팔레트 공개 가격, 갤러리 좌대 전문 제조사(세 번째).
+
+알려진 한계
+- 리서치 열람은 전부 페이지 요약이다(작은 모델이 요약). 58.7 %와 Zon 2는 YJ가 쓰기 전에 원문 PDF를 볼 것.
+- "한 점은 한 판" 계산은 단순 채우기라 실제 목공소 배치와 다를 수 있다. 5장이 재현된 것은 가정한 목공소 답과 맞았다는 뜻일 뿐이다.
+- 무게는 밀도 680 kg/m³ 가정, 팔레트·포장 무게는 추정.
+- 고객 화면 개선이 없었다. 세트 구성은 설계만 했다(코드 없음).
+- 8차가 남긴 "DHL 표 PDF를 직접 열어 780·1,385 kr 확인"은 하지 않았다(구역이 달라 값 자체를 폐기).
+
+다음에 볼 것 (10차)
+- 9차를 채점. `nestSheetsByPiece`가 맞는지 손으로 한 번 배치해 볼 것(400×400×1000 두 개가 한 판에 들어가는지).
+- 작업 폴더가 분리된 HEAD로 남는다: 시작할 때 `git checkout -B main origin/main` 먼저.
+- SIM: 운송사 답(가정: 계정 없이는 스팟 견적, 리프트·통지 포함 2,900 kr 수준)과 목공소 답(가정: 4장 수락, 색 차이 불만은 받지 않음) → 고객에게 **배송비와 외관 기준을 담은 최종 총액 메일**(네 번 미룬 답). 2,900 kr이면 가구 값의 13 %: Avropa식 상한(2,000 kr)과 비교.
+- 사이트: BENCHMARK "다음 차례" ①②⑤ 중 고객 화면 하나는 반드시. 세트 바로가기 시험(PLAN 9절 9차 표) 구현.
+- OPS: 7번 보험 문의 항목 목록(두 번 미룸), BB/BB 등급 정의의 출처.
+- 잠재 고객: P-08·P-09·P-23은 일정이 공개되면 다시. 스웨덴 전역 3차 후보(P-25~P-31) 중 2곳의 2027년 봄·여름 전시 일정.
+
 ## 2026-12-16 18:52 UTC (8차)
 
 출발점: 7차의 "다음에 볼 것". **푸시 통과**(시작 직후 `git push origin main`: "Everything up-to-date", 권한 오류 없음. 남아 있던 작업 폴더가 분리된 HEAD 상태라 처음 한 번은 non-fast-forward로 거부됐고 `git checkout -B main origin/main` 뒤 통과). 프로젝트 문서와 저장소의 갱신 시각이 같아(15:20 UTC) 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트 21개·빌드 통과. 테스트 주소의 [SIM] 메일 8통에 YJ 답장 없음.

@@ -41,6 +41,7 @@ function WorkSheet({ items }: { items: OrderItem[] }) {
             <th className="num">Width</th>
             <th className="num">Thick.</th>
             <th className="num">Qty</th>
+            <th>Face grain</th>
           </tr>
         </thead>
         <tbody>
@@ -52,6 +53,7 @@ function WorkSheet({ items }: { items: OrderItem[] }) {
               <td className="num">{p.widthMm}</td>
               <td className="num">{p.thicknessMm}</td>
               <td className="num">{p.qty}</td>
+              <td>along the {p.lengthMm} mm side</td>
             </tr>
           ))}
         </tbody>
@@ -60,6 +62,8 @@ function WorkSheet({ items }: { items: OrderItem[] }) {
         <p key={s.thicknessMm}>
           {s.thicknessMm} mm: {s.areaM2.toFixed(2)} m² net · {s.sheetsNested} sheets laid out in rows ({s.sheetsByArea} by
           area) · {pct(s.yield)} of the sheets used · {money(s.sheetCost)} to buy whole
+          {s.sheetsPieceMatched > s.sheetsNested &&
+            ` · ${s.sheetsPieceMatched} sheets if every piece must come out of a single sheet`}
         </p>
       ))}
       <p>
@@ -70,6 +74,22 @@ function WorkSheet({ items }: { items: OrderItem[] }) {
         Grain runs along each part's length. Layout allows 4 mm per cut and 10 mm trimmed off each sheet edge:
         assumptions, not the workshop's figures.
       </p>
+      <h3>Cutting standard to agree with the workshop (draft)</h3>
+      <ul className="small">
+        <li>Face grain runs along the length given for each part: vertical on walls, front to back on tops.</li>
+        <li>Parts of one piece may come from different sheets. No grain or colour matching between faces unless the order says so.</li>
+        <li>BB/BB as graded: plugs and colour variation are accepted. Put the better face outwards.</li>
+        <li>If the workshop needs more sheets than this layout, it says so before cutting and sends its own layout.</li>
+      </ul>
+      <h3>Freight</h3>
+      <ul className="small">
+        {w.parcels.map((p) => (
+          <li key={p.piece}>
+            {p.qty} × {p.piece}: {p.widthMm} × {p.depthMm} × {p.heightMm} mm, about {Math.round(p.weightKg)} kg each
+          </li>
+        ))}
+        <li>Total about {Math.round(w.weightKg)} kg before packaging and pallets.</li>
+      </ul>
     </section>
   )
 }

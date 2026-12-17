@@ -64,6 +64,25 @@
 - 포디움 화면 높이 슬라이더 아래 **"전시물 높이(선택)" 입력**: 전시물 높이를 넣으면 그 가운데와 윗끝이 바닥에서 몇 mm에 오는지 보여 주고 화면의 사람 모형과 비교하라고 안내(영어·스웨덴어). 경쟁 사이트의 "두 배" 같은 권고는 출처가 한 판매자뿐이라 쓰지 않고 **계산만** 보여 준다. `objectPosition`(`src/core/quote.ts`), 테스트 1개.
 - 변경된 S-01 주문이 톱날 8 mm·가장자리 25 mm에서도 판 4장이라는 테스트 1개(목공소 메일의 근거). 테스트 21개.
 
+### 9차 (2026-12-17, 상세는 `docs/research/benchmark-solits-configurator.md`. 열람은 모두 페이지 요약 수준)
+
+**Solits (podierochmontrar.se) 제품 쪽과 "Egen design" 구성기**
+- 제품 쪽(Ekpodium, 원목 참나무): 맞춤품 가격이 **"SEK 0 exkl. moms / SEK 0 inkl. moms"**로 표시됨(금액 없음). 연관 고정 규격 20×20×60 cm 1,788 SEK, 30×30×115 cm 4,980 SEK(부가세 포함 여부 미확인). 납기 "22-25 arbetsdag(ar)", 하중 "obegränsad", 치수 "max. ca 10 % avvikelse".
+- 구성기(/podium-vitrinkåpa-designa): 모델(Podie, Skåppodium, Industriella podier) → RAL 색 약 200개 → 길이×너비×높이(범위 표시 미확인) → 상판, 진열 덮개(높이·문 방향), 받침(+5 cm), LED 스폿 1/2/4, 회전판, 전선 색. 바퀴 없음. **금액이 화면에 보이지 않고** "exkl. forsända, exkl. moms"만 표기, 이름·메일·전화를 넣고 "Sänd i varukorg" → 사실상 견적 요청.
+- 결제 로고는 PayPal·Visa·Mastercard·계좌이체. 기관 청구서(faktura) 여부 미확인. 배송 쪽은 **열람 실패**.
+- Sockel과의 차이: 8차의 "구성기는 차별점이 아니다"를 **수정**. 저쪽 구성기는 선택 항목(덮개·조명·색)이 많지만 **가격을 바로 보여 주지 않는다**. Sockel의 차별점은 "치수를 바꾸면 부가세 별도·포함 금액이 즉시 보인다"와 청구서 주문이다. 반대로 덮개·조명·색 선택은 Sockel에 없다.
+
+**갤러리 좌대 전문 제조사(영국·독일)**: 이번에도 찾지 못함(영국은 cutmy뿐, 독일어 검색은 중고 장터만). 대신 본 곳:
+- Gallery Products(galleryproducts.co.uk, 맞춤 제작 쪽): 메뉴 Home / About Us / Services(설계, 제작, 설치, **Load testing**, 보수) / Products / Quality / Projects / Contact. 구성기·가격·하중표 없음, 문의로만 주문. 신뢰 요소: ISO9001:2015, 고객명 National Gallery·Tate Britain·Leighton House Museum·Sotheby's.
+- Crown Fine Art(맞춤 좌대 소개 글): 가격·하중·견본 없음, 메일 문의.
+- 차이: 전문 업체는 **프로젝트 사례와 고객명, 시험 서비스**로 신뢰를 만들고 가격은 숨긴다. Sockel은 그 반대(가격 공개, 사례 0).
+
+**Tylko(FAQ만 열람)**: 가격 즉시 표시("view the accurate price instantly"), 생산 기간을 구성기에 "Ships in"으로 표시. 범위 밖 치수 처리·저장 기능은 미확인.
+
+### 9차 구현
+- 내부 재단표(`?order&internal`): 부품마다 **결 방향 열**, "한 점은 한 판에서" 규칙일 때의 **판 수**(S-01: 4 → 5장), 목공소와 맞출 **재단 기준 초안 4줄**, 운송용 **화물 목록**(점별 크기·무게, 합계). `nestSheetsByPiece`, `parcels`(`src/core/workorder.ts`), 테스트 1개 추가(22개).
+- 고객 화면 변경은 없음(이번 벤치마크의 구현 후보는 "다음 차례"로).
+
 ## 후보 목록 (다음 차례는 위에서부터)
 1. podierochmontrar.se — 메뉴·규격표·하중·맞춤 주문 흐름 (같은 시장의 직접 경쟁자)
 2. madeinply.co.uk — 첫 화면 구성, 사진 쓰는 법, 신뢰 요소 배치
@@ -84,6 +103,5 @@
 - 마감 견본 요청.
 
 ## 다음 차례
-- Solits **개별 제품 쪽 1개와 "Egen design" 구성기 화면**(가격·부가세 표기·하중·선택 항목), "Försända & Hämta"(배송 조건). 검색어는 "podierochmontrar.se"(확장 검색)가 통했다.
-- 갤러리 좌대 전문 1곳(영국·독일): 일반 검색으로는 나오지 않았다. "museum plinth manufacturer", "Sockel Museum Hersteller"처럼 제조사 낱말로 검색할 것. cutmy는 두 번 봤으니 제외.
-- 구현 후보(외부 사실 없이 가능): 제품 타일의 자체 3D 렌더 정지 이미지, 구성기 범위 밖 치수 안내(연락 주소는 자리표시), 주문 화면에 "변경 규정" 문구(YJ가 채택하면).
+- 구현 후보(외부 사실 없이 가능, 위에서부터): ① 구성기 가격 옆에 **"도면 승인 후 약 N주"** 한 줄(값은 `leadTimeWeeks` 임시값이라 "목공소 확인 전" 표시 필요) ② 범위 밖 치수를 막지 않고 **견적 요청 안내**로 연결(연락 주소는 자리표시) ③ 치수 허용 오차 문구(값은 YJ·목공소 확인 전이라 자리표시) ④ 제품 타일의 자체 3D 렌더 정지 이미지 ⑤ FAQ에 BB/BB 외관(메움·색 차이) 설명.
+- 벤치마크: tylko 또는 formbar **구성기 화면 자체**(이번에는 FAQ만 봄), 북유럽 전시 시공사 1곳(사례 제시 방식). 갤러리 좌대 전문점 검색은 세 번 실패했으니 **그만둔다**. Solits 배송 쪽은 열람 실패(PROVENANCE_REQUIRED), 재시도하지 않는다.
