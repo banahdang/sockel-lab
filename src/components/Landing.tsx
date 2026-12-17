@@ -70,6 +70,22 @@ export function Landing() {
         </ol>
       </section>
 
+      <section className="service" id="service">
+        <h2>{t.landing.serviceTitle}</h2>
+        <div className="service-grid">
+          {t.landing.service.map((block) => (
+            <div key={block.title}>
+              <h3>{block.title}</h3>
+              <ul>
+                {block.lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="faq">
         <h2>{t.landing.faqTitle}</h2>
         {t.landing.faq.map((f) => (

@@ -32,6 +32,33 @@ const en = {
       { title: 'Invoice', text: 'After approval we send the invoice to the address you give us.' },
       { title: 'Production and delivery', text: 'The piece is built in a contracted workshop and delivered as agreed in the quote.' },
     ],
+    serviceTitle: 'Making, handover and buying',
+    service: [
+      {
+        title: 'Making',
+        lines: [
+          'Each piece is made to order in a contracted joinery workshop. Nothing is cut until you approve the drawings.',
+          'Pieces leave the workshop assembled and wrapped.',
+          'Appearance follows the BB/BB grade as described under Questions. Matching per piece is an option priced in the quote.',
+        ],
+      },
+      {
+        title: 'Delivery or collection',
+        lines: [
+          'Delivery: freight is a separate line on the quote, at the carrier\'s price for your address.',
+          'Collection near Malmö: no freight line. We book a time, check the pieces together and both sign a handover receipt.',
+          'You choose on the order page, and the quote states the terms.',
+        ],
+      },
+      {
+        title: 'Buying as an institution',
+        lines: [
+          'You get a written quote ex VAT and incl. VAT, with the total before you approve anything.',
+          'Tell us how you receive invoices (supplier portal or Peppol) and which reference code must be on the invoice.',
+          'Changes are free to ask for until you approve the drawings; the price is recalculated.',
+        ],
+      },
+    ],
     faqTitle: 'Questions',
     faq: [
       {
@@ -182,6 +209,16 @@ const en = {
       'No freight line. You collect near Malmö at a time we book together; the quote gives the place and the week. Pieces are handed over assembled and wrapped, and we check them together when you collect.',
     freightDeliver: 'Freight: separate line on the quote',
     freightCollect: 'Collection near Malmö: no freight',
+    referenceHint: 'If your organisation requires a reference code on invoices, enter it here. It is copied to the quote and the invoice.',
+    printHandover: 'Handover',
+    printDeliver: [
+      'Delivery to your address. Freight is a separate line on the quote, at the carrier\'s price.',
+      'This summary does not include freight.',
+    ],
+    printCollect: [
+      'Collection near Malmö at a booked time. No freight line.',
+      'Pieces are handed over assembled and wrapped. We check them together and both sign a handover receipt.',
+    ],
     printLook: 'Appearance, unless the quote says otherwise',
     printLookLines: [
       'Birch plywood BB/BB as graded: small knots, oval patches and some colour variation can show.',
@@ -243,6 +280,33 @@ const sv: Dict = {
       { title: 'Ritningar', text: 'Vi skickar ritningar med alla mått. Inget byggs förrän ni har godkänt dem.' },
       { title: 'Faktura', text: 'Efter godkännande skickar vi fakturan till den adress ni anger.' },
       { title: 'Tillverkning och leverans', text: 'Möbeln byggs i en anlitad verkstad och levereras enligt offerten.' },
+    ],
+    serviceTitle: 'Tillverkning, överlämning och inköp',
+    service: [
+      {
+        title: 'Tillverkning',
+        lines: [
+          'Varje möbel tillverkas på beställning i en anlitad snickeriverkstad. Inget skärs förrän ni har godkänt ritningarna.',
+          'Möblerna lämnar verkstaden monterade och inplastade.',
+          'Utseendet följer sorteringen BB/BB, se Frågor. Matchning per möbel är ett tillval som prissätts i offerten.',
+        ],
+      },
+      {
+        title: 'Leverans eller hämtning',
+        lines: [
+          'Leverans: frakten står som en egen rad i offerten, till transportörens pris för er adress.',
+          'Hämtning nära Malmö: ingen fraktrad. Vi bokar en tid, går igenom möblerna tillsammans och skriver båda under ett överlämningskvitto.',
+          'Ni väljer på beställningssidan, och villkoren står i offerten.',
+        ],
+      },
+      {
+        title: 'Inköp som institution',
+        lines: [
+          'Ni får en skriftlig offert exkl. och inkl. moms, med totalen innan ni godkänner något.',
+          'Tala om hur ni tar emot fakturor (leverantörsportal eller Peppol) och vilken referenskod som måste stå på fakturan.',
+          'Ändringar kan begäras fram till att ni godkänner ritningarna; priset räknas om.',
+        ],
+      },
     ],
     faqTitle: 'Frågor',
     faq: [
@@ -394,6 +458,16 @@ const sv: Dict = {
       'Ingen fraktrad. Ni hämtar nära Malmö på en tid vi bokar tillsammans; offerten anger plats och vecka. Möblerna lämnas över monterade och inplastade, och vi går igenom dem tillsammans vid hämtningen.',
     freightDeliver: 'Frakt: egen rad i offerten',
     freightCollect: 'Hämtning nära Malmö: ingen frakt',
+    referenceHint: 'Om er organisation kräver en referenskod på fakturor, ange den här. Den förs över till offerten och fakturan.',
+    printHandover: 'Överlämning',
+    printDeliver: [
+      'Leverans till er adress. Frakten står som en egen rad i offerten, till transportörens pris.',
+      'Den här sammanställningen innehåller inte frakt.',
+    ],
+    printCollect: [
+      'Hämtning nära Malmö på bokad tid. Ingen fraktrad.',
+      'Möblerna lämnas över monterade och inplastade. Vi går igenom dem tillsammans och skriver båda under ett överlämningskvitto.',
+    ],
     printLook: 'Utseende, om offerten inte anger annat',
     printLookLines: [
       'Björkplywood BB/BB som den är sorterad: små kvistar, ovala lagningar och viss färgvariation kan synas.',

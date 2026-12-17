@@ -1,6 +1,6 @@
 # Sockel 성공 계획 (랩 복사본 기준)
 
-최종 갱신: 2026-12-17 (11차) · 관리: 6시간마다 사업 평가 세션이 이 문서와 `docs/LOG.md`, `docs/SIM.md`를 갱신 · 업무 분장은 `docs/ORG.md`, 가격 근거는 `docs/PRICING.md`
+최종 갱신: 2026-12-17 (12차) · 관리: 6시간마다 사업 평가 세션이 이 문서와 `docs/LOG.md`, `docs/SIM.md`를 갱신 · 업무 분장은 `docs/ORG.md`, 가격 근거는 `docs/PRICING.md`
 
 ## 0. 구조
 
@@ -69,7 +69,11 @@
 - [ ] 배송 방식과 요금 구조(스코네 직접 배송 / 그 외 팔레트). (8차) 팔레트 1개 780 kr·2개 1,385 kr은 DHL Service Point Inrikes Pall 표(2024-11-01, 부가세·연료 할증 별도)와 일치. 말뫼의 Zon과 소규모 발송인 적용은 미확인. 밴 995 kr은 출처를 찾지 못해 폐기(`docs/OPS.md` 6번). **YJ가 실제 운송 견적 1건을 받을 것.**
 - [ ] **납기**: 사이트의 5주는 자리값. 시뮬레이션에서 목공소가 6주라고 답하자(가정) 이미 알린 도면 승인 기한을 1주 앞당겨 사과해야 했음. 목공소 답을 받기 전에는 고객에게 날짜를 약속하지 않을 것.
 
+- [ ] (12차) **자재를 목공소에 넣는 방법**: 판을 누가·언제·어떻게 목공소에 넣는지(WBP 배송 / YJ 직접 수령 / 목공소가 자기 거래처에서 구매). 시뮬레이션은 재단 지시 단계에 와서야 이 날짜가 없다는 것을 알았다.
+- [ ] (12차) **지급 흐름**: 인도 뒤 30일 청구면 목공소 대금과 판 값(S-01 가정 20,324 kr)을 한 달 넘게 먼저 낸다. 목공소 지급 조건, 고객 선금·분할 청구 여부.
+
 ### 1단계 — 파일럿 3건 (1~2월)
+- (12차) **접촉 시기를 공개된 개막일에 맞춤**: 납기 6주(가정) + 도면 승인 1주 + 결재·견적 여유 3~4주 = 개막 10~11주 전에 첫 접촉. Ystads konstmuseum(2027-06-05 개막) → **3월 넷째 주까지**, Kristianstad(5월 개막, 날짜 미확인) → 2월 중, Bonniers Konsthall(2027-08-25 개막) → **6월 둘째 주까지**(여름 휴가 전이라 5월이 안전). Höganäs는 2027년 프로그램 7건이 발표됐으나 월별 일정 미확인.
 - 1차: Malmö Konsthall, Form/Design Center, Kulturen, Lunds konsthall, Moderna Museet Malmö, Malmö Museer. 코펜하겐(Kunsthal Charlottenborg, Designmuseum Danmark, DAC)은 2차. 전체 14곳과 공개 연락 경로는 `docs/research/pilot-targets.md`.
 - **룬드대 소속 기관(Malmö Art Academy, Skissernas Museum 추정 포함)은 보류.** YJ가 룬드대 재직 중이라 부업(bisyssla)·이해충돌(jäv) 심사 대상. 인사 부서 서면 확인 전에는 접촉하지 않음.
 - 제안: 사진·사례 게재 동의를 조건으로 첫 주문 할인. 2차 메일은 20 %를 가정했으나 마진이 35 % → 18.5 %로 줄어 **10 %(마진 27.6 %)로 낮출 것을 제안**. 할인은 가구 값에만, 배송비 제외. 3건이면 첫 화면 신뢰 요소가 채워짐.
@@ -143,9 +147,10 @@
 11. (11차) **색·결 맞춤의 값 방식**: 주문마다 계산(판 수 차이 × 판 값 + 작업비)할지, 단순한 정액으로 할지. **직접 수령을 받을지**(YJ가 인도 때 입회해야 하고 목공소 위치가 고객에게 알려짐). **숨은 하자 통지 기한**(며칠).
    **F-skatt·부가세 등록 신청 시기**: 무료, 처리 최대 6주(Skatteverket). 1월 접촉·2월 청구를 원하면 지금.
    **기관이 도착지 인도 약관을 요구할 때**: 운임 포함가로 응할지, 그런 주문은 받지 않을지.
+12. (12차) **판을 목공소에 넣는 방법과 WBP 납품 소요**(전화 확인). **청구 시점**: 인도 뒤(시뮬레이션이 답한 값)인지 승인 뒤(사이트 문구)인지, 선금을 받을지. **포장비를 가격에 넣을지 별도 줄로 할지**(S-01은 Sockel 부담으로 답함). **B2Brouter 무료 가입해 Peppol 발송이 되는지 확인**. **예약 세션의 웹 열람 권한**(벤치마크가 두 번 연속 0건).
 
 ## 8. 잠재 고객 (6차)
-14곳 → 24곳(6차) → 32곳 → 36곳 → **40곳**(11차: Teckningsmuseet i Laholm, Tomelilla konsthall, Mjellby konstmuseum, Kulturcentrum Ronneby konsthall 추가. 2027년 4~9월 개막을 공개한 곳이 처음 나옴: Ystads konstmuseum 6월 5일, Bonniers Konsthall 8월 25일). 36곳(10차: Uppsala konstmuseum, Västerås konstmuseum, Eskilstuna konstmuseum, Borås Konstmuseum 추가. 3차 후보 7곳의 2027 일정 확인: 4~9월 개막을 공개한 곳 없음). 32곳(7차: 예테보리 3, 스톡홀름 2, 노르셰핑, 외레브로, 우메오 추가. 기존 3곳 연락 경로 확인). 스웨덴 남부 10곳 추가(Vandalorum, Hallands Konstmuseum, Växjö Konsthall, Regionmuseet Kristianstad, Wanås Konst, Landskrona konsthall, Dunkers Kulturhus, Kalmar konstmuseum, Ystads konstmuseum, Blekinge museum). 공개 연락 경로(대표 메일 또는 연락 양식)가 확인된 곳은 27곳. 목록은 `docs/prospects.csv`.
+14곳 → 24곳(6차) → 32곳 → 36곳 → 40곳 → **44곳**(12차: Axel Ebbes konsthall, Österlens museum, Kulturparken Småland, Höganäs 추가. 새로 확인된 4~9월 개막은 없음) (11차: Teckningsmuseet i Laholm, Tomelilla konsthall, Mjellby konstmuseum, Kulturcentrum Ronneby konsthall 추가. 2027년 4~9월 개막을 공개한 곳이 처음 나옴: Ystads konstmuseum 6월 5일, Bonniers Konsthall 8월 25일). 36곳(10차: Uppsala konstmuseum, Västerås konstmuseum, Eskilstuna konstmuseum, Borås Konstmuseum 추가. 3차 후보 7곳의 2027 일정 확인: 4~9월 개막을 공개한 곳 없음). 32곳(7차: 예테보리 3, 스톡홀름 2, 노르셰핑, 외레브로, 우메오 추가. 기존 3곳 연락 경로 확인). 스웨덴 남부 10곳 추가(Vandalorum, Hallands Konstmuseum, Växjö Konsthall, Regionmuseet Kristianstad, Wanås Konst, Landskrona konsthall, Dunkers Kulturhus, Kalmar konstmuseum, Ystads konstmuseum, Blekinge museum). 공개 연락 경로(대표 메일 또는 연락 양식)가 확인된 곳은 27곳. 목록은 `docs/prospects.csv`.
 
 ## 9. 품목과 판매 방식 (7차, 근거는 `docs/research/products-sales-models.md`)
 
@@ -208,5 +213,13 @@
 | 판매 방식: 견적 문서 | 견적 한 장에 **가격·운임 줄(또는 수령)·외관 기준·인도 조건·변경 규정·유효기간**이 처음부터 있어야 한다. S-01은 이 여섯 가지를 메일 여섯 통에 나눠 알렸다 | SIM 3~11차 | 유효기간·공차 값(YJ) |
 | 등록 시기 | F-skatt·부가세 등록은 무료, 처리 최대 6주 → **첫 접촉(1월) 전에 신청** | Skatteverket(요약 열람) | 룬드대 부업 신고 절차 |
 | 품목 확장 | 대여 모델 조사는 열람 실패로 진전 없음. 품목은 늘리지 않음(유지) | rentevent.se 차단 | 대여 가격 구조 |
+
+### 12차 추가: 포장, 청구 준비, 자재 반입
+| 항목 | 현재 최선 | 근거 | 미확인 |
+| --- | --- | --- | --- |
+| 포장 | 기본 포장(모서리 보호 + 스트레치 필름)은 **가격에 포함**하고 원가 항목으로 잡는다. 별도 줄로 빼면 소액 주문에서 줄이 하나 더 늘고 직접 수령의 이점이 흐려진다 | S-01(12차 가정): 고객 총액을 바꾸지 않고 Sockel이 부담. 화물보험은 "포장 불량"을 제외(If 안내서, 요약 열람) | 목공소 포장비, 포장 작업 시간 |
+| 판매 방식: 청구 | 주문 때 **참조 코드·전자청구서 경로·Peppol ID**를 받는다. 청구 시점과 선금은 견적에 적는다 | Ystad·Trollhättan 공급자 안내(요약 열람): 참조 코드 필수, PDF 불인정 | 청구 시점(YJ 결정), B2Brouter 무료의 Peppol 발송 |
+| 자재 반입 | 견적 요청서에 "판은 누가 언제 넣는가"를 한 줄로 묻는다. 첫 주문은 목공소가 자기 거래처에서 사는 값도 함께 받아 비교 | SIM 12차: 재단 지시 때 납품일이 없었음 | WBP 배송·재고, 목공소 구매가 |
+| 품목 확장 | 대여 조사는 세 번째 실패 → **YJ 확인 목록으로 넘기고 닫는다**. 품목은 늘리지 않음(유지) | 열람 차단 | 대여 가격 구조 |
 
 총괄 의견: 실물과 하중 수치가 없는 동안 품목을 늘리지 않는다. 1번(세트)만 구성기의 바로가기로 먼저 시험해 볼 수 있다.

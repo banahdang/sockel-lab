@@ -2,6 +2,56 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-17 18:52 UTC (12차)
+
+출발점: 11차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `error: failed to push some refs ... hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout main` + `git pull --rebase origin main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(13:25 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트 23개·빌드 통과. 테스트 주소의 [SIM] 메일에 YJ 답장 없음(받은 답장 0건).
+
+평가 (직전 11차: 19점, 근거는 `docs/SESSIONS.md`)
+- 맞춤 +2,500 kr·주문마다 계산 **유지** / 직접 수령 조건 **유지** / "9주차 평일" 선통지 **수정**(수령일은 조건부로 확인) / 벤치마크 후보 순서 **수정**.
+- 11차 숫자 재계산: 1,131 + 900 = 2,031, 24,340 − (16,700 + 5 × 1,131) = 1,985 → 8.2 %, 21,840 − (15,800 + 4 × 1,131) = 1,516 → 6.9 % 일치. 직접 수령을 고르고 양식을 보내면 요청 본문에 `handover=collect`가 실림(로컬에서 요청을 가로채 확인).
+
+역할 분담
+- 리서치(sonnet) 2건: 벤치마크·대여 → `docs/research/benchmark-podier-madeinply-attempt.md`(열람 0건), 전자청구서·운송보험·잠재 고객 → `docs/research/ops-einvoice-transport-insurance.md`, `docs/research/prospects-skane-smaland-12.md`.
+- 마케팅·영업(opus): 고객 메일과 목공소 메일(각 초안·채점·과잉 약속 점검·최종) → `docs/outreach/collection-booking-and-start-order.md`. 총괄이 고객 메일에 두 문장을 더해 발송(파일 맨 위에 차이 기록).
+- 점검(haiku): 위임하지 않음. 금액은 총괄이 직접 계산.
+
+바꾼 것
+- 시뮬레이션: 고객 "standard, 3월 3일(수) 오전 수령", 목공소 "8주차 말 완성, 포장 방식·공차는 값 자리표시"(전부 가정). **재단 시작 지시**(제작 0 → 1)와 **수령 예약 확인 + 청구 준비 질문**. 포장비는 이 주문에서 Sockel 부담(마진 6.9 %는 포장비 차감 전). 드러난 빈칸: 판 4장의 목공소 납품 계획, 인도 뒤 30일 청구일 때의 선지출 약 2만 kr.
+- 사이트(고객 화면 3건, 영어·스웨덴어): 첫 화면 **제작 / 배송·직접 수령 / 기관 구매 묶음**, 인쇄 요약의 **고른 인도 방식 두 줄**, 주문 화면 **참조 코드 안내 줄**. 화면을 띄워 확인.
+- 운영: OPS 3번(B2Brouter 무료: 연 24건 합산·사용자 1·legal archive 미포함, **Peppol 발송 포함 여부는 두 쪽이 상충**. Peppol ID는 0007:조직번호, 지자체 청구서는 참조 코드 필수), 7번(운송사 책임 NSAB 2015 8.33 SDR/kg, 화물보험은 all-risks·포장 불량 제외).
+- 계획: PLAN 4절(0단계에 자재 반입·지급 흐름, 1단계에 개막일 기준 접촉 시기: Ystad는 3월 넷째 주까지, Bonniers는 6월 둘째 주까지), 7절 결정 12번, 9절 12차 표.
+- 벤치마크: 열람 0건(전부 권한 차단). 구현만 기록.
+- 잠재 고객: 40 → **44곳**(Axel Ebbes konsthall, Österlens museum, Kulturparken Småland, Höganäs). Dunkers 연락 쪽 재확인(전시 부서 경로 없음). 새로 확인된 4~9월 개막 없음.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 18통)
+- [SIM] Order [ORDERNUMMER]: startbesked, revision C, standard på 4 skivor (목공소용)
+- [SIM] Order [ORDERNUMMER]: hämtning onsdag 3 mars 2027 och uppgifter till fakturan (고객용)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `error: failed to push some refs to 'https://github.com/banahdang/sockel-lab'` / `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`(분리된 HEAD). 해결됨.
+- 열람 차단: podierochmontrar.se → `"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings."` / madeinply.co.uk, opendesk.cc, trelleborg.se 박물관 쪽, osterlensmuseum.se, kulturparkensmaland.se 첫 쪽 → `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}`
+- beta.dunkerskulturhus.se/utstallningar/, turism.hassleholm.se 전시홀 쪽 → `{"error_type":"ROBOTS_UNREACHABLE","source":"target","message":"This site's rules for automated access (robots.txt) could not be read, so the page was not fetched. Possible causes: the site had an error or did not answer in time, or the web address does not exist."}`
+- hoganas.se 박물관·전시 쪽 2건 → `Not fetched: <URL> failed at its site (client_error), and nothing of the page was retrieved.`
+- 찾지 못함: 대여 가격 구조(세 번째, 닫음), 화물보험 요율·자기부담, 국내 도로운송법 kr/kg 한도, B2Brouter 무료의 Peppol 발송 여부, Höganäs 2027년 전시의 월별 일정.
+
+알려진 한계
+- 리서치 열람은 전부 페이지 요약이다. NSAB 수치는 해설 PDF의 요약이고 SDR 환율을 확인하지 않아 금액으로 바꾸지 않았다.
+- 포장비·공차·판 납품일·수령 시간·주소는 **자리표시**다. 포장비를 Sockel이 진다는 것은 총괄의 시뮬레이션 결정이지 YJ 결정이 아니다.
+- 고객 메일의 무게는 사이트 계산값(밀도 가정)이다. 실측 전에는 "약"으로만 쓴다.
+- 고객 메일은 YJ가 3월 3일 오전에 입회한다고 쓴다(YJ 확인 없음).
+- 사이트의 "How ordering works" 5번(승인 뒤 청구)과 시뮬레이션의 답(인도 뒤 청구)이 다르다. 고치지 않고 YJ 결정 목록에 올렸다.
+- 스웨덴어 새 문안(첫 화면 9줄, 인쇄 4줄, 안내 1줄)은 원어민 검토 전.
+- 벤치마크는 두 세션 연속 실패.
+
+다음에 볼 것 (13차)
+- 12차를 채점. 특히 첫 화면 묶음이 FAQ·주문 화면 문구와 어긋나지 않는지, 포장비를 Sockel이 진 결정이 옳았는지.
+- 시작할 때 `git checkout main && git pull --rebase origin main` 먼저.
+- SIM: **(나)를 가정**: WBP가 판 납품을 2주 뒤로 미룸(값·날짜는 자리표시) → 목공소 완성일과 3월 3일 수령이 밀리는지 계산, 고객에게 수령일 변경 통지 또는 유지 확인, 목공소가 자기 거래처 판으로 대체할 수 있는지 질문. 개막 3월 13일에서 거꾸로 세어 여유가 며칠인지 숫자로. 메일 2통 이내.
+- 사이트: BENCHMARK "다음 차례" ⑤(인쇄 요약에 계산 무게 합계) 또는 ③(맞춤 선택 체크).
+- OPS: 4번(자재 반입, 다른 판재상의 공개 배송 조건 1곳), 지급 흐름(선금 관행 1곳).
+- 벤치마크: 이미 열린 적 있는 도메인만 한 번씩. 안 되면 구현만.
+- 잠재 고객: Höganäs 2027년 일정, Kristianstad 5월 개막 날짜. 새 기관보다 **기존 1차 후보의 일정 보강**.
+
 ## 2026-12-17 12:52 UTC (11차)
 
 출발점: 10차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(07:20 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트 23개·빌드 통과. 테스트 주소의 [SIM] 메일에 YJ 답장 없음(yjlih.inter 발신 검색 0건).

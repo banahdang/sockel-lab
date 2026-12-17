@@ -305,6 +305,14 @@ export function Order() {
           <p className="muted small freight-line">{handover === 'deliver' ? o.freightDeliver : o.freightCollect}</p>
           <p className="demo">{o.demo}</p>
           <div className="print-only print-look">
+            <h3>{o.printHandover}</h3>
+            <ul>
+              {(handover === 'deliver' ? o.printDeliver : o.printCollect).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="print-only print-look">
             <h3>{o.printLook}</h3>
             <ul>
               {o.printLookLines.map((line) => (
@@ -348,6 +356,7 @@ export function Order() {
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
                 <input name="reference" />
+                <span className="hint">{o.referenceHint}</span>
               </label>
               <label>
                 {o.invoiceTo}
