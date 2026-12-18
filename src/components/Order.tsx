@@ -4,6 +4,7 @@ import { brand } from '../config/site'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
 import { quote } from '../core/quote'
 import { approveBy } from '../core/schedule'
+import { orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { workOrder } from '../core/workorder'
 import { LangSwitch, useLang } from '../i18n'
@@ -123,7 +124,11 @@ export function Order() {
   useEffect(() => saveOrder(items), [items])
 
   const lines = useMemo(
-    () => items.map((item) => ({ item, unit: quote(item.design).priceExVat })),
+    () =>
+      items.map((item) => {
+        const q = quote(item.design)
+        return { item, unit: q.priceExVat, weightKg: Math.round(q.weightKg) }
+      }),
     [items],
   )
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.item.qty, 0)
@@ -153,6 +158,7 @@ export function Order() {
     body.set('orderRef', ref)
     body.set('language', lang)
     body.set('items', items.map((it) => describe(it, `${base}?${designToQuery(it.design)}&internal`)).join('\n\n'))
+    body.set('weightKg', String(orderWeightKg(items)))
     body.set('totalExVat', `${subtotal} ${currency.code}`)
 
     setStatus('sending')
@@ -240,7 +246,7 @@ export function Order() {
                 )}
           </p>
 
-          {lines.map(({ item, unit }, index) => {
+          {lines.map(({ item, unit, weightKg }, index) => {
             const d = item.design
             const product = productById(d.product)
             const finish = finishes.find((f) => f.id === d.finish)!
@@ -262,6 +268,8 @@ export function Order() {
                     <dd>{t.finishes[finish.id]}</dd>
                     <dt>{o.unit}</dt>
                     <dd>{money(unit)}</dd>
+                    <dt>{o.weight}</dt>
+                    <dd>{o.weightEach(weightKg)}</dd>
                   </dl>
                   <div className="order-actions">
                     <span className="qty">
@@ -303,6 +311,7 @@ export function Order() {
             </tbody>
           </table>
           <p className="muted small freight-line">{handover === 'deliver' ? o.freightDeliver : o.freightCollect}</p>
+          <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           <p className="demo">{o.demo}</p>
           <div className="print-only print-look">
             <h3>{o.printHandover}</h3>
@@ -356,7 +365,7 @@ export function Order() {
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
                 <input name="reference" />
-                <span className="hint">{o.referenceHint}</span>
+                <span className="field-hint">{o.referenceHint}</span>
               </label>
               <label>
                 {o.invoiceTo}

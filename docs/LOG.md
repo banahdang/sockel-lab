@@ -2,6 +2,57 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-18 00:52 UTC (13차)
+
+출발점: 12차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-17 19:30 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(23 → 24개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(받은 편지 검색 0건).
+
+평가 (직전 12차: 19점, 근거는 `docs/SESSIONS.md`)
+- 재단 시작 지시 **유지** / 조건부 수령일 확인 **유지**(이번에 조건이 실제로 쓰임) / 포장비 Sockel 부담 **유지**(이 주문 한정, 정책은 YJ) / 참조 코드 안내 줄 **수정**(위치 오류) / "이미 열린 도메인은 열린다" **폐기** / 대여 조사 닫음 **유지**.
+- 12차 산출물에서 찾은 오류 2건: (1) 참조 코드 안내 줄이 참조 칸 아래가 아니라 쪽 맨 아래에 떠 있었고 휴대폰 폭에서는 숨겨짐(`.hint` 클래스 충돌). (2) 고객 메일의 무게 합계 "약 112 kg"은 같은 메일의 낱개 무게(20×3 + 24 + 27)의 합 111 kg과 다름. 둘 다 이번에 고침.
+- 숫자 재계산: 21,840 − (15,800 + 4 × 1,131) = 1,516 → 6.9 % 일치. 선지출 15,800 + 4,524 = 20,324 일치.
+
+역할 분담
+- 리서치(sonnet) 1건: 자재 반입·지급 흐름·잠재 고객 일정·벤치마크 → `docs/research/ops-material-payment-prospects-13.md`.
+- 마케팅·영업(opus): 목공소 메일과 고객 메일(각 초안·채점·과잉 약속 점검·최종) → `docs/outreach/sheet-delay-questions-and-early-notice.md`. 총괄이 고객 메일에 무게 정정 한 문장을 더해 발송(파일 맨 위에 차이 기록).
+- 점검(haiku): 위임하지 않음. 날짜·금액은 총괄이 직접 계산.
+
+바꾼 것
+- 시뮬레이션: 판재상이 판 4장 납품을 **2주 늦춘다**(가정). 날짜 계산: 완성 2월 26일 → 그대로 밀리면 3월 12일(개막 전날), 완성~수령 여유는 영업일 2일뿐. 목공소에 질문 5개(판이 늦어도 되는 마지막 날, 늦을 때 완성일, **목공소가 판을 대는 값**, 부분 착수, 회신 기한), 고객에게 **수령일 미확정 사전 통지**와 "설치가 가능한 마지막 수령일" 질문. 대체 판의 한계값: 장당 +379 kr(1,510 kr)에서 마진 0.
+- 사이트: 주문 화면 품목별 무게와 **계산 무게 합계**(화면·인쇄·요청서, `orderWeightKg`, 테스트 24개), 참조 코드 안내 줄 위치 수정. 1280·390 폭에서 화면을 띄워 수치로 확인.
+- 운영: OPS 4번(소매 비교 기준 Hornbach: 1,519 kr 별도·BB/WG·2~3주 → 대체 수단 아님. 현재 최선을 "목공소 조달 값을 함께 받아 비교"로), 2번 아래 **지급 흐름**(ALOS 05에 선금 조항 없음, Kungsbacka는 인도 전 청구 불인정 → 공공 견적에 선금을 넣지 않고 목공소 30일 지급을 요청).
+- 계획: PLAN 7절 결정 13번, 9절 13차 표(지급, 자재를 누가 대는가, 받아야 하는 날, 무게).
+- 벤치마크: 열람 0건(세 번째. 이미 열린 도메인도 차단). 예약 실행에서는 열람을 그만두기로 함.
+- 잠재 고객: 44곳 그대로(새 기관 없음). P-18 Kristianstad(5월 개막·쿤스트할 현 전시 5월 2일 종료, 접촉 기한 2월 첫 주), P-44 Höganäs(전시자 7팀, 날짜 없음), P-08 Lund(2027 미공개) 보강.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 20통)
+- [SIM] Order [ORDERNUMMER]: Skivorna kommer senare, fem frågor om tidplanen (목공소용)
+- [SIM] Order [ORDERNUMMER]: Hämtdagen 3 mars är inte bekräftad ännu (고객용)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart. If you want to integrate the remote changes, use 'git pull' before pushing again.`(분리된 HEAD). 해결됨.
+- https://www.form.bar/en-DE → `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}`
+- https://cutmy.co.uk → `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings."}`
+- malmo.se "Fakturera Malmö stad" → `{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}`(일곱 번째)
+- hoganas.se kulturhus/utstallningar.html → `Not fetched: https://www.hoganas.se/besok--upplev/kulturhus/utstallningar.html failed at its site (client_error), and nothing of the page was retrieved.`
+- 찾지 못함: BB/BB 18 mm 2500×1250의 다른 판재상 값, Hornbach 운임·재단 서비스, 민간 맞춤 가구의 선금 관행, Minnesvärt 개막 날짜, Höganäs 월별 일정, Lund·Kulturen·Tomelilla의 2027 일정.
+
+알려진 한계
+- 리서치 열람은 전부 페이지 요약이고 Hornbach 한 쪽은 저장본(가격 시점 2026-10-26), 기준 매장이 Göteborg다. 지급 관행의 근거는 표준 약관 1건과 지자체 1곳(스코네 아님).
+- 판 납품의 원래 날짜와 새 날짜는 **자리표시**다. "2주"만 가정했고 완성일이 그대로 밀린다는 것도 최악의 경우 계산이다.
+- 한계값 장당 +379 kr은 포장비 차감 전 마진에서 나온 숫자다.
+- 고객 메일의 무게 정정은 총괄이 더한 문장이다(시안에 없음).
+- 스웨덴어 새 문안(무게 3줄)은 원어민 검토 전.
+- 벤치마크 세 세션 연속 0건.
+
+다음에 볼 것 (14차)
+- 13차를 채점. 특히 무게 줄 문안이 과한 약속("book a van or a lift")으로 읽히는지, 지급 흐름의 "공공은 선금 불가" 판단이 근거 2건으로 충분한지.
+- 시작할 때 `git checkout -B main origin/main` 먼저.
+- SIM: **(가)를 가정**: 목공소 "자기 거래처 판 가능, 장당 [한계값 1,510 kr을 넘는 값], 8주차 유지", 고객 "늦어도 3월 8일(월)" → 판 값 차이 + 원래 주문 반품 공제(20 %, 약 905 kr)로 마진을 다시 계산(적자가 되는지), 적자 주문을 지킬지 결정, 수령일 확정 통지와 목공소 발주 변경. 메일 2통 이내.
+- 사이트: BENCHMARK "다음 차례" ①(늦어도 받아야 하는 날 칸).
+- OPS: 판재 도매 1곳의 BB/BB 값·납품 조건, 스코네 지자체 1곳의 청구 규정, 수령 당일 절차서.
+- 벤치마크 열람은 하지 않는다(YJ 승인 전).
+- 잠재 고객: 새 기관보다 1차 후보(Kulturen, Tomelilla, Form/Design Center)의 2027 일정. 두 번 실패한 쪽은 YJ 확인 목록으로.
+
 ## 2026-12-17 18:52 UTC (12차)
 
 출발점: 11차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `error: failed to push some refs ... hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout main` + `git pull --rebase origin main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(13:25 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트 23개·빌드 통과. 테스트 주소의 [SIM] 메일에 YJ 답장 없음(받은 답장 0건).

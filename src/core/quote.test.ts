@@ -1,4 +1,4 @@
-import { addSetToOrder, setsFor } from './sets'
+import { addSetToOrder, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
@@ -219,5 +219,16 @@ describe('work order', () => {
 
   it('refuses a part larger than a sheet', () => {
     expect(() => nestSheets([{ lengthMm: 2600, widthMm: 300, qty: 1 }])).toThrow()
+  })
+
+  it('order weight is the sum of the rounded per-piece weights', () => {
+    const a = normalise({ ...defaultDesign('podium'), width: 400, depth: 400, height: 1000 })
+    const b = normalise({ ...defaultDesign('podium'), width: 600, depth: 600, height: 800 })
+    const wa = Math.round(quote(a).weightKg)
+    const wb = Math.round(quote(b).weightKg)
+    expect(orderWeightKg([])).toBe(0)
+    expect(orderWeightKg([{ design: a, qty: 3 }, { design: b, qty: 1 }])).toBe(3 * wa + wb)
+    expect(wa).toBeGreaterThan(10)
+    expect(wa).toBeLessThan(40)
   })
 })

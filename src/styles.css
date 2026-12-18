@@ -1194,6 +1194,12 @@ td {
   text-align: right;
 }
 
+/* Session 13: calculated weight of the whole order, on screen and on the printout */
+.weight-line {
+  margin: 4px 0 0;
+  text-align: right;
+}
+
 @media print {
   .print-look {
     margin-top: 18px;
@@ -1258,7 +1264,7 @@ td {
   }
 }
 
-label .hint {
+.field-hint {
   display: block;
   margin-top: 4px;
   font-size: 12px;

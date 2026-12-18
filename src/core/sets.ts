@@ -31,3 +31,12 @@ export function setsFor(design: Design): DesignSet[] {
 export function addSetToOrder(items: OrderItem[], set: DesignSet): OrderItem[] {
   return set.designs.reduce((list, d) => addToOrder(list, d), items)
 }
+
+/**
+ * Calculated weight of an order in kg (session 13): each piece rounded to a
+ * whole kilogram first, so the total matches the per-piece figures shown to
+ * the customer. From plywood density, not weighed; no packaging.
+ */
+export function orderWeightKg(items: OrderItem[]): number {
+  return items.reduce((n, it) => n + Math.round(quote(it.design).weightKg) * it.qty, 0)
+}

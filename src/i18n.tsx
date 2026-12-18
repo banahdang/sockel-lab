@@ -172,6 +172,10 @@ const en = {
     plywood: 'Plywood',
     finish: 'Finish',
     unit: 'Unit price',
+    weight: 'Weight',
+    weightEach: (kg: number) => `about ${kg} kg each`,
+    weightTotal: (kg: number) =>
+      `Calculated weight of the order: about ${kg} kg. Worked out from the plywood, not weighed, and without packaging. Useful when you book a van or a lift.`,
     fewer: 'One fewer',
     more: 'One more',
     qty: 'Quantity',
@@ -421,6 +425,10 @@ const sv: Dict = {
     plywood: 'Plywood',
     finish: 'Ytbehandling',
     unit: 'Styckpris',
+    weight: 'Vikt',
+    weightEach: (kg) => `cirka ${kg} kg per styck`,
+    weightTotal: (kg) =>
+      `Beräknad vikt för beställningen: cirka ${kg} kg. Uträknad från plywooden, inte vägd, och utan emballage. Bra att veta när ni bokar bil eller lyfthjälp.`,
     fewer: 'En färre',
     more: 'En till',
     qty: 'Antal',
