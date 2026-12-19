@@ -2,7 +2,7 @@ import { addSetToOrder, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
-import { approveBy } from './schedule'
+import { approveBy, neededBy, workingDaysBetween } from './schedule'
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
@@ -230,5 +230,18 @@ describe('work order', () => {
     expect(orderWeightKg([{ design: a, qty: 3 }, { design: b, qty: 1 }])).toBe(3 * wa + wb)
     expect(wa).toBeGreaterThan(10)
     expect(wa).toBeLessThan(40)
+  })
+
+  it('uses the earlier of opening and latest receiving day, and counts working days between them', () => {
+    expect(neededBy('2027-03-13', '')).toBe('2027-03-13')
+    expect(neededBy('', '2027-03-08')).toBe('2027-03-08')
+    expect(neededBy('2027-03-13', '2027-03-08')).toBe('2027-03-08')
+    expect(neededBy('', 'nonsense')).toBe('')
+    // S-01: received Monday 8 March, opening Saturday 13 March: 9, 10, 11 and 12 March.
+    expect(workingDaysBetween('2027-03-08', '2027-03-13')).toBe(4)
+    // Collected Wednesday 3 March: 4, 5, 8, 9, 10, 11 and 12 March.
+    expect(workingDaysBetween('2027-03-03', '2027-03-13')).toBe(7)
+    expect(workingDaysBetween('2027-03-13', '2027-03-08')).toBe(0)
+    expect(approveBy(neededBy('2027-03-13', '2027-03-08'), 5)).toBe('2027-02-01')
   })
 })

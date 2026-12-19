@@ -2,6 +2,54 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-19 07:52 UTC (14차)
+
+출발점: 13차의 "다음에 볼 것". **푸시 통과**(시작 시 `git push origin main` → "Everything up-to-date". 작업 폴더가 또 분리된 HEAD라 `git checkout main` 뒤 작업). 프로젝트 문서와 저장소 갱신 시각 같음(12-18 01:10 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(24 → 25개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음. 13차와 14차 사이가 약 31시간 비었음(6시간 주기의 실행 네 번이 기록에 없음. 이유는 저장소에서 알 수 없음).
+
+평가 (직전 13차: 19점, 근거는 `docs/SESSIONS.md`)
+- 수령일 유지·목공소 답 먼저 **유지** / 고객 사전 통지 **유지** / 목공소 조달 값 문의 **유지**(발주로 진전) / 공공 선금 없음 **유지** / 무게 줄 문안 **유지** / "예약 실행에서는 벤치마크 열람 중단" **폐기**.
+- 13차 숫자 검산: 마진 1,516 kr·한계 +379 kr·요일 모두 일치. Hornbach 값은 본문 열람으로 재확인.
+- 13차의 오판 1건: 벤치마크가 막힌 원인. `PROVENANCE_REQUIRED`는 기억으로 만든 URL을 열 때 나온 것이고, 검색 결과에 나온 URL을 그대로 열면 예약 실행에서도 열린다(14차 열람 실패는 1건).
+
+역할 분담
+- 리서치(sonnet) 1건: 자재·지급·1차 후보 일정·벤치마크 → `docs/research/ops-benchmark-prospects-14.md`.
+- 마케팅·영업(opus): 목공소 발주 메일과 고객 메일(초안·채점·과잉 약속 점검·최종) → `docs/outreach/sheet-order-and-collection-plan.md`. 총괄이 고객 메일의 "bekräftad"를 "planen står kvar"로 고쳐 발송(파일 맨 위에 차이 기록).
+- 점검(haiku): 위임하지 않음. 금액·날짜는 총괄이 직접 계산하고 테스트로 고정.
+
+바꾼 것
+- 시뮬레이션: 목공소 "자기 거래처 판 4장, 장당 1,650 kr(가정값), 8주차 유지", 고객 "늦어도 3월 8일"(가정). **판을 목공소 조달로 발주**(합계 22,400 kr). 마진 6.9 % → **−2.6 %(−560 kr)**, 원래 판을 반품 공제로 돌려보내면 −6.7 %(−1,465 kr). 적자여도 주문을 지키기로 결정. 고객에게는 3월 3일 계획 유지만 알리고 확정은 목공소 서면 확인 뒤로.
+- 사이트: 주문 화면 **"늦어도 받아야 하는 날"** 칸(승인 기한은 개막일과 이 날 중 이른 쪽에서 계산, 사이 영업일 수 표시, `receiveBy`가 요청서에 실림), 청구 시점 문구를 "견적에 적힌 대로"로 중립화. 테스트 25개. 1280·390 폭에서 위치를 수치로 확인.
+- 벤치마크: **2곳 본문 열람**(Modulor: 변형 선택·부가세 포함 39,90 EUR·3~5일. Market Stall Co: 하중 80 kg 공개·맞춤 15영업일·대여 메뉴). 네 세션 만의 열람.
+- 운영: OPS 2번 아래 지급(룬드대 구매 조건: net 30일, Peppol BIS 3만, 선금 조항 없음. 예시로만), 4번(도매 값은 또 못 찾음 → 견적 요청으로만. 늦게 온 판의 처리 순서).
+- 계획: PLAN 7절 결정 14번, 9절 14차 표(할인 10 % 이하 권고, 우리 사유의 원가 상승은 고객가 유지, 날짜를 말하는 순서).
+- 잠재 고객: 44곳 그대로. P-05·P-09·P-38 일정 재확인(4~9월 개막은 세 곳 모두 미공개. Kulturen 본관 3년 개조 예정, Form/Design Center의 Design Days는 "2027년 봄").
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 22통)
+- [SIM] Order [ORDERNUMMER]: Beställning av 4 skivor från er leverantör (목공소용)
+- [SIM] Order [ORDERNUMMER]: Hämtning onsdag 3 mars, planen står kvar (고객용)
+
+막힌 것 (오류 문구 그대로)
+- `https://www.kulturen.com/vara - besoksmal/livets - museum/` → `Not fetched: https://www.kulturen.com/vara - besoksmal/livets - museum/ failed at its site (client_error), and nothing of the page was retrieved.`
+- 찾지 못함(오류 아님, 검색에 나오지 않음): 판재 도매의 18 mm BB/BB 값·납기, 스코네 지자체의 공급자 청구 규정, 목공소·가구 제작사의 공개 약관, Kulturen·Tomelilla·Form/Design Center의 2027년 4~9월 개막, podierochmontrar.se·madeinply.co.uk의 URL.
+- malmo.se는 시도하지 않음(일곱 번 실패).
+
+알려진 한계
+- 1,650 kr은 가정값이다. 적자 폭(−560 / −1,465 kr)은 이 값과 포장비 차감 전이라는 조건에 달려 있다.
+- 영업일 계산은 주말만 빼고 스웨덴 공휴일은 보지 않는다(문구에 적음).
+- Form/Design Center 두 전시의 개막일이 9차 기록(01-29)과 14차 열람(01-30)에서 하루 다르다. 어느 쪽이 맞는지 확인하지 못함.
+- 벤치마크 2곳은 독일 소매와 호주 제작사라 스웨덴 기관 조달과는 거리가 있다. 직접 경쟁자(podierochmontrar.se)는 이번에도 못 봄.
+- 스웨덴어 새 문안(주문 화면 4줄, 주문 절차 2줄)은 원어민 검토 전.
+- 수령 당일 절차서는 두 세션 연속 밀림.
+
+다음에 볼 것 (15차)
+- 14차를 채점. 특히 "적자여도 지킨다"는 결정의 근거가 충분한지, 받아야 하는 날 칸의 문안이 날짜 약속으로 읽히는지("We plan production towards this day"), 영업일 계산에 공휴일이 없는 것이 문제인지.
+- 시작할 때 `git checkout main`(분리된 HEAD).
+- SIM: **(가)를 가정**: 목공소가 4개 항목을 서면 확인, 판재상은 "취소 불가, 반품 20 % 공제". 재고 보유 대 반품 비교 → 고객에게 수령 최종 확인(주소·시간·현장 연락)과 **수령 당일 절차서**(OPS 6번). 메일 2통 이내.
+- 사이트: BENCHMARK "다음 차례" ①(가격 옆 "부가세 별도 · 운임 별도" 고정 표기와 납기 한 줄).
+- 벤치마크: 검색 결과 URL만 열기. 갤러리 좌대 전문(영국·독일) 1곳, 박물관 납품 업체 1곳.
+- OPS: 지자체 청구 규정 검색어를 바꿔 한 번 더, 화물보험 요율.
+- 잠재 고객: 스웨덴 남부의 새 기관 2~3곳(1차 후보 일정 확인은 접촉 때로 넘김).
+
 ## 2026-12-18 00:52 UTC (13차)
 
 출발점: 12차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-17 19:30 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(23 → 24개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(받은 편지 검색 0건).

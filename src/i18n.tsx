@@ -29,7 +29,7 @@ const en = {
       { title: 'Send a request', text: 'Add your opening date if you have one, and your reference or purchase order number if you use one.' },
       { title: 'Quote', text: 'We send a written quote with the confirmed price, delivery and lead time.' },
       { title: 'Drawings', text: 'We send drawings with all measurements. Nothing is built until you approve them.' },
-      { title: 'Invoice', text: 'After approval we send the invoice to the address you give us.' },
+      { title: 'Invoice', text: 'We send the invoice to the address or e-invoice route you give us. When it is sent and the payment terms are stated in the quote.' },
       { title: 'Production and delivery', text: 'The piece is built in a contracted workshop and delivered as agreed in the quote.' },
     ],
     serviceTitle: 'Making, handover and buying',
@@ -193,7 +193,7 @@ const en = {
     who: 'Who is ordering?',
     organisation: 'Organisation',
     private: 'Private',
-    orgNote: 'We check the order, send drawings for approval, then invoice your organisation.',
+    orgNote: 'We check the order and send drawings for approval. Invoicing follows the terms in the quote.',
     privateNote:
       'We check the order and send drawings for approval. Card payment is being set up; until then we send a payment link.',
     optional: 'optional',
@@ -232,6 +232,11 @@ const en = {
     ],
     deadline: 'Deadline',
     deadlineField: 'Exhibition opening or date needed',
+    receiveByField: 'Latest day you can receive the pieces',
+    receiveByHint: 'If you need time to install before the opening, give the last day that still works. We plan production towards this day and use it if anything runs late.',
+    receiveAfterOpening: 'This day is after the opening date. Please check the two dates.',
+    installDays: (days: number) =>
+      `That leaves ${days} working ${days === 1 ? 'day' : 'days'} between receiving the pieces and the opening (weekends not counted, public holidays not checked).`,
     tight: (weeks: number) =>
       `That is sooner than our usual ${weeks} weeks. Send the order anyway: we will tell you whether we can make the date before anything is built.`,
     usual: (weeks: number) => `Usual production time is about ${weeks} weeks from approved drawings.`,
@@ -282,7 +287,7 @@ const sv: Dict = {
       { title: 'Skicka en förfrågan', text: 'Ange öppningsdatum om ni har ett, och er referens eller inköpsordernummer om ni använder det.' },
       { title: 'Offert', text: 'Vi skickar en skriftlig offert med bekräftat pris, leverans och leveranstid.' },
       { title: 'Ritningar', text: 'Vi skickar ritningar med alla mått. Inget byggs förrän ni har godkänt dem.' },
-      { title: 'Faktura', text: 'Efter godkännande skickar vi fakturan till den adress ni anger.' },
+      { title: 'Faktura', text: 'Vi skickar fakturan till den adress eller e-fakturaväg ni anger. När den skickas och betalningsvillkoren står i offerten.' },
       { title: 'Tillverkning och leverans', text: 'Möbeln byggs i en anlitad verkstad och levereras enligt offerten.' },
     ],
     serviceTitle: 'Tillverkning, överlämning och inköp',
@@ -446,7 +451,7 @@ const sv: Dict = {
     who: 'Vem beställer?',
     organisation: 'Organisation',
     private: 'Privatperson',
-    orgNote: 'Vi granskar beställningen, skickar ritningar för godkännande och fakturerar sedan er organisation.',
+    orgNote: 'Vi granskar beställningen och skickar ritningar för godkännande. Faktureringen följer villkoren i offerten.',
     privateNote:
       'Vi granskar beställningen och skickar ritningar för godkännande. Kortbetalning är på väg; tills dess skickar vi en betalningslänk.',
     optional: 'valfritt',
@@ -485,6 +490,11 @@ const sv: Dict = {
     ],
     deadline: 'Deadline',
     deadlineField: 'Utställningens öppning eller önskat datum',
+    receiveByField: 'Sista dag ni kan ta emot möblerna',
+    receiveByHint: 'Om ni behöver tid för installation före öppningen, ange den sista dag som fungerar. Vi planerar tillverkningen mot den dagen och utgår från den om något blir försenat.',
+    receiveAfterOpening: 'Den här dagen ligger efter öppningsdatumet. Kontrollera gärna de två datumen.',
+    installDays: (days) =>
+      `Det ger ${days} ${days === 1 ? 'arbetsdag' : 'arbetsdagar'} mellan mottagandet och öppningen (helger räknas inte, helgdagar är inte kontrollerade).`,
     tight: (weeks) =>
       `Det är tidigare än våra vanliga ${weeks} veckor. Skicka beställningen ändå: vi meddelar om vi hinner till datumet innan något byggs.`,
     usual: (weeks) => `Normal produktionstid är cirka ${weeks} veckor från godkända ritningar.`,

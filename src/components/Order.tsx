@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { brand } from '../config/site'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
 import { quote } from '../core/quote'
-import { approveBy } from '../core/schedule'
+import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
 import { orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { workOrder } from '../core/workorder'
@@ -115,6 +115,7 @@ export function Order() {
   const [customer, setCustomer] = useState<CustomerType>('organisation')
   const [handover, setHandover] = useState<'deliver' | 'collect'>('deliver')
   const [deadline, setDeadline] = useState('')
+  const [receiveBy, setReceiveBy] = useState('')
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
   const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number } | null>(null)
 
@@ -136,10 +137,13 @@ export function Order() {
 
   const today = new Date()
   const earliest = new Date(today.getTime() + brand.leadTimeWeeks * 7 * 24 * 3600 * 1000)
-  const tight = deadline !== '' && deadline < isoDate(earliest)
+  const needed = neededBy(deadline, receiveBy)
+  const tight = needed !== '' && needed < isoDate(earliest)
+  const receiveAfterOpening = deadline !== '' && receiveBy !== '' && receiveBy > deadline
+  const installDays = deadline !== '' && receiveBy !== '' ? workingDaysBetween(receiveBy, deadline) : 0
   const dateLocale = lang === 'sv' ? 'sv-SE' : 'en-GB'
   const exempt = brand.vatMode === 'exempt'
-  const approval = deadline !== '' && !tight ? approveBy(deadline, brand.leadTimeWeeks) : ''
+  const approval = needed !== '' && !tight ? approveBy(needed, brand.leadTimeWeeks) : ''
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
@@ -414,6 +418,19 @@ export function Order() {
               onChange={(e) => setDeadline(e.target.value)}
             />
           </label>
+          <label>
+            {o.receiveByField} <span className="opt">{o.optional}</span>
+            <input
+              name="receiveBy"
+              type="date"
+              min={isoDate(today)}
+              value={receiveBy}
+              onChange={(e) => setReceiveBy(e.target.value)}
+            />
+            <span className="field-hint">{o.receiveByHint}</span>
+          </label>
+          {receiveAfterOpening && <p className="warn">{o.receiveAfterOpening}</p>}
+          {installDays > 0 && <p className="muted small">{o.installDays(installDays)}</p>}
           <p className={tight ? 'warn' : 'muted small'}>
             {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
           </p>
