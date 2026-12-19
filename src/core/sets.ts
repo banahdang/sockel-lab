@@ -40,3 +40,34 @@ export function addSetToOrder(items: OrderItem[], set: DesignSet): OrderItem[] {
 export function orderWeightKg(items: OrderItem[]): number {
   return items.reduce((n, it) => n + Math.round(quote(it.design).weightKg) * it.qty, 0)
 }
+
+/** What someone collecting or receiving an order needs to plan around (session 16). */
+export interface HandlingSummary {
+  /** Number of pieces, quantities counted. */
+  pieces: number
+  /** The piece with the largest footprint; ties go to the taller one. */
+  largestBase: { width: number; depth: number; height: number }
+  /** The tallest piece; ties go to the larger footprint. */
+  tallest: { width: number; depth: number; height: number }
+  /** Calculated weight of the heaviest single piece, whole kg. */
+  heaviestKg: number
+}
+
+/**
+ * The largest footprint, the tallest piece and the heaviest piece of an order: the three
+ * figures that decide which van, which door and how many people. Null for an empty order.
+ * Weights are calculated from the plywood, as everywhere else.
+ */
+export function handlingSummary(items: OrderItem[]): HandlingSummary | null {
+  if (items.length === 0) return null
+  const dims = items.map((it) => ({ width: it.design.width, depth: it.design.depth, height: it.design.height }))
+  const area = (d: { width: number; depth: number }) => d.width * d.depth
+  const largestBase = dims.reduce((a, b) => (area(b) > area(a) || (area(b) === area(a) && b.height > a.height) ? b : a))
+  const tallest = dims.reduce((a, b) => (b.height > a.height || (b.height === a.height && area(b) > area(a)) ? b : a))
+  return {
+    pieces: items.reduce((n, it) => n + it.qty, 0),
+    largestBase,
+    tallest,
+    heaviestKg: Math.max(...items.map((it) => Math.round(quote(it.design).weightKg))),
+  }
+}

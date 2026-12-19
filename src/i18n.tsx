@@ -176,6 +176,13 @@ const en = {
     weightEach: (kg: number) => `about ${kg} kg each`,
     weightTotal: (kg: number) =>
       `Calculated weight of the order: about ${kg} kg. Worked out from the plywood, not weighed, and without packaging. Useful when you book a van or a lift.`,
+    handling: (pieces: number, base: string, baseHeight: number, tallest: number, tallestBase: string, heaviestKg: number) =>
+      pieces === 1
+        ? `One piece: ${base} mm footprint, ${baseHeight} mm high, about ${heaviestKg} kg.`
+        : `${pieces} pieces. Largest footprint ${base} mm (${baseHeight} mm high). Tallest ${tallest} mm (${tallestBase} mm footprint). Heaviest single piece about ${heaviestKg} kg.`,
+    heaviestObject: 'Heaviest object you plan to place on a piece (kg)',
+    heaviestObjectHint:
+      'The pieces are not load tested yet, so we give no load figure. If you tell us the weight, we check the build against it and answer in the quote.',
     fewer: 'One fewer',
     more: 'One more',
     qty: 'Quantity',
@@ -438,6 +445,13 @@ const sv: Dict = {
     weightEach: (kg) => `cirka ${kg} kg per styck`,
     weightTotal: (kg) =>
       `Beräknad vikt för beställningen: cirka ${kg} kg. Uträknad från plywooden, inte vägd, och utan emballage. Bra att veta när ni bokar bil eller lyfthjälp.`,
+    handling: (pieces, base, baseHeight, tallest, tallestBase, heaviestKg) =>
+      pieces === 1
+        ? `En möbel: bottenyta ${base} mm, höjd ${baseHeight} mm, cirka ${heaviestKg} kg.`
+        : `${pieces} möbler. Största bottenyta ${base} mm (${baseHeight} mm hög). Högsta ${tallest} mm (bottenyta ${tallestBase} mm). Tyngsta enskilda möbel cirka ${heaviestKg} kg.`,
+    heaviestObject: 'Tyngsta föremål som ska stå på en möbel (kg)',
+    heaviestObjectHint:
+      'Möblerna är inte belastningsprovade än, så vi anger ingen siffra. Om ni anger vikten kontrollerar vi konstruktionen mot den och svarar i offerten.',
     fewer: 'En färre',
     more: 'En till',
     qty: 'Antal',

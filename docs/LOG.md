@@ -2,6 +2,54 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-19 18:52 UTC (16차)
+
+출발점: 15차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-19 13:10 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(26 → 27개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(최근 10개 묶음 모두 메시지 1개).
+
+평가 (직전 15차: 20점, 근거는 `docs/SESSIONS.md`)
+- 판 4장 반품 **유지** / 80 % 기준 **유지** / 확정은 서면 확인 뒤 **유지** / 자리표시가 남은 확정 메일 **수정** / 휴일 전야 3일 **유지** / 하자 통지 기한을 우리 확인서에서만 정함 **수정** / 청구 정보 어긋남 **수정**(닫음).
+- 15차 숫자 검산: 80 %(1 − 905 ÷ 4,524), −1,465 kr(−6.7 %), 수령 안내의 치수·무게 모두 일치.
+- 15차 산출물에서 찾은 것 2건: (1) 수령 확인서의 숨은 하자 통지 기한 빈칸은 공공 약관(ALOS 05 요약: 1년 추정, 통지 2년)과 부딪칠 수 있음. (2) 확정 메일은 주소·시간이 빈칸이라 실제로는 보낼 수 없는 상태였는데 그 표시가 없었음.
+
+역할 분담
+- 리서치(sonnet) 1건: 벤치마크·하자 규정·부업 규정·잠재 고객 → `docs/research/ops-benchmark-prospects-16.md`.
+- 마케팅·영업(opus): 고객 메일과 목공소 메일(초안·채점·과잉 약속 점검·최종), 청구서 초안, 하자 처리 기준 → `docs/outreach/delivery-defect-and-invoice.md`. 총괄이 세 군데를 고쳐 발송(수거 약속을 낮춤, "세 번"을 지움, 파일 맨 위에 기록).
+- 점검(haiku): 위임하지 않음. 치수·무게는 코드로 계산하고 테스트로 고정.
+
+바꾼 것
+- 시뮬레이션: **3월 3일 인도 완료**(가정), 수령 확인서 비고 한 건(Podie 2 상판 모서리 눌린 자국 약 15 mm). 눌린 자국은 외관 기준 밖의 취급 손상으로 판정 → 고객이 3월 4일까지 **수리(목공소 확인 조건부) 또는 값 인하** 중 고름, **청구서는 그 뒤 한 번에**. 목공소에 수리·원인과 비용·청구서 한 장·지급 조건을 물음. **납품 0 → 1.** 주문 한 건의 손익표: 지금까지 **−1,465 kr(−6.7 %) 그대로**, 값 인하·수리·포장·반품 운반은 빈칸.
+- 운영: OPS 6번에 **하자 통지 처리 기준**과 **주문 기록 양식**, 5번에 **목공소 견적 요청 양식 개정본 10항목**, 1번에 부업 공개 규정. Köplagen과 ALOS 05의 하자 조항 요약(원문 대조 전).
+- 사이트: 주문 화면에 **수령·반입 안내 한 줄**(가장 큰 바닥, 가장 높은 것, 가장 무거운 한 점)과 **가장 무거운 전시물 칸**(하중 수치는 여전히 적지 않음). 테스트 27개. 1280·390 폭에서 위치 확인, 가로 넘침 0.
+- 벤치마크: Pickawood 구성기 1곳 열람(가격 상시 표시, 저장 목록, 스케치 견적). 스웨덴어권 전시 가구 업체는 열람 실패.
+- 계획: PLAN 7절 16차 결정 4건, 9절 16차 표(인도 때의 흠, 청구 순서, 줄별 값, 주문 전에 받아 둘 값, 다음 가상 주문의 조건).
+- 잠재 고객: 46 → **48곳**(P-47 RIAN designmuseum, P-48 Konsthallen Blickfånget). P-46은 협회 운영 확인·대표 전화, P-45는 두 번째도 연락 경로 미확인.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 26통)
+- [SIM] Order [ORDERNUMMER]: anmärkning på podie 2, två sätt att åtgärda den (고객용)
+- [SIM] Order [ORDERNUMMER]: hämtningen 3 mars, anmärkning på podie 2 och fyra frågor (목공소용)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart. If you want to integrate the remote changes, use 'git pull' before pushing again.`(분리된 HEAD). 해결됨.
+- 리서치 열람 실패: https://spaceproduction.se/ → `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings."}`
+- 리서치: https://mogd-nuxthub-new.pages.dev/pages/om-oss → `REDIRECT DETECTED (302 Found → https://www.museumgiftdesign.com/pages/om-oss)`. 따라가지 않음.
+- 법조문 원문: lagen.nu와 riksdagen.se 모두 요약만 돌려줌("I can't reproduce those sections verbatim").
+- 찾지 못함(오류 아님): 스웨덴어권 전시 가구·진열장 업체 사이트(업종 검색어 6개), Nässjö Konsthall의 운영 주체와 연락 경로(두 번째), Karlshamns konsthall의 대표 메일(난독화), RIAN과 Blickfånget의 운영 주체, Pickawood의 공유 기능·부가세 표시.
+
+알려진 한계
+- 손익표의 숫자는 전부 가정값이고 16차에 새로 정해진 금액은 없다. [BELOPP]가 비어 있어 고객 메일은 실제로는 보낼 수 없는 상태다.
+- Köplagen·ALOS 05·부업 규정은 요약 도구를 거친 열람이다. 기업 간 거래에서 Köplagen을 계약으로 달리 정할 수 있는지, ALOS 05 사본의 판본은 미확인.
+- 청구서 초안의 필수 항목 점검표는 기억으로 적은 것이다(Skatteverket 대조 전). 한 줄 합계가 단가 요건을 채우는지 미확인.
+- "사건 7번"은 SIM 사건 기록에서 센 값이다. 스웨덴어 새 문안(화면 3줄, 메일 2통)은 원어민 검토 전.
+
+다음에 볼 것 (17차)
+- 16차를 채점. 특히 눌린 자국을 "외관 기준 밖"으로 본 판정이 맞는지, 수리 날짜를 "계획"으로 쓴 문장이 그래도 약속으로 읽히는지, 손익표에 새 숫자가 없는데 한 세션을 쓴 값이 있었는지.
+- 시작할 때 `git checkout -B main origin/main`(분리된 HEAD).
+- SIM: **(가)를 가정**: 목공소 "3월 5일 오전 수리 가능, 한 시간, 이번은 우리가 부담", 고객은 B(값 인하)를 고름 → 값 인하 기준의 틀, 청구서 확정본, 목공소 청구서 대조, **S-01을 닫는 회고 한 쪽**. 그 뒤 두 번째 가상 주문 S-02(할인 10 %, 목공소 조달 값을 포함한 견적)의 첫 접촉.
+- 사이트: BENCHMARK "다음 차례" ⑤(인쇄 요약의 줄별 값 확인) 또는 ①(맞춤 선택 체크).
+- 벤치마크: 스웨덴 전시 제작사를 업체 이름으로 검색, 합판 가구 제작 네트워크 1곳.
+- OPS: 청구서 필수 항목을 Skatteverket 안내로 대조, 견적 요청 양식의 스웨덴어 문안.
+- 잠재 고객: P-47·P-48의 운영 주체와 대표 메일, P-46 협회 사이트의 대표 메일.
+
 ## 2026-12-19 12:52 UTC (15차)
 
 출발점: 14차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-19 07:01 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(25 → 26개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(최근 8개 묶음 모두 메시지 1개).

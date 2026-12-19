@@ -1,4 +1,4 @@
-import { addSetToOrder, orderWeightKg, setsFor } from './sets'
+import { addSetToOrder, handlingSummary, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
@@ -258,5 +258,23 @@ describe('work order', () => {
     expect(workingDaysBetween('2026-12-27', '2027-01-07')).toBe(5)
     // S-01 is not affected.
     expect(workingDaysBetween('2027-03-08', '2027-03-13')).toBe(4)
+  })
+
+  it('sums up what a collection has to plan around: largest footprint, tallest and heaviest piece', () => {
+    const podium = (width: number, depth: number, height: number) =>
+      normalise({ ...defaultDesign('podium'), width, depth, height })
+    expect(handlingSummary([])).toBeNull()
+    // S-01: three 400 x 400 x 1000, one 400 x 400 x 1200, one 600 x 600 x 800.
+    const order = [
+      { design: podium(400, 400, 1000), qty: 3 },
+      { design: podium(400, 400, 1200), qty: 1 },
+      { design: podium(600, 600, 800), qty: 1 },
+    ]
+    const h = handlingSummary(order)!
+    expect(h.pieces).toBe(5)
+    expect(h.largestBase).toEqual({ width: 600, depth: 600, height: 800 })
+    expect(h.tallest).toEqual({ width: 400, depth: 400, height: 1200 })
+    expect(h.heaviestKg).toBe(Math.round(quote(order[2].design).weightKg))
+    expect(h.heaviestKg).toBeGreaterThanOrEqual(Math.round(quote(order[1].design).weightKg))
   })
 })

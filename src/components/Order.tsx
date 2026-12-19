@@ -4,7 +4,7 @@ import { brand } from '../config/site'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
-import { orderWeightKg } from '../core/sets'
+import { handlingSummary, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { workOrder } from '../core/workorder'
 import { LangSwitch, useLang } from '../i18n'
@@ -132,6 +132,7 @@ export function Order() {
       }),
     [items],
   )
+  const handling = useMemo(() => handlingSummary(items), [items])
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.item.qty, 0)
   const vat = subtotal * costs.vatRate
 
@@ -165,6 +166,12 @@ export function Order() {
     body.set('language', lang)
     body.set('items', items.map((it) => describe(it, `${base}?${designToQuery(it.design)}&internal`)).join('\n\n'))
     body.set('weightKg', String(orderWeightKg(items)))
+    if (handling) {
+      body.set(
+        'handling',
+        `${handling.pieces} pcs; largest footprint ${handling.largestBase.width}x${handling.largestBase.depth} (h ${handling.largestBase.height}); tallest ${handling.tallest.height}; heaviest ${handling.heaviestKg} kg`,
+      )
+    }
     body.set('totalExVat', `${subtotal} ${currency.code}`)
 
     setStatus('sending')
@@ -318,6 +325,18 @@ export function Order() {
           </table>
           <p className="muted small freight-line">{handover === 'deliver' ? o.freightDeliver : o.freightCollect}</p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
+          {handling && (
+            <p className="muted small weight-line handling-line">
+              {o.handling(
+                handling.pieces,
+                `${handling.largestBase.width} × ${handling.largestBase.depth}`,
+                handling.largestBase.height,
+                handling.tallest.height,
+                `${handling.tallest.width} × ${handling.tallest.depth}`,
+                handling.heaviestKg,
+              )}
+            </p>
+          )}
           <p className="demo">{o.demo}</p>
           {(deadline !== '' || receiveBy !== '') && (
             <div className="print-only print-look print-dates">
@@ -451,6 +470,12 @@ export function Order() {
               {o.approveBy(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), brand.leadTimeWeeks)}
             </p>
           )}
+
+          <label>
+            {o.heaviestObject} <span className="opt">{o.optional}</span>
+            <input name="heaviestObjectKg" type="number" min={0} max={2000} step={1} inputMode="numeric" />
+            <span className="field-hint">{o.heaviestObjectHint}</span>
+          </label>
 
           <label>
             {o.notes} <span className="opt">{o.optional}</span>
