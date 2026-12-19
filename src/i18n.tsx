@@ -214,6 +214,10 @@ const en = {
     freightDeliver: 'Freight: separate line on the quote',
     freightCollect: 'Collection near Malmö: no freight',
     referenceHint: 'If your organisation requires a reference code on invoices, enter it here. It is copied to the quote and the invoice.',
+    printDates: 'Dates given in this request',
+    printOpening: (date: string) => `Exhibition opening or date needed: ${date}`,
+    printReceiveBy: (date: string) => `Latest day you can receive the pieces: ${date}`,
+    printDatesNote: 'These are your dates, not confirmed delivery dates. The quote confirms the dates.',
     printHandover: 'Handover',
     printDeliver: [
       'Delivery to your address. Freight is a separate line on the quote, at the carrier\'s price.',
@@ -233,10 +237,10 @@ const en = {
     deadline: 'Deadline',
     deadlineField: 'Exhibition opening or date needed',
     receiveByField: 'Latest day you can receive the pieces',
-    receiveByHint: 'If you need time to install before the opening, give the last day that still works. We plan production towards this day and use it if anything runs late.',
+    receiveByHint: 'If you need time to install before the opening, give the last day that still works. We use it to check the timing and to plan if anything runs late. It is not a confirmed date: the quote confirms the dates.',
     receiveAfterOpening: 'This day is after the opening date. Please check the two dates.',
     installDays: (days: number) =>
-      `That leaves ${days} working ${days === 1 ? 'day' : 'days'} between receiving the pieces and the opening (weekends not counted, public holidays not checked).`,
+      `That leaves ${days} working ${days === 1 ? 'day' : 'days'} between receiving the pieces and the opening (weekends and Swedish public holidays not counted).`,
     tight: (weeks: number) =>
       `That is sooner than our usual ${weeks} weeks. Send the order anyway: we will tell you whether we can make the date before anything is built.`,
     usual: (weeks: number) => `Usual production time is about ${weeks} weeks from approved drawings.`,
@@ -472,6 +476,10 @@ const sv: Dict = {
     freightDeliver: 'Frakt: egen rad i offerten',
     freightCollect: 'Hämtning nära Malmö: ingen frakt',
     referenceHint: 'Om er organisation kräver en referenskod på fakturor, ange den här. Den förs över till offerten och fakturan.',
+    printDates: 'Datum i den här förfrågan',
+    printOpening: (date) => `Utställningens öppning eller önskat datum: ${date}`,
+    printReceiveBy: (date) => `Sista dag ni kan ta emot möblerna: ${date}`,
+    printDatesNote: 'Det här är era datum, inte bekräftade leveransdatum. Offerten bekräftar datumen.',
     printHandover: 'Överlämning',
     printDeliver: [
       'Leverans till er adress. Frakten står som en egen rad i offerten, till transportörens pris.',
@@ -491,10 +499,10 @@ const sv: Dict = {
     deadline: 'Deadline',
     deadlineField: 'Utställningens öppning eller önskat datum',
     receiveByField: 'Sista dag ni kan ta emot möblerna',
-    receiveByHint: 'Om ni behöver tid för installation före öppningen, ange den sista dag som fungerar. Vi planerar tillverkningen mot den dagen och utgår från den om något blir försenat.',
+    receiveByHint: 'Om ni behöver tid för installation före öppningen, ange den sista dag som fungerar. Vi använder den för att kontrollera tidplanen och för att planera om något blir försenat. Det är inget bekräftat datum: offerten bekräftar datumen.',
     receiveAfterOpening: 'Den här dagen ligger efter öppningsdatumet. Kontrollera gärna de två datumen.',
     installDays: (days) =>
-      `Det ger ${days} ${days === 1 ? 'arbetsdag' : 'arbetsdagar'} mellan mottagandet och öppningen (helger räknas inte, helgdagar är inte kontrollerade).`,
+      `Det ger ${days} ${days === 1 ? 'arbetsdag' : 'arbetsdagar'} mellan mottagandet och öppningen (helger och svenska helgdagar räknas inte).`,
     tight: (weeks) =>
       `Det är tidigare än våra vanliga ${weeks} veckor. Skicka beställningen ändå: vi meddelar om vi hinner till datumet innan något byggs.`,
     usual: (weeks) => `Normal produktionstid är cirka ${weeks} veckor från godkända ritningar.`,

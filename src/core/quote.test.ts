@@ -2,7 +2,7 @@ import { addSetToOrder, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
-import { approveBy, neededBy, workingDaysBetween } from './schedule'
+import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from './schedule'
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
@@ -243,5 +243,20 @@ describe('work order', () => {
     expect(workingDaysBetween('2027-03-03', '2027-03-13')).toBe(7)
     expect(workingDaysBetween('2027-03-13', '2027-03-08')).toBe(0)
     expect(approveBy(neededBy('2027-03-13', '2027-03-08'), 5)).toBe('2027-02-01')
+  })
+
+  it('leaves Swedish non-working days out of the working-day count', () => {
+    const days = swedishNonWorkingDays(2027)
+    // Easter Sunday 2027 is 28 March: Good Friday 26 March, Easter Monday 29 March, Ascension Day 6 May.
+    expect(days).toContain('2027-03-26')
+    expect(days).toContain('2027-03-29')
+    expect(days).toContain('2027-05-06')
+    expect(days).toContain('2027-06-25') // Midsummer Eve
+    // Received Wednesday 24 March, opening Wednesday 31 March: only 25 and 30 March are working days.
+    expect(workingDaysBetween('2027-03-24', '2027-03-31')).toBe(2)
+    // Across New Year: 28, 29, 30 December and 4, 5 January (31 Dec, 1 Jan and 6 Jan are left out).
+    expect(workingDaysBetween('2026-12-27', '2027-01-07')).toBe(5)
+    // S-01 is not affected.
+    expect(workingDaysBetween('2027-03-08', '2027-03-13')).toBe(4)
   })
 })

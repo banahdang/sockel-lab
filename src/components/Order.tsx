@@ -137,6 +137,8 @@ export function Order() {
 
   const today = new Date()
   const earliest = new Date(today.getTime() + brand.leadTimeWeeks * 7 * 24 * 3600 * 1000)
+  const longDate = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' })
   const needed = neededBy(deadline, receiveBy)
   const tight = needed !== '' && needed < isoDate(earliest)
   const receiveAfterOpening = deadline !== '' && receiveBy !== '' && receiveBy > deadline
@@ -317,6 +319,16 @@ export function Order() {
           <p className="muted small freight-line">{handover === 'deliver' ? o.freightDeliver : o.freightCollect}</p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           <p className="demo">{o.demo}</p>
+          {(deadline !== '' || receiveBy !== '') && (
+            <div className="print-only print-look print-dates">
+              <h3>{o.printDates}</h3>
+              <ul>
+                {deadline !== '' && <li>{o.printOpening(longDate(deadline))}</li>}
+                {receiveBy !== '' && <li>{o.printReceiveBy(longDate(receiveBy))}</li>}
+                <li>{o.printDatesNote}</li>
+              </ul>
+            </div>
+          )}
           <div className="print-only print-look">
             <h3>{o.printHandover}</h3>
             <ul>

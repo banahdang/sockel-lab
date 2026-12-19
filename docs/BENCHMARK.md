@@ -152,6 +152,22 @@
 - 청구 시점 문구 중립화(다음 차례 ②): "How ordering works" 5번 "After approval we send the invoice..." → "...When it is sent and the payment terms are stated in the quote.", 기관 안내 줄 "…then invoice your organisation" → "Invoicing follows the terms in the quote." 시뮬레이션(인도 뒤 청구)과 사이트(승인 뒤 청구)가 어긋나 있던 것을 YJ 결정 전까지 어느 쪽도 약속하지 않게 함.
 - 확인(화면을 띄움): 1280 폭·390 폭 모두 새 칸의 안내 줄이 입력 칸 4 px 아래에 보임. 개막 3월 13일·받는 날 3월 8일을 넣으면 "4 working days", 승인 기한 2027년 2월 1일(5주 기준)로 나옴.
 
+### 15차 (2026-12-19, 상세는 `docs/research/ops-benchmark-prospects-15.md` A절. 리서치 담당(sonnet)이 검색 결과 URL만 열어 본문 열람)
+
+**열람 3곳 + 재열람 1곳.** 갤러리 좌대만 만드는 전문 제작사와 북유럽 박물관 납품 업체는 검색에 나오지 않아 가까운 유형으로 대신함. podierochmontrar.se는 세 번째로 URL을 못 찾음.
+- **cutmy.co.uk**(영국, 판재 맞춤 재단 상점의 좌대 쪽): 메뉴는 재료별(Plastic Sheets / Wood Sheets / …)이고 좌대는 Shop By Use > Display 아래. "Configure Options"와 RAL 색 입력, 높이 200~1200 mm 안내, 그 밖의 치수는 메일 견적. 가격 "As low as £102.52 Inc. VAT"(부가세 포함 최저가). **하중 약 50 kg**(FAQ), 12 mm 방습 MDF. 주문 수·후기 수·기관 로고를 첫 화면에. 장바구니 주문, 납기 일수는 없음.
+- **Crown Fine Art**(영국, 미술품 운송·설치 회사의 맞춤 좌대 안내 글): 메뉴 Services / About Us / Projects / News / Contact. 구성기·가격·하중·납기 모두 없음, 문의로만.
+- **Nüssli**(스위스, 전시·행사 구조물): 제품군 쪽에 프로젝트 수와 대표 프로젝트 4건, 사진·영상 다수. 가격·구성기 없음, 문의 양식만.
+- 재열람 **Modulor**: 15차 열람은 36,90 EUR·"2 - 3 days"(저장본 2026-10-26), 14차 기록은 39,90 EUR·3~5일. 변형이나 시점 차이로 보이며 어느 쪽도 근거로 쓰지 않음.
+- Sockel과의 차이: (1) 네 곳 모두 자유 치수 3D 구성기와 실시간 가격이 없다(우리 강점). (2) 소매형은 부가세 포함 최저가, 프로젝트형은 가격 없음: 기관 대상인 우리의 "부가세 별도 + 포함가 병기"는 그 사이에 있고 바꿀 이유가 없다. (3) 하중 수치를 적는 곳이 또 나옴(cutmy 50 kg, 14차 Market Stall Co 80 kg): **하중 시험이 가장 큰 격차**라는 판단을 유지. (4) 사례 사진·실적 수는 우리에게 0. (5) 개막일·받아야 하는 날에서 거꾸로 세는 주문 화면은 어디에도 없다.
+
+### 15차 구현 (고객 화면 3건, 영어·스웨덴어)
+- **영업일 계산에 스웨덴 휴일 반영**(다음 차례 ⑥): `swedishNonWorkingDays`(공휴일 9일 + 대부분 쉬는 전야 3일: 하지 전야, 성탄 전야, 섣달그믐), 부활절은 계산식. 주문 화면 문구 "(weekends not counted, public holidays not checked)" → "(weekends and Swedish public holidays not counted)". 테스트 1개 추가 → 26개(2027년 부활절 주간: 3월 24일 수령·31일 개막이면 영업일 2일. 연말연시. S-01은 4일 그대로).
+- **인쇄 요약에 날짜 묶음**(다음 차례 ③): 개막일·받아야 하는 날을 넣었으면 인쇄본에 "Dates given in this request" 아래 두 날짜와 "These are your dates, not confirmed delivery dates. The quote confirms the dates." 화면에는 보이지 않음.
+- **받아야 하는 날 안내 문구 수정**(14차 채점에서 나온 것): "We plan production towards this day"는 날짜 약속으로 읽힘 → "We use it to check the timing and to plan if anything runs late. It is not a confirmed date: the quote confirms the dates."
+- 확인(화면을 띄움, 1280·390 폭): 개막 3월 31일·받는 날 3월 24일 → "2 working days" 표시. 인쇄 매체에서 날짜 묶음이 보이고(1280: y 608·높이 64, 390: y 518·높이 79) 화면 매체에서는 숨겨짐.
+- 기록 정정: 14차 "다음 차례" ①(가격 옆 부가세 별도·운임 별도, 납기 한 줄)은 **이미 있었다**. 구성기 가격 영역에 "Estimated price, excl. VAT", "… incl. 25% VAT · delivery not included", 납기 한 줄(10차)이 상시 표시됨. 새로 만들 것이 없어 목록에서 지움.
+
 ## 후보 목록 (다음 차례는 위에서부터)
 1. podierochmontrar.se — 메뉴·규격표·하중·맞춤 주문 흐름 (같은 시장의 직접 경쟁자)
 2. madeinply.co.uk — 첫 화면 구성, 사진 쓰는 법, 신뢰 요소 배치
@@ -172,7 +188,7 @@
 - 마감 견본 요청.
 
 ## 다음 차례
-- 구현 후보(외부 사실 없이 가능, 위에서부터): ① 구성기 화면에 **"부가세 별도 · 운임 별도"**를 가격 옆 고정 표기하고 납기 한 줄을 상시 표시(14차 벤치마크) ② 맞춤(matched) 선택을 주문 화면의 체크로(값은 견적에서) ③ 인쇄 요약에 "늦어도 받아야 하는 날"과 개막일을 싣기 ④ 치수 허용 오차 문구(값은 자리표시) ⑤ 타일용 자체 3D 렌더 정지 이미지 ⑥ 영업일 계산에 스웨덴 공휴일.
-- 13차 후보 ①(받아야 하는 날 칸)과 ②(청구 문구)는 14차에 구현함.
-- 벤치마크 열람: **WebSearch 결과에 나온 URL만 그대로 연다**(14차에 이 방식으로 2곳 열림). 후보 목록 1번(podierochmontrar.se)은 검색 결과에 URL이 나오지 않았음: 검색어를 바꿔 한 번 더. 다음은 영국·독일의 갤러리 좌대 전문(후보 6)과 박물관 납품 업체(후보 5).
-- 새 화면을 넣을 때는 **1280 폭과 390 폭에서 요소의 위치를 수치로 확인**한다.
+- 구현 후보(외부 사실 없이 가능, 위에서부터): ① 맞춤(matched) 선택을 주문 화면의 체크로(값은 견적에서) ② 치수 허용 오차 문구(값은 자리표시) ③ 타일용 자체 3D 렌더 정지 이미지 ④ 주문 화면에서 품목 치수·무게를 "수령 안내"용으로 한 줄 요약(가장 큰 바닥, 가장 높은 것, 합계 무게: 15차 고객 메일에서 손으로 뽑은 값) ⑤ 하중 문구: "시험 전"을 유지하되 무거운 작품은 요청서에 무게를 적게 하는 칸.
+- 15차에 한 것: 휴일 반영, 인쇄 요약 날짜, 받아야 하는 날 문구. 14차 ①은 이미 있던 것이라 지움.
+- 벤치마크 열람: 검색 결과 URL만 연다(유지). podierochmontrar.se는 세 번 실패 → 후보에서 내리고 YJ가 주소를 알면 알려 달라고 적음. 다음은 **스웨덴어권의 전시 가구·진열장 업체**(검색어를 제품명 대신 업종으로: "utställningsteknik", "museiinredning", "montertillverkare")와 맞춤 가구 구성기 1곳(pickawood 등)의 저장·공유·견적 흐름.
+- 새 화면을 넣을 때는 1280 폭과 390 폭에서 요소의 위치를 수치로 확인한다(유지).

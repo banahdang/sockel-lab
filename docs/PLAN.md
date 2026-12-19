@@ -150,9 +150,12 @@
 12. (12차) **판을 목공소에 넣는 방법과 WBP 납품 소요**(전화 확인). **청구 시점**: 인도 뒤(시뮬레이션이 답한 값)인지 승인 뒤(사이트 문구)인지, 선금을 받을지. **포장비를 가격에 넣을지 별도 줄로 할지**(S-01은 Sockel 부담으로 답함). **B2Brouter 무료 가입해 Peppol 발송이 되는지 확인**. **예약 세션의 웹 열람 권한**(벤치마크가 두 번 연속 0건).
 13. (13차) **선지출을 어떻게 감당할지**: 공공 구매자는 선금을 받기 어려움(ALOS 05·Kungsbacka 규정). 목공소에 30일 지급을 요청할지, 자기 돈으로 낼지. **판을 누가 대는지**: 우리가 대면 판재상 지연 위험이 우리 몫(대체 판의 한계는 장당 +379 kr), 목공소가 대면 값은 오르지만 날짜 책임이 한곳에 모임. **주문 때 "늦어도 받아야 하는 날"을 받을지**(개막일과 별도).
 14. (14차) **적자 주문을 지킬지와 손실 상한**: 시뮬레이션은 지킨다고 답함(−560 ~ −1,465 kr, 가정값 기준). **파일럿 할인을 10 % 이하로 내릴지**(같은 사건에서 8.8 %). **늦게 오는 원래 판 4장**: 판재상에 공제 없는 취소를 요청할지, 재고로 둘지(4,524 kr 묶임·보관 장소), 반품할지(공제 약 905 kr). **하중**: 경쟁 사이트 한 곳은 표준 좌대 80 kg을 공개(Market Stall Co, 호주). 시험 전에는 "시험 전"이라고만 쓴다.
+15. (15차) **늦게 온 판 4장**: 시뮬레이션은 반품으로 답함(확실한 손실 약 905 kr, 이 주문 −1,465 kr). 하중 시험을 하기로 하면 1장을 남겨 견본에 쓰는 쪽이 낫다(손실 약 679 kr + 1,131 kr 묶임). **판재상의 판매 조건**(ABM 07인지, 판매자 지연 때의 해제·위약금)을 물을지.
+   **숨은 하자 통지 기한 [X]일, 치수 공차, 수령 장소·시간대**: 수령 확인서와 확정 메일의 빈칸. **목공소 지급 조건(일수)**과 청구 시점.
+   **주문 기록 양식**을 둘지: 고객이 준 값(참조 코드, 전자청구서 경로, 마지막 수령일)과 외주가 준 값(포장, 지급 조건, 공차)을 한곳에.
 
 ## 8. 잠재 고객 (6차)
-14곳 → 24곳(6차) → 32곳 → 36곳 → 40곳 → **44곳**(12차: Axel Ebbes konsthall, Österlens museum, Kulturparken Småland, Höganäs 추가. 새로 확인된 4~9월 개막은 없음) (11차: Teckningsmuseet i Laholm, Tomelilla konsthall, Mjellby konstmuseum, Kulturcentrum Ronneby konsthall 추가. 2027년 4~9월 개막을 공개한 곳이 처음 나옴: Ystads konstmuseum 6월 5일, Bonniers Konsthall 8월 25일). 36곳(10차: Uppsala konstmuseum, Västerås konstmuseum, Eskilstuna konstmuseum, Borås Konstmuseum 추가. 3차 후보 7곳의 2027 일정 확인: 4~9월 개막을 공개한 곳 없음). 32곳(7차: 예테보리 3, 스톡홀름 2, 노르셰핑, 외레브로, 우메오 추가. 기존 3곳 연락 경로 확인). 스웨덴 남부 10곳 추가(Vandalorum, Hallands Konstmuseum, Växjö Konsthall, Regionmuseet Kristianstad, Wanås Konst, Landskrona konsthall, Dunkers Kulturhus, Kalmar konstmuseum, Ystads konstmuseum, Blekinge museum). 공개 연락 경로(대표 메일 또는 연락 양식)가 확인된 곳은 27곳. 목록은 `docs/prospects.csv`.
+14곳 → 24곳(6차) → 32곳 → 36곳 → 40곳 → **44곳**(12차: Axel Ebbes konsthall, Österlens museum, Kulturparken Småland, Höganäs 추가. 새로 확인된 4~9월 개막은 없음) (11차: Teckningsmuseet i Laholm, Tomelilla konsthall, Mjellby konstmuseum, Kulturcentrum Ronneby konsthall 추가. 2027년 4~9월 개막을 공개한 곳이 처음 나옴: Ystads konstmuseum 6월 5일, Bonniers Konsthall 8월 25일). 36곳(10차: Uppsala konstmuseum, Västerås konstmuseum, Eskilstuna konstmuseum, Borås Konstmuseum 추가. 3차 후보 7곳의 2027 일정 확인: 4~9월 개막을 공개한 곳 없음). 32곳(7차: 예테보리 3, 스톡홀름 2, 노르셰핑, 외레브로, 우메오 추가. 기존 3곳 연락 경로 확인). 스웨덴 남부 10곳 추가(Vandalorum, Hallands Konstmuseum, Växjö Konsthall, Regionmuseet Kristianstad, Wanås Konst, Landskrona konsthall, Dunkers Kulturhus, Kalmar konstmuseum, Ystads konstmuseum, Blekinge museum). 공개 연락 경로(대표 메일 또는 연락 양식)가 확인된 곳은 27곳. 목록은 `docs/prospects.csv`. → **46곳**(15차: Nässjö Konsthall, Karlshamns konsthall. 연락 경로 미확인).
 
 ## 9. 품목과 판매 방식 (7차, 근거는 `docs/research/products-sales-models.md`)
 
@@ -245,3 +248,14 @@
 | 판매 방식: 지급 | 유지(공공은 선금 없음). 근거 1건 추가: 룬드대 물품 구매 조건은 net 30일, Peppol BIS 3만 허용, 참조란에 구매자 이름, 선금 조항 없음. 청구 시점 문구는 사이트에서 "견적에 적힌 대로"로 중립화 | `docs/research/ops-benchmark-prospects-14.md` B절(본문 열람). 룬드대는 지자체가 아니고 이해충돌로 보류 대상이라 **규정의 예시로만** 씀 | 스코네 지자체의 공급자 청구 규정(여전히 못 찾음), 목공소 약관 |
 | 신뢰 요소 | 하중은 시험 전까지 수치 없이 "시험 전"으로 둠. 납기는 일수로 말하는 경쟁자가 있음(맞춤 15영업일, 재고 3~5일) → 우리는 "승인 뒤 약 5주(임시값)"를 유지하되 목공소 답 뒤에 고침 | 벤치마크 14차(Modulor, Market Stall Co) | 실제 납기, 하중 시험 |
 | 품목 확장 | 늘리지 않음(유지) | — | — |
+
+### 15차 추가: 확정을 말하는 조건, 남은 자재, 수령 단계의 일
+| 항목 | 현재 최선 | 근거 | 미확인 |
+| --- | --- | --- | --- |
+| "확정"이라고 쓰는 조건 | 외주의 서면 확인이 온 **뒤**, 확인된 범위(날짜·오전)만. 주소·시간·기한은 값이 생길 때까지 자리표시 | SIM 15차 결정 3(14차의 순서를 실제로 적용) | — |
+| 남은 자재 | 주문이 이어지기 전에는 **주문마다 맞춰 사고 남기지 않는다**. 남으면 다시 쓸 확률이 80 % 이상일 때만 재고, 아니면 반품 | SIM 15차 표(반품 −905 kr 대 재고 4,524 kr 묶임) | 반품 운반비, 판재상 판매 조건, 보관 장소 |
+| 판매 방식: 직접 수령 | 유지하되 **YJ의 시간 세 번**(D-5, 전날, 당일 검수·인도)을 비용으로 본다. 날짜 변경은 수령일 3영업일 전까지, 다른 날은 외주에 물은 뒤 | 절차서 `docs/outreach/collection-confirmed-and-handover-day.md` | 한 건에 드는 실제 시간 |
+| 판매 방식: 지급 | 유지(인도 뒤 청구, 참조 코드 필수, 전자청구서). 근거 2건 추가: Ystad는 PDF 불인정·참조번호 요구, Helsingborg는 "주문이 이행된 뒤 청구" | `docs/research/ops-benchmark-prospects-15.md` B절(요약 열람, Ystad는 2020년 자료) | 지자체의 지급 기한 일수, 인도 전 청구 허용 여부(두 번 못 찾음 → 접촉 때 물음) |
+| 판매 방식: 견적 요청 양식 | 외주 견적 요청에 **지급 조건 일수, 판 조달 값, 적재 위치, 검수에서 어긋난 것의 처리**를 처음부터 넣는다 | SIM 12~15차에 하나씩 뒤늦게 물은 것들 | — |
+| 품목 확장: 운송 보험 | 배송 주문은 건별 화물보험을 운임 줄에 포함해 받는 방식 검토. 값의 예: 물품 100,000 kr 이하 정액 25~225 SEK(Schenker 표, 현행 여부 미확인) | 같은 문서 C절 | 실제 운송사 값, 미술품 아닌 가구의 취급 |
+| 신뢰 요소 | 하중 수치를 적는 경쟁자 2곳째(50 kg, 80 kg). **하중 시험이 다음 실물 작업의 첫째**라는 순서 유지. 남는 판 1장을 견본에 쓰는 안과 묶임 | 벤치마크 14·15차 | 시험 방법·비용(4차 조사), YJ 결정 |
