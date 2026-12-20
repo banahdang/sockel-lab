@@ -5,6 +5,7 @@ import { addToOrder, loadOrder, saveOrder } from '../core/cart'
 import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
 import { addSetToOrder, setsFor, type DesignSet } from '../core/sets'
 import type { Design, Range } from '../core/types'
+import { dimensionDrawingSvg } from '../core/drawing'
 import { designFromQuery, designToQuery } from '../core/url'
 import { LangSwitch, useLang } from '../i18n'
 import { productById, products } from '../products'
@@ -123,6 +124,21 @@ export function Configurator() {
   const addSetAndReview = (set: DesignSet) => {
     saveOrder(addSetToOrder(loadOrder(), set))
     window.location.assign('?order')
+  }
+
+  const downloadDrawing = () => {
+    const name = t.products[product.id].name
+    const svg = dimensionDrawingSvg(design, {
+      title: `${brand.name} · ${name} ${design.width} × ${design.depth} × ${design.height} mm`,
+      ...t.config.drawingViews,
+      footer: t.config.drawingFooter(design.thickness, t.finishes[design.finish]),
+    })
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `sockel-${product.id}-${design.width}x${design.depth}x${design.height}.svg`
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   const copyLink = async () => {
@@ -255,6 +271,7 @@ export function Configurator() {
               </button>
             ))}
           </div>
+          {design.finish === 'raw' && <p className="muted small">{t.config.rawHint}</p>}
         </section>
 
         <section className="price">
@@ -268,6 +285,9 @@ export function Configurator() {
           <p className="demo">{t.config.demo}</p>
           <button className="primary" onClick={addAndReview}>
             {t.config.add}
+          </button>
+          <button className="secondary" onClick={downloadDrawing}>
+            {t.config.drawing}
           </button>
           <button className="secondary" onClick={copyLink}>
             {copied ? t.config.copied : t.config.copy}

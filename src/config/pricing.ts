@@ -39,6 +39,9 @@ export const finishes = [
   { id: 'white', label: 'Birch, white stain', color: '#fbf8f1', grain: 'fine', ratePerM2: 170 },
   { id: 'grey', label: 'Birch, grey stain', color: '#a9a8a4', grain: 'fine', ratePerM2: 170 },
   { id: 'black', label: 'Birch, black stain', color: '#34322f', grain: 'fine', ratePerM2: 170 },
+  // Session 20: sanded, no finish applied. The customer oils or paints it. No finish charge:
+  // sanding is assumed to be part of the workshop's cutting and assembly (to confirm).
+  { id: 'raw', label: 'Birch, unfinished (sanded)', color: '#f7eeda', grain: 'fine', ratePerM2: 0 },
 ] as const
 
 /**

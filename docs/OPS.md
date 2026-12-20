@@ -50,6 +50,19 @@
 - (12차) 현재 최선 갱신: 고객 포털 → 없으면 Peppol. **B2Brouter 무료로 Peppol이 되는지 YJ가 가입해 확인하기 전에는 "Peppol로 보낸다"고 고객에게 쓰지 않는다.** 회계 보관(legal archive 미포함)은 따로 챙긴다.
 - 미확인: B2Brouter 무료의 Peppol 발송 여부, DIGG·SFTI 지침 원문, Lund·Helsingborg·Kristianstad의 공급자 안내, InExchange·Pagero·Visma 가격(열람 실패·정보 없음), B2Brouter 무료 요금제의 실제 사용 제약, 덴마크 기관 요건(아래 8번).
 - (17차) **청구서 필수 항목 대조**(Skatteverket "Momslagens regler om fakturering", 직접 열람. 상세 `docs/research/ops-invoice-prospects-17.md` A): 발행일, 고유한 일련번호, 판매자 부가세 등록번호, 양쪽 이름과 주소, 품목의 수량과 종류, 공급일(발행일과 다르면), 세율별 과세 금액, **부가세 별도 단가**, **단가에 들지 않은 값 인하**, 세율과 세액. 16차 초안의 한 줄 합계는 버리고 줄별 단가로 씀(SIM 17차). 사후 값 인하는 원 청구서 번호를 가리키는 ändringsfaktura(kreditfaktura)로 하는데, 첫 청구서를 내기 전이면 줄로 넣으면 된다는 것은 **추론(미확인)**. "Godkänd för F-skatt"는 청구서·견적·계약에 적음(Skatteverket F-skatt 안내, 직접 열람). 미확인: 단가가 줄마다 있어야 하는지의 명문, verksamt.se 대조.
+- (20차, 요약 열람. 상세 `docs/research/benchmark-peppol-freight-20.md` B절. 공개 자료 정리이며 세무·법률 자문이 아님) **회계 프로그램의 Peppol 발송**
+
+| 선택지 | 값 | Peppol 발송 | 근거 | 미확인 |
+| --- | --- | --- | --- | --- |
+| Bokio | 건당 3 kr. Basic에서는 안 되고(Fakturering 추가 89 kr/월) Premium·Business·Plus에서 됨 | 됨: "i formatet PEPPOL BIS Billing 3", 접속점 Crediflow | bokio.se/hjalp/e-faktura/skicka-e-faktura-till-kunder/ (2026-10-26 저장본) | 요금제별 월 값 |
+| Fortnox | 보내기 건당 3 kr, 받기 4,90 kr. 묶음 199 / 368 / 597 / 896 kr/월(2026-12-01부터의 새 묶음, 부가세 별도) | 쪽에 Peppol이라는 말이 없음 | fortnox.se/prislista (저장본) | 어느 묶음에 전자청구서가 드는지, Peppol인지 |
+| Visma Administration(Spiris) | 값이 쪽에 없음 | "uppfyller alla krav enligt Peppol"(요약) | spiris.se/support/visma-administration/skicka-e-fakturor | 요금제·건당 값, 온라인 판(eEkonomi 후속)도 같은지 |
+| Wint, Björn Lundén | - | - | 공식 쪽을 못 찾음 | 전부 |
+| B2Brouter 무료(8·12차) | 0 kr, 연 24건 | 공개 쪽 두 곳이 상충 | 8·12차 | YJ가 가입해 확인 |
+
+  - 잠재 문제: 건당 값은 작지만(3 kr) **요금제 문턱**이 있다(Bokio는 Basic 불가). 19차의 "199 ~ 599 kr/월"에 전자청구서가 드는지는 프로그램마다 따로 확인해야 함.
+  - 현재 최선(유지 + 보강): 첫 몇 건은 고객 포털 → 없으면 B2Brouter 무료(YJ 확인 뒤). 회계 프로그램을 고를 때는 **Peppol BIS Billing 3을 쪽에 명시한 곳**(지금까지는 Bokio만)을 기준선으로 삼고 다른 곳은 같은 문장을 확인한 뒤 견줌.
+  - 고객 지급 조건의 문구: Naturvårdsverket의 공급자 안내가 "Våra betalningsvillkor är 30 dagar", "PDF-faktura inte är ett godkänt format"이라고 적음(한 기관의 문구). 사이트의 청구 방식 선택(19차)은 기관에게 Peppol·포털을, 작은 사업체·개인에게 PDF를 권하는 순서가 맞음. 견적서의 지급 조건 일수는 여전히 YJ 값(자리표시).
 
 ## 4. 자재 반입
 - 선택지: (a) WBP에서 직접 수령해 목공소로 운반 (b) WBP가 목공소로 배송 (c) 목공소가 자기 거래처에서 구매 (d) WBP 재단 서비스 이용
@@ -168,8 +181,8 @@
 
 ## 다음 차례
 한 세션에 한 항목(19차부터). 아래 순서.
-- 2번(부가세)·3번(전자청구서): 회계 프로그램 가운데 Peppol 전자청구서가 든 요금제(19차에서 넘어옴). 고객 지급 조건(공공 30일)의 견적서 문구.
+- (20차에 한 것: 3번 회계 프로그램의 Peppol 발송. 남은 것: Fortnox·Spiris의 Peppol 명시 여부와 요금제별 값.)
 - 7번(보험·하중): 자체 정적 시험 절차의 값 후보를 좁힐 근거, 공공 구매자가 벤치의 성적서를 실제로 요구하는지(가구 입찰 문서 1건).
-- 6번(납품): 구역별 운임표의 틀(AUTOMATION 3절 조건 3). S-02의 운송 견적 요청은 잇지 않음(방향 전환).
+- 6번(납품): 구역별 운임표의 값(틀은 20차에 AUTOMATION 5절. 운송사 한 곳의 2026년 가격표와 말뫼의 구역). S-02의 운송 견적 요청은 잇지 않음(방향 전환).
 - 5번(제작): 목공소와 한 번 맞춰 둘 것은 `docs/AUTOMATION.md` 2절로 옮김. 여름 휴업 기간의 관행(미확인).
 - 1번(사업자): 등기에 공개되는 개인 정보의 범위, enskild firma에서 aktiebolag으로 옮길 때의 처리. 4번(자재): YJ 확인 목록(유지).

@@ -3,7 +3,8 @@ import { costs, currency, finishes } from '../config/pricing'
 import { invoiceOptions, packingOptions, placementOptions, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
 import { brand } from '../config/site'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
-import { cutListCsv, manualReasons, workInstruction, type ManualReason, type OrderChoices } from '../core/documents'
+import { cutListCsv, manualReasons, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
+import { dimensionDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
@@ -96,6 +97,25 @@ function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: O
         Cost as priced {money(w.cost)} ({pct(1 - w.cost / w.priceExVat)} margin) · with whole sheets{' '}
         {money(w.costWholeSheets)} ({pct(1 - w.costWholeSheets / w.priceExVat)} margin)
       </p>
+      <table className="ceilings">
+        <thead>
+          <tr>
+            <th>Margin kept</th>
+            <th className="num">Workshop ceiling (work, ex VAT)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {workshopCeilings(items).map((c) => (
+            <tr key={c.margin}>
+              <td>{pct(c.margin)}</td>
+              <td className="num">{money(c.ceilingKr)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted small">
+        Ceiling = order price × (1 − margin) − whole sheets bought by Sockel. The most the workshop's total for this order can be.
+      </p>
       <p className="muted small">
         Grain runs along each part's length. Layout allows 4 mm per cut and 10 mm trimmed off each sheet edge:
         assumptions, not the workshop's figures.
@@ -137,6 +157,16 @@ export function Order() {
   const { t, lang } = useLang()
   const o = t.order
   const [items, setItems] = useState<OrderItem[]>(loadOrder)
+  const drawing = (d: OrderItem['design']) =>
+    download(
+      `sockel-${d.product}-${d.width}x${d.depth}x${d.height}.svg`,
+      dimensionDrawingSvg(d, {
+        title: `${brand.name} · ${t.products[d.product].name} ${d.width} × ${d.depth} × ${d.height} mm`,
+        ...t.config.drawingViews,
+        footer: t.config.drawingFooter(d.thickness, t.finishes[d.finish]),
+      }),
+      'image/svg+xml',
+    )
   const [customer, setCustomer] = useState<CustomerType>('organisation')
   const [handover, setHandover] = useState<'deliver' | 'collect'>('deliver')
   const [deadline, setDeadline] = useState('')
@@ -294,7 +324,10 @@ export function Order() {
                 return (
                   <li key={designToQuery(d)}>
                     {it.qty} × {t.products[d.product].name}, {d.width} × {d.depth} × {d.height} mm, {d.thickness} mm,{' '}
-                    {t.finishes[d.finish]}: {money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}
+                    {t.finishes[d.finish]}: {money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}{' '}
+                    <button type="button" className="link no-print" onClick={() => drawing(d)}>
+                      {o.drawing}
+                    </button>
                   </li>
                 )
               })}
@@ -411,6 +444,9 @@ export function Order() {
                       </button>
                     </span>
                     <a href={`?${designToQuery(d)}`}>{o.view}</a>
+                    <button type="button" className="link" onClick={() => drawing(d)}>
+                      {o.drawing}
+                    </button>
                     <button type="button" className="link" onClick={() => remove(index)}>
                       {o.remove}
                     </button>

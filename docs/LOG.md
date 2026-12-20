@@ -2,6 +2,35 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-20 18:52 UTC (20차)
+
+출발점: 아래 19차 항목의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout main` + `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-20 13:10 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(36 → 40개). 메일은 보내지 않음(0통).
+
+평가(19차, 합계 20): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 3 / 인계 5. 고객이 고를 수 있게 된 것이 다섯이고 조건을 처음 셌음. 내부 보기 + 스웨덴어 + 390 폭의 넘침 9 px가 남아 있었음. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(전시 테이블을 모형 받침으로: 1200 × 1000 × 450, 무마감, 1280 영어·390 스웨덴어). 찾은 막힘 3가지(모형 받침 높이로 못 내림, 자기 도면에 얹을 도면이 없음, 직접 칠하려 해도 마감 값을 냄)와 고친 것은 `docs/BENCHMARK.md` 20차 구현.
+
+바꾼 것
+- 사이트(가): 치수 도면 SVG 내려받기(정면·측면·평면, 구성기와 주문 화면·보낸 뒤 화면의 줄마다. `src/core/drawing.ts`) / 테이블 소개 문구 / 390 폭 주문 화면 넘침 9 px 수정. 영어·스웨덴어, 가로 넘침 0, 화면 오류 0.
+- 서비스·품목(나): 무마감(연마만) 선택지(마감 줄 0. 벤치 3,150, 포디움 4,950 kr) / 전시 테이블 높이 400 ~ 1000·깊이 500 ~ 1200, 깊이 900 초과는 가운데 레일, 자주 쓰는 치수 3개. ROI는 PLAN 9절 20차. 고를 수 있는 것 14 / 22.
+- 자동 연계(다): 조건 10(도면) 채움 → **5 / 12**. 내부 화면에 주문별 "목공소에 줄 수 있는 합계의 상한" 표(`workshopCeilings()`). 운임표의 틀(AUTOMATION 5절, 값 빈칸). 목공소에 한 번에 물을 질문지 스웨덴어 12문항(`docs/outreach/workshop-standing-terms-sv.md`, 보내지 않음).
+- 잠재 고객·광고(라): 75곳(가게·진열 7, 미술·디자인·건축 업종 7 추가. P-53 Galleri Final 대표 메일 확인). MARKETING에 2027 달력(Malmö Design Days 05-19~22, Formex 08-24~26, 예테보리대 졸업전)과 두 세그먼트에서 읽은 것.
+- 운영(마): OPS 3번에 회계 프로그램의 Peppol 발송(Bokio는 "PEPPOL BIS Billing 3" 명시·건당 3 kr·Basic 불가, Fortnox는 건당 3 kr이나 Peppol 명시 없음).
+
+가정·판단으로 남긴 것: 무마감에서 연마가 목공소의 재단·조립 값에 든다는 것(질문지 1번에 넣음). 깊은 상판의 가운데 레일은 처짐을 줄이려는 설계 판단이고 시험 전. 운임표의 구역 이름은 제안.
+
+막힌 것(오류 문구)
+- 이번 세션의 열람 오류는 0건(리서치 담당 두 명 모두 "열람 실패 없음"으로 보고. 열람은 요약 응답). 검색 결과에 URL이 나오지 않아 열지 않은 곳: formargruppen.se, absmaland.com, slvrbrgs.com, stadstudio.se, forstbergling.com, bellevilleark.se, keramisktcenter.se/hoganasgruppen/, formex.se, fojab.se의 Contact 쪽.
+- 찾지 못함: 스웨덴·북유럽의 맞춤 구성기 판매자(세 번째), 소매 진열 업체의 주문 흐름(이번에 열지 못함), Malmö Gallerihelg·Konstfack·Malmö universitet의 2027 날짜, Fortnox·Spiris의 Peppol 명시와 요금제별 값, Wint·Björn Lundén 공식 쪽, 2026년에 유효한 팔레트 운임과 말뫼의 구역, 전시 디자인·제작 업체와 룬드 쪽 후보, 새 후보 9곳의 대표 경로.
+
+다음에 볼 것 (21차)
+- 사이트: 가상 고객은 **가게 주인 또는 졸업 전시를 앞둔 대학생**. 구현 후보는 BENCHMARK "다음 차례" ①(주문 확인서·수령 확인서 인쇄) ②(도면 단추를 3D 화면 옆에, 주문 전체 도면 한 파일) ③(우편번호 칸과 구역 표시)부터.
+- 품목: 포개지는 세트(치수 조합만으로 가능한지, 여유 간격은 자리값), 모서리 선택지(값은 견적에서).
+- 자동 연계: 접수 확인 메일의 문안 견본(자동 발송 설계와 함께), 수령 확인서를 주문에서 채우기.
+- 잠재 고객: 대학·학생(스웨덴 전역의 졸업전 공개 창구) 또는 상업 갤러리(스웨덴 전역). MARKETING "다음 차례".
+- 운영: OPS "다음 차례" 맨 위(7번 보험·하중: 공공 구매자가 벤치 성적서를 실제로 요구하는지).
+- 벤치마크: 소매 진열 업체 한 곳의 주문 흐름(20차에 못 엶).
+
 ## 2026-12-20 12:52 UTC (19차)
 
 출발점: 바로 아래 10:50 항목(YJ 방향 전환)의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD이고 로컬 `main`이 뒤처져 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout main` + `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-20 10:50 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(29 → 36개). 메일은 보내지 않음(0통).

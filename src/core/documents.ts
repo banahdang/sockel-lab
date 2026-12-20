@@ -127,3 +127,15 @@ export function orderLinesText(items: OrderItem[]): string {
 }
 
 export const orderTotalExVat = (items: OrderItem[]) => items.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
+
+/**
+ * The most the workshop can be paid for a whole order (work only, ex VAT) at a given margin,
+ * when Sockel buys the sheets whole. Session 20: so a standing price list from the workshop can
+ * be checked against an order without a calculation by hand. Negative means the margin cannot
+ * be reached even with free work.
+ */
+export function workshopCeilings(items: OrderItem[], margins: number[] = [0.35, 0.25, 0.15]): { margin: number; ceilingKr: number }[] {
+  const w = workOrder(items)
+  const sheetsKr = w.sheets.reduce((n, s) => n + s.sheetCost, 0)
+  return margins.map((margin) => ({ margin, ceilingKr: Math.round(w.priceExVat * (1 - margin) - sheetsKr) }))
+}

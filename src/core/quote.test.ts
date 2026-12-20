@@ -6,7 +6,8 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, manualReasons, workInstruction, type OrderChoices } from './documents'
+import { cutListCsv, manualReasons, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { dimensionDrawingSvg } from './drawing'
 
 const overlapVolume = (a: Panel, b: Panel) =>
   [0, 1, 2].reduce((v, i) => {
@@ -393,5 +394,41 @@ describe('session 19: display cube, order documents and manual reasons', () => {
     const qty = rows.slice(1).reduce((n, r) => n + Number(r.split(',')[5]), 0)
     expect(qty).toBe(workOrder(items).panels)
     expect(qty).toBe(2 * 5 + 3 * 5)
+  })
+})
+
+describe('session 20: drawing, unfinished, wider table, workshop ceilings', () => {
+  const labels = { title: 'T <1>', front: 'Front', side: 'Side', top: 'Top', footer: 'F' }
+  it('draws three views with the outer sizes of the design', () => {
+    const svg = dimensionDrawingSvg({ ...defaultDesign('podium'), width: 400, depth: 300, height: 1000 }, labels)
+    expect(svg.startsWith('<svg')).toBe(true)
+    for (const n of ['>400<', '>300<', '>1000<', 'Front', 'Side', 'Top']) expect(svg).toContain(n)
+    expect(svg).toContain('T &lt;1&gt;')
+    // every panel appears once in each of the three views
+    const panels = quote({ ...defaultDesign('podium'), width: 400, depth: 300, height: 1000 }).assembly.panels.length
+    expect(svg.match(/<rect x=/g)!.length).toBe(panels * 3)
+  })
+  it('unfinished removes the finish charge and nothing else', () => {
+    const oiled = quote(defaultDesign('bench'))
+    const raw = quote({ ...defaultDesign('bench'), finish: 'raw' })
+    expect(raw.cost).toBeCloseTo(oiled.cost - oiled.areaM2 * 2 * 125, 6)
+    expect(raw.priceExVat).toBeLessThan(oiled.priceExVat)
+    expect(raw.weightKg).toBe(oiled.weightKg)
+  })
+  it('keeps the default table as it was and adds a centre rail only to deep tops', () => {
+    expect(quote(defaultDesign('table')).priceExVat).toBe(6050)
+    expect(quote(defaultDesign('table')).assembly.panels.length).toBe(5)
+    const deep = quote({ ...defaultDesign('table'), width: 1200, depth: 1000, height: 450 })
+    expect(deep.assembly.panels.length).toBe(6)
+    expect(deep.assembly.notes.map((n) => n.id)).toContain('centreRail')
+    expect(normalise({ ...defaultDesign('table'), height: 300 }).height).toBe(400)
+  })
+  it('gives the most the workshop can be paid at each margin', () => {
+    const items = [{ design: defaultDesign('bench'), qty: 4 }]
+    const c = workshopCeilings(items)
+    const w = workOrder(items)
+    const sheets = w.sheets.reduce((n, s) => n + s.sheetCost, 0)
+    expect(c[0]).toEqual({ margin: 0.35, ceilingKr: Math.round(w.priceExVat * 0.65 - sheets) })
+    expect(c[2].ceilingKr).toBeGreaterThan(c[0].ceilingKr)
   })
 })

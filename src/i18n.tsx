@@ -101,7 +101,7 @@ const en = {
       },
       {
         q: 'Which finishes can I choose?',
-        a: 'Clear oil, white stain, grey stain or black stain. Clear oil keeps the light birch colour. The stains let the grain show through. Colour varies a little between sheets.',
+        a: 'Clear oil, white stain, grey stain or black stain, or unfinished if you want to oil or paint it yourself. Clear oil keeps the light birch colour. The stains let the grain show through. Colour varies a little between sheets.',
       },
       {
         q: 'Which sizes can I order?',
@@ -133,7 +133,7 @@ const en = {
     podium: { name: 'Podium', tagline: 'Box plinth for display, open at the base' },
     bench: { name: 'Bench', tagline: 'Seat on two end panels with a stretcher' },
     cabinet: { name: 'Display cabinet', tagline: 'Open-front cabinet with fixed shelves' },
-    table: { name: 'Display table', tagline: 'Table for books, objects and print' },
+    table: { name: 'Display table', tagline: 'Table for books, objects, print and models, from low model stand to work height' },
     cube: { name: 'Display cube', tagline: 'Open-front box for a floor, counter or table' },
   } as Record<string, { name: string; tagline: string }>,
   finishes: {
@@ -141,6 +141,7 @@ const en = {
     white: 'Birch, white stain',
     grey: 'Birch, grey stain',
     black: 'Birch, black stain',
+    raw: 'Birch, unfinished (sanded)',
   } as Record<string, string>,
   config: {
     width: 'Width',
@@ -171,6 +172,10 @@ const en = {
     priceExempt: 'No VAT is charged · delivery not included',
     demo: 'Indicative price. We confirm it together with your drawings.',
     add: 'Add to order',
+    drawing: 'Download dimension drawing (SVG)',
+    drawingViews: { front: 'Front', side: 'Side', top: 'Top' },
+    drawingFooter: (t: number, finish: string) => `Outer sizes in mm. ${t} mm birch plywood BB/BB, ${finish}. Made from your design on the site, not a workshop drawing.`,
+    rawHint: 'Unfinished: sanded, no oil or stain. You finish it yourself. Bare birch marks easily, so handle it with clean hands until it is treated.',
     copy: 'Copy link to this design',
     copied: 'Link copied',
     copyPrompt: 'Copy this link',
@@ -191,6 +196,8 @@ const en = {
         return 'Bench spans and thicknesses are provisional until load-tested.'
       case 'tableProvisional':
         return 'Table spans are provisional until load-tested.'
+      case 'centreRail':
+        return `Tops deeper than ${a} mm get a third rail under the middle.`
       case 'shelves':
         return `${a} fixed ${a === 1 ? 'shelf' : 'shelves'}, about ${b} mm clear between them.`
       case 'cubeProvisional':
@@ -198,6 +205,7 @@ const en = {
     }
   },
   order: {
+    drawing: 'Drawing (SVG)',
     title: 'Order',
     eyebrow: 'Your order',
     heading: 'Order summary',
@@ -480,7 +488,7 @@ const sv: Dict = {
       },
       {
         q: 'Vilka ytor kan jag välja?',
-        a: 'Klar olja, vitbets, gråbets eller svartbets. Klar olja behåller björkens ljusa färg. Betsen låter ådringen synas igenom. Färgen kan variera något mellan skivor.',
+        a: 'Klar olja, vitbets, gråbets eller svartbets, eller obehandlad om du vill olja eller måla själv. Klar olja behåller björkens ljusa färg. Betsen låter ådringen synas igenom. Färgen kan variera något mellan skivor.',
       },
       {
         q: 'Vilka mått kan jag beställa?',
@@ -512,7 +520,7 @@ const sv: Dict = {
     podium: { name: 'Podium', tagline: 'Utställningspodium, öppet i botten' },
     bench: { name: 'Bänk', tagline: 'Sits på två gavlar med sarg' },
     cabinet: { name: 'Utställningsskåp', tagline: 'Öppet skåp med fasta hyllor' },
-    table: { name: 'Utställningsbord', tagline: 'Bord för böcker, föremål och trycksaker' },
+    table: { name: 'Utställningsbord', tagline: 'Bord för böcker, föremål, trycksaker och modeller, från lågt modellbord till arbetshöjd' },
     cube: { name: 'Displaykub', tagline: 'Öppen låda för golv, disk eller bord' },
   },
   finishes: {
@@ -520,6 +528,7 @@ const sv: Dict = {
     white: 'Björk, vitbets',
     grey: 'Björk, gråbets',
     black: 'Björk, svartbets',
+    raw: 'Björk, obehandlad (slipad)',
   },
   config: {
     width: 'Bredd',
@@ -550,6 +559,10 @@ const sv: Dict = {
     priceExempt: 'Ingen moms debiteras · frakt tillkommer',
     demo: 'Preliminärt pris. Vi bekräftar det tillsammans med ritningarna.',
     add: 'Lägg till i beställning',
+    drawing: 'Ladda ner måttritning (SVG)',
+    drawingViews: { front: 'Framifrån', side: 'Från sidan', top: 'Ovanifrån' },
+    drawingFooter: (t: number, finish: string) => `Yttermått i mm. ${t} mm björkplywood BB/BB, ${finish}. Gjord från din design på sajten, inte en verkstadsritning.`,
+    rawHint: 'Obehandlad: slipad, utan olja eller bets. Du ytbehandlar själv. Obehandlad björk får lätt fläckar, så hantera den med rena händer tills den är behandlad.',
     copy: 'Kopiera länk till designen',
     copied: 'Länken är kopierad',
     copyPrompt: 'Kopiera länken',
@@ -570,6 +583,8 @@ const sv: Dict = {
         return 'Bänkens spännvidder och tjocklekar är preliminära tills de har belastningstestats.'
       case 'tableProvisional':
         return 'Bordets spännvidder är preliminära tills de har belastningstestats.'
+      case 'centreRail':
+        return `Skivor djupare än ${a} mm får en tredje sarg under mitten.`
       case 'shelves':
         return `${a} ${a === 1 ? 'fast hylla' : 'fasta hyllor'}, cirka ${b} mm fritt mellan dem.`
       case 'cubeProvisional':
@@ -577,6 +592,7 @@ const sv: Dict = {
     }
   },
   order: {
+    drawing: 'Ritning (SVG)',
     title: 'Beställning',
     eyebrow: 'Din beställning',
     heading: 'Sammanställning',

@@ -1,0 +1,51 @@
+# 목공소에 한 번에 물을 질문지 (스웨덴어 시안, 20차)
+
+**보내지 않는다.** `docs/AUTOMATION.md` 2절의 11항목을 주문마다 묻지 않도록 한 번에 묻는 문안이다. 값은 전부 목공소의 것이라 빈칸이다. 실제로 보낼지와 누구에게 보낼지는 YJ가 정한다. 첨부로는 사이트가 만드는 작업 지시서(.txt), 재단표(.csv), 치수 도면(.svg)의 견본을 붙인다.
+
+---
+
+**Ämne: Stående villkor för återkommande beställningar av utställningsmöbler i björkplywood**
+
+Hej,
+
+Sockel säljer utställningsmöbler i björkplywood BB/BB (podier, bänkar, bord, kuber) som kunden måttsätter på webben. Varje order ger automatiskt ett arbetsunderlag: arbetsorder, kaplista och måttritning (exempel bifogas). Vi vill komma överens om stående villkor en gång, så att vi inte behöver begära offert för varje order. Kan ni svara på frågorna nedan?
+
+**1. Pris per arbetsmoment (exkl. moms)**
+- Kapning, per panel: ____ kr
+- Sammanfogning (Domino), per fäste: ____ kr. Dolda skruvar i stället: ____ kr
+- Montering: grundpris ____ kr + per fog ____ kr
+- Slipning utan ytbehandling: ingår / ____ kr per m²
+- Klar olja, per m² och sida: ____ kr. Bets (vit, grå, svart), per m² och sida: ____ kr
+- Emballage, per möbel: ____ kr
+- Finns en minsta orderavgift? ____ kr
+
+**2. Platt paket** – Kan ni leverera omonterat med dolda skruvar, delarna ytbehandlade och märkta? Prisskillnad mot monterat: ____
+
+**3. Färg- och ådringsmatchning** – Om alla sidor i en möbel ska kapas ur samma skiva: pristillägg per möbel ____ kr, utöver extra skivor.
+
+**4. Leveranstid** – Antal arbetsdagar från godkänd arbetsorder: ____. Hur många möbler per vecka kan ni ta emot? ____. Går det att beställa express, och till vilket tillägg? ____
+
+**5. Stängt** – Vilka veckor har ni stängt (sommar, jul)? ____
+
+**6. Skivor** – Vill ni att vi levererar skivorna (2500 × 1250, 18/21/24 mm) eller köper ni in dem? Ert pris per skiva om ni köper: ____ kr
+
+**7. Kapstandard** – Vårt förslag: ytfanerets fiberriktning längs delens längd, ingen matchning mellan sidor om inte ordern säger det, BB/BB som den är med bästa sidan utåt, 4 mm sågsnitt och 10 mm renskärning per skivkant. Stämmer det med hur ni arbetar? Om ni behöver fler skivor än kaplistan anger vill vi veta det före kapning.
+
+**8. Toleranser** – Vilken måttolerans kan vi lova kunden? ± ____ mm
+
+**9. Emballage** – Ett kolli per möbel? På pall? Vad ingår i emballagepriset?
+
+**10. Betalning** – När fakturerar ni (vid godkänd order / vid leverans)? Betalningsvillkor: ____ dagar
+
+**11. Underlag** – Fungerar arbetsorder som .txt, kaplista som .csv och ritning som .svg per e-post, eller vill ni ha ett annat format (PDF, DXF)?
+
+**12. Hämtning** – Kan kunden hämta hos er på bokad tid? Vilka tider? Får vi uppge er adress för kunden först när ordern är godkänd?
+
+Tack på förhand.
+
+---
+
+메모(한국어)
+- 1번의 항목 이름은 `src/config/pricing.ts`의 줄과 일대일로 맞췄다. 답이 오면 그 파일의 숫자만 바꾸면 사이트 값이 "indicative"에서 확정 값으로 바뀐다(AUTOMATION 3절 조건 1).
+- 20차에 더한 것: "slipning utan ytbehandling"(무마감 선택지의 전제), 12번(직접 수령).
+- 스웨덴어는 원어민 검토 전이다.

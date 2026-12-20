@@ -1366,3 +1366,9 @@ td {
 .order .worksheet {
   overflow-x: auto;
 }
+
+/* Session 20: the internal ceiling table stays inside a phone-width screen. */
+.worksheet table.ceilings { width: 100%; table-layout: fixed; }
+.worksheet table.ceilings th { white-space: normal; }
+.order-items,
+.order-form { min-width: 0; }
