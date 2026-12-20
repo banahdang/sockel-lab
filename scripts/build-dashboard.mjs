@@ -21,7 +21,7 @@ function parseCsv(text) {
 const csv = parseCsv(readFileSync('docs/prospects.csv', 'utf8'))
 const head = csv[0], prospects = csv.slice(1).filter((r) => r.length > 1)
 const col = (name) => head.indexOf(name)
-const pCols = ['id', '기관', '도시', '유형', '공개 연락 경로', '적합도와 이유', '상태', '다음 행동']
+const pCols = ['id', '기관', '도시', '세그먼트', '유형', '공개 연락 경로', '적합도와 이유', '상태', '다음 행동']
 
 const scored = d.sessions.filter((s) => typeof s.score === 'number')
 const best = scored.reduce((a, b) => (b.score > (a?.score ?? -1) ? b : a), null)
@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left
 <h2>핵심 지표</h2>
 <div class="grid">${d.kpis.map((k) => `<div class="card"><div class="mute">${esc(k.label)}</div><div class="big">${esc(k.value)}</div><div class="mute">${esc(k.note)}</div></div>`).join('')}</div>
 
-<h2>가상 영업 파이프라인</h2>
+<h2>가상 영업 파이프라인 (참고, 18차에서 멈춤)</h2>
 <div class="card scroll"><table><tr><th>단계</th><th>건수</th><th style="width:30%"></th><th>내용</th></tr>${d.pipeline.map((p) => `<tr><td>${esc(p.stage)}</td><td>${p.count}</td><td>${p.count ? `<div class="bar" style="width:${(p.count / maxCount) * 100}%"></div>` : ''}</td><td>${esc(p.note)}</td></tr>`).join('')}</table></div>
 
 <h2>업무별 상태</h2>
@@ -91,7 +91,7 @@ const md = `# Sockel 운영 대시보드 (시뮬레이션)
 | --- | --- | --- |
 ${d.kpis.map((k) => `| ${k.label} | ${k.value} | ${k.note} |`).join('\n')}
 
-## 가상 영업 파이프라인
+## 가상 영업 파이프라인 (참고, 18차에서 멈춤)
 | 단계 | 건수 | 내용 |
 | --- | --- | --- |
 ${d.pipeline.map((p) => `| ${p.stage} | ${p.count} | ${p.note} |`).join('\n')}

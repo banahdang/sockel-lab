@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
+import { invoiceOptions, packingOptions, placementOptions, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
 import { brand } from '../config/site'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
+import { cutListCsv, manualReasons, workInstruction, type ManualReason, type OrderChoices } from '../core/documents'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
@@ -24,12 +26,35 @@ type CustomerType = 'organisation' | 'private'
 /** `?order&internal` adds the workshop sheet: every part of the order and the sheets to buy. English only. */
 const internal = new URLSearchParams(window.location.search).has('internal')
 
-function WorkSheet({ items }: { items: OrderItem[] }) {
+/** Hands a generated text file to the browser as a download. */
+function download(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: OrderChoices; reasons: ManualReason[] }) {
   const w = workOrder(items)
   const pct = (share: number) => `${(share * 100).toFixed(1)} %`
   return (
     <section className="internal worksheet">
       <p className="internal-tag">Internal view · workshop sheet</p>
+      <p>
+        <button type="button" className="secondary" onClick={() => download('sockel-job-sheet.txt', workInstruction(items, choices), 'text/plain')}>
+          Download job sheet (.txt)
+        </button>{' '}
+        <button type="button" className="secondary" onClick={() => download('sockel-cut-list.csv', cutListCsv(items), 'text/csv')}>
+          Download cutting list (.csv)
+        </button>
+      </p>
+      <p>
+        {reasons.length === 0
+          ? 'Standard choices only: nothing in this order needs a question to the workshop, the carrier or YJ.'
+          : `Needs a person (${reasons.length}): ${reasons.join(', ')}.`}
+      </p>
       <p>
         {w.pieces} pieces · {w.panels} panels · {w.fixings} fixings · about {Math.round(w.weightKg)} kg
       </p>
@@ -117,8 +142,18 @@ export function Order() {
   const [deadline, setDeadline] = useState('')
   const [receiveBy, setReceiveBy] = useState('')
   const [matched, setMatched] = useState(false)
+  const [packing, setPacking] = useState<PackingId>('assembled')
+  const [invoice, setInvoice] = useState<InvoiceId>('email')
+  const [placement, setPlacement] = useState<PlacementId>('unknown')
+  const [sample, setSample] = useState(false)
+  const [heaviest, setHeaviest] = useState('')
+  const [notes, setNotes] = useState('')
+  /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
+  const [vatView, setVatView] = useState<'ex' | 'inc' | null>(null)
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
-  const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number } | null>(null)
+  const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[] } | null>(
+    null,
+  )
 
   useEffect(() => {
     document.title = `${o.title} | ${brand.name}`
@@ -148,6 +183,23 @@ export function Order() {
   const dateLocale = lang === 'sv' ? 'sv-SE' : 'en-GB'
   const exempt = brand.vatMode === 'exempt'
   const approval = needed !== '' && !tight ? approveBy(needed, brand.leadTimeWeeks) : ''
+  const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
+  const shown = (exVat: number) => money(showInc ? exVat * (1 + costs.vatRate) : exVat)
+  const choicesFor = (ref: string): OrderChoices => ({
+    ref,
+    customer,
+    handover,
+    packing,
+    invoice,
+    placement,
+    sample,
+    matched,
+    heaviestObjectKg: Number(heaviest) > 0 ? Number(heaviest) : null,
+    deadline,
+    receiveBy,
+    notes,
+  })
+  const reasonsFor = (c: OrderChoices) => manualReasons(c, isoDate(today), brand.leadTimeWeeks)
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
@@ -174,6 +226,15 @@ export function Order() {
         .join('; '),
     )
     body.set('matched', matched ? 'requested, price in the quote' : 'no (standard appearance)')
+    const choices = choicesFor(ref)
+    const reasons = reasonsFor(choices)
+    body.set('packing', packing)
+    body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
+    body.set('placement', placement)
+    body.set('sample', sample ? 'requested, price in the quote' : 'no')
+    body.set('consumerNotice', customer === 'private' ? 'shown and acknowledged' : 'n/a (organisation)')
+    body.set('manualReasons', reasons.length === 0 ? 'none (standard choices only)' : reasons.join(', '))
+    body.set('jobSheet', workInstruction(items, choices))
     if (handling) {
       body.set(
         'handling',
@@ -190,7 +251,7 @@ export function Order() {
         body: body.toString(),
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      setSent({ ref, items, total: subtotal })
+      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons })
       setItems([])
       setStatus('editing')
       window.scrollTo(0, 0)
@@ -220,12 +281,56 @@ export function Order() {
             {o.doneBefore} <strong>{sent.ref}</strong>. {o.doneAfter}
           </p>
           <p className="muted">
-            {(exempt ? o.doneCountExempt : o.doneCount)(
+            {(exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
               sent.items.reduce((n, i) => n + i.qty, 0),
-              money(sent.total),
+              money(sent.inc ? sent.total * (1 + costs.vatRate) : sent.total),
             )}
           </p>
-          <a className="cta" href="/">
+          <section className="done-block">
+            <h2>{o.doneRequest}</h2>
+            <ol className="done-lines">
+              {sent.items.map((it) => {
+                const d = it.design
+                return (
+                  <li key={designToQuery(d)}>
+                    {it.qty} × {t.products[d.product].name}, {d.width} × {d.depth} × {d.height} mm, {d.thickness} mm,{' '}
+                    {t.finishes[d.finish]}: {money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}
+                  </li>
+                )
+              })}
+            </ol>
+            <h2>{o.doneChoices}</h2>
+            <ul>
+              <li>{o.doneChoice.handover[sent.choices.handover]}</li>
+              <li>{o.doneChoice.packing[sent.choices.packing]}</li>
+              {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
+              {sent.choices.sample && <li>{o.doneChoice.sample}</li>}
+              {sent.choices.deadline !== '' && <li>{o.doneChoice.opening(longDate(sent.choices.deadline))}</li>}
+              {sent.choices.receiveBy !== '' && <li>{o.doneChoice.receiveBy(longDate(sent.choices.receiveBy))}</li>}
+              {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
+            </ul>
+            <h2>{o.doneOpen}</h2>
+            {sent.reasons.length === 0 ? (
+              <p>{o.doneOpenNone}</p>
+            ) : (
+              <ul>
+                {sent.reasons.map((r) => (
+                  <li key={r}>{o.reasons[r]}</li>
+                ))}
+              </ul>
+            )}
+            <h2>{o.doneNextTitle}</h2>
+            <ol>
+              {o.doneNext.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ol>
+            <p className="muted small">{o.doneKeep}</p>
+          </section>
+          <button type="button" className="secondary no-print" onClick={() => window.print()}>
+            {o.print}
+          </button>{' '}
+          <a className="cta no-print" href="/">
             {o.back}
           </a>
         </main>
@@ -290,8 +395,8 @@ export function Order() {
                     <dd>{d.thickness} mm</dd>
                     <dt>{o.finish}</dt>
                     <dd>{t.finishes[finish.id]}</dd>
-                    <dt>{o.unit}</dt>
-                    <dd>{money(unit)}</dd>
+                    <dt>{exempt ? o.unit : showInc ? o.unitInc : o.unitEx}</dt>
+                    <dd>{shown(unit)}</dd>
                     <dt>{o.weight}</dt>
                     <dd>{o.weightEach(weightKg)}</dd>
                   </dl>
@@ -311,11 +416,22 @@ export function Order() {
                     </button>
                   </div>
                 </div>
-                <p className="order-line">{money(unit * item.qty)}</p>
+                <p className="order-line">{shown(unit * item.qty)}</p>
               </article>
             )
           })}
 
+          {!exempt && (
+            <div className="vat-view no-print" role="group" aria-label={o.vatView}>
+              <span>{o.vatView}</span>
+              <button type="button" className={showInc ? '' : 'on'} aria-pressed={!showInc} onClick={() => setVatView('ex')}>
+                {o.vatViewEx}
+              </button>
+              <button type="button" className={showInc ? 'on' : ''} aria-pressed={showInc} onClick={() => setVatView('inc')}>
+                {o.vatViewInc}
+              </button>
+            </div>
+          )}
           <table className="order-total">
             <tbody>
               <tr>
@@ -379,7 +495,7 @@ export function Order() {
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>
-          {internal && <WorkSheet items={items} />}
+          {internal && <WorkSheet items={items} choices={choicesFor('(not sent yet)')} reasons={reasonsFor(choicesFor(''))} />}
         </section>
 
         <form className="order-form" onSubmit={submit}>
@@ -395,6 +511,20 @@ export function Order() {
           <p className="muted small">
             {customer === 'organisation' ? o.orgNote : o.privateNote}
           </p>
+          {customer === 'private' && (
+            <div className="consumer-note">
+              <h3>{o.consumerTitle}</h3>
+              <ul>
+                {o.consumer.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <label className="check">
+                <input type="checkbox" name="consumerAck" required />
+                <span>{o.consumerAck}</span>
+              </label>
+            </div>
+          )}
 
           {/* Honeypot: hidden from people, filled in by bots. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
@@ -415,7 +545,17 @@ export function Order() {
                 <span className="field-hint">{o.referenceHint}</span>
               </label>
               <label>
-                {o.invoiceTo}
+                {o.invoiceHow}
+                <select value={invoice} onChange={(e) => setInvoice(e.target.value as InvoiceId)}>
+                  {invoiceOptions.map((id) => (
+                    <option key={id} value={id}>
+                      {o.invoiceOpts[id]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {o.invoiceToBy[invoice]}
                 <textarea name="invoiceTo" rows={2} required />
               </label>
             </>
@@ -449,6 +589,16 @@ export function Order() {
               <textarea name="deliveryAddress" rows={2} required />
             </label>
           )}
+
+          <h2>{o.packing}</h2>
+          <div className="choices">
+            {packingOptions.map((p) => (
+              <button key={p.id} type="button" className={packing === p.id ? 'on' : ''} aria-pressed={packing === p.id} onClick={() => setPacking(p.id)}>
+                {o.packingOpts[p.id]}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">{o.packingNote[packing]}</p>
 
           <h2>{o.deadline}</h2>
           <label>
@@ -485,9 +635,30 @@ export function Order() {
 
           <label>
             {o.heaviestObject} <span className="opt">{o.optional}</span>
-            <input name="heaviestObjectKg" type="number" min={0} max={2000} step={1} inputMode="numeric" />
+            <input
+              name="heaviestObjectKg"
+              type="number"
+              min={0}
+              max={2000}
+              step={1}
+              inputMode="numeric"
+              value={heaviest}
+              onChange={(e) => setHeaviest(e.target.value)}
+            />
             <span className="field-hint">{o.heaviestObjectHint}</span>
           </label>
+          {Number(heaviest) > 0 && (
+            <label>
+              {o.placement}
+              <select value={placement} onChange={(e) => setPlacement(e.target.value as PlacementId)}>
+                {placementOptions.map((id) => (
+                  <option key={id} value={id}>
+                    {o.placementOpts[id]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
 
           <label className="check">
             <input type="checkbox" checked={matched} onChange={(e) => setMatched(e.target.checked)} />
@@ -497,9 +668,17 @@ export function Order() {
           </label>
           <p className="field-hint matched-hint">{o.matchedHint}</p>
 
+          <label className="check">
+            <input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} />
+            <span>
+              {o.sample} <span className="opt">{o.optional}</span>
+            </span>
+          </label>
+          <p className="field-hint matched-hint">{o.sampleHint}</p>
+
           <label>
             {o.notes} <span className="opt">{o.optional}</span>
-            <textarea name="notes" rows={3} />
+            <textarea name="notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
             <span className="field-hint">{o.notesHint}</span>
           </label>
 

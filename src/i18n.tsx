@@ -9,7 +9,7 @@ const en = {
   langName: 'English',
   nav: { order: 'Order', addAnother: 'Add another piece' },
   landing: {
-    audience: 'For museums, galleries, universities and professionals',
+    audience: 'For museums, galleries, shops, studios and students',
     headline: 'Furniture made to show things.',
     claim: 'A better standard for exhibitions.',
     lede: 'Podiums, benches, cabinets and tables in plywood, built to your measurements. Set the size, see the price, send the request.',
@@ -56,6 +56,14 @@ const en = {
           'You get a written quote ex VAT and incl. VAT, with the total before you approve anything.',
           'Tell us how you receive invoices (supplier portal or Peppol) and which reference code must be on the invoice.',
           'Changes are free to ask for until you approve the drawings; the price is recalculated.',
+        ],
+      },
+      {
+        title: 'Buying as a small business, studio or private person',
+        lines: [
+          'Choose the invoice as a PDF by email on the order page. No purchase order or portal is needed.',
+          'Private buyers see prices incl. VAT on the order page.',
+          'Pieces are made to your measurements, so the 14-day right of withdrawal does not apply. The order page says so before you send, and you can cancel free of charge until you approve the drawings.',
         ],
       },
     ],
@@ -126,6 +134,7 @@ const en = {
     bench: { name: 'Bench', tagline: 'Seat on two end panels with a stretcher' },
     cabinet: { name: 'Display cabinet', tagline: 'Open-front cabinet with fixed shelves' },
     table: { name: 'Display table', tagline: 'Table for books, objects and print' },
+    cube: { name: 'Display cube', tagline: 'Open-front box for a floor, counter or table' },
   } as Record<string, { name: string; tagline: string }>,
   finishes: {
     birch: 'Birch, clear oil',
@@ -184,6 +193,8 @@ const en = {
         return 'Table spans are provisional until load-tested.'
       case 'shelves':
         return `${a} fixed ${a === 1 ? 'shelf' : 'shelves'}, about ${b} mm clear between them.`
+      case 'cubeProvisional':
+        return 'Made to stand on a floor, a counter or a table. Stacking and wall fixing are not tested, so we do not offer them yet.'
     }
   },
   order: {
@@ -292,7 +303,78 @@ const en = {
     doneAfter:
       'We check every order by hand and will email you drawings for approval. Nothing is built, and nothing is charged, before you approve them.',
     doneCount: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total} excl. VAT`,
+    doneCountInc: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total} incl. VAT`,
     doneCountExempt: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total}, no VAT is charged`,
+    unitEx: 'Unit price, excl. VAT',
+    unitInc: 'Unit price, incl. VAT',
+    vatView: 'Show prices',
+    vatViewEx: 'excl. VAT',
+    vatViewInc: 'incl. VAT',
+    invoiceHow: 'How do you want the invoice?',
+    invoiceOpts: { email: 'PDF by email', peppol: 'E-invoice (Peppol)', portal: 'Supplier portal', post: 'Paper by post' } as Record<string, string>,
+    invoiceToBy: {
+      email: 'Email address for invoices',
+      peppol: 'Peppol ID or GLN',
+      portal: 'Name of the portal, and your invoice address',
+      post: 'Invoice postal address',
+    } as Record<string, string>,
+    packing: 'Assembled or flat-packed',
+    packingOpts: { assembled: 'Assembled', flat: 'Flat-packed' } as Record<string, string>,
+    packingNote: {
+      assembled: 'Standard: glued joints with no visible fixings, delivered ready to use. Included in the price.',
+      flat: 'Parts are cut, finished and labelled; you screw them together. The joints are then concealed screws instead of glue. The quote says whether your pieces can be made this way and what it does to the price.',
+    } as Record<string, string>,
+    placement: 'How does the object meet the top?',
+    placementOpts: { unknown: 'Not sure yet', surface: 'Flat, over most of the top', points: 'On a few points or feet' } as Record<string, string>,
+    sample: 'Send me a finish sample before I approve',
+    sampleHint: 'A small piece of birch plywood in your chosen finish. Its price and postage are stated in the quote, and you can still say no then.',
+    consumerTitle: 'Buying as a private person',
+    consumer: [
+      'Prices on this page are shown incl. 25% VAT. Freight, if you choose delivery, is added in the quote before you approve anything.',
+      'Every piece is made to your measurements. The 14-day right of withdrawal for online purchases does not apply to goods made to the buyer\'s specifications (lagen om distansavtal, 2 kap. 11 §).',
+      'You can change or cancel free of charge until you approve the drawings. Nothing is built or charged before that.',
+      'Your right to complain about faults (reklamation, konsumentköplagen) is not affected.',
+    ],
+    consumerAck: 'I understand that pieces made to my measurements cannot be returned under the right of withdrawal once I have approved the drawings.',
+    doneRequest: 'Your request',
+    doneChoices: 'Your choices',
+    doneChoice: {
+      handover: { deliver: 'Delivery to your address', collect: 'Collection near Malmö' },
+      packing: { assembled: 'Assembled', flat: 'Flat-packed (to be confirmed in the quote)' },
+      matched: 'Colour and grain matched per piece',
+      sample: 'Finish sample first',
+      opening: (date: string) => `Opening or date needed: ${date}`,
+      receiveBy: (date: string) => `Latest day to receive: ${date}`,
+      heaviest: (kg: string) => `Heaviest object: ${kg} kg`,
+    } as {
+      handover: Record<string, string>
+      packing: Record<string, string>
+      matched: string
+      sample: string
+      opening: (date: string) => string
+      receiveBy: (date: string) => string
+      heaviest: (kg: string) => string
+    },
+    doneOpen: 'The quote will answer',
+    doneOpenNone: 'Your request uses only standard choices. The quote confirms the price shown here and gives the dates.',
+    reasons: {
+      freight: 'Freight to your address',
+      flatPack: 'Whether your pieces can be flat-packed, and the price',
+      matched: 'The price of matched colour and grain',
+      load: 'Whether the build suits the weight you gave. The answer can be no.',
+      sample: 'Price and postage of the sample',
+      notes: 'What you wrote under Notes',
+      tight: 'Whether your date can be met',
+    } as Record<string, string>,
+    doneNextTitle: 'What happens next',
+    doneNext: [
+      'We check the request with the workshop.',
+      'You get a written quote with drawings: the confirmed price, any freight, and the dates.',
+      'You approve the drawings or ask for changes. Nothing is cut before that.',
+      'The workshop builds the pieces.',
+      'Delivery or collection as you chose. The invoice follows the terms in the quote.',
+    ],
+    doneKeep: 'Print or save this page as your copy of the request. It is not an order confirmation.',
     back: 'Back to start',
     emptyHeading: 'Nothing here yet.',
     emptyText: 'Design a piece and add it to your order. It will be listed here.',
@@ -306,7 +388,7 @@ const sv: Dict = {
   langName: 'Svenska',
   nav: { order: 'Beställning', addAnother: 'Lägg till fler möbler' },
   landing: {
-    audience: 'För museer, gallerier, universitet och yrkesverksamma',
+    audience: 'För museer, gallerier, butiker, studior och studenter',
     headline: 'Möbler gjorda för att visa.',
     claim: 'En bättre standard för utställningar.',
     lede: 'Podier, bänkar, skåp och bord i plywood, byggda efter dina mått. Ange storlek, se priset, skicka förfrågan.',
@@ -353,6 +435,14 @@ const sv: Dict = {
           'Ni får en skriftlig offert exkl. och inkl. moms, med totalen innan ni godkänner något.',
           'Tala om hur ni tar emot fakturor (leverantörsportal eller Peppol) och vilken referenskod som måste stå på fakturan.',
           'Ändringar kan begäras fram till att ni godkänner ritningarna; priset räknas om.',
+        ],
+      },
+      {
+        title: 'Köp som litet företag, studio eller privatperson',
+        lines: [
+          'Välj faktura som PDF via e-post på beställningssidan. Inget inköpsordernummer och ingen portal behövs.',
+          'Privatpersoner ser priser inkl. moms på beställningssidan.',
+          'Möblerna tillverkas efter dina mått, så ångerrätten på 14 dagar gäller inte. Beställningssidan säger det innan du skickar, och du kan avbeställa utan kostnad tills du godkänner ritningarna.',
         ],
       },
     ],
@@ -423,6 +513,7 @@ const sv: Dict = {
     bench: { name: 'Bänk', tagline: 'Sits på två gavlar med sarg' },
     cabinet: { name: 'Utställningsskåp', tagline: 'Öppet skåp med fasta hyllor' },
     table: { name: 'Utställningsbord', tagline: 'Bord för böcker, föremål och trycksaker' },
+    cube: { name: 'Displaykub', tagline: 'Öppen låda för golv, disk eller bord' },
   },
   finishes: {
     birch: 'Björk, klar olja',
@@ -481,6 +572,8 @@ const sv: Dict = {
         return 'Bordets spännvidder är preliminära tills de har belastningstestats.'
       case 'shelves':
         return `${a} ${a === 1 ? 'fast hylla' : 'fasta hyllor'}, cirka ${b} mm fritt mellan dem.`
+      case 'cubeProvisional':
+        return 'Gjord för att stå på golv, disk eller bord. Stapling och väggmontering är inte testade, så vi erbjuder det inte ännu.'
     }
   },
   order: {
@@ -589,7 +682,70 @@ const sv: Dict = {
     doneAfter:
       'Vi granskar varje beställning för hand och mejlar ritningar för godkännande. Inget byggs och inget debiteras innan du har godkänt dem.',
     doneCount: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total} exkl. moms`,
+    doneCountInc: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total} inkl. moms`,
     doneCountExempt: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total}, ingen moms debiteras`,
+    unitEx: 'Styckpris, exkl. moms',
+    unitInc: 'Styckpris, inkl. moms',
+    vatView: 'Visa priser',
+    vatViewEx: 'exkl. moms',
+    vatViewInc: 'inkl. moms',
+    invoiceHow: 'Hur vill ni ha fakturan?',
+    invoiceOpts: { email: 'PDF via e-post', peppol: 'E-faktura (Peppol)', portal: 'Leverantörsportal', post: 'Papper per post' },
+    invoiceToBy: {
+      email: 'E-postadress för fakturor',
+      peppol: 'Peppol-ID eller GLN',
+      portal: 'Portalens namn och er fakturaadress',
+      post: 'Fakturaadress (post)',
+    },
+    packing: 'Monterat eller platt paket',
+    packingOpts: { assembled: 'Monterat', flat: 'Platt paket' },
+    packingNote: {
+      assembled: 'Standard: limmade fogar utan synliga infästningar, levereras färdigt att använda. Ingår i priset.',
+      flat: 'Delarna är sågade, ytbehandlade och märkta; ni skruvar ihop dem. Fogarna blir då dolda skruvar i stället för lim. Offerten säger om era möbler kan göras så och hur priset påverkas.',
+    },
+    placement: 'Hur står föremålet på toppskivan?',
+    placementOpts: { unknown: 'Vet inte ännu', surface: 'Plant, över större delen av skivan', points: 'På några punkter eller fötter' },
+    sample: 'Skicka ett ytprov innan jag godkänner',
+    sampleHint: 'En liten bit björkplywood med vald ytbehandling. Pris och porto anges i offerten, och du kan fortfarande tacka nej då.',
+    consumerTitle: 'Köp som privatperson',
+    consumer: [
+      'Priserna på den här sidan visas inkl. 25 % moms. Frakt, om du väljer leverans, läggs till i offerten innan du godkänner något.',
+      'Varje möbel tillverkas efter dina mått. Ångerrätten på 14 dagar vid köp på nätet gäller inte varor som tillverkats enligt köparens anvisningar (lagen om distansavtal, 2 kap. 11 §).',
+      'Du kan ändra eller avbeställa utan kostnad tills du godkänner ritningarna. Inget byggs eller debiteras före det.',
+      'Din rätt att reklamera fel (konsumentköplagen) påverkas inte.',
+    ],
+    consumerAck: 'Jag förstår att möbler som tillverkats efter mina mått inte kan lämnas tillbaka med ångerrätt när jag har godkänt ritningarna.',
+    doneRequest: 'Din förfrågan',
+    doneChoices: 'Dina val',
+    doneChoice: {
+      handover: { deliver: 'Leverans till er adress', collect: 'Hämtning nära Malmö' },
+      packing: { assembled: 'Monterat', flat: 'Platt paket (bekräftas i offerten)' },
+      matched: 'Färg och ådring matchas per möbel',
+      sample: 'Ytprov först',
+      opening: (date) => `Vernissage eller önskat datum: ${date}`,
+      receiveBy: (date) => `Sista dag att ta emot: ${date}`,
+      heaviest: (kg) => `Tyngsta föremål: ${kg} kg`,
+    },
+    doneOpen: 'Offerten svarar på',
+    doneOpenNone: 'Din förfrågan har bara standardval. Offerten bekräftar priset som visas här och anger datumen.',
+    reasons: {
+      freight: 'Frakt till er adress',
+      flatPack: 'Om möblerna kan levereras i platt paket, och priset',
+      matched: 'Priset för matchad färg och ådring',
+      load: 'Om konstruktionen passar vikten du angav. Svaret kan bli nej.',
+      sample: 'Pris och porto för ytprovet',
+      notes: 'Det du skrev under Meddelande',
+      tight: 'Om ditt datum går att hålla',
+    },
+    doneNextTitle: 'Vad händer nu',
+    doneNext: [
+      'Vi går igenom förfrågan med snickeriet.',
+      'Du får en skriftlig offert med ritningar: bekräftat pris, eventuell frakt och datum.',
+      'Du godkänner ritningarna eller ber om ändringar. Inget sågas före det.',
+      'Snickeriet bygger möblerna.',
+      'Leverans eller hämtning enligt ditt val. Fakturan följer villkoren i offerten.',
+    ],
+    doneKeep: 'Skriv ut eller spara sidan som din kopia av förfrågan. Det är ingen orderbekräftelse.',
     back: 'Till startsidan',
     emptyHeading: 'Här är det tomt än så länge.',
     emptyText: 'Designa en möbel och lägg till den i beställningen, så visas den här.',

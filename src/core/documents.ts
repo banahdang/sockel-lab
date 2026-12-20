@@ -1,0 +1,129 @@
+import { currency, finishes } from '../config/pricing'
+import type { InvoiceId, PackingId, PlacementId } from '../config/options'
+import { productById } from '../products'
+import type { OrderItem } from './cart'
+import { quote } from './quote'
+import { approveBy, neededBy } from './schedule'
+import { orderRecordLines, orderWeightKg } from './sets'
+import { workOrder } from './workorder'
+
+/**
+ * Documents made straight from an order (session 19), so that nobody retypes it:
+ * the workshop's job sheet, the cutting list as CSV, and the list of reasons an
+ * order still needs a person. Pure functions, English only (internal documents).
+ */
+export interface OrderChoices {
+  ref: string
+  customer: 'organisation' | 'private'
+  handover: 'deliver' | 'collect'
+  packing: PackingId
+  invoice: InvoiceId
+  placement: PlacementId
+  sample: boolean
+  matched: boolean
+  /** null when the customer gave none. */
+  heaviestObjectKg: number | null
+  /** YYYY-MM-DD or ''. */
+  deadline: string
+  receiveBy: string
+  notes: string
+}
+
+export type ManualReason = 'freight' | 'flatPack' | 'matched' | 'load' | 'sample' | 'notes' | 'tight'
+
+/**
+ * Why this order cannot be confirmed from the standing price list alone. Each reason is one
+ * question that today goes to the workshop, the carrier or YJ by hand. An empty list means the
+ * order uses only standard choices: once the standing terms with the workshop are agreed
+ * (docs/AUTOMATION.md), such an order needs no quote round at all.
+ */
+export function manualReasons(c: OrderChoices, todayIso: string, leadTimeWeeks: number): ManualReason[] {
+  const reasons: ManualReason[] = []
+  if (c.handover === 'deliver') reasons.push('freight')
+  if (c.packing === 'flat') reasons.push('flatPack')
+  if (c.matched) reasons.push('matched')
+  if (c.heaviestObjectKg !== null && c.heaviestObjectKg > 0) reasons.push('load')
+  if (c.sample) reasons.push('sample')
+  if (c.notes.trim() !== '') reasons.push('notes')
+  const needed = neededBy(c.deadline, c.receiveBy)
+  if (needed !== '' && approveBy(needed, leadTimeWeeks) < todayIso) reasons.push('tight')
+  return reasons
+}
+
+const pieceName = (item: OrderItem) => {
+  const d = item.design
+  return `${productById(d.product).name} ${d.width} x ${d.depth} x ${d.height}`
+}
+
+const csvCell = (v: string | number) => {
+  const s = String(v)
+  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
+/** The cutting list of a whole order: one row per distinct part, grain along the length. */
+export function cutListCsv(items: OrderItem[]): string {
+  const rows = workOrder(items).parts.map((p) =>
+    [p.piece, p.name, p.lengthMm, p.widthMm, p.thicknessMm, p.qty, 'along length'].map(csvCell).join(','),
+  )
+  return ['piece,part,length_mm,width_mm,thickness_mm,qty,face_grain', ...rows].join('\n') + '\n'
+}
+
+/**
+ * The job sheet the workshop gets: what to make, from what, how it is packed and handed over,
+ * and which dates the customer gave. No prices: the workshop is paid by its own price list.
+ */
+export function workInstruction(items: OrderItem[], c: OrderChoices): string {
+  const w = workOrder(items)
+  const out: string[] = []
+  out.push(`SOCKEL JOB SHEET ${c.ref}`)
+  out.push(`${w.pieces} pieces, ${w.panels} panels, ${w.fixings} fixings, about ${orderWeightKg(items)} kg (calculated)`)
+  out.push('')
+  out.push('PIECES')
+  items.forEach((it, i) => {
+    const finish = finishes.find((f) => f.id === it.design.finish)!.label
+    out.push(`${i + 1}. ${it.qty} x ${pieceName(it)} mm, ${it.design.thickness} mm birch plywood BB/BB, ${finish}`)
+  })
+  out.push('')
+  out.push('PARTS (mm, face grain along the length)')
+  for (const p of w.parts) out.push(`- ${p.piece}: ${p.qty} x ${p.name} ${p.lengthMm} x ${p.widthMm} x ${p.thicknessMm}`)
+  out.push('')
+  out.push('SHEETS (2500 x 1250)')
+  for (const s of w.sheets) {
+    const strict = c.matched ? s.sheetsPieceMatched : s.sheetsNested
+    out.push(`- ${s.thicknessMm} mm: ${strict} sheets (${c.matched ? 'each piece from one sheet' : 'laid out in rows'}), ${s.areaM2.toFixed(2)} m2 net`)
+  }
+  out.push('')
+  out.push('STANDARD')
+  out.push(
+    c.matched
+      ? '- Colour and grain MATCHED between the faces of each piece: cut each piece from one sheet.'
+      : '- No colour or grain matching between faces. BB/BB as graded, better face outwards.',
+  )
+  out.push(
+    c.packing === 'flat'
+      ? '- FLAT-PACKED: concealed screw joints, parts finished and labelled per piece, fixings included.'
+      : '- Assembled and wrapped, one parcel per piece.',
+  )
+  if (c.heaviestObjectKg) {
+    const how = c.placement === 'surface' ? 'spread over the top' : c.placement === 'points' ? 'standing on a few points' : 'contact not stated'
+    out.push(`- Heaviest object the customer plans: ${c.heaviestObjectKg} kg, ${how}. No load figure has been promised.`)
+  }
+  out.push('- If more sheets are needed than listed, say so before cutting.')
+  out.push('')
+  out.push('HANDOVER')
+  out.push(c.handover === 'collect' ? '- Customer collects at the workshop at a booked time.' : '- Carrier collects from the workshop; delivery to the customer.')
+  if (c.deadline) out.push(`- Customer's opening or needed date: ${c.deadline}`)
+  if (c.receiveBy) out.push(`- Latest day the customer can receive: ${c.receiveBy}`)
+  if (!c.deadline && !c.receiveBy) out.push('- No date given by the customer.')
+  return out.join('\n') + '\n'
+}
+
+/** The priced lines as plain text, for the order record and the customer's own copy. */
+export function orderLinesText(items: OrderItem[]): string {
+  const lines = orderRecordLines(items)
+  return items
+    .map((it, i) => `Line ${lines[i].line}: ${it.qty} x ${pieceName(it)} mm = ${lines[i].total} ${currency.code} ex VAT`)
+    .join('\n')
+}
+
+export const orderTotalExVat = (items: OrderItem[]) => items.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)

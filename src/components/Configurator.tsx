@@ -192,7 +192,7 @@ export function Configurator() {
             </div>
           )}
           <DimensionInput
-            label={product.id === 'podium' || product.id === 'cabinet' ? t.config.width : t.config.length}
+            label={product.id === 'podium' || product.id === 'cabinet' || product.id === 'cube' ? t.config.width : t.config.length}
             value={design.width}
             range={product.ranges.width}
             onChange={(width) => update({ width })}

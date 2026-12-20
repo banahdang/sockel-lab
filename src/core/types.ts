@@ -18,7 +18,7 @@ export interface JointEdge {
 
 /** A remark about the build: which one, and the numbers it mentions. */
 export interface Note {
-  id: 'rib' | 'midSupport' | 'benchProvisional' | 'tableProvisional' | 'shelves'
+  id: 'rib' | 'midSupport' | 'benchProvisional' | 'tableProvisional' | 'shelves' | 'cubeProvisional'
   values?: number[]
 }
 

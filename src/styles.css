@@ -514,7 +514,7 @@ td {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   border-left: 1px solid var(--line);
   border-top: 1px solid var(--line);
 }
@@ -819,6 +819,7 @@ td {
 }
 
 .order-form input,
+.order-form select,
 .order-form textarea {
   display: block;
   width: 100%;
@@ -1231,7 +1232,7 @@ td {
 
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(20px, 3vw, 40px);
 }
 
@@ -1300,4 +1301,68 @@ td {
   .print-only.line-no {
     display: inline;
   }
+}
+
+/* Session 19: order options, consumer notice, VAT view, fuller sent page */
+.consumer-note {
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  background: #fff;
+}
+.consumer-note h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.consumer-note ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.consumer-note li + li {
+  margin-top: 4px;
+}
+.vat-view {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 14px 0 4px;
+  font-size: 14px;
+}
+.vat-view button {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  padding: 6px 10px;
+  min-height: 36px;
+  font: inherit;
+  cursor: pointer;
+}
+.vat-view button.on {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.done-block {
+  text-align: left;
+  max-width: 640px;
+  margin: 24px auto;
+}
+.done-block h2 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 22px 0 6px;
+}
+.done-block ul,
+.done-block ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.order .worksheet {
+  overflow-x: auto;
 }

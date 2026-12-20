@@ -6,6 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
+import { cutListCsv, manualReasons, workInstruction, type OrderChoices } from './documents'
 
 const overlapVolume = (a: Panel, b: Panel) =>
   [0, 1, 2].reduce((v, i) => {
@@ -312,5 +313,85 @@ describe('work order', () => {
     expect(w.sheets[0].sheetsPieceMatched).toBe(8)
     expect(orderWeightKg(order)).toBe(176)
     expect(handlingSummary(order)?.heaviestKg).toBe(24)
+  })
+})
+
+describe('session 19: display cube, order documents and manual reasons', () => {
+  const cubeDesign = defaultDesign('cube')
+  const base: OrderChoices = {
+    ref: 'SK-TEST',
+    customer: 'organisation',
+    handover: 'collect',
+    packing: 'assembled',
+    invoice: 'email',
+    placement: 'unknown',
+    sample: false,
+    matched: false,
+    heaviestObjectKg: null,
+    deadline: '',
+    receiveBy: '',
+    notes: '',
+  }
+
+  it('builds the default cube as five panels with eight joints and prices it', () => {
+    const q = quote(cubeDesign)
+    expect(q.assembly.panels).toHaveLength(5)
+    expect(q.assembly.joints).toHaveLength(8)
+    expect(q.priceExVat % 50).toBe(0)
+    expect(q.priceExVat).toBeGreaterThan(0)
+    // Every panel stays inside the outer box.
+    for (const p of q.assembly.panels) {
+      expect(Math.abs(p.center[0]) + p.size[0] / 2).toBeLessThanOrEqual(cubeDesign.width / 2 + 1e-9)
+      expect(p.center[1] + p.size[1] / 2).toBeLessThanOrEqual(cubeDesign.height + 1e-9)
+      expect(p.center[1] - p.size[1] / 2).toBeGreaterThanOrEqual(-1e-9)
+    }
+  })
+
+  it('prices the default cube (400 x 350 x 400, 18 mm, clear oil) at 3 850 kr and the small one at 3 550 kr', () => {
+    expect(quote(cubeDesign).priceExVat).toBe(3850)
+    expect(quote({ ...cubeDesign, width: 300, depth: 300, height: 300 }).priceExVat).toBe(3550)
+  })
+
+  it('a standard collected order needs no person; each extra choice adds one reason', () => {
+    expect(manualReasons(base, '2027-01-04', 5)).toEqual([])
+    expect(manualReasons({ ...base, handover: 'deliver' }, '2027-01-04', 5)).toEqual(['freight'])
+    expect(
+      manualReasons(
+        { ...base, packing: 'flat', matched: true, heaviestObjectKg: 60, sample: true, notes: 'x' },
+        '2027-01-04',
+        5,
+      ),
+    ).toEqual(['flatPack', 'matched', 'load', 'sample', 'notes'])
+  })
+
+  it('flags a date that leaves less than the production time', () => {
+    expect(manualReasons({ ...base, deadline: '2027-02-01' }, '2027-01-04', 5)).toEqual(['tight'])
+    expect(manualReasons({ ...base, deadline: '2027-03-01' }, '2027-01-04', 5)).toEqual([])
+    // The earlier of the two dates decides.
+    expect(manualReasons({ ...base, deadline: '2027-03-01', receiveBy: '2027-02-01' }, '2027-01-04', 5)).toEqual(['tight'])
+  })
+
+  it('writes a job sheet with pieces, parts, sheets and the chosen standard, and no prices', () => {
+    const items = [{ design: { ...defaultDesign('podium'), width: 400, depth: 400, height: 1000 }, qty: 2 }]
+    const text = workInstruction(items, { ...base, matched: true, packing: 'flat', heaviestObjectKg: 60, placement: 'points', deadline: '2027-04-10' })
+    expect(text).toContain('SOCKEL JOB SHEET SK-TEST')
+    expect(text).toContain('2 x Podium 400 x 400 x 1000 mm, 18 mm birch plywood BB/BB')
+    expect(text).toContain('MATCHED')
+    expect(text).toContain('FLAT-PACKED')
+    expect(text).toContain('60 kg, standing on a few points')
+    expect(text).toContain('2027-04-10')
+    expect(text).not.toMatch(/SEK|kr/)
+  })
+
+  it('writes the cutting list as CSV whose quantities add up to the panel count', () => {
+    const items = [
+      { design: { ...defaultDesign('podium'), width: 400, depth: 400, height: 1000 }, qty: 2 },
+      { design: cubeDesign, qty: 3 },
+    ]
+    const rows = cutListCsv(items).trim().split('\n')
+    expect(rows[0]).toBe('piece,part,length_mm,width_mm,thickness_mm,qty,face_grain')
+    const qty = rows.slice(1).reduce((n, r) => n + Number(r.split(',')[5]), 0)
+    expect(qty).toBe(workOrder(items).panels)
+    expect(qty).toBe(2 * 5 + 3 * 5)
   })
 })

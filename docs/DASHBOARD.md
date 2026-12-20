@@ -1,23 +1,25 @@
 # Sockel 운영 대시보드 (시뮬레이션)
 
-갱신 2026-12-20 10:50 UTC. 고객·주문·목공소 관련 숫자는 가정이며 실제 거래가 아니다.
+갱신 2026-12-20 13:10 UTC. 고객·주문·목공소 관련 숫자는 가정이며 실제 거래가 아니다.
 
 ## 현재 시점
 - 단계: 0단계: 사실 확보 (시뮬레이션 운영 중)
-- 두 번째 가상 건 S-02가 "10월 2일 개막, 벤치 4개와 포디움 6개, 가장 무거운 전시물 60 kg, 9월 20일까지 수령, 배송"이라고 답했다고 가정. 고객 견적을 내지 않고 목공소 견적 요청(11문항)과 고객 중간 회신(총액·날짜·kg 수치 없음)을 먼저 보냄. 정가 46,850 kr, 할인 10 % 뒤 42,165 kr, 판 6장(사이트 계산, 포디움 치수는 제안값). 첫 화면에 "정해진 것 / 아직 아닌 것" 묶음을 넣음(전부 가정).
-- 이번 방향: YJ 지시(12-20): 메일 대응 연습에서 사이트 UX/UI·서비스의 폭·목공소 자동 연계·관리자 개입 최소화로 방향을 바꿈. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지. 19차부터 적용(docs/DIRECTION.md). 18차까지의 방향: 외주 답 전에는 고객에게 총액·날짜·하중 수치를 말하지 않음.
+- 방향 전환 뒤 첫 세션(19차). 주문 화면에서 청구 방식·납작 포장·견본·놓이는 방식·부가세 표시를 고를 수 있게 했고, 보낸 뒤 화면이 줄별 요약과 "견적이 답할 것"을 보여 줌. 개인 구매자에게는 부가세 포함 값과 철회권 고지·동의 칸. 주문에서 작업 지시서와 재단표가 바로 나옴. 진열 큐브를 시험 삼아 추가(값은 공개 값의 4~5배).
+- 이번 방향: YJ 지시(12-20): 서비스가 웹사이트에서 끝나게 하고, 목공소와 자동으로 연계하고, 관리자 개입을 줄임. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지(docs/DIRECTION.md). 가상 주문 S-01·S-02는 더 잇지 않고 사례로만 씀.
 
 ## 핵심 지표
 | 지표 | 값 | 비고 |
 | --- | --- | --- |
-| 가상 주문 | 1건 닫음 · 21,420 kr | S-01(부가세 별도, 입금 대기). 18차: 두 번째 건 S-02는 회신 단계, 견적 전. 정가 46,850 kr, 할인 10 % 뒤 42,165 kr(포디움 치수는 제안값, 고객 확인 전). 전부 가정 |
-| 가상 주문 마진 | −8.8 % | S-01 최종(17차): 21,420 − 목공소 22,400 − 반품 공제 905 = −1,885 kr(가정). 18차: S-02는 견적 전. 목공소 합계 상한은 마진 35 % 27,407 / 20 % 33,732 / 0 % 42,165 kr. S-01 단가 그대로면 13.5 %(목공소 조달 판) / 20.8 %(우리 판), 운임·포장 제외. 목표 35 % |
-| 기준 가격 | 벤치 1200 = 3,500 kr | 포디움 5,700 / 테이블 6,050 / 캐비닛 9,550 |
-| 잠재 고객 | 51곳 | 18차: 스코네에 2곳 추가(Helsingborgs konsthall: Dunkers와 같은 건물의 별도 전시장, Skånes konstförening: 협회). 새 2곳의 2027년 일정은 미확인. 4~9월 개막 날짜 공개는 2곳 그대로(Ystad 6월 5일, Bonniers 8월 25일). 보류 2곳, 덴마크 4곳은 보류에 준함 |
-| 보낸 [SIM] 메일 | 30통 | 전부 테스트 주소. YJ 답장 0 |
-| 사이트 테스트 | 29개 통과 | 18차에 S-02 주문 테스트 1개 추가(10점, 46,850 kr, 판 6장, 맞춤 8장, 176 kg). 1280·390 폭에서 새 묶음 위치 확인, 가로 넘침 0 |
+| 메일 없이 끝나는 주문의 조건 | 4 / 12 | 19차에 채운 것: 보낸 뒤 요약과 열린 질문, 소비자 고지, 청구 방식 선택, 작업 지시서·재단표. 남은 것: 확정 값(단가표), 선택 사양 값, 운임표, 확정 날짜, 하중, 도면, 승인·결제, 상태 쪽(docs/AUTOMATION.md 3절) |
+| 주문 한 건의 관리자 개입 | 현재 26회 / 목표 2회 | S-01에서 관리자가 쓴 메일 수(세션 표에서 셈, 가정). 사건을 빼면 19회. 목표는 표준 주문 기준이며 목공소 단가표·납기 규칙이 정해져야 가능 |
+| 고를 수 있는 선택 사양 | 13 / 22 | 19차에 더한 것: 부가세 표시, 청구 방식, 조립/납작 포장, 견본, 놓이는 방식. 없는 것: 도면 내려받기, 모서리, 급행, 바퀴, 아크릴 덮개, 대여, 회수 등(PLAN 9절 19차) |
+| 품목 | 5종 | 포디움, 벤치, 전시 캐비닛, 전시 테이블 + 진열 큐브(19차, 시험). 큐브 400×350×400 = 3,850 kr(공개 값 AUD 126과 맞지 않음) |
+| 잠재 고객 | 61곳 | 공공 전시장 50 / 상업 갤러리 7 / 대학·학생 4 / 가게·진열 0 / 미술·디자인·건축 0. 보류 3곳(룬드대 소속), 덴마크 4곳은 보류에 준함. 새 갤러리 가운데 대표 메일을 확인한 곳은 2곳 |
+| 사이트 테스트 | 36개 통과 | 19차에 7개 추가(큐브, 작업 지시서, 재단표 CSV, 사람이 물어야 하는 이유). 1280·390 폭에서 넘침 0, 라벨 없는 입력 0 |
+| 기준 가격 | 벤치 1200 = 3,500 kr | 포디움 5,700 / 테이블 6,050 / 캐비닛 9,550 / 큐브 3,850. 작업 단가는 역산값(목공소 값 아님) |
+| 가상 주문(참고) | 1건 닫음 · −8.8 % | S-01 21,420 kr, −1,885 kr(전부 가정). S-02는 견적 전에서 멈춤(잇지 않음). 보낸 [SIM] 메일 30통, 19차 0통 |
 
-## 가상 영업 파이프라인
+## 가상 영업 파이프라인 (참고, 18차에서 멈춤)
 | 단계 | 건수 | 내용 |
 | --- | --- | --- |
 | 접촉 | 2 | S-01 시립 쿤스트할 유형. 17차: S-02 스코네 지역 박물관 유형에 첫 접촉(할인 10 %, 가정) |
@@ -30,15 +32,20 @@
 ## 업무별 상태
 | 업무 | 상태 | 지금 | 다음 |
 | --- | --- | --- | --- |
-| 사이트 | 진행 | 첫 화면에 "정해진 것 / 아직 아닌 것" 묶음(자재·외관·값·승인 전 재단 없음 / 하중 시험 전·벤치·납기와 운임·공차·인도 사례 없음), S-02 주문 테스트 | 전시물이 상판에 놓이는 방식 선택, 보낸 뒤 줄 번호 요약, 내부 화면의 한계값 표 |
-| 가격·원가 | 주의 | S-02 견적 전 한계값: 고객가 42,165 kr에서 목공소 합계 상한 27,407(35 %) / 33,732(20 %) / 42,165(0 %) kr. S-01 단가 그대로면 13.5 ~ 20.8 %. S-01은 −1,885 kr(−8.8 %)로 닫힘. 전부 가정값 | 목공소 답(가정)을 한계값과 대조, 운임 줄, 할인 10 %를 유지할지 |
-| 영업·마케팅 | 진행 | 목공소 견적 요청 11문항(줄마다 답 칸)과 고객 중간 회신(하중 수치 없이 답함, 견적 전에 받을 5가지) 발송(테스트 주소). 운송 요청은 초안 | 목공소·고객 답(가정) 뒤 운송 견적 요청, 견적 초안(총액 한 번) |
-| 운영 | 진행 | 견적 요청 양식의 스웨덴어 문안(두 번 밀린 일), 자체 정적 하중 시험 절차 초안 7단계, 좌석 강도의 공개 수치(EN 16139 초안: 좌면 1,600 / 2,000 N, 요약 열람) | 고객 지급 조건의 견적서 문구, 공공 구매자가 성적서를 요구하는지(입찰 문서 1건), 첫 청구서 전 값 인하 처리의 확인 |
-| 품목·판매 방식 | 진행 | 견적 전의 순서(외주 답 → 한계값 대조 → 총액 한 번), 하중은 시험 뒤 두께 선택지에 묶어 표시(Artplinths 방식), 급행 할증·대여는 두지 않음 | 벤치 하중의 증빙 방식, 세트 할인 상한, 색·결 맞춤의 값 방식 |
-| 잠재 고객 | 진행 | 51곳(P-50 Helsingborgs konsthall, P-51 Skånes konstförening 추가). P-21은 P-50과 한 번에 접촉 | 새 2곳의 2027년 일정, 그 뒤 스웨덴 전역(예테보리 권역) |
-| 복사본 배포 | 진행 | 18차도 푸시 통과(분리된 HEAD는 매번 고쳐야 함) | 팀 로그인 없이 볼지 결정 |
+| (가) 사이트 UX/UI | 진행 | 주문 화면 6건: 보낸 뒤 요약·열린 질문, 청구 방식, 납작 포장, 견본, 놓이는 방식, 부가세 표시와 소비자 고지. 가상 고객: 상업 갤러리 운영자, 개인 | 가게 주인 또는 건축·디자인 사무소 직원으로 걷기. 치수 도면 내려받기, 주문 확인서·수령 확인서 인쇄 |
+| (나) 서비스의 폭과 품목 | 주의 | 고를 수 있는 것 13 / 22. 진열 큐브 추가(시험). 작은 품목은 점당 고정 작업비 2,044 kr 때문에 공개 값의 4~5배 | 무마감 선택지, 전시 테이블 범위 넓히기(모형 받침·작업 테이블). 큐브를 둘지는 YJ |
+| (다) 목공소 자동 연계 | 진행 | AUTOMATION.md 첫 판: 관리자 개입 26회(사건 빼고 19) → 목표 2. 작업 지시서·재단표가 주문에서 나옴. 한 번 맞춰 둘 것 11항목의 틀(값은 빈칸) | 운임표의 틀, 목공소에 한 번에 물을 질문지(스웨덴어), 내부 화면의 상한 표 |
+| (라) 잠재 고객과 광고 | 진행 | 61곳, 세그먼트 열. 상업 갤러리 7곳과 대학·학생 3곳 추가. MARKETING.md 첫 판(세그먼트 표, 2027 달력, 소비자 규정) | 가게·진열, 미술·디자인·건축 업종(말뫼). 갤러리의 대표 경로 보강 |
+| (마) 사업자·세무·운영 | 진행 | 회계 프로그램 199 ~ 599 kr/월, 대행 500 ~ 1,500(개인사업) / 2,000 ~ 4,000 kr/월(법인). 연차보고서는 스스로 디지털 제출 가능하다고 읽힘 | Peppol 전자청구서가 든 요금제, 고객 지급 조건 문구 |
+| 복사본 배포 | 진행 | 19차도 푸시 통과(분리된 HEAD는 매번 고쳐야 함) | 팀 로그인 없이 볼지 결정 |
 
 ## YJ의 결정이 필요한 것
+- 진열 큐브를 둘지: 19차에 시험 삼아 넣음. 사이트 계산 값 3,550 ~ 4,400 kr(부가세 별도)이 소매 진열용 공개 값(AUD 126)의 4~5배. 갤러리용으로 두거나 뺌
+- 납작 포장을 받을지와 값: 선택지는 넣었고 값은 "견적에서". 나사 결합으로 바뀜(목공소 확인 필요)
+- 마감 견본의 값과 우편료: 선택지는 넣었고 값은 빈칸(src/config/options.ts)
+- 개인(소비자)에게 팔지: 팔면 사업자 정보·약관 쪽이 필요하고, 구성기 주문이 철회권 예외("지시에 따른 제작")에 드는지 확인이 필요(공개 자료로는 경계 사례 미확인)
+- 작업 지시서·재단표를 고객에게도 내려받게 할지(지금은 내부 화면만)
+- 목공소와 한 번 맞춰 둘 11항목(단가표, 납기 규칙, 휴업 달력, 판 조달, 재단 기준, 공차, 포장, 지급 조건, 지시 전달 방식 등): docs/AUTOMATION.md 2절의 표를 그대로 물을지
 - 사업체 이름과 사업자 형태: 이름만이라면 enskild firma도 상호 등록으로 "Sockel"을 쓸 수 있음. 다만 청구서의 부가세 번호에 personnummer가 실리고 책임이 개인에게 있음. 이를 피하려면 aktiebolag(자본 25,000 kr, 연차보고서·법인 신고가 해마다). 처음부터 aktiebolag으로 갈지, enskild firma로 시작해 옮길지(OPS 1번)
 - 벤치 하중의 증빙: 벤치는 관람객이 앉는 좌석. 자체 정적 시험(절차 초안 있음, 시험용 벤치 1개 필요) / 공인 시험(RISE 등, 값 비공개) / 시험 전까지 벤치는 팔지 않음. 공공조달 안내는 라벨이나 공인 성적서를 증빙으로 듦
 - S-02 규모의 마진 선: S-01 단가(가정값)를 그대로 넣으면 할인 10 %에서 13.5 ~ 20.8 %. 정가를 올릴지, 할인을 없앨지, 20 %대를 받아들일지
@@ -88,6 +95,7 @@
 - 전자청구서 수단 (권고: 고객 포털 → B2Brouter 무료)
 
 ## 막힌 것
+- 19차 열람 실패 3건: businesswith.se/tjanst/wint ("Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved."), hurbra.se/?p=28242 (같은 문구), blogg.mau.se/k3/?p=1279 ("REDIRECT DETECTED ... 302 Found", 따라가지 않음). 찾지 못함: 스웨덴어권 구성기 판매자, 헬싱보리의 사설 상업 갤러리, 2027 졸업전·Malmö Gallerihelg 날짜, 스웨덴의 클릭당 광고 값, 아크릴 덮개만의 값, 포개지는 세트의 값, 결산·신고 대행 금액, 갤러리 5곳의 대표 경로
 - 18차 열람 실패 1건: eurofins.com 가구 하중 시험 안내("Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved."). 찾지 못함: 독일어권 좌대 제작사(두 번째), Artplinths 배송 조건·하중 수치의 시험 근거, 인증 없는 "시험 하중" 표기 안내, EN 16139 최종판의 값, RISE 시험 값, 새 후보 2곳의 2027년 일정, 첫 청구서 전 값 인하 처리(17차 추론)
 - 17차 열람 실패 3건: opendesk.cc, clicknetherfield.co.uk, www.rian.se ("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."). 찾지 못함: 값 인하의 공개 산정 사례, 첫 청구서 전의 값 인하 처리 안내, RIAN·Gummifabrikens konsthall 운영 주체, Karlshamn·Sölvesborg 대표 메일(난독화)
 - 16차 열람 실패 2건: https://spaceproduction.se/ ("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time."), mogd-nuxthub-new.pages.dev ("REDIRECT DETECTED 302", 따라가지 않음). 법조문은 lagen.nu·riksdagen.se 모두 요약만 돌려줌("I can't reproduce those sections verbatim")
@@ -101,7 +109,8 @@
 ## 세션별 방향과 성과 (최신순, 25점 만점, 다음 세션이 채점)
 | 세션 | 시각(UTC) | 방향 | 성과 | 점수 |
 | --- | --- | --- | --- | --- |
-| 18차 | 12-20 06:52 | S-02 회신(가정) 뒤 고객 견적을 내지 않고 목공소 견적 요청을 먼저, 하중은 수치 없이 답함. 첫 화면에 정해진 것과 아직 아닌 것을 한곳에 | 목공소 견적 요청 11문항·고객 중간 회신 메일 2통(정가 46,850 kr, 할인 뒤 42,165 kr, 판 6장, 목공소 합계 상한 27,407 / 33,732 / 42,165 kr) / 첫 화면 "정해진 것 / 아직 아닌 것" 묶음(영어·스웨덴어), S-02 주문 테스트(29개) / 좌대 전문 2곳 열람(Artplinths: 두께별 하중 공개), 자체 정적 하중 시험 절차 초안, 견적 요청 양식 스웨덴어 문안, 잠재 고객 51곳 | 미채점 |
+| 19차 | 12-20 12:52 | 방향 전환 뒤 첫 세션: 메일 없이 끝나는 주문의 조건을 세고(4 / 12), 주문 화면에서 고를 수 있는 것을 늘림 | 주문 화면 6건: 보낸 뒤 줄별 요약과 "견적이 답할 것", 청구 방식·납작 포장·견본·놓이는 방식, 개인에게 부가세 포함 값과 철회권 고지 / 작업 지시서·재단표를 주문에서 바로(테스트 36개), 진열 큐브와 ROI(값이 공개 값의 4~5배) / AUTOMATION.md·MARKETING.md 첫 판, 잠재 고객 61곳(세그먼트 열), 회계 프로그램·대행 값 | 미채점 |
+| 18차 | 12-20 06:52 | S-02 회신(가정) 뒤 고객 견적을 내지 않고 목공소 견적 요청을 먼저, 하중은 수치 없이 답함. 첫 화면에 정해진 것과 아직 아닌 것을 한곳에 | 목공소 견적 요청 11문항·고객 중간 회신 메일 2통(정가 46,850 kr, 할인 뒤 42,165 kr, 판 6장, 목공소 합계 상한 27,407 / 33,732 / 42,165 kr) / 첫 화면 "정해진 것 / 아직 아닌 것" 묶음(영어·스웨덴어), S-02 주문 테스트(29개) / 좌대 전문 2곳 열람(Artplinths: 두께별 하중 공개), 자체 정적 하중 시험 절차 초안, 견적 요청 양식 스웨덴어 문안, 잠재 고객 51곳 | 18 |
 | 17차 | 12-20 00:52 | 주문 한 건을 끝까지 닫고(값 인하 기준, 청구서 확정본, 회고) 두 번째 가상 건을 할인 10 %로 시작 | 값 인하·청구서 통지와 S-02 첫 접촉 메일 2통, S-01 최종 −1,885 kr(−8.8 %): 적자의 5,460 kr이 할인 20 % / 주문 화면의 색·결 맞춤 체크 칸, 인쇄 요약의 줄 번호, 요청서의 줄별 값(테스트 28개) / 청구서 필수 항목 대조(Skatteverket), 회고와 받아 둘 것 8가지, NUSSLI 열람, 잠재 고객 49곳 | 20 |
 | 16차 | 12-19 18:52 | 인도(가정) 뒤 눌린 자국 한 건을 외관 기준과 나눠 처리하고 청구를 한 번에 맞게 준비, 주문 한 건의 손익을 한 표로 | 수리/값 인하 선택·목공소 질문 4개 메일 2통, 청구서 초안과 하자 처리 기준(납품 0 → 1, 결과 −1,465 kr 그대로) / 주문 화면의 수령·반입 안내 한 줄과 가장 무거운 전시물 칸(테스트 27개) / 주문 기록 양식·견적 요청 양식 개정본, Köplagen·ALOS 05 요약, 부업 규정, Pickawood 열람, 잠재 고객 48곳 | 19 |
 | 15차 | 12-19 12:52 | 목공소 서면 확인(가정) 뒤 수령일을 처음 "확정"으로 알리고 수령 당일 절차를 글로 닫음, 늦게 온 판은 숫자로 비교해 반품 | 수령 확정·수령 당일 순서 메일 2통, 절차서 20단계와 수령 확인서 최종 문안(늦게 온 판 4장은 반품, 이 주문 −1,465 kr·−6.7 %) / 영업일 계산에 스웨덴 휴일, 인쇄 요약에 개막일·받아야 하는 날, 안내 문구 수정(테스트 26개) / 벤치마크 3곳 열람(cutmy: 하중 약 50 kg), 지자체 청구 근거 2건, 화물보험 값의 예, 잠재 고객 46곳 | 20 |
@@ -120,57 +129,67 @@
 | 2차 | 12-15 12:00 | 실제 자재 단가와 역할 분담 | 벤치 1200 = 3,500 kr 역산 / 판매 규정·파일럿 14곳·메일 시안 / 첫 [SIM] 메일 | 18 |
 | 1차 | 12-15 11:30 | 복사본 분리와 첫 진단 | lab 브랜치 분리 / 휴대폰 가격 바, 첫 화면 용량 1/5 / 성공 계획 초안 | 16 |
 
-## 잠재 고객 (51곳)
-| id | 기관 | 도시 | 유형 | 공개 연락 경로 | 적합도와 이유 | 상태 | 다음 행동 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| P-01 | Malmö Konsthall | Malmö | 시립 쿤스트할 | info.konsthall@malmo.se | 5: 전시마다 좌대 재구성, 가까움 | 시뮬 접촉 | S-01 가상 건의 모델 기관 유형. 실제 접촉 전 목공소 견적 확보 |
-| P-02 | Moderna Museet Malmö | Malmö | 국립 미술관 분관 | 웹 연락 양식(메일은 난독화) | 4: 순환 전시, 조달 절차 엄격 가능 | 미접촉 | 연락 양식 사용(대표 메일 공개 안 됨) |
-| P-03 | Malmö Konstmuseum | Malmö | 시립 미술관 | 미확인 | 3: 연락 경로 미확인 | 미접촉 | 연락 경로 확인 |
-| P-04 | Malmö Museer | Malmö | 시립 박물관 | 미확인 | 3: 벤치·전시대 수요 가능 | 미접촉 | 연락 경로 확인 |
-| P-05 | Form/Design Center | Malmö | 디자인 센터 | form@formdesigncenter.com | 5: 합판 소재가 맥락과 맞음 | 미접촉 | 1차 파일럿 후보. 2027년 1월 개막 3건은 납기상 늦음: 4월 이후 전시를 겨냥 |
-| P-06 | Malmö Art Academy | Malmö | 대학(룬드대 소속) | 미확인 | 2: 이해충돌 확인 필요 | 보류 | 룬드대 인사 부서 확인 후 |
-| P-07 | Skissernas Museum | Lund | 미술관(룬드대 연관 추정) | 웹 연락 페이지 | 2: 이해충돌 가능 | 보류 | 소속 확인 |
-| P-08 | Lunds konsthall | Lund | 시립 쿤스트할 | lundskonsthall@lund.se | 4: 지자체 운영, 가까움 | 미접촉 | 1차 파일럿 후보 |
-| P-09 | Kulturen i Lund | Lund | 문화사 박물관(협회) | info@kulturen.com | 4: 낮은 벤치·전시대 수요 | 미접촉 | 1차 파일럿 후보. 2027 일정은 공개 쪽으로 확인 불가(세 번) → YJ가 직접 보거나 접촉 때 물음. 본관 개조 기간의 전시 공간 확인 |
-| P-10 | Kunsthal Charlottenborg | København | 쿤스트할 | info@kunsthalcharlottenborg.dk | 3: 국경 간 부가세·배송 미확인 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
-| P-11 | Designmuseum Danmark | København | 디자인 박물관 | info@designmuseum.dk | 3: 맥락 적합, 덴마크 조건 미확인 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
-| P-12 | Danish Architecture Centre | København | 건축 센터 | info@dac.dk | 3: 모형용 좌대·테이블 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
-| P-13 | Statens Museum for Kunst | København | 국립 미술관 | 미확인 | 2: 연락 경로 미확인 | 미접촉 | 연락 경로 확인 |
-| P-14 | Copenhagen Contemporary | København | 현대미술 센터(재단 운영) | contact@cphco.org | 3: 대형 공간, 덴마크 조건 미확인 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
-| P-15 | Vandalorum | Värnamo | 미술·디자인 박물관(소유 형태 미확인) | info@vandalorum.se / 연락 양식 | 5: 디자인 전시 병행이라 합판 맞춤 가구와 맞음(제안) | 미접촉 | 2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후) |
-| P-16 | Hallands Konstmuseum | Halmstad | 지역 미술관 | info@hallandskonstmuseum.se | 4: 상설+기획 병행(제안) | 미접촉 | 2차 파일럿 후보 |
-| P-17 | Växjö Konsthall | Växjö | 시립 쿤스트할 | konsthall@vaxjo.se | 4: 순환 전시로 좌대 수요(제안) | 미접촉 | 2차 파일럿 후보 |
-| P-18 | Regionmuseet Kristianstad / Kristianstads konsthall | Kristianstad | 지역 박물관 + 시립 쿤스트할(같은 건물) | info@regionmuseet.se | 4: 한 건물에 두 전시 기능, 스코네 안(제안) | 미접촉 | 1차 파일럿 후보. 5월 개막 Minnesvärt와 5월 2일 뒤 쿤스트할 다음 전시가 납기상 가능(가구 수요 미확인): 접촉은 1월 말~2월 첫 주 |
-| P-19 | Wanås Konst | Knislinge | 재단(추정) | info@wanaskonst.se | 3: 야외 조각 중심으로 보여 실내 가구 수요 불확실(제안) | 미접촉 | 전시 성격 확인 |
-| P-20 | Landskrona konsthall | Landskrona | 지자체(추정) | kontaktcenter@landskrona.se (시 대표 창구) | 3: 소규모, 전시 때만 개관(제안) | 미접촉 | 쿤스트할 자체 연락 경로 확인 |
-| P-21 | Dunkers Kulturhus | Helsingborg | 아트센터(시 운영 추정) | kontaktcenter@helsingborg.se (시 대표 창구) | 5: 규모 큰 전시 공간으로 서술됨(제안) | 미접촉 | 2차 파일럿 후보. 같은 건물의 Helsingborgs konsthall(P-50)과 한 번에 접촉할지 판단 |
-| P-22 | Kalmar konstmuseum | Kalmar | 미술관(유형 미확인) | info@kalmarkonstmuseum.se | 4: 순환 전시(제안) | 미접촉 | 2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후) |
-| P-23 | Ystads konstmuseum | Ystad | 지자체(추정) | kommunen@ystad.se (시 대표 창구, 미술관 전용 주소 없음) | 3: 중소 규모(제안) | 미접촉 | 1차 파일럿 후보. 2027-06-05 개막 John E. Franzén이 납기상 가능한 전시(가구 수요는 미확인): 접촉은 2~3월 |
-| P-24 | Blekinge museum | Karlskrona | 지역 박물관 | 미확인(전화만 제3자 사이트에 있음) | 2: 문화사 중심(제안) | 미접촉 | 연락 경로 확인(자체 사이트 열람 실패) |
-| P-25 | Göteborgs Konsthall | Göteborg | 시립 쿤스트할 | goteborgs.konsthall@kultur.goteborg.se | 5: 전시 교체가 잦아 좌대 수요(제안) | 미접촉 | 3차 후보. 3월 개관은 납기상 늦음: 개관 뒤 두 번째 전시를 겨냥 |
-| P-26 | Röhsska museet | Göteborg | 시립(출처 상충, 확인 필요) | info.rohsskamuseet@kultur.goteborg.se | 5: 디자인·공예 맥락이 합판 가구와 맞음(제안) | 미접촉 | 3차 후보 |
-| P-27 | Göteborgs konstmuseum | Göteborg | 시립 미술관 | info.konstmuseum@kultur.goteborg.se | 4: 기획전 빈도(제안) | 미접촉 | 3차 후보 |
-| P-28 | Liljevalchs | Stockholm | 시립(법적 형태 미확인) | info.liljevalchs@stockholm.se | 4: 대형 전시가 많아 좌대·벤치 수량 가능(제안) | 미접촉 | 3차 후보 |
-| P-29 | Bonniers Konsthall | Stockholm | 민간·재단(추정) | info@bonnierskonsthall.se | 4: 민간이면 구매 절차가 단순할 수 있음(추정) | 미접촉 | 3차 후보. 2027-08-25 개막 Leif Engström이 4~9월 창의 유일한 개막: 접촉은 4~5월 |
-| P-30 | Norrköpings Konstmuseum | Norrköping | 시립 미술관 | konstmuseet@norrkoping.se | 3: 중간 규모, 수요 미확인(제안) | 미접촉 | 3차 후보 |
-| P-31 | Örebro konsthall | Örebro | 시립 쿤스트할 | konsthallen@orebro.se | 3: 소규모(제안) | 미접촉 | 3차 후보 |
-| P-32 | Bildmuseet | Umeå | 대학 미술관(Umeå universitet 추정) | info@bildmuseet.umu.se | 3: 거리 멀고 대학 조달 절차(제안) | 미접촉 | 3차 후보 |
-| P-33 | Uppsala konstmuseum | Uppsala | 시립 미술관(Uppsala kommun) | konstmuseum@uppsala.se | 3: 기획전 병행, 수요 미확인(제안) | 미접촉 | 3차 후보(스웨덴 전역: 팔레트 운임 확인 후) |
-| P-34 | Västerås konstmuseum | Västerås | 시립 미술관(추정) | konstmuseet@vasteras.se | 3: 중간 규모(제안) | 미접촉 | 3차 후보 |
-| P-35 | Eskilstuna konstmuseum | Eskilstuna | 시립 미술관(추정) | konstmuseet@eskilstuna.se | 3: 응용미술 병행이라 좌대 수요 가능(제안) | 미접촉 | 3차 후보 |
-| P-36 | Borås Konstmuseum | Borås | 시립 미술관(Borås Stad) | 미확인(단체 예약 주소만 공개) | 3: 비엔날레 때 수량 가능(제안) | 미접촉 | 일반 연락 경로 확인 |
-| P-37 | Teckningsmuseet i Laholm | Laholm | 시립(Laholms kommun 운영, Region Halland 지원) | teckningsmuseet@laholm.se | 4: 남부, 드로잉 전시라 낮은 전시대·벤치 수요 가능(제안) | 미접촉 | 2차 파일럿 후보(할란드: 팔레트 운임 확인 후) |
-| P-38 | Tomelilla konsthall | Tomelilla | 시립(추정) | konsthallen@tomelilla.se | 4: 스코네 안, 연중 순환전(제안) | 미접촉 | 1차 파일럿 후보(스코네 직접 배송 범위). 2027 4~9월 일정은 접촉 때 물음 |
-| P-39 | Mjellby konstmuseum | Halmstad | 시립(추정) | direkt@halmstad.se (시 대표 창구, 미술관 전용 아님) | 3: P-16과 같은 권역(제안) | 미접촉 | 미술관 자체 연락 경로 확인 |
-| P-40 | Kulturcentrum Ronneby konsthall | Ronneby | 시립(추정) | 미확인(자체 쪽 열람 실패) | 4: 전시 교체가 잦고 디자인·공예 병행(제안) | 미접촉 | 연락 경로 확인 |
-| P-41 | Axel Ebbes konsthall (Trelleborgs museer) | Trelleborg | 시립(Trelleborgs kommun) | kontaktcenter@trelleborg.se (시 대표 창구, 전용 주소 아님) | 2: 단일 작가 상설 중심이라 새 전시 가구 수요가 작아 보임(제안) | 미접촉 | trelleborgsmuseer.se 에서 기획전 여부 확인 |
-| P-42 | Österlens museum | Simrishamn | 시립(Simrishamns kommun) | osterlens.museum@simrishamn.se | 3: 스코네 안, 지역사 전시 재구성 수요 가능, 규모 작음(제안) | 미접촉 | 2월 말 전시 종료 뒤의 다음 전시 일정 확인 |
-| P-43 | Kulturparken Småland (Smålands museum) | Växjö | 미확인(소유 형태가 쪽에 없음) | information@kulturparkensmaland.se | 4: 여러 박물관과 기획전, 스코네 밖이라 운임 부담(제안) | 미접촉 | 2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후). P-17과 같은 도시 |
-| P-44 | Höganäs Museum och Konsthall / Höganäs kulturhus 전시홀 | Höganäs | 시립(Höganäs kommun) | kommunen@hoganas.se (시 대표 창구) | 4: 2027년 프로그램 확정, 도자·공예 중심, 스코네 안(제안) | 미접촉 | 월별 일정은 공개 쪽으로 확인 불가(두 번 실패) → YJ가 직접 열어 보거나 접촉 때 물음 |
-| P-45 | Nässjö Konsthall (Kulturhuset Pigalle) | Nässjö | 시립(추정) | 미확인(두 번째 시도: nassjo.se 쪽이 검색에 나오지 않음. 주소 Mariagatan 2만 확인) | 3: 전시 교체가 잦음, 스코네 밖이라 운임 부담, 예산 규모 미확인(제안) | 미접촉 | Nässjö kommun 대표 창구를 YJ가 확인하거나 접촉 때 물음. 3차 후보(스몰란드: 팔레트 운임 확인 후) |
-| P-46 | Karlshamns konsthall | Karlshamn | 협회 운영(Karlshamns Konstförening, 회원 약 300명: guidebook-sweden.com) | 대표 전화 +46 454-171 15(visitblekinge.se). 메일은 난독화되어 미확인. 협회 사이트 karlshamnskonstforening.se(열람 안 함) | 2: 협회 운영이면 구매 예산이 작을 수 있음(제안) | 미접촉 | 협회 사이트에서 대표 메일 확인 |
-| P-47 | RIAN designmuseum | Falkenberg | 디자인 박물관(운영 주체 미확인) | 대표 전화 0346-88 61 25. 박물관 전용 메일은 미확인(관광 안내 turinfo@falkenberg.se만 확인). 사이트 www.rian.se(열람 안 함) | 4: 디자인 전시가 연 3회 바뀌어 좌대·벤치 수요가 되풀이될 수 있음, 할란드라 운임 부담(제안) | 미접촉 | 운영 주체와 대표 메일은 접촉 때 전화로 물음(두 번째도 미확인). 2차 후보(할란드: 팔레트 운임 확인 후) |
-| P-48 | Gummifabrikens konsthall / Konsthallen Blickfånget (Gummifabriken) | Värnamo | 시립(추정, 운영 주체 미확인) | Värnamo kommun 대표 창구 0370-37 70 00(전용 경로 미확인) | 3: 작은 홀이라 수량이 작음, P-15 Vandalorum과 같은 도시(제안) | 미접촉 | 운영 주체와 전용 연락 경로 확인. 3차 후보 |
-| P-49 | Sölvesborgs Konsthall | Sölvesborg | 협회 + 시(Sölvesborgs Konstförening과 시 문화·여가 부서 공동 운영: visitblekinge.se) | 대표 전화 +46 456-14739. 메일은 난독화되어 미확인 | 4: 전시 교체가 잦고 시와 연결됨, 블레킹에라 운임 부담, 협회 예산 규모 미확인(제안) | 미접촉 | 대표 메일과 2027년 일정 확인. 2차 후보(블레킹에: 팔레트 운임 확인 후) |
-| P-50 | Helsingborgs konsthall | Helsingborg | 시립(추정: 보도자료 연락처가 시 문화 부서. 명시 문장은 미확인) | 시 대표 창구 kontaktcenter@helsingborg.se / 042-10 50 00. 자체 연락 쪽 helsingborgskonsthall.se/om-oss/kontakta-oss/ (열람 안 함) | 4: 새로 연 전시장이라 전시 가구를 갖춰 가는 시기일 수 있음, 스코네 안(제안) | 미접촉 | 자체 연락 쪽에서 대표 경로 확인, 2027년 전시 일정 확인. P-21과 같은 건물: 접촉은 한 번에 |
-| P-51 | Skånes konstförening | Malmö | 비영리 협회(1904년 설립) | info@skaneskonst.se / 040 10 33 80 | 3: 말뫼 안이라 직접 인도 가능, 협회라 구매 예산이 작을 수 있음(제안) | 미접촉 | 2027년 전시 일정 확인. 협회 구매는 공공 절차가 아님: 지급 조건을 따로 물음 |
+## 잠재 고객 (61곳)
+| id | 기관 | 도시 | 세그먼트 | 유형 | 공개 연락 경로 | 적합도와 이유 | 상태 | 다음 행동 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| P-01 | Malmö Konsthall | Malmö | 공공 전시장 | 시립 쿤스트할 | info.konsthall@malmo.se | 5: 전시마다 좌대 재구성, 가까움 | 시뮬 접촉 | S-01 가상 건의 모델 기관 유형. 실제 접촉 전 목공소 견적 확보 |
+| P-02 | Moderna Museet Malmö | Malmö | 공공 전시장 | 국립 미술관 분관 | 웹 연락 양식(메일은 난독화) | 4: 순환 전시, 조달 절차 엄격 가능 | 미접촉 | 연락 양식 사용(대표 메일 공개 안 됨) |
+| P-03 | Malmö Konstmuseum | Malmö | 공공 전시장 | 시립 미술관 | 미확인 | 3: 연락 경로 미확인 | 미접촉 | 연락 경로 확인 |
+| P-04 | Malmö Museer | Malmö | 공공 전시장 | 시립 박물관 | 미확인 | 3: 벤치·전시대 수요 가능 | 미접촉 | 연락 경로 확인 |
+| P-05 | Form/Design Center | Malmö | 공공 전시장 | 디자인 센터 | form@formdesigncenter.com | 5: 합판 소재가 맥락과 맞음 | 미접촉 | 1차 파일럿 후보. 2027년 1월 개막 3건은 납기상 늦음: 4월 이후 전시를 겨냥 |
+| P-06 | Malmö Art Academy | Malmö | 대학·학생 | 대학(룬드대 소속) | 미확인 | 2: 이해충돌 확인 필요 | 보류 | 룬드대 인사 부서 확인 후 |
+| P-07 | Skissernas Museum | Lund | 공공 전시장 | 미술관(룬드대 연관 추정) | 웹 연락 페이지 | 2: 이해충돌 가능 | 보류 | 소속 확인 |
+| P-08 | Lunds konsthall | Lund | 공공 전시장 | 시립 쿤스트할 | lundskonsthall@lund.se | 4: 지자체 운영, 가까움 | 미접촉 | 1차 파일럿 후보 |
+| P-09 | Kulturen i Lund | Lund | 공공 전시장 | 문화사 박물관(협회) | info@kulturen.com | 4: 낮은 벤치·전시대 수요 | 미접촉 | 1차 파일럿 후보. 2027 일정은 공개 쪽으로 확인 불가(세 번) → YJ가 직접 보거나 접촉 때 물음. 본관 개조 기간의 전시 공간 확인 |
+| P-10 | Kunsthal Charlottenborg | København | 공공 전시장 | 쿤스트할 | info@kunsthalcharlottenborg.dk | 3: 국경 간 부가세·배송 미확인 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
+| P-11 | Designmuseum Danmark | København | 공공 전시장 | 디자인 박물관 | info@designmuseum.dk | 3: 맥락 적합, 덴마크 조건 미확인 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
+| P-12 | Danish Architecture Centre | København | 공공 전시장 | 건축 센터 | info@dac.dk | 3: 모형용 좌대·테이블 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
+| P-13 | Statens Museum for Kunst | København | 공공 전시장 | 국립 미술관 | 미확인 | 2: 연락 경로 미확인 | 미접촉 | 연락 경로 확인 |
+| P-14 | Copenhagen Contemporary | København | 공공 전시장 | 현대미술 센터(재단 운영) | contact@cphco.org | 3: 대형 공간, 덴마크 조건 미확인 | 미접촉 | 보류에 준함: 스웨덴 실적 뒤 부가세 번호 보유 여부부터 확인(OPS 8번) |
+| P-15 | Vandalorum | Värnamo | 공공 전시장 | 미술·디자인 박물관(소유 형태 미확인) | info@vandalorum.se / 연락 양식 | 5: 디자인 전시 병행이라 합판 맞춤 가구와 맞음(제안) | 미접촉 | 2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후) |
+| P-16 | Hallands Konstmuseum | Halmstad | 공공 전시장 | 지역 미술관 | info@hallandskonstmuseum.se | 4: 상설+기획 병행(제안) | 미접촉 | 2차 파일럿 후보 |
+| P-17 | Växjö Konsthall | Växjö | 공공 전시장 | 시립 쿤스트할 | konsthall@vaxjo.se | 4: 순환 전시로 좌대 수요(제안) | 미접촉 | 2차 파일럿 후보 |
+| P-18 | Regionmuseet Kristianstad / Kristianstads konsthall | Kristianstad | 공공 전시장 | 지역 박물관 + 시립 쿤스트할(같은 건물) | info@regionmuseet.se | 4: 한 건물에 두 전시 기능, 스코네 안(제안) | 미접촉 | 1차 파일럿 후보. 5월 개막 Minnesvärt와 5월 2일 뒤 쿤스트할 다음 전시가 납기상 가능(가구 수요 미확인): 접촉은 1월 말~2월 첫 주 |
+| P-19 | Wanås Konst | Knislinge | 공공 전시장 | 재단(추정) | info@wanaskonst.se | 3: 야외 조각 중심으로 보여 실내 가구 수요 불확실(제안) | 미접촉 | 전시 성격 확인 |
+| P-20 | Landskrona konsthall | Landskrona | 공공 전시장 | 지자체(추정) | kontaktcenter@landskrona.se (시 대표 창구) | 3: 소규모, 전시 때만 개관(제안) | 미접촉 | 쿤스트할 자체 연락 경로 확인 |
+| P-21 | Dunkers Kulturhus | Helsingborg | 공공 전시장 | 아트센터(시 운영 추정) | kontaktcenter@helsingborg.se (시 대표 창구) | 5: 규모 큰 전시 공간으로 서술됨(제안) | 미접촉 | 2차 파일럿 후보. 같은 건물의 Helsingborgs konsthall(P-50)과 한 번에 접촉할지 판단 |
+| P-22 | Kalmar konstmuseum | Kalmar | 공공 전시장 | 미술관(유형 미확인) | info@kalmarkonstmuseum.se | 4: 순환 전시(제안) | 미접촉 | 2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후) |
+| P-23 | Ystads konstmuseum | Ystad | 공공 전시장 | 지자체(추정) | kommunen@ystad.se (시 대표 창구, 미술관 전용 주소 없음) | 3: 중소 규모(제안) | 미접촉 | 1차 파일럿 후보. 2027-06-05 개막 John E. Franzén이 납기상 가능한 전시(가구 수요는 미확인): 접촉은 2~3월 |
+| P-24 | Blekinge museum | Karlskrona | 공공 전시장 | 지역 박물관 | 미확인(전화만 제3자 사이트에 있음) | 2: 문화사 중심(제안) | 미접촉 | 연락 경로 확인(자체 사이트 열람 실패) |
+| P-25 | Göteborgs Konsthall | Göteborg | 공공 전시장 | 시립 쿤스트할 | goteborgs.konsthall@kultur.goteborg.se | 5: 전시 교체가 잦아 좌대 수요(제안) | 미접촉 | 3차 후보. 3월 개관은 납기상 늦음: 개관 뒤 두 번째 전시를 겨냥 |
+| P-26 | Röhsska museet | Göteborg | 공공 전시장 | 시립(출처 상충, 확인 필요) | info.rohsskamuseet@kultur.goteborg.se | 5: 디자인·공예 맥락이 합판 가구와 맞음(제안) | 미접촉 | 3차 후보 |
+| P-27 | Göteborgs konstmuseum | Göteborg | 공공 전시장 | 시립 미술관 | info.konstmuseum@kultur.goteborg.se | 4: 기획전 빈도(제안) | 미접촉 | 3차 후보 |
+| P-28 | Liljevalchs | Stockholm | 공공 전시장 | 시립(법적 형태 미확인) | info.liljevalchs@stockholm.se | 4: 대형 전시가 많아 좌대·벤치 수량 가능(제안) | 미접촉 | 3차 후보 |
+| P-29 | Bonniers Konsthall | Stockholm | 공공 전시장 | 민간·재단(추정) | info@bonnierskonsthall.se | 4: 민간이면 구매 절차가 단순할 수 있음(추정) | 미접촉 | 3차 후보. 2027-08-25 개막 Leif Engström이 4~9월 창의 유일한 개막: 접촉은 4~5월 |
+| P-30 | Norrköpings Konstmuseum | Norrköping | 공공 전시장 | 시립 미술관 | konstmuseet@norrkoping.se | 3: 중간 규모, 수요 미확인(제안) | 미접촉 | 3차 후보 |
+| P-31 | Örebro konsthall | Örebro | 공공 전시장 | 시립 쿤스트할 | konsthallen@orebro.se | 3: 소규모(제안) | 미접촉 | 3차 후보 |
+| P-32 | Bildmuseet | Umeå | 공공 전시장 | 대학 미술관(Umeå universitet 추정) | info@bildmuseet.umu.se | 3: 거리 멀고 대학 조달 절차(제안) | 미접촉 | 3차 후보 |
+| P-33 | Uppsala konstmuseum | Uppsala | 공공 전시장 | 시립 미술관(Uppsala kommun) | konstmuseum@uppsala.se | 3: 기획전 병행, 수요 미확인(제안) | 미접촉 | 3차 후보(스웨덴 전역: 팔레트 운임 확인 후) |
+| P-34 | Västerås konstmuseum | Västerås | 공공 전시장 | 시립 미술관(추정) | konstmuseet@vasteras.se | 3: 중간 규모(제안) | 미접촉 | 3차 후보 |
+| P-35 | Eskilstuna konstmuseum | Eskilstuna | 공공 전시장 | 시립 미술관(추정) | konstmuseet@eskilstuna.se | 3: 응용미술 병행이라 좌대 수요 가능(제안) | 미접촉 | 3차 후보 |
+| P-36 | Borås Konstmuseum | Borås | 공공 전시장 | 시립 미술관(Borås Stad) | 미확인(단체 예약 주소만 공개) | 3: 비엔날레 때 수량 가능(제안) | 미접촉 | 일반 연락 경로 확인 |
+| P-37 | Teckningsmuseet i Laholm | Laholm | 공공 전시장 | 시립(Laholms kommun 운영, Region Halland 지원) | teckningsmuseet@laholm.se | 4: 남부, 드로잉 전시라 낮은 전시대·벤치 수요 가능(제안) | 미접촉 | 2차 파일럿 후보(할란드: 팔레트 운임 확인 후) |
+| P-38 | Tomelilla konsthall | Tomelilla | 공공 전시장 | 시립(추정) | konsthallen@tomelilla.se | 4: 스코네 안, 연중 순환전(제안) | 미접촉 | 1차 파일럿 후보(스코네 직접 배송 범위). 2027 4~9월 일정은 접촉 때 물음 |
+| P-39 | Mjellby konstmuseum | Halmstad | 공공 전시장 | 시립(추정) | direkt@halmstad.se (시 대표 창구, 미술관 전용 아님) | 3: P-16과 같은 권역(제안) | 미접촉 | 미술관 자체 연락 경로 확인 |
+| P-40 | Kulturcentrum Ronneby konsthall | Ronneby | 공공 전시장 | 시립(추정) | 미확인(자체 쪽 열람 실패) | 4: 전시 교체가 잦고 디자인·공예 병행(제안) | 미접촉 | 연락 경로 확인 |
+| P-41 | Axel Ebbes konsthall (Trelleborgs museer) | Trelleborg | 공공 전시장 | 시립(Trelleborgs kommun) | kontaktcenter@trelleborg.se (시 대표 창구, 전용 주소 아님) | 2: 단일 작가 상설 중심이라 새 전시 가구 수요가 작아 보임(제안) | 미접촉 | trelleborgsmuseer.se 에서 기획전 여부 확인 |
+| P-42 | Österlens museum | Simrishamn | 공공 전시장 | 시립(Simrishamns kommun) | osterlens.museum@simrishamn.se | 3: 스코네 안, 지역사 전시 재구성 수요 가능, 규모 작음(제안) | 미접촉 | 2월 말 전시 종료 뒤의 다음 전시 일정 확인 |
+| P-43 | Kulturparken Småland (Smålands museum) | Växjö | 공공 전시장 | 미확인(소유 형태가 쪽에 없음) | information@kulturparkensmaland.se | 4: 여러 박물관과 기획전, 스코네 밖이라 운임 부담(제안) | 미접촉 | 2차 파일럿 후보(스코네 밖: 팔레트 운임 확인 후). P-17과 같은 도시 |
+| P-44 | Höganäs Museum och Konsthall / Höganäs kulturhus 전시홀 | Höganäs | 공공 전시장 | 시립(Höganäs kommun) | kommunen@hoganas.se (시 대표 창구) | 4: 2027년 프로그램 확정, 도자·공예 중심, 스코네 안(제안) | 미접촉 | 월별 일정은 공개 쪽으로 확인 불가(두 번 실패) → YJ가 직접 열어 보거나 접촉 때 물음 |
+| P-45 | Nässjö Konsthall (Kulturhuset Pigalle) | Nässjö | 공공 전시장 | 시립(추정) | 미확인(두 번째 시도: nassjo.se 쪽이 검색에 나오지 않음. 주소 Mariagatan 2만 확인) | 3: 전시 교체가 잦음, 스코네 밖이라 운임 부담, 예산 규모 미확인(제안) | 미접촉 | Nässjö kommun 대표 창구를 YJ가 확인하거나 접촉 때 물음. 3차 후보(스몰란드: 팔레트 운임 확인 후) |
+| P-46 | Karlshamns konsthall | Karlshamn | 공공 전시장 | 협회 운영(Karlshamns Konstförening, 회원 약 300명: guidebook-sweden.com) | 대표 전화 +46 454-171 15(visitblekinge.se). 메일은 난독화되어 미확인. 협회 사이트 karlshamnskonstforening.se(열람 안 함) | 2: 협회 운영이면 구매 예산이 작을 수 있음(제안) | 미접촉 | 협회 사이트에서 대표 메일 확인 |
+| P-47 | RIAN designmuseum | Falkenberg | 공공 전시장 | 디자인 박물관(운영 주체 미확인) | 대표 전화 0346-88 61 25. 박물관 전용 메일은 미확인(관광 안내 turinfo@falkenberg.se만 확인). 사이트 www.rian.se(열람 안 함) | 4: 디자인 전시가 연 3회 바뀌어 좌대·벤치 수요가 되풀이될 수 있음, 할란드라 운임 부담(제안) | 미접촉 | 운영 주체와 대표 메일은 접촉 때 전화로 물음(두 번째도 미확인). 2차 후보(할란드: 팔레트 운임 확인 후) |
+| P-48 | Gummifabrikens konsthall / Konsthallen Blickfånget (Gummifabriken) | Värnamo | 공공 전시장 | 시립(추정, 운영 주체 미확인) | Värnamo kommun 대표 창구 0370-37 70 00(전용 경로 미확인) | 3: 작은 홀이라 수량이 작음, P-15 Vandalorum과 같은 도시(제안) | 미접촉 | 운영 주체와 전용 연락 경로 확인. 3차 후보 |
+| P-49 | Sölvesborgs Konsthall | Sölvesborg | 공공 전시장 | 협회 + 시(Sölvesborgs Konstförening과 시 문화·여가 부서 공동 운영: visitblekinge.se) | 대표 전화 +46 456-14739. 메일은 난독화되어 미확인 | 4: 전시 교체가 잦고 시와 연결됨, 블레킹에라 운임 부담, 협회 예산 규모 미확인(제안) | 미접촉 | 대표 메일과 2027년 일정 확인. 2차 후보(블레킹에: 팔레트 운임 확인 후) |
+| P-50 | Helsingborgs konsthall | Helsingborg | 공공 전시장 | 시립(추정: 보도자료 연락처가 시 문화 부서. 명시 문장은 미확인) | 시 대표 창구 kontaktcenter@helsingborg.se / 042-10 50 00. 자체 연락 쪽 helsingborgskonsthall.se/om-oss/kontakta-oss/ (열람 안 함) | 4: 새로 연 전시장이라 전시 가구를 갖춰 가는 시기일 수 있음, 스코네 안(제안) | 미접촉 | 자체 연락 쪽에서 대표 경로 확인, 2027년 전시 일정 확인. P-21과 같은 건물: 접촉은 한 번에 |
+| P-51 | Skånes konstförening | Malmö | 공공 전시장 | 비영리 협회(1904년 설립) | info@skaneskonst.se / 040 10 33 80 | 3: 말뫼 안이라 직접 인도 가능, 협회라 구매 예산이 작을 수 있음(제안) | 미접촉 | 2027년 전시 일정 확인. 협회 구매는 공공 절차가 아님: 지급 조건을 따로 물음 |
+| P-52 | Galleri GKM Siwert Bergström | Malmö | 상업 갤러리 | 상업 갤러리(1984년~, 예약 방문제) | office@gkm.se / https://www.gkm.se/contact/ | 3: 조각을 다루나 주력은 평면·판화(제안) | 미접촉 | 조각 전시 일정 확인 |
+| P-53 | Galleri Final | Malmö | 상업 갤러리 | 상업 갤러리(추정: 아트페어 참가) | 대표 경로 미확인(메일 난독화, 자체 사이트 열람 안 함) | 2: 매체 미확인(제안) | 미접촉 | 자체 사이트에서 매체와 대표 경로 확인 |
+| P-54 | Gustus Butik & Galleri | Malmö | 상업 갤러리 | 상점 겸 갤러리 | 대표 경로 미확인 | 4: 조각·도자 중심이라 포디움 수요가 맞음. 지금 운영하는지 미확인(제안) | 미접촉 | 운영 여부와 자체 채널 확인 |
+| P-55 | Loyal Gallery | Lund | 상업 갤러리 | 상업 갤러리 | https://www.loyalgallery.com/about (사이트 문의. 메일은 난독화) | 2: 평면 중심일 수 있음(제안) | 미접촉 | 이전 뒤의 전시 프로그램 확인 |
+| P-56 | Galleri Arnstedt | Östra Karup | 상업 갤러리 | 사설 갤러리 | info@galleriarnstedt.se | 4: 조각을 다룸. 실내 포디움 수요는 미확인(제안) | 미접촉 | 2027년 4월 재개관 전시 확인 |
+| P-57 | Galleri Fågel | Trelleborg | 상업 갤러리 | 갤러리(상업 여부 미확인) | 대표 경로 미확인(자체 사이트 gallerifagel.com 열람 안 함) | 3: 조각을 다루나 규모 미확인(제안) | 미접촉 | 자체 사이트에서 대표 경로 확인 |
+| P-58 | Galerie Leger | Malmö | 상업 갤러리 | 상업 갤러리(추정) | 대표 경로 미확인 | 2: 정보 부족, 운영 여부 미확인(제안) | 미접촉 | 운영 여부 확인 |
+| P-59 | Malmö universitet, 디자인 과정(제품·그래픽·시각 커뮤니케이션) | Malmö | 대학·학생 | 대학 학과 | 학과 공개 창구 미확인 | 3: 졸업전용 포디움 수요 가능, 학생은 소비자라 값에 민감(제안) | 미접촉 | 학과·학생회의 공개 창구와 2027 졸업전 날짜 확인 |
+| P-60 | Industridesignskolan (LTH) 졸업전 | Lund | 대학·학생 | 대학 학과(룬드대) | 학과 행사 쪽 | -: 보류 | 보류 | 룬드대 인사 부서 확인 후 |
+| P-61 | Österlenskolan för konst och design | Skåne(소재지 미확인) | 대학·학생 | 미술·디자인 학교 | 대표 경로 미확인 | 2: 졸업전·가구 구매 여부 미확인(제안) | 미접촉 | 학교 사이트에서 대표 경로와 전시 일정 확인 |
