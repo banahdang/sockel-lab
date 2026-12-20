@@ -295,4 +295,22 @@ describe('work order', () => {
     const total = order.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
     expect(lines.reduce((n, l) => n + l.total, 0)).toBe(total)
   })
+  it('prices the second simulated order and counts its sheets, standard and matched', () => {
+    // S-02 (simulated): four reference benches and six plinths in two sizes.
+    const podium = (width: number, depth: number, height: number) =>
+      normalise({ ...defaultDesign('podium'), width, depth, height })
+    const order = [
+      { design: defaultDesign('bench'), qty: 4 },
+      { design: podium(400, 400, 1000), qty: 3 },
+      { design: podium(500, 500, 900), qty: 3 },
+    ]
+    const w = workOrder(order)
+    expect(w.pieces).toBe(10)
+    expect(w.panels).toBe(46)
+    expect(w.priceExVat).toBe(4 * 3500 + 3 * 5250 + 3 * 5700)
+    expect(w.sheets[0].sheetsNested).toBe(6)
+    expect(w.sheets[0].sheetsPieceMatched).toBe(8)
+    expect(orderWeightKg(order)).toBe(176)
+    expect(handlingSummary(order)?.heaviestKg).toBe(24)
+  })
 })

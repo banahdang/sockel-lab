@@ -2,6 +2,54 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-20 06:52 UTC (18차)
+
+출발점: 17차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD이고 로컬 `main`이 뒤처져 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart. If you want to integrate the remote changes, use 'git pull' before pushing again.`, `git checkout main` + `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-20 01:15 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(28 → 29개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(최근 14개 묶음 모두 메시지 1개).
+
+평가 (직전 17차: 20점, 근거는 `docs/SESSIONS.md`)
+- 값 인하 10 %를 가정으로 채워 닫음 **유지** / 청구서는 줄별 단가 + 값 인하 줄 **유지**(추론 부분은 미확인 그대로) / 첫 주문 할인 10 % **유지** / 견적 전에 받는 것 **유지**(두 가지 더함) / 맞춤 체크 칸 **유지** / "3월에 첫 주문 인도" 문장 **폐기**.
+- 17차 숫자 검산: 청구서 줄, 손익, 할인 10 %의 경우 모두 일치.
+- 17차가 물은 세 가지에 대한 답: 값 인하 10 %는 A8 가정으로 표시돼 규칙 안. "신용 청구서 없이 줄로"는 이번에도 확인하지 못함(추론 그대로). 맞춤 체크 칸은 값이 없어도 쓸모 있음(S-02에서 판 6 → 8장 차이를 바로 냄).
+- 17차 산출물에서 찾은 것 2건: (1) 인계의 가정에 포디움 치수가 없어 값·판 수를 낼 수 없었음. (2) 벤치는 좌석인데 하중 질문을 전시물 60 kg으로만 봄.
+
+역할 분담
+- 리서치(sonnet) 1건: 좌대 전문 벤치마크·정적 하중 시험·잠재 고객 → `docs/research/benchmark-loadtest-prospects-18.md`.
+- 마케팅·영업(opus): 목공소 견적 요청, 고객 중간 회신(초안·채점·과잉 약속 점검), 운송 요청 초안 → `docs/outreach/s02-workshop-rfq-and-customer-holding.md`. 총괄이 고친 문장 없이 발송.
+- 점검(haiku): 위임하지 않음. 주문 값·판 수·무게는 코드로 계산하고 테스트로 고정.
+
+바꾼 것
+- 시뮬레이션: S-02가 "10월 2일 개막, 벤치 4개와 포디움 6개, 60 kg, 9월 20일까지 수령, 배송"이라고 답했다고 가정. **고객 견적을 내지 않고** 목공소 견적 요청(11문항)과 고객 중간 회신(총액·날짜·kg 수치 없음)을 먼저 보냄. 주문 내용: 정가 **46,850 kr**, 할인 10 % 뒤 **42,165 kr**, 10점·176 kg·**판 6장**(맞춤이면 8장). 견적 전 한계값: 목공소 합계 상한 27,407(35 %) / 33,732(20 %) / 42,165(0 %) kr. S-01 단가 그대로면 13.5 %(목공소 조달 판) / 20.8 %(우리 판). 회신 1 → 2.
+- 사이트: 첫 화면에 **"정해진 것 / 아직 아닌 것" 묶음**(영어·스웨덴어, 수치·기관 이름 없음). S-02 주문 테스트 1개 → 29개. 1280·390 폭에서 위치 확인, 가로 넘침 0.
+- 벤치마크: 좌대 전문 2곳(Artplinths: 고정 규격·부가세 병기·두께별 하중 25 / 50 / 100 kg·급행 할증, Coker Expo: 전화 견적·150 kg 사례).
+- 운영: OPS 5번에 견적 요청 양식의 스웨덴어 문안(두 번 밀린 일)과 견적 전 한계값, 7번에 좌석 강도의 공개 수치(EN 16139 초안: 좌면 1,600 / 2,000 N, 10회)와 **자체 정적 하중 시험 절차 초안 7단계**(값은 대괄호).
+- 계획: PLAN 7절 18차 결정 3건, 9절 18차 표(견적 전의 순서, 한계값, 하중 표시의 틀, 급행 할증, 덮개·대여, 신뢰 요소).
+- 잠재 고객: 49 → **51곳**(P-50 Helsingborgs konsthall: P-21과 같은 건물의 별도 전시장으로 나눔, P-51 Skånes konstförening). Kiviks Konsthall은 운영 주체 미확인이고 공개 경로가 휴대전화 번호뿐이라 넣지 않음.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 30통)
+- [SIM] Bänkar och podier till öppningen 2 oktober: några frågor före offert (고객용)
+- [SIM] Offertförfrågan: 4 bänkar och 6 podier i björkplywood, ritning rev. A (목공소용)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`(분리된 HEAD). 해결됨.
+- 리서치 열람 실패 1건: https://www.eurofins.com/en/consumer-product-testing/softlines-hardlines/news-articles/ensuring-furniture-durability-strength-and-load-bearing-tests-explained/ → `Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved.`
+- 찾지 못함(오류 아님): 독일어권 좌대 전문 제작사(두 번째), Artplinths의 배송 조건과 하중 수치의 시험 근거, 인증 없이 "시험 하중"을 표기하는 것에 대한 공개 안내, EN 12520과 벤치·좌대 전용 하중 수치, EN 16139 최종판의 값, RISE 가구 시험의 값, Ängelholm·Eslöv·Hässleholm·Svedala의 공공 전시장, 새 후보 2곳의 2027년 일정, 첫 청구서 전의 값 인하 처리(17차 추론).
+
+알려진 한계
+- 포디움 치수(400 × 400 × 1000, 500 × 500 × 900 각 3개)는 총괄의 제안값이고 고객 확인 전이다. 정가·판 수·무게가 모두 이 치수에 달려 있다.
+- 한계값 표의 "S-01 단가 그대로면"은 가정값(공임 개당 3,160 kr, 조달 판 1,650 kr, 벤치 공임 1,908 kr 역산)을 겹쳐 쓴 계산이다. 운임·포장·시험용 벤치는 들어 있지 않다.
+- 하중 수치는 리서치 담당의 요약 열람이고, EN 16139 값은 2022년 초안 표본에서 왔다. 시험 절차 초안은 총괄이 쓴 것이며 인증이 아니다.
+- 스웨덴어 새 문안(화면 11줄, 메일 2통)은 원어민 검토 전. 확신하지 못한 표현은 outreach 파일 (d).
+- "인도한 프로젝트는 아직 없음" 줄은 랩 복사본에만 있다(원본 사이트는 건드리지 않음).
+
+다음에 볼 것 (19차)
+- 18차를 채점. 특히 한계값 표가 가정을 세 겹으로 쓴 것이 근거 점수에 맞는지, "정해진 것 / 아직 아닌 것" 묶음이 실제로 신뢰를 올리는 문안인지(디자인 비평을 opus에), 고객 중간 회신이 230단어로 너무 긴지.
+- 시작할 때 `git checkout main && git merge --ff-only origin/main`(분리된 HEAD).
+- SIM: **(가)를 가정**: 목공소가 "공임 [가정값을 20 % 선 위·아래 두 경우로], 판은 8월 초 조달 가능, 29~32주차 휴업, 34주차 완성, 벤치는 가로대를 높이거나 21 mm 권함, 시험용 벤치 가능"이라고 답하고 고객은 치수 확인·주소·참조 코드·표준 외관으로 답함 → 운송 견적 요청 발송(초안은 outreach (e)), 한계값 표와 대조, 견적 초안(총액 한 번).
+- 사이트: BENCHMARK "다음 차례" ①(전시물이 놓이는 방식 선택) 또는 ⑥(내부 화면의 한계값 표).
+- 벤치마크: 합판 가구 사이트 1곳의 첫 화면, Artplinths의 배송·대여 조건(검색 결과 URL로).
+- OPS: 고객 지급 조건의 견적서 문구(17차에서 넘어옴), 가구 입찰 문서 1건에서 성적서 요구 여부.
+- 잠재 고객: P-50·P-51의 2027년 일정, 그 뒤 스웨덴 전역(예테보리 권역의 중소 쿤스트할).
+
 ## 2026-12-20 00:52 UTC (17차)
 
 출발점: 16차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 분리된 HEAD이고 원격보다 뒤처져 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart. If you want to integrate the remote changes, use 'git pull' before pushing again.`, `git pull --rebase` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-19 19:15 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(27 → 28개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(최근 16개 묶음 모두 메시지 1개).

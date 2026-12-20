@@ -86,6 +86,22 @@ export function Landing() {
         </div>
       </section>
 
+      <section className="service trust" id="settled">
+        <h2>{t.landing.trustTitle}</h2>
+        <div className="service-grid trust-grid">
+          {t.landing.trust.map((block) => (
+            <div key={block.title}>
+              <h3>{block.title}</h3>
+              <ul>
+                {block.lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="faq">
         <h2>{t.landing.faqTitle}</h2>
         {t.landing.faq.map((f) => (

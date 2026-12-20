@@ -59,6 +59,28 @@ const en = {
         ],
       },
     ],
+    trustTitle: 'What is settled, and what is not yet',
+    trust: [
+      {
+        title: 'Settled',
+        lines: [
+          'Material: birch plywood, grade BB/BB on both faces, in 18, 21 or 24 mm.',
+          'Appearance: the grain runs along each part. Patches and colour variation belong to the grade. Faces are matched only if you order it.',
+          'Price: shown excl. and incl. VAT while you design. The written quote is the one that counts.',
+          'Nothing is cut until you have approved the drawings.',
+        ],
+      },
+      {
+        title: 'Not yet',
+        lines: [
+          'Load: no load test has been done, so we state no figure in kg. Tell us the heaviest object and we answer in the quote. The answer can be no.',
+          'Benches: the same applies to seating. Spans and thicknesses are provisional until tested.',
+          'Lead time and freight: stated in the quote, once the workshop and the carrier have given theirs in writing.',
+          'Dimensional tolerance: stated in the quote.',
+          'Delivered projects: none to show yet.',
+        ],
+      },
+    ],
     faqTitle: 'Questions',
     faq: [
       {
@@ -331,6 +353,28 @@ const sv: Dict = {
           'Ni får en skriftlig offert exkl. och inkl. moms, med totalen innan ni godkänner något.',
           'Tala om hur ni tar emot fakturor (leverantörsportal eller Peppol) och vilken referenskod som måste stå på fakturan.',
           'Ändringar kan begäras fram till att ni godkänner ritningarna; priset räknas om.',
+        ],
+      },
+    ],
+    trustTitle: 'Vad som är klart, och vad som inte är det än',
+    trust: [
+      {
+        title: 'Klart',
+        lines: [
+          'Material: björkplywood, sortering BB/BB på båda sidor, i 18, 21 eller 24 mm.',
+          'Utseende: fibrerna följer varje dels längd. Lagningar och färgskillnader hör till sorteringen. Ytorna matchas bara om ni beställer det.',
+          'Pris: visas exkl. och inkl. moms medan ni utformar. Den skriftliga offerten är den som gäller.',
+          'Inget skärs förrän ni har godkänt ritningarna.',
+        ],
+      },
+      {
+        title: 'Inte än',
+        lines: [
+          'Belastning: inget belastningsprov är gjort, så vi anger ingen siffra i kg. Tala om det tyngsta föremålet så svarar vi i offerten. Svaret kan bli nej.',
+          'Bänkar: samma sak gäller sittmöbler. Spännvidder och tjocklekar är preliminära tills de är provade.',
+          'Leveranstid och frakt: står i offerten, när verkstaden och transportören har lämnat sina uppgifter skriftligt.',
+          'Måttolerans: står i offerten.',
+          'Levererade projekt: inga att visa än.',
         ],
       },
     ],
