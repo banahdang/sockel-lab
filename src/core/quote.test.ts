@@ -1,4 +1,4 @@
-import { addSetToOrder, handlingSummary, orderWeightKg, setsFor } from './sets'
+import { addSetToOrder, handlingSummary, orderRecordLines, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
@@ -276,5 +276,23 @@ describe('work order', () => {
     expect(h.tallest).toEqual({ width: 400, depth: 400, height: 1200 })
     expect(h.heaviestKg).toBe(Math.round(quote(order[2].design).weightKg))
     expect(h.heaviestKg).toBeGreaterThanOrEqual(Math.round(quote(order[1].design).weightKg))
+  })
+
+  it('numbers the order lines and keeps unit price and line total for the record', () => {
+    const podium = (width: number, depth: number, height: number) =>
+      normalise({ ...defaultDesign('podium'), width, depth, height })
+    expect(orderRecordLines([])).toEqual([])
+    const order = [
+      { design: podium(400, 400, 1000), qty: 3 },
+      { design: podium(400, 400, 1200), qty: 1 },
+      { design: podium(600, 600, 800), qty: 1 },
+    ]
+    const lines = orderRecordLines(order)
+    expect(lines.map((l) => l.line)).toEqual([1, 2, 3])
+    expect(lines[0].unit).toBe(quote(order[0].design).priceExVat)
+    expect(lines[0].total).toBe(lines[0].unit * 3)
+    // The line totals add up to the order total the customer sees.
+    const total = order.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
+    expect(lines.reduce((n, l) => n + l.total, 0)).toBe(total)
   })
 })

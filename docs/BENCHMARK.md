@@ -180,6 +180,20 @@
 - **가장 무거운 전시물 칸**(다음 차례 ⑤): 요청서에 "Heaviest object you plan to place on a piece (kg)"(선택)와 안내 "The pieces are not load tested yet, so we give no load figure. If you tell us the weight, we check the build against it and answer in the quote." 하중 수치는 여전히 적지 않는다.
 - 확인(화면을 띄움): 1280 폭에서 안내 줄 y 1138·높이 38, 칸 y 1364. 390 폭에서 안내 줄 y 1218·높이 56(세 줄), 칸 y 2795·폭 350. 두 폭 모두 가로 넘침 0.
 
+### 17차 (2026-12-20, 리서치 담당의 벤치마크는 두 곳 모두 열람 실패. 총괄이 검색 결과 URL을 직접 열어 1곳 기록. 요약 열람, 저장본)
+
+**열람 1곳(+디렉터리 1쪽), 실패 2곳.**
+- **Opendesk**(opendesk.cc, 합판 가구 제작 네트워크): 열람 실패 `PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time`. **ClickNetherfield**(박물관 진열장): 같은 오류.
+- **NUSSLI**(nussli.com/en/products/museums-and-exhibitions, 스위스의 전시·행사 구조물 제작사. 저장본 2026-12-19): 메뉴는 Products / About / News / Career / Contact, Products 아래 일곱 갈래 중 하나가 "Museums and exhibitions". 상설·기획·임시 전시 제작, 진열장·특수 제작·모듈식 구조를 말하지만 좌대·가구는 이름이 없음. **가격 없음, 구성기 없음.** 신뢰 요소는 이름이 붙은 프로젝트 카드 네 장(프라하 국립박물관 전시 등)과 프로젝트 수 566을 보여 주는 필터. 인증·고객 로고는 없음. 사진은 설치된 전시 공간과 머리 영상. 주문은 "Let's Talk" / "Send us a message" 두 단추가 연락 쪽으로 감(이 쪽에는 양식·이름·전화 없음).
+- **Museum Studio**(blooloop 디렉터리 쪽만 열람, 암스테르담): 전시 디자인·제작 그룹. "100년 넘는 경험", 인원 400여 명, 이름 붙은 프로젝트 네 건. 자체 사이트는 열지 않음.
+- Sockel과의 차이: (1) 저쪽은 **가격·규격·구성기가 전혀 없고 프로젝트 사례가 전부**, 우리는 가격과 치수는 바로 보이지만 사례가 0. 큰 제작사가 다루지 않는 소량·표준형 좌대가 우리 자리라는 3절 포지셔닝과 맞음. (2) 주문 경로는 저쪽이 "대화 시작", 우리는 치수가 정해진 요청서: 그대로 둠. (3) 따라 할 것은 **이름이 붙은 사례 한 건**: 인도 뒤 사진·기관명 사용 허락을 묻는 절차를 닫는 메일에 넣음(SIM 17차). 실물 사진이 생기기 전에는 화면에 넣지 않음.
+
+### 17차 구현 (고객 화면 3건, 영어·스웨덴어)
+- **색·결 맞춤 체크 칸**(다음 차례 ①): 요청서 메모 위에 "Match colour and grain between the faces of each piece"(선택)와 안내 "Standard is BB/BB as graded… Tick it and the quote states that price as a separate line before you approve anything." 값은 적지 않음. 체크하면 인쇄 요약의 외관 묶음에 "Requested in this summary: … not in the totals above" 한 줄, 요청서에 `matched` 필드.
+- **메모 칸 안내**(다음 차례 ④): "A size outside the limits, a sketch you want to send, or anything else the form does not cover: write it here and we answer in the quote." 10차의 범위 밖 안내가 가리키던 칸에 같은 말을 둠.
+- **줄 번호와 줄별 값**(다음 차례 ⑤): 확인해 보니 인쇄 요약에 개당 값과 줄 합계는 이미 있었음(16차 인계의 헛걸음). 없던 것은 번호: 인쇄 요약의 품목 이름 앞에 "Line 1:" / "Rad 1:", 요청서에 `lineValues`("line 1: 3 x 5250 = 15750 SEK; …"). `orderRecordLines`(`src/core/sets.ts`), 테스트 1개 추가 → 28개(줄 합계의 합이 주문 합계와 같음). `index.html` 숨은 양식에 두 필드 추가.
+- 확인(화면을 띄움): 1280 폭에서 체크 칸 x 854·y 1468·폭 388, 안내 y 1504. 390 폭에서 체크 칸 x 20·y 2628·폭 350, 안내 y 2664. 두 폭 모두 가로 넘침 0. 첫 시도에서 안내가 체크 칸과 6 px 겹쳐 여백을 고침. 인쇄 매체로 바꿔 "Line 1: Podium / Line 2: Podium"과 맞춤 줄이 나오는 것을 확인.
+
 ## 후보 목록 (다음 차례는 위에서부터)
 1. podierochmontrar.se — 메뉴·규격표·하중·맞춤 주문 흐름 (같은 시장의 직접 경쟁자)
 2. madeinply.co.uk — 첫 화면 구성, 사진 쓰는 법, 신뢰 요소 배치
@@ -200,7 +214,7 @@
 - 마감 견본 요청.
 
 ## 다음 차례
-- 구현 후보(외부 사실 없이 가능, 위에서부터): ① 맞춤(matched) 선택을 주문 화면의 체크로(값은 견적에서) ② 치수 허용 오차 문구(값은 자리표시) ③ 타일용 자체 3D 렌더 정지 이미지 ④ 범위 밖 치수일 때 "스케치나 메모로 보내면 견적으로 답함" 길을 요청서 메모 칸과 묶기(16차 Pickawood) ⑤ 인쇄 요약에 줄별 값이 이미 나오는지 확인하고, 빠져 있으면 넣기(SIM 16차: 개당 값이 필요).
-- 16차에 한 것: 수령·반입 안내 한 줄, 가장 무거운 전시물 칸.
-- 벤치마크 열람: 검색 결과 URL만 연다(유지). **스웨덴어권 전시 가구 업체는 업종 검색어로도 못 찾음**: 다음은 업체 이름으로 직접 검색(박물관 전시 제작사 이름이 나오는 조달 공고·박물관 보도자료에서 이름을 얻음). 안 되면 이 후보를 내리고 YJ가 아는 업체 이름을 묻는다. 다른 하나는 합판 가구 제작 네트워크(opendesk 류).
+- 구현 후보(외부 사실 없이 가능, 위에서부터): ① 치수 허용 오차 문구(값은 자리표시) ② 타일용 자체 3D 렌더 정지 이미지 ③ 첫 화면에 "아직 납품 사례 없음, 첫 주문 조건" 대신 쓸 수 있는 정직한 신뢰 묶음(자재 등급, 외관 기준, 하중 시험 전이라는 사실, 주문 절차)을 한곳에 ④ 요청서를 보낸 뒤 화면에 줄 번호가 붙은 요약을 다시 보여 주기 ⑤ 지급 조건 문구 자리(값은 YJ).
+- 17차에 한 것: 색·결 맞춤 체크 칸, 메모 칸 안내, 줄 번호와 줄별 값.
+- 벤치마크 열람: 검색 결과 URL만 연다(유지). opendesk·ClickNetherfield·spaceproduction은 `PROVENANCE_REQUIRED`로 세 번째 막힘: **이름을 직접 넣은 URL은 열리지 않는다. 검색 결과에 그 URL이 나올 때만 연다.** 스웨덴어권 전시 가구 업체는 YJ가 아는 이름을 묻는다(후보에서 내림). 다음은 갤러리 좌대 전문(영국·독일)을 검색 결과에서.
 - 새 화면을 넣을 때는 1280 폭과 390 폭에서 요소의 위치를 수치로 확인한다(유지).

@@ -2,6 +2,52 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-20 00:52 UTC (17차)
+
+출발점: 16차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 분리된 HEAD이고 원격보다 뒤처져 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart. If you want to integrate the remote changes, use 'git pull' before pushing again.`, `git pull --rebase` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-19 19:15 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(27 → 28개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(최근 16개 묶음 모두 메시지 1개).
+
+평가 (직전 16차: 19점, 근거는 `docs/SESSIONS.md`)
+- 눌린 자국은 외관 기준 밖 **유지** / 수리 또는 값 인하를 고객이 고름 **유지** / 청구서는 처리 뒤 한 번에 **유지** / 청구서 한 줄 합계 **폐기** / [BELOPP] 빈칸 발송 **수정** / 기관 약관 우선 줄 **유지** / 수리 날짜는 계획으로만 **유지**.
+- 16차 산출물에서 찾은 것 2건: (1) 청구서 초안의 한 줄 합계는 Skatteverket 안내의 필수 항목(부가세 별도 단가)을 못 채움. (2) 인계의 구현 후보 ⑤(인쇄 요약의 줄별 값)는 이미 있던 것. 없던 것은 줄 번호.
+- 16차가 물은 세 가지에 대한 답: 판정(외관 기준 밖)은 맞음. "계획" 문장은 발송본에서 약속으로 읽히지 않음. 손익에 새 숫자가 없었던 것은 값 인하 기준이 없어서였고 그 빈칸을 드러낸 값은 있었음.
+
+역할 분담
+- 리서치(sonnet) 1건: 청구서 요건·값 인하·벤치마크·잠재 고객 → `docs/research/ops-invoice-prospects-17.md`. 벤치마크 두 곳은 열람 실패로 못 함 → 총괄이 검색 결과 URL로 1곳 열람.
+- 마케팅·영업(opus): 고객 닫는 메일, S-02 첫 접촉 메일(초안·채점·과잉 약속 점검·최종), 회고 → `docs/outreach/order-close-and-second-lead.md`. 총괄이 한 문장을 고쳐 발송(파일 맨 위에 기록).
+- 점검(haiku): 위임하지 않음. 줄별 값은 코드로 계산하고 테스트로 고정.
+
+바꾼 것
+- 시뮬레이션: 고객이 값 인하를 고르고 목공소가 지급 30일·수리 비용 없음으로 답했다고 가정. **값 인하 기준의 틀**(그 점 판매가의 10 %, 상한 25 %: 가정값) → 420 kr. **청구서 확정본** 21,420 kr(줄별 단가 + 값 인하 줄, 부가세 포함 26,775 kr). 목공소 청구서 대조 일치. **S-01을 닫음: −1,885 kr(−8.8 %)**, 적자 구성은 할인 20 % 5,460 / 목공소 조달 판 +2,076 / 반품 공제 905 / 값 인하 420. 할인 10 %였다면 +792 kr(3.3 %). 회고(주문 전에 받아 둘 것 8가지, 바꿀 것 5가지). **두 번째 가상 건 S-02 첫 접촉**(지역 박물관 유형, 할인 10 %). 접촉 1 → 2.
+- 운영: OPS 3번에 청구서 필수 항목 대조(Skatteverket 직접 열람), 5번에 외주 청구서 대조 5항목, 6번에 값 인하 기준의 틀과 회고 양식.
+- 사이트: 주문 화면에 **색·결 맞춤 체크 칸**(값은 견적의 별도 줄), 메모 칸 안내(범위 밖 치수·스케치), 인쇄 요약의 **줄 번호**, 요청서의 줄별 값. 테스트 28개. 1280·390 폭에서 위치 확인, 가로 넘침 0.
+- 벤치마크: NUSSLI의 박물관·전시 쪽 1곳(가격·구성기 없음, 이름 붙은 프로젝트 사례가 전부). Opendesk·ClickNetherfield는 열람 실패.
+- 계획: PLAN 7절 17차 결정 5건, 9절 17차 표(값 인하, 청구서의 줄, 견적 전에 받는 것, 할인, 선택 사양, 신뢰 요소).
+- 잠재 고객: 48 → **49곳**(P-49 Sölvesborgs Konsthall). P-46·P-47·P-48은 운영 주체·대표 메일을 두 번째에도 찾지 못함.
+
+보낸 메일 (2통, 모두 yjlih.inter@gmail.com, 누적 28통)
+- [SIM] Faktura för order [ORDERNUMMER] – prisavdrag för podie 2 (고객용)
+- [SIM] Podier och bänkar i björkplywood efter mått – för utställningar i höst (S-02 첫 접촉)
+
+막힌 것 (오류 문구 그대로)
+- 시작 시 푸시: `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`(분리된 HEAD). 해결됨.
+- 리서치 열람 실패 3건: https://www.opendesk.cc, https://www.clicknetherfield.co.uk, www.rian.se → `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}`
+- 찾지 못함(오류 아님): 값 인하의 공개 산정 사례, 단가가 줄마다 있어야 한다는 명문, 첫 청구서 전의 값 인하를 다루는 안내, verksamt.se의 같은 내용, RIAN·Gummifabrikens konsthall의 운영 주체, Karlshamn·Sölvesborg의 대표 메일(난독화).
+
+알려진 한계
+- 값 인하 10 %·상한 25 %, 첫 주문 할인 10 %, 목공소 지급 30일은 전부 시뮬레이션 가정값이다. 고객 지급 조건은 끝까지 자리표시.
+- Köplagen 37~38 §는 요약 열람이고 37 § 요약은 불명확했다(리서치 표시). NUSSLI 쪽은 저장본(2026-12-19)의 요약.
+- 스웨덴어 새 문안(화면 6줄, 메일 2통)은 원어민 검토 전. 작성자가 확신하지 못한 표현은 outreach 파일 맨 위에 적음.
+- S-02 메일의 "3월에 첫 주문 인도"는 가상 주문을 가리킨다. 실제 첫 접촉 문안에는 쓸 수 없다.
+
+다음에 볼 것 (18차)
+- 17차를 채점. 특히 값 인하 10 %를 가정으로 채워 주문을 닫은 것이 "지어내지 않는다"는 규칙 안에 있는지, 청구서의 "신용 청구서 없이 줄로" 추론이 맞는지, 맞춤 체크 칸이 값 없이도 고객에게 쓸모가 있는지.
+- 시작할 때 `git checkout -B main origin/main`(분리된 HEAD).
+- SIM: **(가)를 가정**: S-02가 "10월 2일 개막, 벤치 4개와 포디움 6개, 가장 무거운 전시물 60 kg, 9월 20일까지 받아야 함, 배송"이라고 답함 → 고객 견적 전에 목공소 견적 요청(양식 10항목, 스웨덴어)과 운송 견적 요청을 먼저, 하중은 수치 없이 답하는 문안, 벤치의 판 배치와 원가(목공소 조달 판 값 포함).
+- 사이트: BENCHMARK "다음 차례" ③(정직한 신뢰 묶음) 또는 ④(보낸 뒤 줄 번호 요약).
+- 벤치마크: 갤러리 좌대 전문(영국·독일)을 검색 결과 URL로.
+- OPS: 견적 요청 양식의 스웨덴어 문안(두 번 밀림), 자체 정적 하중 시험 절차 초안.
+- 잠재 고객: 스웨덴 전역으로 넘어가기 전에 스코네 안의 남은 곳(예: Helsingborgs konsthall은 P-21과 같은 건물이라 합칠지 판단), P-49 일정.
+
 ## 2026-12-19 18:52 UTC (16차)
 
 출발점: 15차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD라 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart.`, `git checkout -B main origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-19 13:10 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(26 → 27개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(최근 10개 묶음 모두 메시지 1개).

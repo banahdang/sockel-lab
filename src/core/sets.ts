@@ -71,3 +71,26 @@ export function handlingSummary(items: OrderItem[]): HandlingSummary | null {
     heaviestKg: Math.max(...items.map((it) => Math.round(quote(it.design).weightKg))),
   }
 }
+
+/** One priced line of the order record (session 17). */
+export interface OrderRecordLine {
+  /** 1-based line number: the number a quote, a handover receipt or an invoice can refer to. */
+  line: number
+  qty: number
+  /** Price of one piece, ex VAT, as the configurator shows it. */
+  unit: number
+  /** unit x qty. */
+  total: number
+}
+
+/**
+ * Line numbers with unit price and line total, in the order the customer sees them.
+ * S-01 showed why: a price reduction on one piece and the invoice lines both need
+ * "the price of piece 2", and the record only held the order total.
+ */
+export function orderRecordLines(items: OrderItem[]): OrderRecordLine[] {
+  return items.map((it, i) => {
+    const unit = quote(it.design).priceExVat
+    return { line: i + 1, qty: it.qty, unit, total: unit * it.qty }
+  })
+}

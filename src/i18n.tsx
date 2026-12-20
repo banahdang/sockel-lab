@@ -180,6 +180,12 @@ const en = {
       pieces === 1
         ? `One piece: ${base} mm footprint, ${baseHeight} mm high, about ${heaviestKg} kg.`
         : `${pieces} pieces. Largest footprint ${base} mm (${baseHeight} mm high). Tallest ${tallest} mm (${tallestBase} mm footprint). Heaviest single piece about ${heaviestKg} kg.`,
+    lineNo: (n: number) => `Line ${n}:`,
+    matched: 'Match colour and grain between the faces of each piece',
+    matchedHint:
+      'Standard is BB/BB as graded, with no matching between faces. Matching usually takes more sheets, so it has its own price. Tick it and the quote states that price as a separate line before you approve anything.',
+    printMatched: 'Requested in this summary: colour and grain matched between the faces of each piece. The price for that is a separate line in the quote and is not in the totals above.',
+    notesHint: 'A size outside the limits, a sketch you want to send, or anything else the form does not cover: write it here and we answer in the quote.',
     heaviestObject: 'Heaviest object you plan to place on a piece (kg)',
     heaviestObjectHint:
       'The pieces are not load tested yet, so we give no load figure. If you tell us the weight, we check the build against it and answer in the quote.',
@@ -449,6 +455,12 @@ const sv: Dict = {
       pieces === 1
         ? `En möbel: bottenyta ${base} mm, höjd ${baseHeight} mm, cirka ${heaviestKg} kg.`
         : `${pieces} möbler. Största bottenyta ${base} mm (${baseHeight} mm hög). Högsta ${tallest} mm (bottenyta ${tallestBase} mm). Tyngsta enskilda möbel cirka ${heaviestKg} kg.`,
+    lineNo: (n) => `Rad ${n}:`,
+    matched: 'Matcha färg och ådring mellan sidorna på varje möbel',
+    matchedHint:
+      'Standard är BB/BB som den är sorterad, utan matchning mellan sidorna. Matchning kräver oftast fler skivor och har därför ett eget pris. Kryssa i så anger offerten det priset på en egen rad innan ni godkänner något.',
+    printMatched: 'Önskat i den här sammanställningen: färg och ådring matchas mellan sidorna på varje möbel. Priset för det står på en egen rad i offerten och ingår inte i summorna ovan.',
+    notesHint: 'Ett mått utanför gränserna, en skiss ni vill skicka eller något annat som formuläret inte täcker: skriv det här så svarar vi i offerten.',
     heaviestObject: 'Tyngsta föremål som ska stå på en möbel (kg)',
     heaviestObjectHint:
       'Möblerna är inte belastningsprovade än, så vi anger ingen siffra. Om ni anger vikten kontrollerar vi konstruktionen mot den och svarar i offerten.',

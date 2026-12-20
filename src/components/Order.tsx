@@ -4,7 +4,7 @@ import { brand } from '../config/site'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
-import { handlingSummary, orderWeightKg } from '../core/sets'
+import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { workOrder } from '../core/workorder'
 import { LangSwitch, useLang } from '../i18n'
@@ -116,6 +116,7 @@ export function Order() {
   const [handover, setHandover] = useState<'deliver' | 'collect'>('deliver')
   const [deadline, setDeadline] = useState('')
   const [receiveBy, setReceiveBy] = useState('')
+  const [matched, setMatched] = useState(false)
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
   const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number } | null>(null)
 
@@ -166,6 +167,13 @@ export function Order() {
     body.set('language', lang)
     body.set('items', items.map((it) => describe(it, `${base}?${designToQuery(it.design)}&internal`)).join('\n\n'))
     body.set('weightKg', String(orderWeightKg(items)))
+    body.set(
+      'lineValues',
+      orderRecordLines(items)
+        .map((l) => `line ${l.line}: ${l.qty} x ${l.unit} = ${l.total} ${currency.code}`)
+        .join('; '),
+    )
+    body.set('matched', matched ? 'requested, price in the quote' : 'no (standard appearance)')
     if (handling) {
       body.set(
         'handling',
@@ -269,7 +277,10 @@ export function Order() {
                   <ProductIcon product={product} />
                 </a>
                 <div className="order-spec">
-                  <h2>{t.products[product.id].name}</h2>
+                  <h2>
+                    <span className="print-only line-no">{o.lineNo(index + 1)} </span>
+                    {t.products[product.id].name}
+                  </h2>
                   <dl>
                     <dt>{o.size}</dt>
                     <dd>
@@ -362,6 +373,7 @@ export function Order() {
               {o.printLookLines.map((line) => (
                 <li key={line}>{line}</li>
               ))}
+              {matched && <li>{o.printMatched}</li>}
             </ul>
           </div>
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
@@ -477,9 +489,18 @@ export function Order() {
             <span className="field-hint">{o.heaviestObjectHint}</span>
           </label>
 
+          <label className="check">
+            <input type="checkbox" checked={matched} onChange={(e) => setMatched(e.target.checked)} />
+            <span>
+              {o.matched} <span className="opt">{o.optional}</span>
+            </span>
+          </label>
+          <p className="field-hint matched-hint">{o.matchedHint}</p>
+
           <label>
             {o.notes} <span className="opt">{o.optional}</span>
             <textarea name="notes" rows={3} />
+            <span className="field-hint">{o.notesHint}</span>
           </label>
 
           {status === 'failed' && (
