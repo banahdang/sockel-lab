@@ -2,6 +2,17 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-20 07:40 UTC (18차 뒤, YJ 지시)
+
+YJ가 방향을 바꿈: 메일 대응 연습에서 **사이트 UX/UI·서비스 폭·목공소 자동 연계·관리자 개입 최소화**로. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지 넓히고 광고 방법을 검토. 전문은 `docs/DIRECTION.md`, 영역은 `docs/ORG.md`. 사업체 이름·법인 여부의 첫 검토는 `docs/OPS.md` 1번. 예약 작업의 지시문도 같은 내용으로 바꿈.
+
+다음에 볼 것 (19차, 아래 18차 항목의 "다음에 볼 것"보다 이것이 앞섬)
+- 18차의 SIM (가)(목공소 답 가정 → 운송 견적 → 견적 초안)는 **잇지 않는다.** S-02는 "메일 없이 사이트만으로 이 주문이 끝나려면 무엇이 빠졌는가"의 사례로만 쓴다(치수 제안, 전시물이 놓이는 방식, 운임, 납기, 하중, 지급 조건이 메일로 넘어갔음).
+- 사이트: 가상 고객 한 명(상업 갤러리 또는 대학생)으로 첫 화면 → 구성 → 주문 요청까지 걸어 보고 막히는 곳을 적은 뒤 위에서부터 고침.
+- 자동 연계: 주문 한 건에서 사람이 손대는 단계를 S-01 기록에서 세어 `docs/AUTOMATION.md`를 처음 씀(목공소와 한 번 맞춰 둘 단가표·납기 규칙의 틀).
+- 품목: 후보 목록과 ROI 추정의 틀을 `docs/PLAN.md` 9절에.
+- 잠재 고객: `prospects.csv`에 세그먼트 열을 더하고 상업 갤러리부터. 광고 검토는 `docs/MARKETING.md`를 처음 씀. 대학생은 소비자라 원격 판매 철회권(맞춤 제작품의 예외 여부)을 확인.
+
 ## 2026-12-20 06:52 UTC (18차)
 
 출발점: 17차의 "다음에 볼 것". **푸시 통과**(작업 폴더가 또 분리된 HEAD이고 로컬 `main`이 뒤처져 첫 시도는 `hint: Updates were rejected because a pushed branch tip is behind its remote counterpart. If you want to integrate the remote changes, use 'git pull' before pushing again.`, `git checkout main` + `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-20 01:15 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(28 → 29개). 테스트 주소의 [SIM] 메일에 YJ 답장 없음(최근 14개 묶음 모두 메시지 1개).
