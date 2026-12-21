@@ -33,6 +33,14 @@
 7. 같은 화면: "Freight" 목록 아래에 표 "Destination from Malmö (placeholder, not a quote)", 다섯 줄, 첫 줄 "780 kr" / "429 kr", 마지막 줄 "Zon 12 (Umeå 90x)" "1 320 kr". `?order`(internal 없이)에는 이 표와 단추가 **없어야** 함.
 8. 390 폭: `/`, `/?p=riser`, `/?order`, `/?order&internal`에서 가로 넘침 0.
 
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영됨.** 떠 있는 커밋 **f406600**(푸시한 커밋과 같음), state ready, 배포 2026-12-21 07:09:20 UTC(Netlify 도구로 읽음. 첫 조회에서 일치).
+- 같은 커밋을 새로 복제해 빌드하고 1280·390 폭, 영어·스웨덴어 네 조합에서 목록 1 ~ 8을 하나씩 열어 봄: **모두 있음**, 눌림, 도면(`sockel-podium-500x500x900.svg`)과 확인서(`sockel-draft-receipt.html`, 2,879 B) 파일이 실제로 받아짐, `internal` 없는 주문 화면에는 운임 표와 확인서 단추가 없음(정상), 가로 넘침 0, 화면 오류 0. 테스트 49개 통과.
+- 위치: 타일 1280 폭 3열(x 65 / 449 / 832), 390 폭 2열(x 21 / 196). 도면 단추 1280에서 x 1132, y 24, 390에서 x 254, y 374(3D 화면 아래쪽, 치수 옆).
+- 보지 않은 것: 직접 수령을 골랐을 때 확인서 제목이 "Hämtkvitto"로 바뀌는지는 화면에서 누르지 않음(단위 테스트에는 있음). 내부 화면의 단추와 표 제목은 스웨덴어에서도 영어(내부용이라 의도한 것).
+- 배포 주소를 직접 여는 것은 실패: `CONNECT tunnel failed, response 403`, `sockel-lab.netlify.app:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host)`. "떠 있는 커밋을 빌드해 확인함"이 확인의 전부임.
+- 이 검수 결과를 적은 커밋은 문서만 바뀌므로 다시 검수하지 않음(떠 있는 커밋 해시는 그 문서 커밋으로 바뀜. 사이트 코드는 f406600과 같음).
+
 막힌 것(오류 문구)
 - 열람 실패(갤러리·소매 리서치) 3건: goteborg.com/platser/galleri-linden/ (`PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry.`), gallerips.se (`PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry.`), cantonfair.net (`Not fetched: ... failed at its site (robots_disallowed), and nothing of the page was retrieved.`).
 - 열람 실패(운임 리서치) 2건: docs.dsv.com의 S parcel 가격 PDF(`PROVENANCE_REQUIRED … Do not retry.`), dbschenker.com PDF(`REDIRECT DETECTED ... 302 Found`, 따라가지 않음). DHL 일반 조건은 196,712자 중 앞 100,000자만 읽음.
