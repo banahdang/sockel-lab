@@ -2,6 +2,14 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-21 00:20 UTC (20차 뒤, 배포가 멈춰 있던 것을 확인)
+
+YJ가 사이트에서 도면 내려받기를 찾지 못함. Netlify를 읽어 보니 https://sockel-lab.netlify.app 에 떠 있는 것은 **2026-12-16 14:54 UTC, 커밋 50a8ab9(7차)**였고 그 뒤 배포가 없었음(deploy_source "api": 저장소 연결이 아니라 한 번 올린 것). 8~20차의 사이트 변경은 저장소에만 있음. "푸시하면 자동 배포"라는 지시문의 전제와 20차 보고의 링크가 틀렸음.
+- YJ 승인을 받아 배포를 시도했으나 실패: `Error: Failed to deploy site: TypeError: fetch failed`, `netlify-mcp.netlify.app:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host)`. Netlify 도구에는 저장소를 연결하는 기능이 없음(연결은 YJ의 GitHub 승인이 필요).
+- YJ가 할 일: Netlify 프로젝트 sockel-lab → Project configuration → Build & deploy → Continuous deployment 에서 GitHub `banahdang/sockel-lab`, 브랜치 main 연결(빌드 설정은 저장소의 netlify.toml: `npm run build`, `dist`). 연결하면 main 의 현재 상태가 한 번에 올라가 8~20차 변경이 모두 반영됨.
+- 예약 작업 지시문을 고침: 보고 전에 검수 에이전트가 떠 있는 커밋과 화면 항목을 확인(8번), 반영이 확인되지 않으면 "반영 안 됨"을 맨 위에.
+- 21차가 볼 것: 떠 있는 커밋이 main 과 같아졌는지. 같아졌으면 20차의 검수 목록(도면 단추: 구성기 값 묶음의 "Download dimension drawing (SVG)" / "Ladda ner måttritning (SVG)", 주문 줄의 "Drawing (SVG)" / "Ritning (SVG)"; 마감의 "Birch, unfinished (sanded)"; 테이블 높이 400·깊이 1200과 가운데 레일 안내; `?order&internal`의 Workshop ceiling 표)을 확인.
+
 ## 2026-12-20 23:40 UTC (20차 뒤, YJ 지시)
 
 YJ: "판단도 알아서 할 것. 매번 보고마다 업데이트된 사이트 링크 함께 제공할 것." 예약 작업의 지시문을 고침(판단은 세션이, 보고 맨 위에 사이트 링크와 커밋 해시). `docs/DIRECTION.md`에 "세션이 내린 판단" 표를 만들고 첫 8건을 적음(무마감을 팖, 깊은 테이블을 받음, 큐브는 갤러리용으로만 둠, 값 없는 선택지는 "견적에서"로 열어 둠, 도면만 고객에게, 최소 주문·세트 할인 없음, 파일럿 할인 10 % 이하, 덴마크·룬드대 보류 유지). 대시보드의 "YJ의 결정" 목록에서 그 항목들을 뺌. 21차는 남은 목록에서 세션이 판단할 수 있는 것을 더 옮긴다.
