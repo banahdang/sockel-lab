@@ -29,14 +29,23 @@
 ### 검수 목록 (23차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
 1. `/?order&items=podium.400.400.1000.18.white.domino*4~podium.600.600.800.18.white.domino*2~bench.1500.400.450.24.birch.domino*1`: 주문 화면에 줄 셋(포디움 4, 포디움 2, 벤치 1), 요약 머리에 "This order was opened from a link. Check the pieces before you send it."("Beställningen öppnades från en länk. Kontrollera möblerna innan du skickar."), 열린 뒤 주소가 `/?order`로 바뀜.
 2. 같은 화면, "Print or save as PDF" 아래: 단추 "Download all drawings in one file (SVG)"("Ladda ner alla ritningar i en fil (SVG)"). 누르면 `sockel-drawings.svg`가 받아지고 안에 "Line 1 · 4 × Podium 400 × 400 × 1000 mm", "Line 3 · 1 × Bench 1500 × 400 × 450 mm", 안쪽 `<svg` 셋. 1280: x 약 235, 폭 299, 높이 39. 390: x 20.
-3. 그 옆(390에서는 아래): 단추 "Copy link to this order"("Kopiera länk till beställningen"), 누르면 "Link copied"("Länken är kopierad"), 복사된 글이 `…/?order&items=podium.400.400.1000.18.white.domino*4~…`. 아래 안내 "The link opens this order with the same pieces and quantities on another computer…".
+3. 그 옆(1280: x 약 534. 390에서는 다음 줄, x 20): 단추 "Copy link to this order"("Kopiera länk till beställningen"), 누르면 "Link copied"("Länken är kopierad"), 복사된 글이 `…/?order&items=podium.400.400.1000.18.white.domino*4~…`. 아래 안내 "The link opens this order with the same pieces and quantities on another computer…".
 4. 같은 화면 오른쪽 양식, "Deliver to us"를 고른 상태의 주소 칸 아래: 소제목 "How far should the carrier bring the pieces?"("Hur långt ska transportören bära in?"), 단추 "To the loading dock or street door (standard)" / "Carried indoors, ground floor" / "Carried indoors, stairs or lift"("Till lastkaj eller port (standard)" / "Inburet, markplan" / "Inburet, trappa eller hiss"). "We collect"를 누르면 사라짐.
 5. 같은 양식의 "Exhibition opening or date needed"에 2027-08-20: 아래에 경고 "Between today and your date lies 12 July 2027 to 8 August 2027, when many Swedish workshops and suppliers close for the summer…"("Mellan i dag och ditt datum ligger 12 juli 2027 till 8 augusti 2027…"). 2027-06-18로 바꾸면 없어짐.
 6. `/?p=riser`: 치수 아래 "Sets"("Set") 묶음에 단추 "Three levels: 400 × 250 × 100 / 150 / 200"와 "5 800 kr"("Tre nivåer: 400 × 250 × 100 / 150 / 200"). 누르면 주문 화면으로 가고 받침 줄 셋. `/?p=podium`의 세트는 그대로 셋(세 높이, 같은 것 셋, 포개지는 셋 또는 안내문).
 7. `/?p=podium&w=300&d=300&h=1200`에서 "Drawing (SVG)"로 받은 `sockel-podium-300x300x1200.svg`: 맨 아래 줄 "Outer sizes in mm. 18 mm birch plywood BB/BB, … not a workshop drawing."이 오른쪽에서 잘리지 않음(viewBox 폭이 약 2000 이상. 전에는 약 1050).
 8. 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임): "Your request" 목록 아래 단추 "Download all drawings in one file (SVG)", 파일 이름 `sockel-drawings-SK-….svg`. 반입을 고르고 8월 날짜를 넣어 보냈으면 "Your choices"에 "Carried indoors, ground floor (price in the quote)", "The quote will answer"에 "The price of carrying the pieces indoors"와 "Whether the summer closure affects your dates".
-9. `/?order&internal`(물건을 담고 반입을 "Carried indoors, ground floor"로): "Download work instruction"으로 받은 글에 "CARRY-IN requested: indoors on the ground floor".
+9. `/?order&internal`(물건을 담고 반입을 "Carried indoors, ground floor"로): "Download job sheet (.txt)"로 받은 `sockel-job-sheet.txt`에 "CARRY-IN requested: indoors on the ground floor".
 10. 390 폭: `/?order`(물건 담은 뒤), `/?p=riser`에서 가로 넘침 0.
+
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영됨.** 떠 있는 커밋 **461329e**(푸시한 커밋과 같음), state ready, 배포 2026-12-21 13:14:33 UTC(Netlify 도구로 읽음. 첫 조회는 c7393f9, 2분 뒤 두 번째 조회에서 일치).
+- 같은 커밋을 새로 복제해 빌드하고 1280·390 폭, 영어·스웨덴어 네 조합에서 목록 1 ~ 10을 하나씩 열어 봄: **모두 있음**, 눌림, 파일이 실제로 받아짐(`sockel-drawings.svg` 12,681 B, `sockel-podium-300x300x1200.svg` viewBox 폭 2130·글 오른쪽 끝 1806, 보낸 뒤 `sockel-drawings-SK-….svg` 12,721 B, `sockel-job-sheet.txt` 1,704 B에 CARRY-IN 줄). 가로 넘침 0, 화면 오류 0. 테스트 55개 통과.
+- 위치: 전체 도면 단추 1280에서 x 235, 폭 299(스웨덴어 x 289, 폭 276), 390에서 x 20. 주문 링크 단추 1280에서 x 534, 폭 183, 390에서 x 20. 휴업 경고 1280에서 x 854, 폭 388, 높이 114, 390에서 x 20, 폭 350, 높이 133. 보낸 뒤 화면의 도면 단추 1280에서 x 64, 폭 632, 390에서 x 20, 폭 350.
+- 목록의 글과 화면이 달랐던 곳(목록을 고침): 9번의 단추 글은 "Download job sheet (.txt)"(내부 화면이라 스웨덴어에서도 영어). 8번의 스웨덴어 줄은 "Priset för inbärning".
+- 보지 않은 것: 실제 배포 주소(아래), 접수 서버의 실제 응답(가짜 200으로 대신), 1280·390 밖의 폭, SVG를 CAD에 넣기.
+- 배포 주소를 직접 여는 것은 실패: `HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)`. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- 이 검수 결과를 적은 커밋은 문서만 바뀌므로 다시 검수하지 않음(사이트 코드는 461329e와 같음).
 
 막힌 것(오류 문구)
 - 열람 실패(잠재 고객 리서치) 2건: wingardhs.se (`{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. …"}`), archello.com (`Not fetched: … failed at its site (client_error), and nothing of the page was retrieved.`).
