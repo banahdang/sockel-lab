@@ -32,6 +32,12 @@
 6. `/#students`: 첫 화면 아래쪽 "Degree show, or a small budget"("Examensutställning, eller liten budget"), 다섯 줄, 단추 "Start from the lowest-priced plinth"("Börja med podiet med lägst pris")와 링크 "Design a nesting set"("Designa ett set i varandra"). 첫 줄에 "5 313 kr incl. VAT". 단추를 누르면 구성기가 부가세 포함 보기로 열림.
 7. 390 폭: `/?order`(영어)와 `/?p=bench&internal`에서 가로 넘침 0.
 
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영됨.** 떠 있는 커밋 **a453174**(푸시한 커밋과 같음), state ready, 배포 2026-12-21 01:20:11 UTC(Netlify 도구로 읽음. 첫 조회에서 일치).
+- 같은 커밋을 새로 복제해 빌드하고 1280·390 폭, 영어·스웨덴어 네 조합에서 목록 1 ~ 7을 하나씩 열어 봄: **모두 있음**, 눌림, 사본 파일 4개가 실제로 받아짐(첫 줄과 모서리 문구 확인), 가로 넘침 0, 화면 오류 0. 20차의 도면 단추와 무마감도 있음.
+- 배포 주소를 직접 여는 것은 실패: `net::ERR_TUNNEL_CONNECTION_FAILED`, `sockel-lab.netlify.app:443 — connect_rejected, HTTP 403 (this session's network settings don't allow this host)`. 로그인 화면까지도 가지 못했으므로 "떠 있는 커밋을 빌드해 확인함"이 확인의 전부임.
+- 이 검수 결과를 적은 커밋은 문서만 바뀌므로 다시 검수하지 않음(푸시하면 떠 있는 커밋 해시는 그 문서 커밋으로 바뀜. 사이트 코드는 a453174와 같음).
+
 막힌 것(오류 문구)
 - 열람 실패 3건(학생 리서치): liu.se/artikel/varutstallning-malmsten 과 liu.se/artikel/ledande-designutbildningar-skapar-ny-plattform-for-ung-svensk-form ("Not fetched: … failed at its site (client_error), and nothing of the page was retrieved."), Kungl. Konsthögskolan의 졸업전 지침 PDF ("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."). 벤치마크·운영 리서치는 열람 실패 0건(큰 계약 문서 2건은 앞쪽 200,000자만 읽음).
 - 찾지 못함: 2027 졸업전 날짜(Konstfack, Beckmans, Umeå, Chalmers, KTH, Malmstens, KKH)와 Malmö Gallerihelg 2027, 학교의 좌대 대여 여부, 학생회·게시판 광고 조건, Mecenat 값, 포개지는 세트·아크릴 덮개·바퀴·둥글림 추가금의 공개 값, 좌대 대여 업체, Adda/Kommentus 계약 본문, SFS 2026:245 본문.
