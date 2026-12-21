@@ -1463,3 +1463,15 @@ td {
 .order-link {
   margin-top: 0.5rem;
 }
+
+/* Session 24: carrier zone note, exact delivery day, internal zone row */
+.zone-note {
+  display: block;
+}
+.order-form label.exact-day {
+  margin-top: 0.5rem;
+}
+.freight-placeholders tr.zone-hit td {
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.05);
+}

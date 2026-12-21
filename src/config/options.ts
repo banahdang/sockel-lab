@@ -37,12 +37,24 @@ export const accessOptions = [
   { id: 'upstairs', price: 'quote' as OptionPrice, priceKr: null as number | null },
 ] as const
 
+/**
+ * Production speed (session 24). 'usual' is the lead time in site.ts. 'rush' records that the
+ * customer wants the pieces sooner: whether the workshop takes rush work, how much sooner and
+ * at what price are the workshop's to say (questionnaire item 16), so both are stated in the
+ * quote until a value is put in `priceKr`.
+ */
+export const speedOptions = [
+  { id: 'usual', price: 'included' as OptionPrice, priceKr: null as number | null },
+  { id: 'rush', price: 'quote' as OptionPrice, priceKr: null as number | null },
+] as const
+
 export const invoiceOptions = ['email', 'peppol', 'portal', 'post'] as const
 export const placementOptions = ['unknown', 'surface', 'points'] as const
 
 /** A finish sample before the order. Price and postage are placeholders until YJ sets them. */
 export const sampleOption = { price: 'quote' as OptionPrice, priceKr: null as number | null }
 
+export type SpeedId = (typeof speedOptions)[number]['id']
 export type AccessId = (typeof accessOptions)[number]['id']
 export type EdgeId = (typeof edgeOptions)[number]['id']
 export type PackingId = (typeof packingOptions)[number]['id']

@@ -1,5 +1,6 @@
 import { currency, finishes } from '../config/pricing'
-import type { AccessId, EdgeId, InvoiceId, PackingId, PlacementId } from '../config/options'
+import { zoneForAddress } from '../config/freight'
+import type { AccessId, EdgeId, InvoiceId, PackingId, PlacementId, SpeedId } from '../config/options'
 import { productById } from '../products'
 import type { OrderItem } from './cart'
 import { quote } from './quote'
@@ -21,6 +22,12 @@ export interface OrderChoices {
   edges?: EdgeId
   /** Session 23. Absent means delivery to the dock or street door. Ignored for collection. */
   access?: AccessId
+  /** Session 24. Absent means the usual production time. */
+  speed?: SpeedId
+  /** Session 24. True when the delivery has to arrive on exactly `receiveBy` (a fair's build-up day). Ignored for collection. */
+  exactDay?: boolean
+  /** Session 24. The delivery address as typed, used only to read the postcode and its carrier zone. */
+  address?: string
   invoice: InvoiceId
   placement: PlacementId
   sample: boolean
@@ -33,7 +40,7 @@ export interface OrderChoices {
   notes: string
 }
 
-export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause'
+export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay'
 
 /**
  * Why this order cannot be confirmed from the standing price list alone. Each reason is one
@@ -59,6 +66,8 @@ export function manualReasons(
   const needed = neededBy(c.deadline, c.receiveBy)
   if (needed !== '' && approveBy(needed, leadTimeWeeks) < todayIso) reasons.push('tight')
   if (needed !== '' && pauseWithin(todayIso, needed, pauses)) reasons.push('pause')
+  if (c.speed === 'rush') reasons.push('rush')
+  if (c.handover === 'deliver' && c.exactDay && c.receiveBy !== '') reasons.push('fixedDay')
   return reasons
 }
 
@@ -133,6 +142,13 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   out.push(c.handover === 'collect' ? '- Customer collects at the workshop at a booked time.' : '- Carrier collects from the workshop; delivery to the customer.')
   if (c.handover === 'deliver' && c.access && c.access !== 'kerb')
     out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
+  if (c.handover === 'deliver') {
+    const z = zoneForAddress(c.address ?? '')
+    out.push(z ? `- DELIVERY POSTCODE ${z.postcode}: DHL price zone ${z.zone} of 12 (Malmö is zone 2).` : '- DELIVERY POSTCODE not found in the address: ask for it before booking freight.')
+  }
+  if (c.handover === 'deliver' && c.exactDay && c.receiveBy)
+    out.push(`- FIXED DAY requested: the delivery must arrive on ${c.receiveBy} exactly (for example a fair's build-up day). Book a delivery window with the carrier.`)
+  if (c.speed === 'rush') out.push('- RUSH requested: the customer wants the pieces sooner than the usual time. Answer with the earliest date and the price before anything is promised.')
   if (c.deadline) out.push(`- Customer's opening or needed date: ${c.deadline}`)
   if (c.receiveBy) out.push(`- Latest day the customer can receive: ${c.receiveBy}`)
   if (!c.deadline && !c.receiveBy) out.push('- No date given by the customer.')

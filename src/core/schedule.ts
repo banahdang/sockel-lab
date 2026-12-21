@@ -98,3 +98,14 @@ export function pauseWithin<T extends { from: string; to: string }>(fromIso: str
   if (!Number.isFinite(Date.parse(`${fromIso}T00:00:00Z`)) || !Number.isFinite(Date.parse(`${toIso}T00:00:00Z`)) || toIso < fromIso) return null
   return pauses.find((p) => p.from <= toIso && p.to >= fromIso) ?? null
 }
+
+/**
+ * The day the pieces would be ready if the drawings were approved on `fromIso`, at the usual
+ * production time (session 24). A plain sum: pauses and the days a quote takes are not in it,
+ * which is why the site words it as "about" and says what is left out. '' for an unreadable date.
+ */
+export function readyFrom(fromIso: string, leadTimeWeeks: number): string {
+  const from = Date.parse(`${fromIso}T00:00:00Z`)
+  if (!Number.isFinite(from)) return ''
+  return new Date(from + leadTimeWeeks * 7 * DAY_MS).toISOString().slice(0, 10)
+}

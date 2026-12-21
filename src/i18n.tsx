@@ -181,6 +181,7 @@ const en = {
     setsHintRiser: 'Adds three risers of the same width and depth to your order in one step, in the thickness and finish chosen here. The price is the sum of the three. You can change or remove each one in the order.',
     setsHint: 'Adds three podiums to your order in one step, in the thickness and finish chosen here. The price is the sum of the three. You can change or remove each one in the order.',
     leadTime: (weeks: number) => `Usually about ${weeks} weeks from approved drawings. The quote confirms the time for your order.`,
+    leadDate: (date: string) => `Approved today, that would be about ${date}.`,
     objectHeight: 'Height of the object (optional)',
     objectHint: (h: number) => `The top surface is ${h} mm above the floor. Enter the object's height to see where its middle and top end up.`,
     objectResult: (centre: number, top: number) =>
@@ -365,6 +366,23 @@ const en = {
       upstairs: 'Carrying in is an extra service from the carrier. Write the floor, the lift size or the narrowest door under Notes. Its price is a separate line in the quote, and you can still say no then.',
     } as Record<string, string>,
     doneAccess: { kerb: 'Unloaded at the loading dock or street door', ground: 'Carried indoors, ground floor (price in the quote)', upstairs: 'Carried indoors, stairs or lift (price in the quote)' } as Record<string, string>,
+    zoneAsk: 'Include the five-digit postcode. The site then shows the carrier zone, and freight can be quoted without another question.',
+    zoneMissing: 'No Swedish postcode found yet (five digits, for example 411 05). Outside Sweden: send the request anyway, the quote answers whether we can deliver.',
+    zoneFound: (postcode: string, zone: number) =>
+      `Postcode ${postcode}: carrier zone ${zone} of 12, counted from Malmö in zone 2. The freight price for this zone is a separate line in the quote.`,
+    exactDay: 'The delivery must arrive on exactly that day',
+    exactDayHint: 'For example the build-up day of a fair, when the venue takes deliveries on one day only. A booked delivery day is an extra service from the carrier; its price is a separate line in the quote.',
+    exactDayNeedsDate: 'Fill in the day under "Latest day you can receive the pieces" above.',
+    doneExactDay: (date: string) => `Delivery on exactly ${date} (price of the booked day in the quote)`,
+    readyIfToday: (date: string) =>
+      `If the drawings were approved today, the pieces would be ready about ${date}. The quote and the drawings come first, so count a few days more.`,
+    speed: 'Production time',
+    speedOpts: { usual: (weeks: number) => `Usual time (about ${weeks} weeks)`, rush: () => 'Faster if possible' } as Record<string, (weeks: number) => string>,
+    speedNote: {
+      usual: 'Standard. Included in the price.',
+      rush: 'We ask the workshop whether your pieces can be made sooner. The quote gives the earlier date and what it costs as a separate line, and you can still choose the usual time then.',
+    } as Record<string, string>,
+    doneRush: 'Faster than the usual time, if possible (date and price in the quote)',
     pauseNote: (from: string, to: string) =>
       `Between today and your date lies ${from} to ${to}, when many Swedish workshops and suppliers close for the summer. Our workshop's weeks for that year are not confirmed yet, so the usual production time may not hold. The quote gives the dates.`,
     allDrawings: 'Download all drawings in one file (SVG)',
@@ -430,6 +448,8 @@ const en = {
       tight: 'Whether your date can be met',
       carryIn: 'The price of carrying the pieces indoors',
       pause: 'Whether the summer closure affects your dates',
+      rush: 'Whether the pieces can be made sooner, the date and the price',
+      fixedDay: 'The price of a delivery booked for one exact day',
     } as Record<string, string>,
     doneNextTitle: 'What happens next',
     doneNext: [
@@ -625,6 +645,7 @@ const sv: Dict = {
     setsHintRiser: 'Lägger tre bryggor med samma bredd och djup i din beställning i ett steg, i den tjocklek och ytbehandling du valt här. Priset är summan av de tre. Du kan ändra eller ta bort var och en i beställningen.',
     setsHint: 'Lägger tre podier i beställningen på en gång, i den tjocklek och yta du har valt här. Priset är summan av de tre. Du kan ändra eller ta bort var och en i beställningen.',
     leadTime: (weeks: number) => `Vanligtvis cirka ${weeks} veckor från godkända ritningar. Offerten bekräftar tiden för din beställning.`,
+    leadDate: (date: string) => `Godkänt i dag skulle det bli omkring ${date}.`,
     objectHeight: 'Föremålets höjd (valfritt)',
     objectHint: (h) => `Ovansidan är ${h} mm över golvet. Ange föremålets höjd för att se var dess mitt och topp hamnar.`,
     objectResult: (centre, top) =>
@@ -809,6 +830,23 @@ const sv: Dict = {
       upstairs: 'Inbärning är en tilläggstjänst hos transportören. Skriv våning, hissens mått eller smalaste dörr under Meddelande. Priset står som en egen rad i offerten, och du kan fortfarande säga nej då.',
     },
     doneAccess: { kerb: 'Lossas vid lastkaj eller port', ground: 'Inburet, markplan (pris i offerten)', upstairs: 'Inburet, trappa eller hiss (pris i offerten)' },
+    zoneAsk: 'Ta med postnumret (fem siffror). Då visar sidan transportörens zon, och frakten kan offereras utan fler frågor.',
+    zoneMissing: 'Inget svenskt postnummer hittat än (fem siffror, till exempel 411 05). Utanför Sverige: skicka förfrågan ändå, offerten svarar på om vi kan leverera.',
+    zoneFound: (postcode, zone) =>
+      `Postnummer ${postcode}: transportörens zon ${zone} av 12, räknat från Malmö i zon 2. Fraktpriset för zonen står som en egen rad i offerten.`,
+    exactDay: 'Leveransen måste komma exakt den dagen',
+    exactDayHint: 'Till exempel byggdagen på en mässa, när lokalen bara tar emot gods en viss dag. Bokad leveransdag är en tilläggstjänst hos transportören; priset står som en egen rad i offerten.',
+    exactDayNeedsDate: 'Fyll i dagen under "Sista dag ni kan ta emot möblerna" ovan.',
+    doneExactDay: (date) => `Leverans exakt ${date} (pris för bokad dag i offerten)`,
+    readyIfToday: (date) =>
+      `Om ritningarna godkändes i dag skulle möblerna vara klara omkring ${date}. Offert och ritningar kommer först, så räkna med några dagar till.`,
+    speed: 'Produktionstid',
+    speedOpts: { usual: (weeks) => `Vanlig tid (cirka ${weeks} veckor)`, rush: () => 'Snabbare om det går' },
+    speedNote: {
+      usual: 'Standard. Ingår i priset.',
+      rush: 'Vi frågar snickeriet om möblerna kan göras snabbare. Offerten anger det tidigare datumet och vad det kostar som en egen rad, och du kan fortfarande välja vanlig tid då.',
+    },
+    doneRush: 'Snabbare än vanlig tid, om det går (datum och pris i offerten)',
     pauseNote: (from, to) =>
       `Mellan i dag och ditt datum ligger ${from} till ${to}, då många svenska snickerier och leverantörer har sommarstängt. Vårt snickeris veckor för det året är inte bekräftade än, så den vanliga produktionstiden kanske inte håller. Offerten anger datumen.`,
     allDrawings: 'Ladda ner alla ritningar i en fil (SVG)',
@@ -865,6 +903,8 @@ const sv: Dict = {
       tight: 'Om ditt datum går att hålla',
       carryIn: 'Priset för inbärning',
       pause: 'Om sommarstängningen påverkar dina datum',
+      rush: 'Om möblerna kan göras snabbare, datum och pris',
+      fixedDay: 'Priset för leverans bokad till en exakt dag',
     },
     doneNextTitle: 'Vad händer nu',
     doneNext: [

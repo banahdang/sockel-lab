@@ -1,3 +1,4 @@
+import { readyFrom } from '../core/schedule'
 import { useEffect, useMemo, useState } from 'react'
 import { costs, currency, finishes, joinery, sheet, thicknesses } from '../config/pricing'
 import { brand } from '../config/site'
@@ -102,7 +103,7 @@ const internal = new URLSearchParams(window.location.search).has('internal')
 const exempt = brand.vatMode === 'exempt'
 
 export function Configurator() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const [design, setDesign] = useState<Design>(() => designFromQuery(window.location.search))
   const [copied, setCopied] = useState(false)
   const [figure, setFigure] = useState<FigureId | null>('man')
@@ -322,7 +323,9 @@ export function Configurator() {
             </p>
           )}
           <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
-          <p className="muted small">{t.config.leadTime(brand.leadTimeWeeks)}</p>
+          <p className="muted small">
+            {t.config.leadTime(brand.leadTimeWeeks)} {t.config.leadDate(new Date(`${readyFrom(new Date().toISOString().slice(0, 10), brand.leadTimeWeeks)}T00:00:00Z`).toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }))}
+          </p>
           <p className="demo">{t.config.demo}</p>
           <button className="primary" onClick={addAndReview}>
             {t.config.add}

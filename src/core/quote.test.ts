@@ -7,10 +7,11 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
-import { freightPlaceholders } from '../config/freight'
+import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
+import { speedOptions } from '../config/options'
 import { dimensionDrawingSvg, orderDrawingSvg } from './drawing'
 import { orderFromLink, orderToLink } from './cart'
-import { pauseWithin } from './schedule'
+import { pauseWithin, readyFrom } from './schedule'
 import { brand } from '../config/site'
 
 const overlapVolume = (a: Panel, b: Panel) =>
@@ -633,5 +634,57 @@ describe('session 23: drawing footer fits', () => {
     const fs = Math.max(300 + 300, 1200 + 300) / 40
     expect(w).toBeGreaterThanOrEqual(Math.floor(8 * fs + footer.length * fs * 0.4))
     expect(h).toBeGreaterThan(1200)
+  })
+})
+
+describe('session 24: carrier zone, rush, exact day, ready date', () => {
+  const base24 = {
+    ref: 'SK-T', customer: 'organisation' as const, handover: 'deliver' as const, packing: 'assembled' as const,
+    invoice: 'email' as const, placement: 'unknown' as const, sample: false, matched: false,
+    heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '',
+  }
+  const podium24 = defaultDesign('podium')
+
+  it('reads the Swedish postcode from a free-text address and gives the DHL zone', () => {
+    expect(zoneForAddress('Galleri X\nKungsgatan 31\n411 05 Göteborg')).toEqual({ postcode: '411 05', zone: 3, row: 'near' })
+    expect(zoneForAddress('Storgatan 12, SE-90326 Umeå')).toEqual({ postcode: '903 26', zone: 12, row: 'z12' })
+    expect(zoneForAddress('Frihamnsgatan 66, 115 56 Stockholm')?.zone).toBe(1)
+    expect(zoneForAddress('Box 12345, 211 20 Malmö')?.zone).toBe(2)
+    expect(zoneForAddress('Sundsvall 852 30')?.zone).toBe(11)
+    expect(zoneForAddress('Gothersgade 5, 1123 København')).toBeNull()
+    expect(zoneForAddress('Storgatan 1, Lund')).toBeNull()
+    expect(zoneForAddress('')).toBeNull()
+  })
+
+  it('puts every postcode area of the published table in exactly one zone (48 and 49 are not in it)', () => {
+    for (let area = 10; area <= 98; area += 1) {
+      const hits = dhlZones.filter((z) => z.ranges.some(([a, b]) => area >= a && area <= b))
+      expect(hits.length, `area ${area}`).toBe(area === 48 || area === 49 ? 0 : 1)
+    }
+    expect(zoneForAddress('990 00 Nowhere')).toBeNull()
+  })
+
+  it('turns rush and an exact delivery day into questions for the quote', () => {
+    expect(manualReasons({ ...base24, speed: 'rush' }, '2027-01-10', 5)).toEqual(['freight', 'rush'])
+    expect(manualReasons({ ...base24, exactDay: true, receiveBy: '2027-04-21' }, '2027-01-10', 5)).toEqual(['freight', 'fixedDay'])
+    expect(manualReasons({ ...base24, exactDay: true }, '2027-01-10', 5)).toEqual(['freight'])
+    expect(manualReasons({ ...base24, handover: 'collect', exactDay: true, receiveBy: '2027-04-21' }, '2027-01-10', 5)).toEqual([])
+    expect(speedOptions.every((s) => s.priceKr === null)).toBe(true) // no rush price is invented
+  })
+
+  it('writes zone, fixed day and rush on the job sheet', () => {
+    const sheet = workInstruction([{ design: podium24, qty: 1 }], { ...base24, address: 'Frihamnsgatan 66\n115 56 Stockholm', exactDay: true, receiveBy: '2027-04-21', speed: 'rush' })
+    expect(sheet).toContain('DELIVERY POSTCODE 115 56: DHL price zone 1 of 12')
+    expect(sheet).toContain('FIXED DAY requested: the delivery must arrive on 2027-04-21 exactly')
+    expect(sheet).toContain('RUSH requested')
+    const plain = workInstruction([{ design: podium24, qty: 1 }], { ...base24, handover: 'collect' })
+    expect(plain).not.toContain('DELIVERY POSTCODE')
+    expect(plain).not.toContain('RUSH')
+    expect(workInstruction([{ design: podium24, qty: 1 }], base24)).toContain('DELIVERY POSTCODE not found')
+  })
+
+  it('gives the ready date as a plain sum of weeks', () => {
+    expect(readyFrom('2026-12-21', 5)).toBe('2027-01-25')
+    expect(readyFrom('nonsense', 5)).toBe('')
   })
 })

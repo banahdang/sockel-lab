@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
-import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
+import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand } from '../config/site'
-import { freightPlaceholders } from '../config/freight'
+import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadOrder, orderFromLink, orderToLink, saveOrder, type OrderItem } from '../core/cart'
 import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
-import { approveBy, neededBy, pauseWithin, workingDaysBetween } from '../core/schedule'
+import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { useVatView } from '../core/vatview'
@@ -44,6 +44,7 @@ function download(name: string, text: string, type: string) {
 function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: OrderChoices; reasons: ManualReason[] }) {
   const w = workOrder(items)
   const pct = (share: number) => `${(share * 100).toFixed(1)} %`
+  const zone = choices.handover === 'deliver' ? zoneForAddress(choices.address ?? '') : null
   return (
     <section className="internal worksheet">
       <p className="internal-tag">Internal view · workshop sheet</p>
@@ -147,6 +148,13 @@ function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: O
         ))}
         <li>Total about {Math.round(w.weightKg)} kg before packaging and pallets.</li>
       </ul>
+      <p className="small freight-zone">
+        {choices.handover !== 'deliver'
+          ? 'Collection: no freight.'
+          : zone
+            ? `Delivery postcode ${zone.postcode}: DHL price zone ${zone.zone} of 12 (Malmö is zone 2). The matching row below is marked.`
+            : 'No Swedish postcode in the delivery address yet: the zone cannot be read.'}
+      </p>
       <table className="ceilings freight-placeholders">
         <thead>
           <tr>
@@ -157,8 +165,8 @@ function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: O
         </thead>
         <tbody>
           {freightPlaceholders.zones.map((z) => (
-            <tr key={z.id}>
-              <td>{z.label}</td>
+            <tr key={z.id} className={zone?.row === z.id ? 'zone-hit' : undefined}>
+              <td>{zone?.row === z.id ? '→ ' : ''}{z.label}</td>
               <td className="num">{money(z.palletKr)}</td>
               <td className="num">{money(z.halfPalletKr)}</td>
             </tr>
@@ -171,6 +179,15 @@ function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: O
         {freightPlaceholders.pallet.widthMm} mm, height to {freightPlaceholders.pallet.maxHeightMm} mm (half pallet{' '}
         {freightPlaceholders.halfPallet.maxHeightMm} mm incl. the pallet). The quote carries the carrier's written price.
       </p>
+      <h3>Carrier extras the customer can ask for (public list prices, not a quote)</h3>
+      <ul className="small carrier-extras">
+        {carrierExtras.map((e) => (
+          <li key={e.id}>
+            {e.label}: {e.text}
+          </li>
+        ))}
+        <li>DHL Freight list valid from 2026-11-01, ex VAT. Not known whether a sender without a contract gets these prices.</li>
+      </ul>
     </section>
   )
 }
@@ -242,6 +259,9 @@ export function Order() {
   const [packing, setPacking] = useState<PackingId>('assembled')
   const [edges, setEdges] = useState<EdgeId>('eased')
   const [access, setAccess] = useState<AccessId>('kerb')
+  const [address, setAddress] = useState('')
+  const [speed, setSpeed] = useState<SpeedId>('usual')
+  const [exactDay, setExactDay] = useState(false)
   const [invoice, setInvoice] = useState<InvoiceId>('email')
   const [placement, setPlacement] = useState<PlacementId>('unknown')
   const [sample, setSample] = useState(false)
@@ -282,6 +302,8 @@ export function Order() {
   const dateLocale = lang === 'sv' ? 'sv-SE' : 'en-GB'
   const exempt = brand.vatMode === 'exempt'
   const pause = needed !== '' ? pauseWithin(isoDate(today), needed, brand.productionPauses) : null
+  const zone = handover === 'deliver' ? zoneForAddress(address) : null
+  const readyIfToday = readyFrom(isoDate(today), brand.leadTimeWeeks)
   const approval = needed !== '' && !tight ? approveBy(needed, brand.leadTimeWeeks) : ''
   const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
   const shown = (exVat: number) => money(showInc ? exVat * (1 + costs.vatRate) : exVat)
@@ -292,6 +314,9 @@ export function Order() {
     packing,
     edges,
     access,
+    speed,
+    exactDay: handover === 'deliver' && exactDay,
+    address: handover === 'deliver' ? address : '',
     invoice,
     placement,
     sample,
@@ -332,6 +357,9 @@ export function Order() {
     const reasons = reasonsFor(choices)
     body.set('packing', packing)
     body.set('deliveryAccess', handover === 'deliver' ? (access === 'kerb' ? 'dock or street door (standard)' : `${access}, price in the quote`) : 'n/a (collection)')
+    body.set('deliveryZone', handover !== 'deliver' ? 'n/a (collection)' : zone ? `postcode ${zone.postcode}, DHL zone ${zone.zone}` : 'no Swedish postcode found in the address')
+    body.set('speed', speed === 'rush' ? 'faster than usual requested, date and price in the quote' : 'usual')
+    body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
     body.set('placement', placement)
@@ -405,7 +433,8 @@ export function Order() {
                 ...(c.matched ? [o.doneChoice.matched] : []),
                 ...(c.sample ? [o.doneChoice.sample] : []),
                 ...(c.deadline !== '' ? [o.doneChoice.opening(longDate(c.deadline))] : []),
-                ...(c.receiveBy !== '' ? [o.doneChoice.receiveBy(longDate(c.receiveBy))] : []),
+                ...(c.receiveBy !== '' ? [(c.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(c.receiveBy))] : []),
+                ...(c.speed === 'rush' ? [o.doneRush] : []),
                 ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
               ],
             },
@@ -459,7 +488,8 @@ export function Order() {
               {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
               {sent.choices.sample && <li>{o.doneChoice.sample}</li>}
               {sent.choices.deadline !== '' && <li>{o.doneChoice.opening(longDate(sent.choices.deadline))}</li>}
-              {sent.choices.receiveBy !== '' && <li>{o.doneChoice.receiveBy(longDate(sent.choices.receiveBy))}</li>}
+              {sent.choices.receiveBy !== '' && <li>{(sent.choices.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(sent.choices.receiveBy))}</li>}
+              {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
             </ul>
             <h2>{o.doneOpen}</h2>
@@ -753,7 +783,10 @@ export function Order() {
           {handover === 'deliver' && (
             <label>
               {o.delivery}
-              <textarea name="deliveryAddress" rows={2} required />
+              <textarea name="deliveryAddress" rows={2} required autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} />
+              <span className="field-hint zone-note" aria-live="polite">
+                {zone ? o.zoneFound(zone.postcode, zone.zone) : address.trim() === '' ? o.zoneAsk : o.zoneMissing}
+              </span>
             </label>
           )}
           {handover === 'deliver' && (
@@ -812,11 +845,32 @@ export function Order() {
             />
             <span className="field-hint">{o.receiveByHint}</span>
           </label>
+          {handover === 'deliver' && (
+            <>
+              <label className="check exact-day">
+                <input type="checkbox" checked={exactDay} onChange={(e) => setExactDay(e.target.checked)} />
+                <span>
+                  {o.exactDay} <span className="opt">{o.optional}</span>
+                </span>
+              </label>
+              <p className="field-hint matched-hint">{exactDay && receiveBy === '' ? o.exactDayNeedsDate : o.exactDayHint}</p>
+            </>
+          )}
           {receiveAfterOpening && <p className="warn">{o.receiveAfterOpening}</p>}
           {installDays > 0 && <p className="muted small">{o.installDays(installDays)}</p>}
           <p className={tight ? 'warn' : 'muted small'}>
             {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
           </p>
+          <p className="muted small ready-date">{o.readyIfToday(longDate(readyIfToday))}</p>
+          <h3 className="sub-choice">{o.speed}</h3>
+          <div className="choices" role="group" aria-label={o.speed}>
+            {speedOptions.map((sp) => (
+              <button key={sp.id} type="button" className={speed === sp.id ? 'on' : ''} aria-pressed={speed === sp.id} onClick={() => setSpeed(sp.id)}>
+                {o.speedOpts[sp.id](brand.leadTimeWeeks)}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">{o.speedNote[speed]}</p>
           {pause && <p className="warn pause-note">{o.pauseNote(longDate(pause.from), longDate(pause.to))}</p>}
           {approval && (
             <p className="muted small">

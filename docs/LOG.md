@@ -2,6 +2,54 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-21 18:52 UTC (24차)
+
+출발점: 23차 항목의 "다음에 볼 것". **푸시 권한 통과**(첫 시도는 로컬 main이 뒤처져 `hint: ... use 'git pull' before pushing again.`, `git merge --ff-only origin/main` 뒤 "Everything up-to-date"). 프로젝트 문서와 저장소의 갱신 시각 같음(12-21 13:35 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(55 → 60개). 메일은 보내지 않음(0통).
+
+**시작할 때 떠 있던 판**: 커밋 **160d5e2**, 2026-12-21 13:34:18 UTC 배포, state ready, 저장소 main과 같음(Netlify 도구로 읽음).
+
+평가(23차, 합계 22: 지금까지 최고점): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 5 / 인계 5. 빌드에서 주문 링크·전체 도면·반입·받침 세트를 다시 봄. 감점: 반입 값의 공개 목록가를 찾지 않았고, 주소 칸에서 구역을 읽지 못했고, "5주"가 날짜가 아니었음. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **아트페어 부스를 준비하는 상업 갤러리 운영자**(포개지는 포디움 + 받침 둘, 흰색, 기관, 스톡홀름 Frihamnen으로 배송, 설치일 2027-04-21. 1280·390, 영어·스웨덴어 네 조합). 찾은 막힘 일곱과 고친 것은 `docs/BENCHMARK.md` 24차 구현. 사이트로 풀 수 없는 막힘: 운임·급행·정해진 날의 값(운송사·목공소의 것), 페어가 좌대를 주는지(공개 자료에 없음).
+
+바꾼 것
+- 사이트(가): 배송 주소의 우편번호에서 **운송 구역**을 읽어 보임(칸을 더하지 않음), "오늘 승인하면 약 …" 날짜 줄(주문 화면·구성기), 보낸 뒤 화면에 새 선택 두 줄.
+- 서비스·품목(나): **급행**("Faster if possible")과 **정해진 날 배송**("The delivery must arrive on exactly that day"), 둘 다 값은 견적에서: 고를 수 있는 것 16 → **18 / 24**. 대여·회수의 ROI(두지 않음). 품목은 6종 그대로. PLAN 9절 24차.
+- 자동 연계(다): 내부 화면에 구역과 해당 운임 줄 표시·운송사 추가 서비스의 목록가, 작업 지시서에 DELIVERY POSTCODE·FIXED DAY·RUSH 줄, 접수 기록에 `deliveryZone`·`speed`·`exactDeliveryDay` 칸(`index.html`의 숨은 양식에도 추가), 사람이 물어야 하는 이유 10 → 12가지, 목공소 질문지 16번(급행. 보내지 않음). 조건은 5 / 12 그대로.
+- 잠재 고객·광고(라): 108 → **123곳**(예테보리 15: 상업 갤러리 11, 작가 운영·협회 4는 "기타"). 2027 아트페어 달력(Market Art Fair·SUPERMARKET 4월 22 ~ 25일, GIBCA 9월 4일 ~ 11월 21일). MARKETING 24차 절.
+- 운영(마): OPS 6번에 DHL 구역표 전체와 추가 서비스의 목록가(2026-11-01 목록). 다음 차례였던 1번(등기의 개인 정보)은 하지 않고 6번을 함: 이번 사이트 변경이 구역표에 기대기 때문.
+- 벤치마크: Event Prop Hire(대여 값, 포함·별도 병기), Market Stall Co(대여 조건과 손질 수수료, 출고일을 날로).
+
+내린 판단(DIRECTION 표에 7줄): 급행은 선택지로만, 값·기간 숫자는 내지 않음 / 우편번호 칸을 더하지 않고 주소에서 읽음, 구역 번호만 고객에게 / 정해진 날 배송을 받음, 값은 견적에서 / 대여·회수·되사기는 두지 않음 / 상태 쪽은 주문 기록을 둘 곳이 생긴 뒤에 / 작가 운영·협회 갤러리는 "기타" / 판은 목공소가 대는 것을 기본으로, 가상 주문의 판 4장 항목은 닫음, 판재 도매 값은 질문지의 답으로 대신(decisions 21 → 18).
+
+가정·자리값으로 남긴 것: "오늘 승인하면 약 …"은 주 수의 단순 합(휴업·견적 기간 제외, 화면에 그렇게 적음). 대여 ROI의 대여 값 700 kr과 환율(가정). 운송사 목록가는 비계약 한 건에 적용되는지 미확인.
+
+보지 못한 것: 브라우저의 주소 자동 완성, 스웨덴 밖 주소의 실제 흐름(안내문만 확인), 1280·390 밖의 폭, 접수 서버의 실제 응답(가짜 200으로 대신).
+
+### 검수 목록 (24차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
+1. `/?order&items=podium.500.500.900.18.white.domino*1~riser.400.250.150.18.white.domino*2`: 오른쪽 양식의 "Delivery address" 칸 바로 아래 안내 "Include the five-digit postcode. The site then shows the carrier zone, and freight can be quoted without another question."("Ta med postnumret (fem siffror). Då visar sidan transportörens zon, och frakten kan offereras utan fler frågor."). 1280: x 약 854, 폭 388. 390: x 20.
+2. 같은 칸에 "Frihamnsgatan 66, 115 56 Stockholm"을 쓰면 안내가 "Postcode 115 56: carrier zone 1 of 12, counted from Malmö in zone 2. The freight price for this zone is a separate line in the quote."("Postnummer 115 56: transportörens zon 1 av 12, räknat från Malmö i zon 2. …")로 바뀜. "411 05 Göteborg"은 zone 3, "903 26 Umeå"는 zone 12. "Storgatan 1, Lund"처럼 우편번호가 없으면 "No Swedish postcode found yet (five digits, for example 411 05). …"("Inget svenskt postnummer hittat än …").
+3. 같은 양식의 "Deadline" 묶음, "Latest day you can receive the pieces" 안내문 아래: 체크 칸 "The delivery must arrive on exactly that day"("Leveransen måste komma exakt den dagen")와 안내 "For example the build-up day of a fair, …"("Till exempel byggdagen på en mässa, …"). 날짜 없이 체크하면 안내가 "Fill in the day under "Latest day you can receive the pieces" above."로 바뀜. "We collect"를 누르면 체크 칸이 사라짐.
+4. 그 아래: "If the drawings were approved today, the pieces would be ready about <오늘 + 35일의 날짜>. The quote and the drawings come first, so count a few days more."("Om ritningarna godkändes i dag skulle möblerna vara klara omkring …").
+5. 그 아래 소제목 "Production time"("Produktionstid")과 단추 "Usual time (about 5 weeks)" / "Faster if possible"("Vanlig tid (cirka 5 veckor)" / "Snabbare om det går"). 둘째를 누르면 아래 글이 "We ask the workshop whether your pieces can be made sooner. …"("Vi frågar snickeriet om möblerna kan göras snabbare. …"). 1280: 둘째 단추 x 약 1051, 폭 191. 390: x 198, 폭 172.
+6. `/?p=podium`: 값 아래 납기 줄이 "Usually about 5 weeks from approved drawings. The quote confirms the time for your order. Approved today, that would be about <날짜>."("… Godkänt i dag skulle det bli omkring <날짜>.").
+7. 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임. 2·3·5번을 고르고 받는 날 2027-04-21로 보냄): "Your choices"에 "Delivery on exactly 21 April 2027 (price of the booked day in the quote)"와 "Faster than the usual time, if possible (date and price in the quote)", "The quote will answer"에 "Whether the pieces can be made sooner, the date and the price"와 "The price of a delivery booked for one exact day". 보낸 내용에 `deliveryZone=postcode 115 56, DHL zone 1`, `speed=faster than usual requested…`, `exactDeliveryDay=yes, 2027-04-21`, `manualReasons=freight, rush, fixedDay`.
+8. `/?order&internal&items=…`(1번과 같은 품목, 2번의 주소): "Freight" 아래 "Delivery postcode 115 56: DHL price zone 1 of 12 (Malmö is zone 2). The matching row below is marked.", 표의 첫 줄이 "→ Zon 1–6, 8 …"로 굵게. 그 아래 소제목 "Carrier extras the customer can ask for (public list prices, not a quote)"와 다섯 줄(내부 화면이라 스웨덴어에서도 영어).
+9. 같은 화면의 "Download job sheet (.txt)"로 받은 `sockel-job-sheet.txt`에 "DELIVERY POSTCODE 115 56: DHL price zone 1 of 12", (3·5번을 골랐으면) "FIXED DAY requested: the delivery must arrive on 2027-04-21 exactly", "RUSH requested". 주소가 비어 있으면 "DELIVERY POSTCODE not found in the address".
+10. 390 폭: `/?order`(물건 담은 뒤)와 `/?p=podium`에서 가로 넘침 0.
+
+막힌 것(오류 문구)
+- 열람 실패(잠재 고객 리서치): gallerips.se, englesongallerier.com, mivafineart.com/sv, 3vaningen.se, gallerimajnabbe.se, galleriuddenberg.se (`PROVENANCE_REQUIRED`: "The user did not answer an earlier permission request in time ... Do not retry."), goteborg.com/en/near/galleri-ps와 cantonfair.net의 Stockholm Art Week 쪽(`Not fetched: ... failed at its site (robots_disallowed)`), nevvengallery.com/about(`REDIRECT DETECTED ... 302`, 따라가지 않음).
+- 찾지 못함: 북유럽의 좌대 대여 업체, 같은 물건의 대여 값과 판매 값, 바퀴·아크릴 덮개·운반 가방·보관의 값, 페어가 좌대를 주는지, CHART·Enter·Stockholm Art Week 2027 날짜, 예테보리 갤러리 주말, 전시 설계 스튜디오(스톡홀름 밖), 예테보리 9곳의 대표 경로, 급행을 둔 좌대 제작사.
+
+다음에 볼 것 (25차)
+- 사이트: 가상 고객은 **건축·디자인 사무소 직원**(둘째 바퀴). 구현 후보는 BENCHMARK "다음 차례" ①("다시 쓰기 쉬운 구성" 묶음) ②(공차·지급 조건 문구 자리) ⑤(주문 화면의 묶음 접고 펴기: 선택이 18가지가 되어 390 폭에서 길어짐).
+- 품목·서비스: 운반용 덮개의 값과 외주처, 포개지는 세트의 수량 할인 여부.
+- 자동 연계: 주문 기록을 둘 곳의 선택지 비교(상태 쪽의 전제), 회계 프로그램의 견적 승인 기능.
+- 잠재 고객: 전시 설계 스튜디오(스톡홀름 밖), 페어용 한 쪽 시안.
+- 운영: OPS 1번(등기에 공개되는 개인 정보): 두 번 미룸.
+- decisions 목록(18항목)에서 더 볼 것: "선지출을 어떻게 감당할지"(목공소 30일 지급을 질문지에 넣고 세션 판단으로), "치수 공차 값"과 "견적·확인서의 빈칸 값"(겹침: 합치기).
+
 ## 2026-12-21 12:52 UTC (23차)
 
 출발점: 22차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더의 로컬 main이 뒤처져 첫 시도는 `hint: ... use 'git pull' before pushing again.`, `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-21 07:35 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(49 → 55개). 메일은 보내지 않음(0통).

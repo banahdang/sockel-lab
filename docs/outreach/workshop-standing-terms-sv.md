@@ -47,6 +47,8 @@ Sockel säljer utställningsmöbler i björkplywood BB/BB (podier, bänkar, bord
 
 **15. Stängda veckor 2027** – Vilka veckor har ni stängt under 2027 (sommarstängt, jul och nyår)? Tar ni emot beställningar som ska vara klara veckan före eller efter stängningen, och hur lång blir produktionstiden då? Har er skivleverantör egna stängda veckor som påverkar oss?
 
+**16. Expressbeställning** – Tar ni emot expressbeställningar? Hur många veckor kan produktionstiden kortas för en liten beställning (1–6 möbler), och hur prissätter ni det (procent på arbetet, fast tillägg eller offert varje gång)? Finns det perioder då express inte går?
+
 Tack på förhand.
 
 ---
@@ -57,3 +59,4 @@ Tack på förhand.
 - 21차에 더한 것: 13번(모서리 둥글림·모따기의 값. 사이트의 선택지는 "견적에서"), 14번(포개지는 세트의 여유. 사이트의 자리값은 `NEST_CLEARANCE_MM` = 10).
 - 스웨덴어는 원어민 검토 전이다.
 - 23차에 더한 것: 15번(2027년 휴업 주와 그 앞뒤의 제작 기간, 판재 공급사의 휴업). 사이트의 자리값은 `src/config/site.ts`의 `productionPauses`(2027년 28 ~ 31주, 확인 전).
+- 24차에 더한 것: 16번(급행을 받는지, 줄어드는 주 수, 값의 방식). 사이트의 선택지는 `options.ts`의 `speedOptions`(값은 "견적에서").
