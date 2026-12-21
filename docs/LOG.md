@@ -38,6 +38,14 @@
 9. 같은 화면의 "Download job sheet (.txt)"로 받은 `sockel-job-sheet.txt`에 "DELIVERY POSTCODE 115 56: DHL price zone 1 of 12", (3·5번을 골랐으면) "FIXED DAY requested: the delivery must arrive on 2027-04-21 exactly", "RUSH requested". 주소가 비어 있으면 "DELIVERY POSTCODE not found in the address".
 10. 390 폭: `/?order`(물건 담은 뒤)와 `/?p=podium`에서 가로 넘침 0.
 
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영됨.** 떠 있는 커밋 **6b46ca5**(푸시한 커밋과 같음), state ready, 배포 2026-12-21 19:10:29 UTC(Netlify 도구로 읽음. 첫 조회는 160d5e2, 2분 뒤 두 번째 조회에서 일치).
+- 같은 커밋을 새로 복제해 빌드하고 1280·390 폭, 영어·스웨덴어 네 조합에서 목록 1 ~ 10을 하나씩 열어 봄: **모두 있음**, 눌림, `sockel-job-sheet.txt`가 실제로 받아짐(1,495 B, DELIVERY POSTCODE·FIXED DAY·RUSH 줄, 주소가 비면 "not found" 줄). 보낸 내용의 `deliveryZone`·`speed`·`exactDeliveryDay`·`manualReasons` 값이 목록과 같음. 가로 넘침 0, 화면 오류 0. 테스트 60개 통과.
+- 위치: 구역 안내 1280에서 x 854, 폭 388, 390에서 x 20, 폭 350. 급행 단추 1280에서 x 1051, 폭 191, 390에서 x 198, 폭 172. 목록의 글과 화면이 다른 곳은 없음.
+- 보지 않은 것: 실제 배포 주소(아래), 8번 추가 서비스 목록의 줄 수(내용은 읽었으나 세지 않음), 스웨덴어 3·5번은 눈이 아니라 코드로 대조, 390 폭 내부 화면의 좌표, 접수 서버의 실제 응답(가짜 200으로 대신), 1280·390 밖의 폭.
+- 배포 주소를 직접 여는 것은 실패: `HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)`. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- 이 검수 결과를 적은 커밋은 문서만 바뀌므로 다시 검수하지 않음(사이트 코드는 6b46ca5와 같음).
+
 막힌 것(오류 문구)
 - 열람 실패(잠재 고객 리서치): gallerips.se, englesongallerier.com, mivafineart.com/sv, 3vaningen.se, gallerimajnabbe.se, galleriuddenberg.se (`PROVENANCE_REQUIRED`: "The user did not answer an earlier permission request in time ... Do not retry."), goteborg.com/en/near/galleri-ps와 cantonfair.net의 Stockholm Art Week 쪽(`Not fetched: ... failed at its site (robots_disallowed)`), nevvengallery.com/about(`REDIRECT DETECTED ... 302`, 따라가지 않음).
 - 찾지 못함: 북유럽의 좌대 대여 업체, 같은 물건의 대여 값과 판매 값, 바퀴·아크릴 덮개·운반 가방·보관의 값, 페어가 좌대를 주는지, CHART·Enter·Stockholm Art Week 2027 날짜, 예테보리 갤러리 주말, 전시 설계 스튜디오(스톡홀름 밖), 예테보리 9곳의 대표 경로, 급행을 둔 좌대 제작사.
