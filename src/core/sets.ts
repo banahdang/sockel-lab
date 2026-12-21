@@ -8,7 +8,7 @@ import type { Design } from './types'
  * because nothing yet shows that a set is cheaper to make.
  */
 export interface DesignSet {
-  id: 'steps' | 'three'
+  id: 'steps' | 'three' | 'nest'
   designs: Design[]
   priceExVat: number
 }
@@ -16,15 +16,63 @@ export interface DesignSet {
 /** Heights of the stepped set, in mm. */
 export const STEP_HEIGHTS = [600, 900, 1200]
 
+/**
+ * Free space left on every side, and above, between two nested plinths, in mm (session 21).
+ * A placeholder: the workshop's tolerance and the wrapping decide the real value.
+ */
+export const NEST_CLEARANCE_MM = 10
+
+/** Round down to the plinth's 10 mm step. */
+const down10 = (n: number) => Math.floor(n / 10) * 10
+
+/**
+ * Three plinths that store and travel inside each other: the design given is the largest, and
+ * each next one fits inside the one before with NEST_CLEARANCE_MM to spare on every side and
+ * under the top. Plinths are open at the base, so the smaller one slides in from below.
+ * Null when it cannot be done: a plinth with an internal rib has no free inside, and the
+ * smallest one must still be a size the plinth is offered in.
+ */
+export function nestingDesigns(design: Design): Design[] | null {
+  if (design.product !== 'podium') return null
+  const out: Design[] = [design]
+  for (let i = 0; i < 2; i++) {
+    const outer = out[i]
+    // A rib crosses the inside of the larger plinth: nothing fits in it.
+    if (quote(outer).assembly.notes.some((n) => n.id === 'rib')) return null
+    const shrink = 2 * outer.thickness + 2 * NEST_CLEARANCE_MM
+    const next = {
+      ...outer,
+      width: down10(outer.width - shrink),
+      depth: down10(outer.depth - shrink),
+      height: down10(outer.height - outer.thickness - NEST_CLEARANCE_MM),
+    }
+    // normalise() clamps to the offered range; if it had to change anything, the size is not on offer.
+    const n = normalise(next)
+    if (n.width !== next.width || n.depth !== next.depth || n.height !== next.height) return null
+    out.push(n)
+  }
+  return out
+}
+
+/** The smallest square footprint a nesting set of three can start from, for the hint text. */
+export function nestingMinOuter(thickness: number): number {
+  const shrink = 2 * thickness + 2 * NEST_CLEARANCE_MM
+  // smallest inner piece is 300; each step outwards adds `shrink`, rounded up to the 10 mm step.
+  const up10 = (n: number) => Math.ceil(n / 10) * 10
+  return up10(up10(300 + shrink) + shrink)
+}
+
 /** The sets offered for a design. Only plinths have sets for now. */
 export function setsFor(design: Design): DesignSet[] {
   if (design.product !== 'podium') return []
   const steps = STEP_HEIGHTS.map((height) => normalise({ ...design, height }))
   const three = [design, design, design]
   const sum = (ds: Design[]) => ds.reduce((n, d) => n + quote(d).priceExVat, 0)
+  const nest = nestingDesigns(design)
   return [
     { id: 'steps', designs: steps, priceExVat: sum(steps) },
     { id: 'three', designs: three, priceExVat: sum(three) },
+    ...(nest ? [{ id: 'nest' as const, designs: nest, priceExVat: sum(nest) }] : []),
   ]
 }
 

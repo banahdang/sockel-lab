@@ -67,6 +67,16 @@ const en = {
         ],
       },
     ],
+    studentTitle: 'Degree show, or a small budget',
+    studentLines: (price: string, weeks: number) => [
+      `The lowest price is unfinished birch in 18 mm: you oil or paint it yourself. A 300 × 300 × 900 plinth is ${price} incl. VAT.`,
+      'Collect near Malmö and there is no freight line. You choose it on the order page.',
+      'A nesting set of three plinths stores and travels inside the largest one.',
+      `Count back from your opening: usually about ${weeks} weeks from approved drawings. Enter the date on the order page and it shows the last day to approve.`,
+      'Paying yourself? Choose "Private": prices are shown incl. VAT, and the terms for made-to-measure pieces are shown before you send. If your school pays, choose "Organisation" and give its invoice address and reference.',
+    ],
+    studentCta: 'Start from the lowest-priced plinth',
+    studentNest: 'Design a nesting set',
     trustTitle: 'What is settled, and what is not yet',
     trust: [
       {
@@ -157,6 +167,14 @@ const en = {
       steps: (w: number, d: number, _h: number) => `Three heights: ${w} × ${d} × 600 / 900 / 1200`,
       three: (w: number, d: number, h: number) => `Three alike: 3 × ${w} × ${d} × ${h}`,
     },
+    nestName: (sizes: string) => `Nesting three: ${sizes}`,
+    nestHint: (mm: number) =>
+      `Nesting three: each plinth stores and travels inside the next larger one, with about ${mm} mm to spare on every side. The clearance is confirmed with the drawings.`,
+    nestUnavailable: (min: number) =>
+      `A nesting set of three needs the largest plinth to be at least ${min} × ${min} mm and at most 900 mm wide and deep (larger plinths have an internal rib).`,
+    priceLabelInc: (pct: number) => `Estimated price, incl. ${pct}% VAT`,
+    priceEx: (amount: string) => `${amount} excl. VAT · delivery not included`,
+    lowest: (amount: string) => `Lowest price for this size: unfinished, 18 mm, ${amount}`,
     setsHint: 'Adds three podiums to your order in one step, in the thickness and finish chosen here. The price is the sum of the three. You can change or remove each one in the order.',
     leadTime: (weeks: number) => `Usually about ${weeks} weeks from approved drawings. The quote confirms the time for your order.`,
     objectHeight: 'Height of the object (optional)',
@@ -332,6 +350,16 @@ const en = {
       assembled: 'Standard: glued joints with no visible fixings, delivered ready to use. Included in the price.',
       flat: 'Parts are cut, finished and labelled; you screw them together. The joints are then concealed screws instead of glue. The quote says whether your pieces can be made this way and what it does to the price.',
     } as Record<string, string>,
+    edges: 'Edges and corners',
+    edgeOpts: { eased: 'Eased (standard)', round: 'Rounded, about 3 mm', chamfer: 'Chamfered, about 2 mm' } as Record<string, string>,
+    edgeNote: {
+      eased: 'Standard: the sharp edge is broken by hand sanding. Included in the price.',
+      round: 'Every outer edge and corner is rounded with a router and sanded. The price is stated in the quote, and you can still say no then.',
+      chamfer: 'Every outer edge gets a small 45° chamfer and is sanded. The price is stated in the quote, and you can still say no then.',
+    } as Record<string, string>,
+    copy: 'Download a copy (.txt)',
+    copyHead: (ref: string, date: string) => [`Sockel: copy of your request ${ref}`, `Sent ${date}. This is not an order confirmation.`],
+    copyFoot: 'Keep this file. The written quote is the next thing you receive from us.',
     placement: 'How does the object meet the top?',
     placementOpts: { unknown: 'Not sure yet', surface: 'Flat, over most of the top', points: 'On a few points or feet' } as Record<string, string>,
     sample: 'Send me a finish sample before I approve',
@@ -349,6 +377,7 @@ const en = {
     doneChoice: {
       handover: { deliver: 'Delivery to your address', collect: 'Collection near Malmö' },
       packing: { assembled: 'Assembled', flat: 'Flat-packed (to be confirmed in the quote)' },
+      edges: { eased: 'Edges eased (standard)', round: 'Edges rounded, about 3 mm (price in the quote)', chamfer: 'Edges chamfered, about 2 mm (price in the quote)' },
       matched: 'Colour and grain matched per piece',
       sample: 'Finish sample first',
       opening: (date: string) => `Opening or date needed: ${date}`,
@@ -357,6 +386,7 @@ const en = {
     } as {
       handover: Record<string, string>
       packing: Record<string, string>
+      edges: Record<string, string>
       matched: string
       sample: string
       opening: (date: string) => string
@@ -368,6 +398,7 @@ const en = {
     reasons: {
       freight: 'Freight to your address',
       flatPack: 'Whether your pieces can be flat-packed, and the price',
+      edges: 'The price of rounded or chamfered edges',
       matched: 'The price of matched colour and grain',
       load: 'Whether the build suits the weight you gave. The answer can be no.',
       sample: 'Price and postage of the sample',
@@ -382,7 +413,7 @@ const en = {
       'The workshop builds the pieces.',
       'Delivery or collection as you chose. The invoice follows the terms in the quote.',
     ],
-    doneKeep: 'Print or save this page as your copy of the request. It is not an order confirmation.',
+    doneKeep: 'Print this page or download the copy below. It is not an order confirmation.',
     back: 'Back to start',
     emptyHeading: 'Nothing here yet.',
     emptyText: 'Design a piece and add it to your order. It will be listed here.',
@@ -454,6 +485,16 @@ const sv: Dict = {
         ],
       },
     ],
+    studentTitle: 'Examensutställning, eller liten budget',
+    studentLines: (price, weeks) => [
+      `Lägsta pris är obehandlad björk i 18 mm: du oljar eller målar själv. Ett podium 300 × 300 × 900 kostar ${price} inkl. moms.`,
+      'Hämta nära Malmö så tillkommer ingen frakt. Du väljer det på beställningssidan.',
+      'Ett set med tre podier i varandra förvaras och fraktas inuti det största.',
+      `Räkna bakåt från vernissagen: vanligtvis cirka ${weeks} veckor från godkända ritningar. Ange datumet på beställningssidan så visas sista dag att godkänna.`,
+      'Betalar du själv? Välj "Privatperson": priserna visas inkl. moms, och villkoren för måttbeställda möbler visas innan du skickar. Om skolan betalar, välj "Organisation" och ange skolans fakturaadress och referens.',
+    ],
+    studentCta: 'Börja med podiet med lägst pris',
+    studentNest: 'Designa ett set i varandra',
     trustTitle: 'Vad som är klart, och vad som inte är det än',
     trust: [
       {
@@ -544,6 +585,14 @@ const sv: Dict = {
       steps: (w: number, d: number, _h: number) => `Tre höjder: ${w} × ${d} × 600 / 900 / 1200`,
       three: (w: number, d: number, h: number) => `Tre lika: 3 × ${w} × ${d} × ${h}`,
     },
+    nestName: (sizes) => `Tre i varandra: ${sizes}`,
+    nestHint: (mm) =>
+      `Tre i varandra: varje podium förvaras och fraktas inuti det närmast större, med cirka ${mm} mm luft på varje sida. Spelrummet bekräftas med ritningarna.`,
+    nestUnavailable: (min) =>
+      `Ett set med tre i varandra kräver att det största podiet är minst ${min} × ${min} mm och högst 900 mm brett och djupt (större podier har en inre ribba).`,
+    priceLabelInc: (pct) => `Uppskattat pris, inkl. ${pct} % moms`,
+    priceEx: (amount) => `${amount} exkl. moms · frakt tillkommer`,
+    lowest: (amount) => `Lägsta pris för det här måttet: obehandlad, 18 mm, ${amount}`,
     setsHint: 'Lägger tre podier i beställningen på en gång, i den tjocklek och yta du har valt här. Priset är summan av de tre. Du kan ändra eller ta bort var och en i beställningen.',
     leadTime: (weeks: number) => `Vanligtvis cirka ${weeks} veckor från godkända ritningar. Offerten bekräftar tiden för din beställning.`,
     objectHeight: 'Föremålets höjd (valfritt)',
@@ -719,6 +768,16 @@ const sv: Dict = {
       assembled: 'Standard: limmade fogar utan synliga infästningar, levereras färdigt att använda. Ingår i priset.',
       flat: 'Delarna är sågade, ytbehandlade och märkta; ni skruvar ihop dem. Fogarna blir då dolda skruvar i stället för lim. Offerten säger om era möbler kan göras så och hur priset påverkas.',
     },
+    edges: 'Kanter och hörn',
+    edgeOpts: { eased: 'Brutna (standard)', round: 'Rundade, cirka 3 mm', chamfer: 'Fasade, cirka 2 mm' },
+    edgeNote: {
+      eased: 'Standard: den vassa kanten bryts med handslipning. Ingår i priset.',
+      round: 'Alla yttre kanter och hörn rundas med fräs och slipas. Priset anges i offerten, och du kan fortfarande tacka nej då.',
+      chamfer: 'Alla yttre kanter får en liten fas i 45° och slipas. Priset anges i offerten, och du kan fortfarande tacka nej då.',
+    },
+    copy: 'Ladda ner en kopia (.txt)',
+    copyHead: (ref, date) => [`Sockel: kopia av din förfrågan ${ref}`, `Skickad ${date}. Det här är ingen orderbekräftelse.`],
+    copyFoot: 'Spara filen. Den skriftliga offerten är nästa sak du får från oss.',
     placement: 'Hur står föremålet på toppskivan?',
     placementOpts: { unknown: 'Vet inte ännu', surface: 'Plant, över större delen av skivan', points: 'På några punkter eller fötter' },
     sample: 'Skicka ett ytprov innan jag godkänner',
@@ -736,6 +795,7 @@ const sv: Dict = {
     doneChoice: {
       handover: { deliver: 'Leverans till er adress', collect: 'Hämtning nära Malmö' },
       packing: { assembled: 'Monterat', flat: 'Platt paket (bekräftas i offerten)' },
+      edges: { eased: 'Brutna kanter (standard)', round: 'Rundade kanter, cirka 3 mm (pris i offerten)', chamfer: 'Fasade kanter, cirka 2 mm (pris i offerten)' },
       matched: 'Färg och ådring matchas per möbel',
       sample: 'Ytprov först',
       opening: (date) => `Vernissage eller önskat datum: ${date}`,
@@ -747,6 +807,7 @@ const sv: Dict = {
     reasons: {
       freight: 'Frakt till er adress',
       flatPack: 'Om möblerna kan levereras i platt paket, och priset',
+      edges: 'Priset för rundade eller fasade kanter',
       matched: 'Priset för matchad färg och ådring',
       load: 'Om konstruktionen passar vikten du angav. Svaret kan bli nej.',
       sample: 'Pris och porto för ytprovet',
@@ -761,7 +822,7 @@ const sv: Dict = {
       'Snickeriet bygger möblerna.',
       'Leverans eller hämtning enligt ditt val. Fakturan följer villkoren i offerten.',
     ],
-    doneKeep: 'Skriv ut eller spara sidan som din kopia av förfrågan. Det är ingen orderbekräftelse.',
+    doneKeep: 'Skriv ut sidan eller ladda ner kopian nedan. Det är ingen orderbekräftelse.',
     back: 'Till startsidan',
     emptyHeading: 'Här är det tomt än så länge.',
     emptyText: 'Designa en möbel och lägg till den i beställningen, så visas den här.',

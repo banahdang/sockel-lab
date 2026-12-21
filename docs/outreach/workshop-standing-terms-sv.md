@@ -41,6 +41,10 @@ Sockel säljer utställningsmöbler i björkplywood BB/BB (podier, bänkar, bord
 
 **12. Hämtning** – Kan kunden hämta hos er på bokad tid? Vilka tider? Får vi uppge er adress för kunden först när ordern är godkänd?
 
+**13. Kanter** – Vad kostar det att runda alla yttre kanter och hörn (radie cirka 3 mm, fräs) respektive fasa dem cirka 2 mm, per möbel eller per löpmeter kant? Standard hos oss är bruten kant med handslipning.
+
+**14. Podier i varandra** – Vi vill sälja tre podier som förvaras i varandra (öppna i botten). Vilket spelrum per sida behöver ni mellan dem för att de ska gå att skjuta i varandra efter ytbehandling? Vi räknar med 10 mm tills vidare.
+
 Tack på förhand.
 
 ---
@@ -48,4 +52,5 @@ Tack på förhand.
 메모(한국어)
 - 1번의 항목 이름은 `src/config/pricing.ts`의 줄과 일대일로 맞췄다. 답이 오면 그 파일의 숫자만 바꾸면 사이트 값이 "indicative"에서 확정 값으로 바뀐다(AUTOMATION 3절 조건 1).
 - 20차에 더한 것: "slipning utan ytbehandling"(무마감 선택지의 전제), 12번(직접 수령).
+- 21차에 더한 것: 13번(모서리 둥글림·모따기의 값. 사이트의 선택지는 "견적에서"), 14번(포개지는 세트의 여유. 사이트의 자리값은 `NEST_CLEARANCE_MM` = 10).
 - 스웨덴어는 원어민 검토 전이다.

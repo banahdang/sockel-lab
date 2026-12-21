@@ -1372,3 +1372,54 @@ td {
 .worksheet table.ceilings th { white-space: normal; }
 .order-items,
 .order-form { min-width: 0; }
+
+/* Session 21: VAT view in the configurator, lowest-price shortcut, student block. */
+.price .vat-view {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+.lowest {
+  margin: 6px 0 0;
+}
+.lowest .link {
+  text-align: left;
+  padding: 6px 0;
+  min-height: 36px;
+}
+.students ul {
+  max-width: 760px;
+  padding-left: 20px;
+  line-height: 1.55;
+}
+.students li + li {
+  margin-top: 6px;
+}
+.student-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 18px;
+}
+/* Three long labels (edges) must wrap on a phone instead of pushing the page wide. */
+.order-form .choices {
+  flex-wrap: wrap;
+}
+.order-form .choices button {
+  min-width: 0;
+  flex: 1 1 30%;
+  overflow-wrap: anywhere;
+}
+.order-actions {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+@media (max-width: 720px) {
+  /* The panel's side padding is 20 px on phones; the internal block must not reach past it. */
+  .internal {
+    margin: 0 -20px;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+}

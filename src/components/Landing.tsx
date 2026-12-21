@@ -1,11 +1,20 @@
+import { currency } from '../config/pricing'
 import { brand } from '../config/site'
+import { normalise, quote } from '../core/quote'
 import { LangSwitch, useLang } from '../i18n'
 import { products } from '../products'
 import { Logo } from './Logo'
 import { ProductIcon } from './ProductIcon'
 
+/** The lowest-priced plinth on offer: smallest footprint in the examples, 18 mm, unfinished. */
+const STUDENT_PLINTH = 'p=podium&w=300&d=300&h=900&t=18&f=raw'
+const STUDENT_NEST = 'p=podium&w=500&d=500&h=900&t=18&f=raw'
+
 export function Landing() {
   const { t } = useLang()
+  const studentPrice = new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, maximumFractionDigits: 0 }).format(
+    quote(normalise({ product: 'podium', width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw', joinery: 'domino' })).priceIncVat,
+  )
   return (
     <div className="landing">
       <header className="site-head">
@@ -84,6 +93,21 @@ export function Landing() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="service students" id="students">
+        <h2>{t.landing.studentTitle}</h2>
+        <ul>
+          {t.landing.studentLines(studentPrice, brand.leadTimeWeeks).map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="student-links">
+          <a className="cta" href={`?${STUDENT_PLINTH}&vat=inc`}>
+            {t.landing.studentCta}
+          </a>{' '}
+          <a href={`?${STUDENT_NEST}&vat=inc`}>{t.landing.studentNest}</a>
+        </p>
       </section>
 
       <section className="service trust" id="settled">

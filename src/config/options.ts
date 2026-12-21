@@ -15,12 +15,24 @@ export const packingOptions = [
   { id: 'flat', price: 'quote' as OptionPrice, priceKr: null as number | null },
 ] as const
 
+/**
+ * Edges and corners (session 21). 'eased' is the standard: the sharp edge is broken by hand
+ * sanding. The other two need a router pass on every outer edge; the price is the workshop's
+ * to set, so it is stated in the quote until a value is put in `priceKr`.
+ */
+export const edgeOptions = [
+  { id: 'eased', price: 'included' as OptionPrice, priceKr: null as number | null },
+  { id: 'round', price: 'quote' as OptionPrice, priceKr: null as number | null },
+  { id: 'chamfer', price: 'quote' as OptionPrice, priceKr: null as number | null },
+] as const
+
 export const invoiceOptions = ['email', 'peppol', 'portal', 'post'] as const
 export const placementOptions = ['unknown', 'surface', 'points'] as const
 
 /** A finish sample before the order. Price and postage are placeholders until YJ sets them. */
 export const sampleOption = { price: 'quote' as OptionPrice, priceKr: null as number | null }
 
+export type EdgeId = (typeof edgeOptions)[number]['id']
 export type PackingId = (typeof packingOptions)[number]['id']
 export type InvoiceId = (typeof invoiceOptions)[number]
 export type PlacementId = (typeof placementOptions)[number]

@@ -2,6 +2,48 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-21 00:52 UTC (21차)
+
+출발점: 20차 항목의 "다음에 볼 것"과 00:20·00:50 항목. **푸시 권한 통과**(시작할 때 `git push origin main`: "Everything up-to-date"). 프로젝트 문서와 저장소 갱신 시각 같음(12-20 23:40 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(40 → 44개). 메일은 보내지 않음(0통).
+
+**시작할 때 떠 있던 판**: 커밋 **3b95790**, 2026-12-21 00:46:46 UTC 배포, state ready, 저장소 main과 같음(Netlify 도구로 읽음). 즉 8 ~ 20차 변경이 사이트에 있었음.
+
+평가(20차, 합계 19): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 3 / 인계 4. 도면·무마감·테이블 범위는 빌드에서 모두 확인됨. 감점은 배포를 확인하지 않은 보고와 390 폭 넘침 두 곳. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(포디움 300 × 300 × 1000 무마감 → 포개지는 세트 → 개인, 직접 수령, 둥근 모서리, 개막 2027-05-20. 1280·390, 영어·스웨덴어 네 조합). 찾은 막힘 다섯과 고친 것은 `docs/BENCHMARK.md` 21차 구현. 사이트로 풀 수 없는 막힘 하나: 가장 싼 포디움이 부가세 포함 5,313 kr.
+
+바꾼 것
+- 사이트(가): 구성기의 부가세 보기(한 번 고르면 사이트 전체), "이 치수의 가장 싼 구성" 한 번 누르기, 첫 화면 학생 묶음(`/#students`), 보낸 뒤 요청의 사본(.txt) 내려받기. 390 폭 넘침 두 곳 수정(영어 주문 화면 3 px, 내부 보기 8 px).
+- 서비스·품목(나): 포개지는 세트(셋, 할인 없음, 여유 10 mm 자리값), 모서리 선택지(표준 / 둥글림 / 모따기, 값은 견적에서). 고를 수 있는 것 15 / 22. ROI는 PLAN 9절 21차.
+- 자동 연계(다): 요청의 사본이 곧 자동 접수 확인 메일의 본문 견본(`requestCopyText`). 사람이 물어야 하는 이유에 `edges`. 목공소 질문지에 13번(모서리 값)·14번(포개지는 여유) 추가(보내지 않음). 조건은 5 / 12 그대로.
+- 잠재 고객·광고(라): 85곳(대학·학생 10곳 추가: 스웨덴 전역). MARKETING에 21차 절: 2027 달력, 학생 예산의 유일한 공개 근거, Mecenat, 소비자 규정 보강.
+- 운영(마): OPS 7번에 "공공 구매자가 좌석의 성적서를 요구하는가"(국가 가구 계약은 EN 16139 nivå 1 이상과 공인 시험·Möbelfakta를 요구. 직접 구매 한도 700,000 kr).
+
+내린 판단(DIRECTION 표에 8줄): 포개지는 세트를 팖 / 모서리를 받되 값은 견적에서 / 부가세 보기는 한 번 고르면 기억 / 학생에게 할인·플랫폼 없음, 첫 화면 묶음만 / 사본은 "주문 확인서"라 부르지 않음 / 개인에게 팖 / 직접 수령 받음·포장비 포함·변경 처리비 없음 / 재단·외관 기본, 운임 규정, 기본 치수, 주문 기록 양식, 사진 허락. 대시보드의 "YJ가 해야 하는 것"에서 9항목을 빼고 1항목(소비자에게 보일 사업자 정보의 값)을 더함: 47 → 39.
+
+가정·자리값으로 남긴 것: 포개지는 여유 10 mm, 둥글림 약 3 mm·모따기 약 2 mm(목공소가 쓰는 공구에 따라 달라질 수 있음). 학생 예산은 한 학교의 공개 값뿐.
+
+### 검수 목록 (21차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
+1. `/?p=podium&w=500&d=500&h=900&t=18&f=birch`: 값 묶음(왼쪽 패널 아래쪽, 휴대폰은 쪽 아래쪽) 맨 위에 "Show prices" 와 단추 "excl. VAT" / "incl. VAT" (스웨덴어 "Visa priser", "exkl. moms" / "inkl. moms"). "incl. VAT"를 누르면 큰 값이 5 700 kr → 7 125 kr, 라벨이 "Estimated price, incl. 25% VAT"("Uppskattat pris, inkl. 25 % moms").
+2. 같은 주소: 값 아래에 단추 "Lowest price for this size: unfinished, 18 mm, 4 950 kr"("Lägsta pris för det här måttet: obehandlad, 18 mm, …"). 누르면 주소가 `f=raw`로 바뀌고 단추가 사라짐.
+3. 같은 주소: "Sets"("Set") 아래 세 번째 단추 "Nesting three: 500 × 500 × 900 / 440 × 440 × 870 / 380 × 380 × 840"("Tre i varandra: …"). 누르면 주문 화면에 포디움 세 줄. `/?p=podium&w=300&d=300&h=900`에서는 단추 대신 "A nesting set of three needs the largest plinth to be at least 420 × 420 mm …" 한 줄.
+4. `/?order`(물건을 하나 담은 뒤): 오른쪽 양식(휴대폰은 아래)에 "Edges and corners"("Kanter och hörn")와 단추 셋 "Eased (standard)" / "Rounded, about 3 mm" / "Chamfered, about 2 mm"("Brutna (standard)" / "Rundade, cirka 3 mm" / "Fasade, cirka 2 mm"). "Assembled or flat-packed" 바로 아래.
+5. 주문을 보낸 뒤 화면: 단추 "Download a copy (.txt)"("Ladda ner en kopia (.txt)"), "Print or save as PDF" 옆. 누르면 `sockel-SK-….txt`가 받아지고 첫 줄이 "Sockel: copy of your request SK-…". 둥글림을 골랐으면 화면과 파일에 "Edges rounded, about 3 mm (price in the quote)".
+6. `/#students`: 첫 화면 아래쪽 "Degree show, or a small budget"("Examensutställning, eller liten budget"), 다섯 줄, 단추 "Start from the lowest-priced plinth"("Börja med podiet med lägst pris")와 링크 "Design a nesting set"("Designa ett set i varandra"). 첫 줄에 "5 313 kr incl. VAT". 단추를 누르면 구성기가 부가세 포함 보기로 열림.
+7. 390 폭: `/?order`(영어)와 `/?p=bench&internal`에서 가로 넘침 0.
+
+막힌 것(오류 문구)
+- 열람 실패 3건(학생 리서치): liu.se/artikel/varutstallning-malmsten 과 liu.se/artikel/ledande-designutbildningar-skapar-ny-plattform-for-ung-svensk-form ("Not fetched: … failed at its site (client_error), and nothing of the page was retrieved."), Kungl. Konsthögskolan의 졸업전 지침 PDF ("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."). 벤치마크·운영 리서치는 열람 실패 0건(큰 계약 문서 2건은 앞쪽 200,000자만 읽음).
+- 찾지 못함: 2027 졸업전 날짜(Konstfack, Beckmans, Umeå, Chalmers, KTH, Malmstens, KKH)와 Malmö Gallerihelg 2027, 학교의 좌대 대여 여부, 학생회·게시판 광고 조건, Mecenat 값, 포개지는 세트·아크릴 덮개·바퀴·둥글림 추가금의 공개 값, 좌대 대여 업체, Adda/Kommentus 계약 본문, SFS 2026:245 본문.
+
+다음에 볼 것 (22차)
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**. 구현 후보는 BENCHMARK "다음 차례" ①(수령 확인서를 주문에서 채워 인쇄) ②(도면 단추를 3D 화면 옆에, 주문 전체 도면 한 파일) ③(우편번호와 구역) ④(치수 칸 옆에 범위 늘 보이기).
+- 품목: 가게에 값이 맞는 품목이 있는지 한 번 더 셈(PLAN 9절 21차 "다음 차례").
+- 자동 연계: 승인 링크의 설계, 상태 쪽의 틀(AUTOMATION 6절 끝).
+- 잠재 고객: 상업 갤러리(스웨덴 전역). MARKETING "다음 차례".
+- 운영: OPS "다음 차례"의 6번(구역별 운임표의 값).
+- decisions 목록(39항목)에서 세션이 판단할 수 있는 것을 더 옮김(8, 10, 13, 16, 17, 27, 30, 38번 후보).
+
 ## 2026-12-21 00:50 UTC (바로 아래 항목의 정정)
 
 **저장소는 이미 연결돼 있었다**(YJ가 Netlify 화면으로 확인: "Current repository: github.com/banahdang/sockel-lab"). 아래 항목의 "연결이 없음"은 deploy_source 값만 보고 한 잘못된 추정이었다. 다시 읽으니 떠 있는 판은 **커밋 b282baf, 2026-12-21 00:16:46 UTC 배포, state ready**: 00:16의 푸시 직후 자동 배포됨. 즉 지금은 8~20차 변경이 모두 사이트에 있다. 23:45 UTC쯤 읽었을 때 12월 16일 판(50a8ab9)이 현재 배포로 나온 이유는 **미확인**(Netlify 도구로는 배포 이력을 볼 수 없음. 그 사이 푸시들이 빌드되지 않았는지, 실패했는지 모름). YJ가 할 일은 없음. 예약 작업 지시문 7번의 "연결이 없어 … YJ가 연결하기로 했다"는 문장은 이 정정을 따른다: 연결은 있고, 매 세션 8번 검수로 떠 있는 커밋을 확인한다.

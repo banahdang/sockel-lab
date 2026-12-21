@@ -3,7 +3,8 @@ import { costs, currency, finishes, joinery, sheet, thicknesses } from '../confi
 import { brand } from '../config/site'
 import { addToOrder, loadOrder, saveOrder } from '../core/cart'
 import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
-import { addSetToOrder, setsFor, type DesignSet } from '../core/sets'
+import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinOuter, setsFor, type DesignSet } from '../core/sets'
+import { useVatView } from '../core/vatview'
 import type { Design, Range } from '../core/types'
 import { dimensionDrawingSvg } from '../core/drawing'
 import { designFromQuery, designToQuery } from '../core/url'
@@ -107,6 +108,11 @@ export function Configurator() {
   const [figure, setFigure] = useState<FigureId | null>('man')
   const product = productById(design.product)
   const q = useMemo(() => quote(design), [design])
+  const [vatView, setVatView] = useVatView()
+  const showInc = !exempt && vatView === 'inc'
+  const shown = (exVat: number) => money(showInc ? exVat * (1 + costs.vatRate) : exVat)
+  /** The same size in the lowest-priced make: 18 mm, unfinished. */
+  const lowest = useMemo(() => quote({ ...design, finish: 'raw', thickness: 18 }), [design])
   const finish = finishes.find((f) => f.id === design.finish)!
 
   useEffect(() => {
@@ -199,7 +205,7 @@ export function Configurator() {
                       <b>
                         {p.width} × {p.depth} × {p.height}
                       </b>
-                      <span>{money(quote({ ...design, ...p }).priceExVat)}</span>
+                      <span>{shown(quote({ ...design, ...p }).priceExVat)}</span>
                     </button>
                   )
                 })}
@@ -233,12 +239,21 @@ export function Configurator() {
               <div className="preset-list">
                 {setsFor(design).map((s) => (
                   <button key={s.id} onClick={() => addSetAndReview(s)}>
-                    <b>{t.config.setName[s.id](design.width, design.depth, design.height)}</b>
-                    <span>{money(s.priceExVat)}</span>
+                    <b>
+                      {s.id === 'nest'
+                        ? t.config.nestName(s.designs.map((n) => `${n.width} × ${n.depth} × ${n.height}`).join(' / '))
+                        : t.config.setName[s.id](design.width, design.depth, design.height)}
+                    </b>
+                    <span>{shown(s.priceExVat)}</span>
                   </button>
                 ))}
               </div>
               <p className="muted small">{t.config.setsHint}</p>
+              <p className="muted small nest-hint">
+                {setsFor(design).some((s) => s.id === 'nest')
+                  ? t.config.nestHint(NEST_CLEARANCE_MM)
+                  : t.config.nestUnavailable(nestingMinOuter(design.thickness))}
+              </p>
             </div>
           )}
         </section>
@@ -275,11 +290,35 @@ export function Configurator() {
         </section>
 
         <section className="price">
-          <p className="muted small">{exempt ? t.config.priceLabelExempt : t.config.priceLabel}</p>
-          <p className="total">{money(q.priceExVat)}</p>
+          {!exempt && (
+            <div className="vat-view" role="group" aria-label={t.order.vatView}>
+              <span>{t.order.vatView}</span>
+              <button type="button" className={showInc ? '' : 'on'} aria-pressed={!showInc} onClick={() => setVatView('ex')}>
+                {t.order.vatViewEx}
+              </button>
+              <button type="button" className={showInc ? 'on' : ''} aria-pressed={showInc} onClick={() => setVatView('inc')}>
+                {t.order.vatViewInc}
+              </button>
+            </div>
+          )}
           <p className="muted small">
-            {exempt ? t.config.priceExempt : t.config.priceIncl(money(q.priceIncVat), costs.vatRate * 100)}
+            {exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}
           </p>
+          <p className="total">{shown(q.priceExVat)}</p>
+          <p className="muted small">
+            {exempt
+              ? t.config.priceExempt
+              : showInc
+                ? t.config.priceEx(money(q.priceExVat))
+                : t.config.priceIncl(money(q.priceIncVat), costs.vatRate * 100)}
+          </p>
+          {lowest.priceExVat < q.priceExVat && (
+            <p className="small lowest">
+              <button type="button" className="link" onClick={() => update({ finish: 'raw', thickness: 18 })}>
+                {t.config.lowest(shown(lowest.priceExVat))}
+              </button>
+            </p>
+          )}
           <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
           <p className="muted small">{t.config.leadTime(brand.leadTimeWeeks)}</p>
           <p className="demo">{t.config.demo}</p>
@@ -369,8 +408,8 @@ export function Configurator() {
       {/* Phones: the price and the order button stay in view while the sizes are set. */}
       <div className="buybar">
         <span>
-          <strong>{money(q.priceExVat)}</strong>
-          <small>{t.config.priceLabel}</small>
+          <strong>{shown(q.priceExVat)}</strong>
+          <small>{exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}</small>
         </span>
         <button className="primary" onClick={addAndReview}>
           {t.config.add}

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
-import { invoiceOptions, packingOptions, placementOptions, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
+import { edgeOptions, invoiceOptions, packingOptions, placementOptions, type EdgeId, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
 import { brand } from '../config/site'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
-import { cutListCsv, manualReasons, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
+import { cutListCsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
 import { dimensionDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
+import { useVatView } from '../core/vatview'
 import { workOrder } from '../core/workorder'
 import { LangSwitch, useLang } from '../i18n'
 import { productById } from '../products'
@@ -173,13 +174,14 @@ export function Order() {
   const [receiveBy, setReceiveBy] = useState('')
   const [matched, setMatched] = useState(false)
   const [packing, setPacking] = useState<PackingId>('assembled')
+  const [edges, setEdges] = useState<EdgeId>('eased')
   const [invoice, setInvoice] = useState<InvoiceId>('email')
   const [placement, setPlacement] = useState<PlacementId>('unknown')
   const [sample, setSample] = useState(false)
   const [heaviest, setHeaviest] = useState('')
   const [notes, setNotes] = useState('')
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
-  const [vatView, setVatView] = useState<'ex' | 'inc' | null>(null)
+  const [vatView, setVatView] = useVatView()
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
   const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[] } | null>(
     null,
@@ -220,6 +222,7 @@ export function Order() {
     customer,
     handover,
     packing,
+    edges,
     invoice,
     placement,
     sample,
@@ -259,6 +262,7 @@ export function Order() {
     const choices = choicesFor(ref)
     const reasons = reasonsFor(choices)
     body.set('packing', packing)
+    body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
     body.set('placement', placement)
     body.set('sample', sample ? 'requested, price in the quote' : 'no')
@@ -301,6 +305,46 @@ export function Order() {
   )
 
   if (sent) {
+    const c = sent.choices
+    const downloadCopy = () =>
+      download(
+        `sockel-${sent.ref}.txt`,
+        requestCopyText(
+          [
+            ...o.copyHead(sent.ref, today.toLocaleDateString(dateLocale, { dateStyle: 'long' })),
+            (exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
+              sent.items.reduce((n, i) => n + i.qty, 0),
+              money(sent.inc ? sent.total * (1 + costs.vatRate) : sent.total),
+            ),
+          ],
+          [
+            {
+              title: o.doneRequest,
+              lines: sent.items.map((it) => {
+                const d = it.design
+                return `${it.qty} × ${t.products[d.product].name}, ${d.width} × ${d.depth} × ${d.height} mm, ${d.thickness} mm, ${t.finishes[d.finish]}: ${money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}`
+              }),
+            },
+            {
+              title: o.doneChoices,
+              lines: [
+                o.doneChoice.handover[c.handover],
+                o.doneChoice.packing[c.packing],
+                o.doneChoice.edges[c.edges ?? 'eased'],
+                ...(c.matched ? [o.doneChoice.matched] : []),
+                ...(c.sample ? [o.doneChoice.sample] : []),
+                ...(c.deadline !== '' ? [o.doneChoice.opening(longDate(c.deadline))] : []),
+                ...(c.receiveBy !== '' ? [o.doneChoice.receiveBy(longDate(c.receiveBy))] : []),
+                ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
+              ],
+            },
+            { title: o.doneOpen, lines: sent.reasons.length === 0 ? [o.doneOpenNone] : sent.reasons.map((r) => o.reasons[r]) },
+            { title: o.doneNextTitle, lines: o.doneNext },
+          ],
+          [o.copyFoot],
+        ),
+        'text/plain;charset=utf-8',
+      )
     return (
       <div className="order">
         {header}
@@ -336,6 +380,7 @@ export function Order() {
             <ul>
               <li>{o.doneChoice.handover[sent.choices.handover]}</li>
               <li>{o.doneChoice.packing[sent.choices.packing]}</li>
+              <li>{o.doneChoice.edges[sent.choices.edges ?? 'eased']}</li>
               {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
               {sent.choices.sample && <li>{o.doneChoice.sample}</li>}
               {sent.choices.deadline !== '' && <li>{o.doneChoice.opening(longDate(sent.choices.deadline))}</li>}
@@ -362,6 +407,9 @@ export function Order() {
           </section>
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
+          </button>{' '}
+          <button type="button" className="secondary no-print" onClick={downloadCopy}>
+            {o.copy}
           </button>{' '}
           <a className="cta no-print" href="/">
             {o.back}
@@ -635,6 +683,16 @@ export function Order() {
             ))}
           </div>
           <p className="muted small">{o.packingNote[packing]}</p>
+
+          <h2>{o.edges}</h2>
+          <div className="choices">
+            {edgeOptions.map((e) => (
+              <button key={e.id} type="button" className={edges === e.id ? 'on' : ''} aria-pressed={edges === e.id} onClick={() => setEdges(e.id)}>
+                {o.edgeOpts[e.id]}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">{o.edgeNote[edges]}</p>
 
           <h2>{o.deadline}</h2>
           <label>

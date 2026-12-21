@@ -1,4 +1,4 @@
-import { addSetToOrder, handlingSummary, orderRecordLines, orderWeightKg, setsFor } from './sets'
+import { addSetToOrder, handlingSummary, NEST_CLEARANCE_MM, nestingDesigns, nestingMinOuter, orderRecordLines, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, normalise, objectPosition, quote } from './quote'
@@ -6,7 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, manualReasons, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cutListCsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dimensionDrawingSvg } from './drawing'
 
 const overlapVolume = (a: Panel, b: Panel) =>
@@ -430,5 +430,59 @@ describe('session 20: drawing, unfinished, wider table, workshop ceilings', () =
     const sheets = w.sheets.reduce((n, s) => n + s.sheetCost, 0)
     expect(c[0]).toEqual({ margin: 0.35, ceilingKr: Math.round(w.priceExVat * 0.65 - sheets) })
     expect(c[2].ceilingKr).toBeGreaterThan(c[0].ceilingKr)
+  })
+})
+
+describe('session 21: nesting set, edges, request copy', () => {
+  const plinth = (width: number, depth: number, height: number, thickness: 18 | 21 | 24 = 18) =>
+    normalise({ ...defaultDesign('podium'), width, depth, height, thickness })
+
+  it('nests three plinths with the clearance on every side and under the top', () => {
+    const set = nestingDesigns(plinth(500, 500, 900))!
+    expect(set.map((d) => [d.width, d.depth, d.height])).toEqual([
+      [500, 500, 900],
+      [440, 440, 870],
+      [380, 380, 840],
+    ])
+    for (let i = 0; i < 2; i++) {
+      const outer = set[i]
+      const inner = set[i + 1]
+      expect(outer.width - 2 * outer.thickness - inner.width).toBeGreaterThanOrEqual(2 * NEST_CLEARANCE_MM)
+      expect(outer.depth - 2 * outer.thickness - inner.depth).toBeGreaterThanOrEqual(2 * NEST_CLEARANCE_MM)
+      expect(outer.height - outer.thickness - inner.height).toBeGreaterThanOrEqual(NEST_CLEARANCE_MM)
+    }
+  })
+
+  it('offers no nesting set when the smallest would be below the range or a rib is in the way', () => {
+    expect(nestingDesigns(plinth(400, 400, 900))).toBeNull()
+    expect(nestingDesigns(plinth(1000, 600, 900))).toBeNull()
+    expect(nestingDesigns(defaultDesign('bench'))).toBeNull()
+    const min = nestingMinOuter(18)
+    expect(nestingDesigns(plinth(min, min, 900))).not.toBeNull()
+    expect(nestingDesigns(plinth(min - 10, min - 10, 900))).toBeNull()
+    expect(setsFor(plinth(400, 400, 900)).map((s) => s.id)).toEqual(['steps', 'three'])
+    const sets = setsFor(plinth(500, 500, 900))
+    expect(sets.map((s) => s.id)).toEqual(['steps', 'three', 'nest'])
+    expect(sets[2].priceExVat).toBe(sets[2].designs.reduce((n, d) => n + quote(d).priceExVat, 0))
+  })
+
+  const base: OrderChoices = {
+    ref: 'SK-TEST', customer: 'private', handover: 'collect', packing: 'assembled', invoice: 'email', placement: 'unknown',
+    sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '',
+  }
+
+  it('treats eased edges as standard and anything else as one question for the quote', () => {
+    expect(manualReasons(base, '2027-01-04', 5)).toEqual([])
+    expect(manualReasons({ ...base, edges: 'eased' }, '2027-01-04', 5)).toEqual([])
+    expect(manualReasons({ ...base, edges: 'round' }, '2027-01-04', 5)).toEqual(['edges'])
+    const items = [{ design: plinth(300, 300, 900), qty: 1 }]
+    expect(workInstruction(items, base)).toContain('Edges eased by hand sanding only')
+    expect(workInstruction(items, { ...base, edges: 'round' })).toContain('ROUNDED')
+    expect(workInstruction(items, { ...base, edges: 'chamfer' })).toContain('CHAMFERED')
+  })
+
+  it('writes the request copy with every non-empty section and nothing else', () => {
+    const text = requestCopyText(['Copy SK-1', 'Sent today'], [{ title: 'Your request', lines: ['1 × Podium'] }, { title: 'Empty', lines: [] }], ['Keep this'])
+    expect(text).toBe('Copy SK-1\nSent today\n\nYOUR REQUEST\n- 1 × Podium\n\nKeep this\n')
   })
 })

@@ -1,5 +1,5 @@
 import { currency, finishes } from '../config/pricing'
-import type { InvoiceId, PackingId, PlacementId } from '../config/options'
+import type { EdgeId, InvoiceId, PackingId, PlacementId } from '../config/options'
 import { productById } from '../products'
 import type { OrderItem } from './cart'
 import { quote } from './quote'
@@ -17,6 +17,8 @@ export interface OrderChoices {
   customer: 'organisation' | 'private'
   handover: 'deliver' | 'collect'
   packing: PackingId
+  /** Session 21. Absent in older records means the standard eased edge. */
+  edges?: EdgeId
   invoice: InvoiceId
   placement: PlacementId
   sample: boolean
@@ -29,7 +31,7 @@ export interface OrderChoices {
   notes: string
 }
 
-export type ManualReason = 'freight' | 'flatPack' | 'matched' | 'load' | 'sample' | 'notes' | 'tight'
+export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight'
 
 /**
  * Why this order cannot be confirmed from the standing price list alone. Each reason is one
@@ -41,6 +43,7 @@ export function manualReasons(c: OrderChoices, todayIso: string, leadTimeWeeks: 
   const reasons: ManualReason[] = []
   if (c.handover === 'deliver') reasons.push('freight')
   if (c.packing === 'flat') reasons.push('flatPack')
+  if (c.edges && c.edges !== 'eased') reasons.push('edges')
   if (c.matched) reasons.push('matched')
   if (c.heaviestObjectKg !== null && c.heaviestObjectKg > 0) reasons.push('load')
   if (c.sample) reasons.push('sample')
@@ -104,6 +107,13 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
       ? '- FLAT-PACKED: concealed screw joints, parts finished and labelled per piece, fixings included.'
       : '- Assembled and wrapped, one parcel per piece.',
   )
+  out.push(
+    c.edges === 'round'
+      ? '- EDGES: all outer edges and corners ROUNDED, radius about 3 mm (router), then sanded.'
+      : c.edges === 'chamfer'
+        ? '- EDGES: all outer edges CHAMFERED about 2 mm at 45 degrees, then sanded.'
+        : '- Edges eased by hand sanding only (standard).',
+  )
   if (c.heaviestObjectKg) {
     const how = c.placement === 'surface' ? 'spread over the top' : c.placement === 'points' ? 'standing on a few points' : 'contact not stated'
     out.push(`- Heaviest object the customer plans: ${c.heaviestObjectKg} kg, ${how}. No load figure has been promised.`)
@@ -138,4 +148,28 @@ export function workshopCeilings(items: OrderItem[], margins: number[] = [0.35, 
   const w = workOrder(items)
   const sheetsKr = w.sheets.reduce((n, s) => n + s.sheetCost, 0)
   return margins.map((margin) => ({ margin, ceilingKr: Math.round(w.priceExVat * (1 - margin) - sheetsKr) }))
+}
+
+/** One titled block of the customer's copy. */
+export interface CopySection {
+  title: string
+  lines: string[]
+}
+
+/**
+ * The customer's own copy of a sent request as plain text (session 21). The wording comes from
+ * the page the customer just saw, in their language, so the downloaded file, the page and the
+ * automatic acknowledgement e-mail (docs/AUTOMATION.md section 6) say the same thing.
+ * Empty sections are left out.
+ */
+export function requestCopyText(head: string[], sections: CopySection[], foot: string[]): string {
+  const out: string[] = [...head, '']
+  for (const s of sections) {
+    if (s.lines.length === 0) continue
+    out.push(s.title.toUpperCase())
+    s.lines.forEach((line) => out.push(`- ${line}`))
+    out.push('')
+  }
+  out.push(...foot)
+  return out.join('\n') + '\n'
 }
