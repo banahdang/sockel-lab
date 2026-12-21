@@ -2,6 +2,55 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-21 12:52 UTC (23차)
+
+출발점: 22차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더의 로컬 main이 뒤처져 첫 시도는 `hint: ... use 'git pull' before pushing again.`, `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-21 07:35 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(49 → 55개). 메일은 보내지 않음(0통).
+
+**시작할 때 떠 있던 판**: 커밋 **c7393f9**, 2026-12-21 07:14:37 UTC 배포, state ready, 저장소 main과 같음(Netlify 도구로 읽음).
+
+평가(22차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 빌드에서 타일·"From" 값·받침·도면 단추를 다시 봄. 감점: 도면 단추를 올리면서 도면 파일을 열어 보지 않아 아래 줄 잘림(20차부터)을 두었고, 받침에 세트가 없었음. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(포디움 400 × 400 × 1000 흰색 4점 + 600 × 600 × 800 2점 + 벤치 1점, 기관, 배송, 8월 개막. 1280·390, 영어·스웨덴어 네 조합). 찾은 막힘 다섯과 고친 것은 `docs/BENCHMARK.md` 23차 구현. 사이트로 풀 수 없는 막힘: 운임·반입 값과 실제 휴업 주(운송사·목공소의 값).
+
+바꾼 것
+- 사이트(가): 주문 화면의 "모든 도면을 한 파일로"(같은 축척, 줄 번호·수량), "주문 링크 복사"(품목·수량만 실림), 여름 휴업에 걸리는 날짜의 알림, 좁은 포디움 도면의 아래 줄 잘림 수정.
+- 서비스·품목(나): 배송의 **반입 범위**(하역장·출입문까지 / 실내 1층 / 계단·승강기, 값은 견적에서): 고를 수 있는 것 15 → 16 / 23. 받침 세 높이 세트(100 / 150 / 200, 낱개의 합). 품목은 6종 그대로. ROI는 PLAN 9절 23차.
+- 자동 연계(다): 휴업 달력의 자리(`productionPauses`, 값은 가정), 작업 지시서에 반입 줄, 사람이 물어야 하는 이유 8 → 10가지, 목공소 질문지 15번(2027 휴업 주. 보내지 않음). 조건은 5 / 12 그대로.
+- 잠재 고객·광고(라): 108곳(미술·디자인·건축 12곳: 스톡홀름 10, 예테보리 2). Stockholm Design Week 2027은 2월 8 ~ 14일. MARKETING 23차 절.
+- 운영(마): OPS 5번에 여름·연말 휴업의 관행과 2027 달력.
+- 벤치마크: atta45.se(전시 카운터, 인쇄 틀 내려받기), no-ga.com(맞춤 포디움, 가장 이른 출고일을 날짜로).
+
+내린 판단(DIRECTION 표에 6줄): 주문 링크에는 품목·수량만 / 배송 표준은 하역장·출입문까지, 실내 반입은 견적에서 / 휴업은 알리되 납기 숫자에 더하지 않음(자리값 28 ~ 31주) / 받침 세 높이 세트, 할인 없음 / 기관 약관이 있으면 따르고 DDP는 운임 실비 줄을 넣은 총액으로 응함 / 청구는 인도 뒤·선금 없음, F-skatt·부가세 등록 전제, 목공소에는 질문지 그대로, 첫 접촉은 목공소 답 뒤. 대시보드의 "YJ가 해야 하는 것"에서 8항목을 빼거나 합침: 29 → 21.
+
+가정·자리값으로 남긴 것: 휴업 2027-07-12 ~ 08-08(언론 기사 수준의 관행. 목공소 확인 전), 받침 세트의 높이 셋, 받침 세트의 수요(근거 없음).
+
+보지 못한 것: 보낸 뒤 화면은 접수 응답을 가짜로 돌려(로컬에는 접수 서버가 없음) 390 폭 영어에서만 봄. 주문 링크를 실제로 다른 컴퓨터에서 여는 것은 같은 브라우저의 새 창으로 대신함. SVG를 CAD 프로그램에 넣어 보지 않음.
+
+### 검수 목록 (23차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
+1. `/?order&items=podium.400.400.1000.18.white.domino*4~podium.600.600.800.18.white.domino*2~bench.1500.400.450.24.birch.domino*1`: 주문 화면에 줄 셋(포디움 4, 포디움 2, 벤치 1), 요약 머리에 "This order was opened from a link. Check the pieces before you send it."("Beställningen öppnades från en länk. Kontrollera möblerna innan du skickar."), 열린 뒤 주소가 `/?order`로 바뀜.
+2. 같은 화면, "Print or save as PDF" 아래: 단추 "Download all drawings in one file (SVG)"("Ladda ner alla ritningar i en fil (SVG)"). 누르면 `sockel-drawings.svg`가 받아지고 안에 "Line 1 · 4 × Podium 400 × 400 × 1000 mm", "Line 3 · 1 × Bench 1500 × 400 × 450 mm", 안쪽 `<svg` 셋. 1280: x 약 235, 폭 299, 높이 39. 390: x 20.
+3. 그 옆(390에서는 아래): 단추 "Copy link to this order"("Kopiera länk till beställningen"), 누르면 "Link copied"("Länken är kopierad"), 복사된 글이 `…/?order&items=podium.400.400.1000.18.white.domino*4~…`. 아래 안내 "The link opens this order with the same pieces and quantities on another computer…".
+4. 같은 화면 오른쪽 양식, "Deliver to us"를 고른 상태의 주소 칸 아래: 소제목 "How far should the carrier bring the pieces?"("Hur långt ska transportören bära in?"), 단추 "To the loading dock or street door (standard)" / "Carried indoors, ground floor" / "Carried indoors, stairs or lift"("Till lastkaj eller port (standard)" / "Inburet, markplan" / "Inburet, trappa eller hiss"). "We collect"를 누르면 사라짐.
+5. 같은 양식의 "Exhibition opening or date needed"에 2027-08-20: 아래에 경고 "Between today and your date lies 12 July 2027 to 8 August 2027, when many Swedish workshops and suppliers close for the summer…"("Mellan i dag och ditt datum ligger 12 juli 2027 till 8 augusti 2027…"). 2027-06-18로 바꾸면 없어짐.
+6. `/?p=riser`: 치수 아래 "Sets"("Set") 묶음에 단추 "Three levels: 400 × 250 × 100 / 150 / 200"와 "5 800 kr"("Tre nivåer: 400 × 250 × 100 / 150 / 200"). 누르면 주문 화면으로 가고 받침 줄 셋. `/?p=podium`의 세트는 그대로 셋(세 높이, 같은 것 셋, 포개지는 셋 또는 안내문).
+7. `/?p=podium&w=300&d=300&h=1200`에서 "Drawing (SVG)"로 받은 `sockel-podium-300x300x1200.svg`: 맨 아래 줄 "Outer sizes in mm. 18 mm birch plywood BB/BB, … not a workshop drawing."이 오른쪽에서 잘리지 않음(viewBox 폭이 약 2000 이상. 전에는 약 1050).
+8. 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임): "Your request" 목록 아래 단추 "Download all drawings in one file (SVG)", 파일 이름 `sockel-drawings-SK-….svg`. 반입을 고르고 8월 날짜를 넣어 보냈으면 "Your choices"에 "Carried indoors, ground floor (price in the quote)", "The quote will answer"에 "The price of carrying the pieces indoors"와 "Whether the summer closure affects your dates".
+9. `/?order&internal`(물건을 담고 반입을 "Carried indoors, ground floor"로): "Download work instruction"으로 받은 글에 "CARRY-IN requested: indoors on the ground floor".
+10. 390 폭: `/?order`(물건 담은 뒤), `/?p=riser`에서 가로 넘침 0.
+
+막힌 것(오류 문구)
+- 열람 실패(잠재 고객 리서치) 2건: wingardhs.se (`{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. …"}`), archello.com (`Not fetched: … failed at its site (client_error), and nothing of the page was retrieved.`).
+- 열람 실패(운영 리서치) 2건: holmen.com의 2025 여름 안내 쪽(`failed at its site (client_error)`), svt.se 기사(`failed at its site (robots_disallowed)`).
+- 찾지 못함: 업계 단체·단체협약에 "28 ~ 31주"가 적힌 문구, 스웨덴 목공소·합판 공급사의 휴업 공지, 정부의 2027 공휴일 쪽, Southern Sweden Design Days·예테보리 디자인 행사·Stockholm Craft Week 2027 날짜, 웁살라·우메오·린셰핑의 후보, 새 12곳 가운데 6곳의 대표 경로.
+
+다음에 볼 것 (24차)
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(아트페어 부스: 운반·재사용·포개지는 세트). 구현 후보는 BENCHMARK "다음 차례" ①(우편번호와 구역) ②(상태 쪽의 틀) ③(가장 이른 인도일을 날짜로).
+- 품목·서비스: 급행(질문지 항목부터), 회수·재사용의 ROI.
+- 자동 연계: 상태 쪽의 틀, 회계 프로그램의 견적 승인 기능.
+- 잠재 고객: 예테보리 상업 갤러리, 스톡홀름 밖의 전시 설계 스튜디오.
+- 운영: OPS 1번(등기에 공개되는 개인 정보).
+- decisions 목록(21항목)에서 더 볼 것: "판을 누가 대는지"와 "판 4장을 목공소에 넣는 방법"(가상 주문의 것이면 닫기), "판재 도매 값"(질문지로 합치기).
+
 ## 2026-12-21 06:52 UTC (22차)
 
 출발점: 21차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더의 로컬 main이 뒤처져 첫 시도는 `hint: ... use 'git pull' before pushing again.`, `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-21 01:30 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(44 → 49개). 메일은 보내지 않음(0통).

@@ -15,4 +15,11 @@ export const brand = {
    * and the printout then says the price is confirmed with the drawings instead of giving a date.
    */
   quoteValidDays: null as number | null,
+  /**
+   * Periods when production may stand still (session 23). PLACEHOLDER, not the workshop's own
+   * weeks: ISO weeks 28-31 of 2027, the span Swedish press gives for the general summer
+   * holiday (docs/OPS.md section 5). Replace with the workshop's written closure weeks; the
+   * order page then warns for the real dates. Dates are inclusive, YYYY-MM-DD.
+   */
+  productionPauses: [{ from: '2027-07-12', to: '2027-08-08', confirmed: false }] as { from: string; to: string; confirmed: boolean }[],
 }

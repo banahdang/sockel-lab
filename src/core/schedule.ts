@@ -88,3 +88,13 @@ export function workingDaysBetween(fromIso: string, toIso: string): number {
   }
   return days
 }
+
+/**
+ * The first pause (workshop or supplier closure) that the span `fromIso`..`toIso` touches
+ * (session 23), or null. Used to tell a customer whose production weeks cross the summer
+ * closure that the usual lead time may not hold, before they have to ask.
+ */
+export function pauseWithin<T extends { from: string; to: string }>(fromIso: string, toIso: string, pauses: T[]): T | null {
+  if (!Number.isFinite(Date.parse(`${fromIso}T00:00:00Z`)) || !Number.isFinite(Date.parse(`${toIso}T00:00:00Z`)) || toIso < fromIso) return null
+  return pauses.find((p) => p.from <= toIso && p.to >= fromIso) ?? null
+}

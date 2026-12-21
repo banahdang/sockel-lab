@@ -8,7 +8,7 @@ import type { Design } from './types'
  * because nothing yet shows that a set is cheaper to make.
  */
 export interface DesignSet {
-  id: 'steps' | 'three' | 'nest'
+  id: 'steps' | 'three' | 'nest' | 'riserSteps'
   designs: Design[]
   priceExVat: number
 }
@@ -62,8 +62,15 @@ export function nestingMinOuter(thickness: number): number {
   return up10(up10(300 + shrink) + shrink)
 }
 
-/** The sets offered for a design. Only plinths have sets for now. */
+/** Heights of the riser set, in mm (session 23): three levels on one counter or shelf. */
+export const RISER_STEP_HEIGHTS = [100, 150, 200]
+
+/** The sets offered for a design: plinths (three kinds) and display risers (three heights). */
 export function setsFor(design: Design): DesignSet[] {
+  if (design.product === 'riser') {
+    const levels = RISER_STEP_HEIGHTS.map((height) => normalise({ ...design, height }))
+    return [{ id: 'riserSteps', designs: levels, priceExVat: levels.reduce((n, d) => n + quote(d).priceExVat, 0) }]
+  }
   if (design.product !== 'podium') return []
   const steps = STEP_HEIGHTS.map((height) => normalise({ ...design, height }))
   const three = [design, design, design]

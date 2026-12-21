@@ -168,6 +168,7 @@ const en = {
     setName: {
       steps: (w: number, d: number, _h: number) => `Three heights: ${w} × ${d} × 600 / 900 / 1200`,
       three: (w: number, d: number, h: number) => `Three alike: 3 × ${w} × ${d} × ${h}`,
+      riserSteps: (w: number, d: number, _h: number) => `Three levels: ${w} × ${d} × 100 / 150 / 200`,
     },
     nestName: (sizes: string) => `Nesting three: ${sizes}`,
     nestHint: (mm: number) =>
@@ -177,6 +178,7 @@ const en = {
     priceLabelInc: (pct: number) => `Estimated price, incl. ${pct}% VAT`,
     priceEx: (amount: string) => `${amount} excl. VAT · delivery not included`,
     lowest: (amount: string) => `Lowest price for this size: unfinished, 18 mm, ${amount}`,
+    setsHintRiser: 'Adds three risers of the same width and depth to your order in one step, in the thickness and finish chosen here. The price is the sum of the three. You can change or remove each one in the order.',
     setsHint: 'Adds three podiums to your order in one step, in the thickness and finish chosen here. The price is the sum of the three. You can change or remove each one in the order.',
     leadTime: (weeks: number) => `Usually about ${weeks} weeks from approved drawings. The quote confirms the time for your order.`,
     objectHeight: 'Height of the object (optional)',
@@ -355,6 +357,23 @@ const en = {
       assembled: 'Standard: glued joints with no visible fixings, delivered ready to use. Included in the price.',
       flat: 'Parts are cut, finished and labelled; you screw them together. The joints are then concealed screws instead of glue. The quote says whether your pieces can be made this way and what it does to the price.',
     } as Record<string, string>,
+    access: 'How far should the carrier bring the pieces?',
+    accessOpts: { kerb: 'To the loading dock or street door (standard)', ground: 'Carried indoors, ground floor', upstairs: 'Carried indoors, stairs or lift' } as Record<string, string>,
+    accessNote: {
+      kerb: 'Standard for pallet freight: the driver unloads at the loading dock or the street door. You move the pieces in from there.',
+      ground: 'Carrying in is an extra service from the carrier. Its price is a separate line in the quote, and you can still say no then.',
+      upstairs: 'Carrying in is an extra service from the carrier. Write the floor, the lift size or the narrowest door under Notes. Its price is a separate line in the quote, and you can still say no then.',
+    } as Record<string, string>,
+    doneAccess: { kerb: 'Unloaded at the loading dock or street door', ground: 'Carried indoors, ground floor (price in the quote)', upstairs: 'Carried indoors, stairs or lift (price in the quote)' } as Record<string, string>,
+    pauseNote: (from: string, to: string) =>
+      `Between today and your date lies ${from} to ${to}, when many Swedish workshops and suppliers close for the summer. Our workshop's weeks for that year are not confirmed yet, so the usual production time may not hold. The quote gives the dates.`,
+    allDrawings: 'Download all drawings in one file (SVG)',
+    allDrawingsTitle: (pieces: number) => `Sockel · dimension drawings for ${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · all at the same scale, mm`,
+    drawingLine: (line: number, qty: number) => `Line ${line} · ${qty} ×`,
+    orderLink: 'Copy link to this order',
+    orderLinkCopied: 'Link copied',
+    orderLinkHint: 'The link opens this order with the same pieces and quantities on another computer, for example for the colleague who places the order. Your contact details are not in the link.',
+    orderLinkLoaded: 'This order was opened from a link. Check the pieces before you send it.',
     edges: 'Edges and corners',
     edgeOpts: { eased: 'Eased (standard)', round: 'Rounded, about 3 mm', chamfer: 'Chamfered, about 2 mm' } as Record<string, string>,
     edgeNote: {
@@ -409,6 +428,8 @@ const en = {
       sample: 'Price and postage of the sample',
       notes: 'What you wrote under Notes',
       tight: 'Whether your date can be met',
+      carryIn: 'The price of carrying the pieces indoors',
+      pause: 'Whether the summer closure affects your dates',
     } as Record<string, string>,
     doneNextTitle: 'What happens next',
     doneNext: [
@@ -591,6 +612,7 @@ const sv: Dict = {
     setName: {
       steps: (w: number, d: number, _h: number) => `Tre höjder: ${w} × ${d} × 600 / 900 / 1200`,
       three: (w: number, d: number, h: number) => `Tre lika: 3 × ${w} × ${d} × ${h}`,
+      riserSteps: (w: number, d: number, _h: number) => `Tre nivåer: ${w} × ${d} × 100 / 150 / 200`,
     },
     nestName: (sizes) => `Tre i varandra: ${sizes}`,
     nestHint: (mm) =>
@@ -600,6 +622,7 @@ const sv: Dict = {
     priceLabelInc: (pct) => `Uppskattat pris, inkl. ${pct} % moms`,
     priceEx: (amount) => `${amount} exkl. moms · frakt tillkommer`,
     lowest: (amount) => `Lägsta pris för det här måttet: obehandlad, 18 mm, ${amount}`,
+    setsHintRiser: 'Lägger tre bryggor med samma bredd och djup i din beställning i ett steg, i den tjocklek och ytbehandling du valt här. Priset är summan av de tre. Du kan ändra eller ta bort var och en i beställningen.',
     setsHint: 'Lägger tre podier i beställningen på en gång, i den tjocklek och yta du har valt här. Priset är summan av de tre. Du kan ändra eller ta bort var och en i beställningen.',
     leadTime: (weeks: number) => `Vanligtvis cirka ${weeks} veckor från godkända ritningar. Offerten bekräftar tiden för din beställning.`,
     objectHeight: 'Föremålets höjd (valfritt)',
@@ -778,6 +801,23 @@ const sv: Dict = {
       assembled: 'Standard: limmade fogar utan synliga infästningar, levereras färdigt att använda. Ingår i priset.',
       flat: 'Delarna är sågade, ytbehandlade och märkta; ni skruvar ihop dem. Fogarna blir då dolda skruvar i stället för lim. Offerten säger om era möbler kan göras så och hur priset påverkas.',
     },
+    access: 'Hur långt ska transportören bära in?',
+    accessOpts: { kerb: 'Till lastkaj eller port (standard)', ground: 'Inburet, markplan', upstairs: 'Inburet, trappa eller hiss' },
+    accessNote: {
+      kerb: 'Standard för pallgods: chauffören lossar vid lastkaj eller port. Därifrån tar ni in möblerna själva.',
+      ground: 'Inbärning är en tilläggstjänst hos transportören. Priset står som en egen rad i offerten, och du kan fortfarande säga nej då.',
+      upstairs: 'Inbärning är en tilläggstjänst hos transportören. Skriv våning, hissens mått eller smalaste dörr under Meddelande. Priset står som en egen rad i offerten, och du kan fortfarande säga nej då.',
+    },
+    doneAccess: { kerb: 'Lossas vid lastkaj eller port', ground: 'Inburet, markplan (pris i offerten)', upstairs: 'Inburet, trappa eller hiss (pris i offerten)' },
+    pauseNote: (from, to) =>
+      `Mellan i dag och ditt datum ligger ${from} till ${to}, då många svenska snickerier och leverantörer har sommarstängt. Vårt snickeris veckor för det året är inte bekräftade än, så den vanliga produktionstiden kanske inte håller. Offerten anger datumen.`,
+    allDrawings: 'Ladda ner alla ritningar i en fil (SVG)',
+    allDrawingsTitle: (pieces) => `Sockel · måttritningar för ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · alla i samma skala, mm`,
+    drawingLine: (line, qty) => `Rad ${line} · ${qty} ×`,
+    orderLink: 'Kopiera länk till beställningen',
+    orderLinkCopied: 'Länken är kopierad',
+    orderLinkHint: 'Länken öppnar beställningen med samma möbler och antal på en annan dator, till exempel hos kollegan som skickar beställningen. Dina kontaktuppgifter finns inte i länken.',
+    orderLinkLoaded: 'Beställningen öppnades från en länk. Kontrollera möblerna innan du skickar.',
     edges: 'Kanter och hörn',
     edgeOpts: { eased: 'Brutna (standard)', round: 'Rundade, cirka 3 mm', chamfer: 'Fasade, cirka 2 mm' },
     edgeNote: {
@@ -823,6 +863,8 @@ const sv: Dict = {
       sample: 'Pris och porto för ytprovet',
       notes: 'Det du skrev under Meddelande',
       tight: 'Om ditt datum går att hålla',
+      carryIn: 'Priset för inbärning',
+      pause: 'Om sommarstängningen påverkar dina datum',
     },
     doneNextTitle: 'Vad händer nu',
     doneNext: [

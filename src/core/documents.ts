@@ -1,9 +1,9 @@
 import { currency, finishes } from '../config/pricing'
-import type { EdgeId, InvoiceId, PackingId, PlacementId } from '../config/options'
+import type { AccessId, EdgeId, InvoiceId, PackingId, PlacementId } from '../config/options'
 import { productById } from '../products'
 import type { OrderItem } from './cart'
 import { quote } from './quote'
-import { approveBy, neededBy } from './schedule'
+import { approveBy, neededBy, pauseWithin } from './schedule'
 import { orderRecordLines, orderWeightKg } from './sets'
 import { workOrder } from './workorder'
 
@@ -19,6 +19,8 @@ export interface OrderChoices {
   packing: PackingId
   /** Session 21. Absent in older records means the standard eased edge. */
   edges?: EdgeId
+  /** Session 23. Absent means delivery to the dock or street door. Ignored for collection. */
+  access?: AccessId
   invoice: InvoiceId
   placement: PlacementId
   sample: boolean
@@ -31,7 +33,7 @@ export interface OrderChoices {
   notes: string
 }
 
-export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight'
+export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause'
 
 /**
  * Why this order cannot be confirmed from the standing price list alone. Each reason is one
@@ -39,9 +41,15 @@ export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load'
  * order uses only standard choices: once the standing terms with the workshop are agreed
  * (docs/AUTOMATION.md), such an order needs no quote round at all.
  */
-export function manualReasons(c: OrderChoices, todayIso: string, leadTimeWeeks: number): ManualReason[] {
+export function manualReasons(
+  c: OrderChoices,
+  todayIso: string,
+  leadTimeWeeks: number,
+  pauses: { from: string; to: string }[] = [],
+): ManualReason[] {
   const reasons: ManualReason[] = []
   if (c.handover === 'deliver') reasons.push('freight')
+  if (c.handover === 'deliver' && c.access && c.access !== 'kerb') reasons.push('carryIn')
   if (c.packing === 'flat') reasons.push('flatPack')
   if (c.edges && c.edges !== 'eased') reasons.push('edges')
   if (c.matched) reasons.push('matched')
@@ -50,6 +58,7 @@ export function manualReasons(c: OrderChoices, todayIso: string, leadTimeWeeks: 
   if (c.notes.trim() !== '') reasons.push('notes')
   const needed = neededBy(c.deadline, c.receiveBy)
   if (needed !== '' && approveBy(needed, leadTimeWeeks) < todayIso) reasons.push('tight')
+  if (needed !== '' && pauseWithin(todayIso, needed, pauses)) reasons.push('pause')
   return reasons
 }
 
@@ -122,6 +131,8 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   out.push('')
   out.push('HANDOVER')
   out.push(c.handover === 'collect' ? '- Customer collects at the workshop at a booked time.' : '- Carrier collects from the workshop; delivery to the customer.')
+  if (c.handover === 'deliver' && c.access && c.access !== 'kerb')
+    out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
   if (c.deadline) out.push(`- Customer's opening or needed date: ${c.deadline}`)
   if (c.receiveBy) out.push(`- Latest day the customer can receive: ${c.receiveBy}`)
   if (!c.deadline && !c.receiveBy) out.push('- No date given by the customer.')

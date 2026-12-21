@@ -1452,3 +1452,14 @@ td {
 .tile svg {
   max-height: 200px;
 }
+
+/* Session 23: sub-heading inside the delivery block, and the two order-wide buttons. */
+.order-form h3.sub-choice {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 1rem 0 0.4rem;
+}
+.all-drawings,
+.order-link {
+  margin-top: 0.5rem;
+}

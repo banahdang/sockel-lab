@@ -8,7 +8,10 @@ import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { freightPlaceholders } from '../config/freight'
-import { dimensionDrawingSvg } from './drawing'
+import { dimensionDrawingSvg, orderDrawingSvg } from './drawing'
+import { orderFromLink, orderToLink } from './cart'
+import { pauseWithin } from './schedule'
+import { brand } from '../config/site'
 
 const overlapVolume = (a: Panel, b: Panel) =>
   [0, 1, 2].reduce((v, i) => {
@@ -551,5 +554,84 @@ describe('session 22: display riser, handover receipt, freight placeholders', ()
     // the tallest plinth on a pallet (144 mm) stays under the full-pallet height limit
     const tallest = Math.max(...products.map((p) => p.ranges.height.max))
     expect(tallest + 144).toBeLessThan(freightPlaceholders.pallet.maxHeightMm)
+  })
+})
+
+describe('session 23: order sheet, order link, riser set, carry-in, production pause', () => {
+  const labels = { title: 'T', front: 'Front', side: 'Side', top: 'Top', footer: 'f' }
+  const podium = normalise({ ...defaultDesign('podium'), width: 400, depth: 400, height: 1000 })
+  const bench = defaultDesign('bench')
+  const base: OrderChoices = {
+    ref: 'SK-X', customer: 'organisation', handover: 'collect', packing: 'assembled', invoice: 'email', placement: 'unknown',
+    sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '',
+  }
+
+  it('puts every piece of an order on one sheet at a common millimetre scale', () => {
+    const one = dimensionDrawingSvg(podium, labels)
+    const two = dimensionDrawingSvg(bench, labels)
+    const size = (svg: string) => svg.match(/viewBox="0 0 (\d+) (\d+)"/)!.slice(1).map(Number)
+    const sheet = orderDrawingSvg([{ design: podium, labels }, { design: bench, labels }], 'Sheet & title')
+    const [w, h] = size(sheet)
+    expect(w).toBe(Math.max(size(one)[0], size(two)[0]))
+    expect(h).toBeGreaterThan(size(one)[1] + size(two)[1])
+    // each piece is nested at its own millimetre size: width attribute equals its viewBox width
+    expect(sheet).toContain(`width="${size(one)[0]}" height="${size(one)[1]}" viewBox="0 0 ${size(one)[0]} ${size(one)[1]}"`)
+    expect(sheet.match(/<svg /g)!.length).toBe(3)
+    expect(sheet).toContain('Sheet &amp; title')
+  })
+
+  it('carries a whole order in a link and drops junk', () => {
+    const items = [{ design: podium, qty: 4 }, { design: bench, qty: 1 }]
+    const link = orderToLink(items)
+    expect(orderFromLink(`?order&items=${encodeURIComponent(link)}`)).toEqual(items)
+    expect(orderFromLink('?order')).toBeNull()
+    expect(orderFromLink('?order&items=nonsense~podium.x.1.2.18.oil.screw*2')).toBeNull()
+    // an unknown product is dropped, not turned into a plinth; sizes are clamped; qty capped
+    const out = orderFromLink(`?items=sofa.400.400.400.18.oil.${podium.joinery}*1~podium.9999.400.1000.18.${podium.finish}.${podium.joinery}*500`)!
+    expect(out).toHaveLength(1)
+    expect(out[0].design.width).toBe(products.find((p) => p.id === 'podium')!.ranges.width.max)
+    expect(out[0].qty).toBe(99)
+  })
+
+  it('offers a riser set of three levels priced as the sum of its pieces', () => {
+    const riser = defaultDesign('riser')
+    const sets = setsFor(riser)
+    expect(sets.map((s) => s.id)).toEqual(['riserSteps'])
+    expect(sets[0].designs.map((d) => d.height)).toEqual([100, 150, 200])
+    expect(sets[0].designs.every((d) => d.width === riser.width && d.depth === riser.depth)).toBe(true)
+    expect(sets[0].priceExVat).toBe(sets[0].designs.reduce((n, d) => n + quote(d).priceExVat, 0))
+    expect(setsFor(defaultDesign('bench'))).toEqual([])
+  })
+
+  it('treats carry-in as a question for the quote only when the order is delivered', () => {
+    expect(manualReasons({ ...base, handover: 'deliver', access: 'kerb' }, '2027-01-10', 5)).toEqual(['freight'])
+    expect(manualReasons({ ...base, handover: 'deliver', access: 'upstairs' }, '2027-01-10', 5)).toEqual(['freight', 'carryIn'])
+    expect(manualReasons({ ...base, handover: 'collect', access: 'upstairs' }, '2027-01-10', 5)).toEqual([])
+    expect(workInstruction([{ design: podium, qty: 1 }], { ...base, handover: 'deliver', access: 'ground' })).toContain('CARRY-IN requested: indoors on the ground floor')
+    expect(workInstruction([{ design: podium, qty: 1 }], { ...base, handover: 'deliver' })).not.toContain('CARRY-IN')
+  })
+
+  it('flags an order whose weeks cross a production pause', () => {
+    const pauses = brand.productionPauses
+    expect(pauses.every((p) => p.confirmed === false)).toBe(true) // placeholder until the workshop writes its weeks
+    expect(pauseWithin('2027-06-01', '2027-07-12', pauses)).toBe(pauses[0])
+    expect(pauseWithin('2027-06-01', '2027-07-11', pauses)).toBeNull()
+    expect(pauseWithin('2027-08-09', '2027-09-30', pauses)).toBeNull()
+    expect(pauseWithin('2027-09-01', '2027-06-01', pauses)).toBeNull()
+    expect(pauseWithin('', '2027-08-01', pauses)).toBeNull()
+    expect(manualReasons({ ...base, deadline: '2027-08-20' }, '2027-06-01', 5, pauses)).toEqual(['pause'])
+    expect(manualReasons({ ...base, deadline: '2027-06-20' }, '2027-05-01', 5, pauses)).toEqual([])
+  })
+})
+
+describe('session 23: drawing footer fits', () => {
+  it('makes a narrow piece wide enough for its footer line', () => {
+    const d = normalise({ ...defaultDesign('podium'), width: 300, depth: 300, height: 1200 })
+    const footer = 'Outer sizes in mm. 18 mm birch plywood BB/BB, Birch, white stain. Made from your design on the site, not a workshop drawing.'
+    const svg = dimensionDrawingSvg(d, { title: 'T', front: 'F', side: 'S', top: 'T', footer })
+    const [w, h] = svg.match(/viewBox="0 0 (\d+) (\d+)"/)!.slice(1).map(Number)
+    const fs = Math.max(300 + 300, 1200 + 300) / 40
+    expect(w).toBeGreaterThanOrEqual(Math.floor(8 * fs + footer.length * fs * 0.4))
+    expect(h).toBeGreaterThan(1200)
   })
 })

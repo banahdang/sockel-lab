@@ -248,12 +248,14 @@ export function Configurator() {
                   </button>
                 ))}
               </div>
-              <p className="muted small">{t.config.setsHint}</p>
-              <p className="muted small nest-hint">
-                {setsFor(design).some((s) => s.id === 'nest')
-                  ? t.config.nestHint(NEST_CLEARANCE_MM)
-                  : t.config.nestUnavailable(nestingMinOuter(design.thickness))}
-              </p>
+              <p className="muted small">{product.id === 'riser' ? t.config.setsHintRiser : t.config.setsHint}</p>
+              {product.id === 'podium' && (
+                <p className="muted small nest-hint">
+                  {setsFor(design).some((s) => s.id === 'nest')
+                    ? t.config.nestHint(NEST_CLEARANCE_MM)
+                    : t.config.nestUnavailable(nestingMinOuter(design.thickness))}
+                </p>
+              )}
             </div>
           )}
         </section>

@@ -76,6 +76,14 @@
 - 광고 경로(검토만): 아트페어 부스용 "포개지는 세트"와 "받침"을 묶은 검색용 쪽 시안(스웨덴어 "Podier till konstmässa efter mått"). 갤러리는 페어마다 좌대를 다시 칠해 쓰므로 무마감이 맞음(**추정**, 근거 없음).
 - **가게·진열 세그먼트의 판단**: 값으로 다투지 않음(PLAN 9절 22차, DIRECTION 판단 표). 가게용 광고·검색 쪽은 만들지 않음. 세그먼트 표의 가게 줄은 "치수가 맞아야 하는 자리만, 우선순위 맨 아래"로 읽는다. 가게·진열(스웨덴 전역) 목록 확장은 하지 않고 건너뜀.
 
+## 23차 추가: 미술·디자인·건축 업종(스코네 밖) (근거 `docs/research/prospects-design-architecture-23.md`, 요약 열람)
+- 목록 96 → **108곳**(P-97 ~ P-108: 스톡홀름 10, 예테보리 2). 대표 메일이나 문의 쪽이 확인된 곳 6(ArkDes, Konsthantverkarna, Svenskt Tenn, Form Us With Love, Stockholm Design Lab, Note Design Studio), 미확인 6. 웁살라·우메오·린셰핑에서는 맞는 곳을 찾지 못함.
+- 어디서 찾는가: 전시를 **설계하는** 스튜디오(Note Design Studio: Gustavianum, Vasa Museum, ArkDes 전시 설계 이력 https://notedesignstudio.se/index/gustavianum )가 박물관 한 곳보다 여러 전시에 닿는 길. 공예 협동 갤러리(Konsthantverkarna)와 협회(Svensk Form, 지역 협회 13곳이라고 적혀 있으나 명단 미확인).
+- 무엇을 사는가(추정): 전시 설계 스튜디오는 자기 도면에 얹을 치수 도면과 치수대로 되는 좌대: 23차의 "주문 전체 도면 한 파일"과 "주문 링크"(설계자가 만들고 발주자가 보냄)가 이 세그먼트의 것. 건축사무소 3곳은 모형 전시의 공개 근거를 찾지 못해 적합도 2.
+- 언제: **Stockholm Design Week 2027은 2월 8 ~ 14일**( https://stockholmsmassan.se/en/calendar/stockholm-design-week-2027/ ), Stockholm Furniture Fair 2027은 2월 9 ~ 12일(같은 달력 쪽의 다른 행사 목록에서 읽음. 보도자료는 "2027년 2월, 나흘, 격년"까지만 적음: 날짜는 다시 확인할 것). 납기 5주면 이번 2월에는 늦음: 2027년 가을 행사와 2028년 겨냥.
+- 미확인: Southern Sweden Design Days 2027, 예테보리 디자인 행사 2027, Stockholm Craft Week 2027의 날짜.
+- 열람 실패 2건: wingardhs.se(`PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry.`), archello.com(`failed at its site (client_error)`).
+
 ## 다음 차례
 - (22차에 한 것: 상업 갤러리 스톡홀름 11곳, Market Art Fair 2027 날짜, 가게 세그먼트 판단.) 다음은 미술·디자인·건축 업종(스웨덴 전역: 전시 디자인·제작 업체 포함), 이어서 예테보리의 상업 갤러리.
 - (21차에 한 것: 대학·학생 10곳과 달력.) 다음은 상업 갤러리(스웨덴 전역: Market Art Fair 참가 목록), 이어서 가게·진열(스웨덴 전역).
@@ -85,3 +93,4 @@
 - 상업 갤러리 가운데 자체 사이트를 열지 못한 곳의 대표 경로.
 - 검색용 쪽 하나를 실제로 만들지(스웨덴어, 갤러리용)와 사진 없이 무엇을 보여 줄지.
 - 2027 졸업전 날짜, Malmö Gallerihelg 2027 날짜.
+- (23차 뒤) 예테보리 상업 갤러리, 전시 설계 스튜디오(스톡홀름 밖), Svensk Form 지역 협회 명단. 전시 설계 스튜디오용 한 쪽 시안("설계자가 주문을 만들고 발주자에게 링크로 넘김").

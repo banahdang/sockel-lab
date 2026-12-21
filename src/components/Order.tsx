@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
-import { edgeOptions, invoiceOptions, packingOptions, placementOptions, type EdgeId, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
+import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
 import { brand } from '../config/site'
 import { freightPlaceholders } from '../config/freight'
-import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
+import { loadOrder, orderFromLink, orderToLink, saveOrder, type OrderItem } from '../core/cart'
 import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
-import { dimensionDrawingSvg } from '../core/drawing'
+import { dimensionDrawingSvg, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
-import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
+import { approveBy, neededBy, pauseWithin, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { useVatView } from '../core/vatview'
@@ -28,6 +28,8 @@ type CustomerType = 'organisation' | 'private'
 
 /** `?order&internal` adds the workshop sheet: every part of the order and the sheets to buy. English only. */
 const internal = new URLSearchParams(window.location.search).has('internal')
+/** `?order&items=…` carries a whole order (session 23). Read once; the link then wins over what this browser had stored. */
+const linked = orderFromLink(window.location.search)
 
 /** Hands a generated text file to the browser as a download. */
 function download(name: string, text: string, type: string) {
@@ -189,7 +191,39 @@ function describe(item: OrderItem, link: string): string {
 export function Order() {
   const { t, lang } = useLang()
   const o = t.order
-  const [items, setItems] = useState<OrderItem[]>(loadOrder)
+  const [items, setItems] = useState<OrderItem[]>(() => linked ?? loadOrder())
+  const [linkCopied, setLinkCopied] = useState(false)
+  useEffect(() => {
+    // Drop `items=` from the address so a reload keeps later edits instead of the link's list.
+    if (!linked) return
+    const q = new URLSearchParams(window.location.search)
+    q.delete('items')
+    window.history.replaceState(null, '', `${window.location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`)
+  }, [])
+  const copyOrderLink = async () => {
+    const link = `${window.location.origin}${window.location.pathname}?order&items=${orderToLink(items)}`
+    try {
+      await navigator.clipboard.writeText(link)
+      setLinkCopied(true)
+      setTimeout(() => setLinkCopied(false), 1800)
+    } catch {
+      window.prompt(t.config.copyPrompt, link)
+    }
+  }
+  const labelsFor = (d: OrderItem['design'], prefix = '') => ({
+    title: `${prefix}${t.products[d.product].name} ${d.width} × ${d.depth} × ${d.height} mm`,
+    ...t.config.drawingViews,
+    footer: t.config.drawingFooter(d.thickness, t.finishes[d.finish]),
+  })
+  const allDrawings = (list: OrderItem[], ref = '') =>
+    download(
+      `sockel-drawings${ref ? `-${ref}` : ''}.svg`,
+      orderDrawingSvg(
+        list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) })),
+        o.allDrawingsTitle(list.reduce((n, it) => n + it.qty, 0)) + (ref ? ` · ${ref}` : ''),
+      ),
+      'image/svg+xml',
+    )
   const drawing = (d: OrderItem['design']) =>
     download(
       `sockel-${d.product}-${d.width}x${d.depth}x${d.height}.svg`,
@@ -207,6 +241,7 @@ export function Order() {
   const [matched, setMatched] = useState(false)
   const [packing, setPacking] = useState<PackingId>('assembled')
   const [edges, setEdges] = useState<EdgeId>('eased')
+  const [access, setAccess] = useState<AccessId>('kerb')
   const [invoice, setInvoice] = useState<InvoiceId>('email')
   const [placement, setPlacement] = useState<PlacementId>('unknown')
   const [sample, setSample] = useState(false)
@@ -246,6 +281,7 @@ export function Order() {
   const installDays = deadline !== '' && receiveBy !== '' ? workingDaysBetween(receiveBy, deadline) : 0
   const dateLocale = lang === 'sv' ? 'sv-SE' : 'en-GB'
   const exempt = brand.vatMode === 'exempt'
+  const pause = needed !== '' ? pauseWithin(isoDate(today), needed, brand.productionPauses) : null
   const approval = needed !== '' && !tight ? approveBy(needed, brand.leadTimeWeeks) : ''
   const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
   const shown = (exVat: number) => money(showInc ? exVat * (1 + costs.vatRate) : exVat)
@@ -255,6 +291,7 @@ export function Order() {
     handover,
     packing,
     edges,
+    access,
     invoice,
     placement,
     sample,
@@ -264,7 +301,7 @@ export function Order() {
     receiveBy,
     notes,
   })
-  const reasonsFor = (c: OrderChoices) => manualReasons(c, isoDate(today), brand.leadTimeWeeks)
+  const reasonsFor = (c: OrderChoices) => manualReasons(c, isoDate(today), brand.leadTimeWeeks, brand.productionPauses)
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
@@ -294,6 +331,7 @@ export function Order() {
     const choices = choicesFor(ref)
     const reasons = reasonsFor(choices)
     body.set('packing', packing)
+    body.set('deliveryAccess', handover === 'deliver' ? (access === 'kerb' ? 'dock or street door (standard)' : `${access}, price in the quote`) : 'n/a (collection)')
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
     body.set('placement', placement)
@@ -361,6 +399,7 @@ export function Order() {
               title: o.doneChoices,
               lines: [
                 o.doneChoice.handover[c.handover],
+                ...(c.handover === 'deliver' ? [o.doneAccess[c.access ?? 'kerb']] : []),
                 o.doneChoice.packing[c.packing],
                 o.doneChoice.edges[c.edges ?? 'eased'],
                 ...(c.matched ? [o.doneChoice.matched] : []),
@@ -408,10 +447,14 @@ export function Order() {
                 )
               })}
             </ol>
+            <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(sent.items, sent.ref)}>
+              {o.allDrawings}
+            </button>
             <h2>{o.doneChoices}</h2>
             <ul>
               <li>{o.doneChoice.handover[sent.choices.handover]}</li>
               <li>{o.doneChoice.packing[sent.choices.packing]}</li>
+              {sent.choices.handover === 'deliver' && <li>{o.doneAccess[sent.choices.access ?? 'kerb']}</li>}
               <li>{o.doneChoice.edges[sent.choices.edges ?? 'eased']}</li>
               {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
               {sent.choices.sample && <li>{o.doneChoice.sample}</li>}
@@ -474,6 +517,7 @@ export function Order() {
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
+          {linked && <p className="muted small link-loaded" role="status">{o.orderLinkLoaded}</p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null
@@ -611,6 +655,13 @@ export function Order() {
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>
+          <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(items)}>
+            {o.allDrawings}
+          </button>
+          <button type="button" className="secondary no-print order-link" onClick={copyOrderLink} aria-live="polite">
+            {linkCopied ? o.orderLinkCopied : o.orderLink}
+          </button>
+          <p className="muted small no-print">{o.orderLinkHint}</p>
           {internal && <WorkSheet items={items} choices={choicesFor('(not sent yet)')} reasons={reasonsFor(choicesFor(''))} />}
         </section>
 
@@ -705,6 +756,19 @@ export function Order() {
               <textarea name="deliveryAddress" rows={2} required />
             </label>
           )}
+          {handover === 'deliver' && (
+            <>
+              <h3 className="sub-choice">{o.access}</h3>
+              <div className="choices" role="group" aria-label={o.access}>
+                {accessOptions.map((a) => (
+                  <button key={a.id} type="button" className={access === a.id ? 'on' : ''} aria-pressed={access === a.id} onClick={() => setAccess(a.id)}>
+                    {o.accessOpts[a.id]}
+                  </button>
+                ))}
+              </div>
+              <p className="muted small">{o.accessNote[access]}</p>
+            </>
+          )}
 
           <h2>{o.packing}</h2>
           <div className="choices">
@@ -753,6 +817,7 @@ export function Order() {
           <p className={tight ? 'warn' : 'muted small'}>
             {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
           </p>
+          {pause && <p className="warn pause-note">{o.pauseNote(longDate(pause.from), longDate(pause.to))}</p>}
           {approval && (
             <p className="muted small">
               {o.approveBy(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), brand.leadTimeWeeks)}

@@ -42,3 +42,39 @@ export function addToOrder(items: OrderItem[], design: Design): OrderItem[] {
   }
   return [...items, { design, qty: 1 }]
 }
+
+/**
+ * The whole order as one link (session 23), so the person who designs the pieces can hand the
+ * order to the person who places it without retyping or e-mailing a list. One item is
+ * `product.w.d.h.t.finish.joinery*qty`, items are joined with `~`.
+ */
+export function orderToLink(items: OrderItem[]): string {
+  return items
+    .map(({ design: d, qty }) => `${[d.product, d.width, d.depth, d.height, d.thickness, d.finish, d.joinery].join('.')}*${qty}`)
+    .join('~')
+}
+
+/** Reads `items=` from a query string. Null when the link carries no order; junk items are dropped. */
+export function orderFromLink(search: string): OrderItem[] | null {
+  const raw = new URLSearchParams(search).get('items')
+  if (!raw) return null
+  const out: OrderItem[] = []
+  for (const part of raw.split('~').slice(0, 40)) {
+    const [spec, qty] = part.split('*')
+    const f = spec.split('.')
+    if (f.length !== 7 || f.slice(1, 5).some((n) => !Number.isFinite(Number(n)))) continue
+    const design = normalise({
+      product: f[0],
+      width: Number(f[1]),
+      depth: Number(f[2]),
+      height: Number(f[3]),
+      thickness: Number(f[4]) as Design['thickness'],
+      finish: f[5] as Design['finish'],
+      joinery: f[6] as Design['joinery'],
+    })
+    // normalise() falls back to the first product for an unknown id: keep only what was asked for.
+    if (design.product !== f[0]) continue
+    out.push({ design, qty: Math.min(99, Math.max(1, Math.round(Number(qty)) || 1)) })
+  }
+  return out.length > 0 ? out : null
+}

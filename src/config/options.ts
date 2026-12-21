@@ -26,12 +26,24 @@ export const edgeOptions = [
   { id: 'chamfer', price: 'quote' as OptionPrice, priceKr: null as number | null },
 ] as const
 
+/**
+ * How far the carrier brings the pieces (session 23). 'kerb' is what a pallet delivery normally
+ * means: to the loading dock or the street door. Carrying in is a carrier's extra service and
+ * its price is the carrier's, so it is stated in the quote until a value is put in `priceKr`.
+ */
+export const accessOptions = [
+  { id: 'kerb', price: 'included' as OptionPrice, priceKr: null as number | null },
+  { id: 'ground', price: 'quote' as OptionPrice, priceKr: null as number | null },
+  { id: 'upstairs', price: 'quote' as OptionPrice, priceKr: null as number | null },
+] as const
+
 export const invoiceOptions = ['email', 'peppol', 'portal', 'post'] as const
 export const placementOptions = ['unknown', 'surface', 'points'] as const
 
 /** A finish sample before the order. Price and postage are placeholders until YJ sets them. */
 export const sampleOption = { price: 'quote' as OptionPrice, priceKr: null as number | null }
 
+export type AccessId = (typeof accessOptions)[number]['id']
 export type EdgeId = (typeof edgeOptions)[number]['id']
 export type PackingId = (typeof packingOptions)[number]['id']
 export type InvoiceId = (typeof invoiceOptions)[number]
