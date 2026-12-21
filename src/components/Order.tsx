@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
 import { edgeOptions, invoiceOptions, packingOptions, placementOptions, type EdgeId, type InvoiceId, type PackingId, type PlacementId } from '../config/options'
 import { brand } from '../config/site'
+import { freightPlaceholders } from '../config/freight'
 import { loadOrder, saveOrder, type OrderItem } from '../core/cart'
-import { cutListCsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
+import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
 import { dimensionDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, workingDaysBetween } from '../core/schedule'
@@ -50,6 +51,13 @@ function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: O
         </button>{' '}
         <button type="button" className="secondary" onClick={() => download('sockel-cut-list.csv', cutListCsv(items), 'text/csv')}>
           Download cutting list (.csv)
+        </button>{' '}
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => download(`sockel-${choices.ref.startsWith('SK-') ? choices.ref : 'draft'}-receipt.html`, handoverReceiptHtml(items, choices), 'text/html')}
+        >
+          Download handover receipt (.html)
         </button>
       </p>
       <p>
@@ -137,6 +145,30 @@ function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: O
         ))}
         <li>Total about {Math.round(w.weightKg)} kg before packaging and pallets.</li>
       </ul>
+      <table className="ceilings freight-placeholders">
+        <thead>
+          <tr>
+            <th>Destination from Malmö (placeholder, not a quote)</th>
+            <th className="num">1 pallet</th>
+            <th className="num">Half pallet</th>
+          </tr>
+        </thead>
+        <tbody>
+          {freightPlaceholders.zones.map((z) => (
+            <tr key={z.id}>
+              <td>{z.label}</td>
+              <td className="num">{money(z.palletKr)}</td>
+              <td className="num">{money(z.halfPalletKr)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted small">
+        {freightPlaceholders.source}. Ex VAT, fuel surcharge not included, no combined rate for pallet + half pallet, and
+        it is not known whether a sender without a contract gets these prices. Pallet {freightPlaceholders.pallet.lengthMm} ×{' '}
+        {freightPlaceholders.pallet.widthMm} mm, height to {freightPlaceholders.pallet.maxHeightMm} mm (half pallet{' '}
+        {freightPlaceholders.halfPallet.maxHeightMm} mm incl. the pallet). The quote carries the carrier's written price.
+      </p>
     </section>
   )
 }

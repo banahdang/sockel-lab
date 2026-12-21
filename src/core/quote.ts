@@ -128,3 +128,20 @@ export function objectPosition(plinthHeightMm: number, objectHeightMm: number): 
     topMm: Math.round(plinthHeightMm + objectHeightMm),
   }
 }
+
+/**
+ * The lowest price a product can be ordered at (session 22): its smallest size in 18 mm,
+ * unfinished. Shown as "from" on the first page so a visitor compares pieces without
+ * opening each one. Price never falls when a size grows, so the minimum size is the minimum price.
+ */
+export function lowestPriceExVat(productId: string): number {
+  const p = productById(productId)
+  return quote({
+    ...defaultDesign(p.id),
+    width: p.ranges.width.min,
+    depth: p.ranges.depth.min,
+    height: p.ranges.height.min,
+    thickness: thicknesses[0].mm,
+    finish: 'raw',
+  }).priceExVat
+}

@@ -1,12 +1,13 @@
 import { addSetToOrder, handlingSummary, NEST_CLEARANCE_MM, nestingDesigns, nestingMinOuter, orderRecordLines, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
-import { defaultDesign, normalise, objectPosition, quote } from './quote'
+import { defaultDesign, lowestPriceExVat, normalise, objectPosition, quote } from './quote'
 import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from './schedule'
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { freightPlaceholders } from '../config/freight'
 import { dimensionDrawingSvg } from './drawing'
 
 const overlapVolume = (a: Panel, b: Panel) =>
@@ -484,5 +485,71 @@ describe('session 21: nesting set, edges, request copy', () => {
   it('writes the request copy with every non-empty section and nothing else', () => {
     const text = requestCopyText(['Copy SK-1', 'Sent today'], [{ title: 'Your request', lines: ['1 × Podium'] }, { title: 'Empty', lines: [] }], ['Keep this'])
     expect(text).toBe('Copy SK-1\nSent today\n\nYOUR REQUEST\n- 1 × Podium\n\nKeep this\n')
+  })
+})
+
+describe('session 22: display riser, handover receipt, freight placeholders', () => {
+  const riserDesign = defaultDesign('riser')
+  const base: OrderChoices = {
+    ref: 'SK-TEST', customer: 'organisation', handover: 'collect', packing: 'assembled', invoice: 'email', placement: 'unknown',
+    sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '',
+  }
+
+  it('builds the riser as a top on two ends, inside its outer size and without overlaps', () => {
+    const q = quote(riserDesign)
+    expect(q.assembly.panels).toHaveLength(3)
+    expect(q.assembly.joints).toHaveLength(2)
+    expect(q.cutList.find((p) => p.name === 'End')).toMatchObject({ qty: 2, lengthMm: 250, widthMm: 132 })
+    for (const p of q.assembly.panels) {
+      expect(Math.abs(p.center[0]) + p.size[0] / 2).toBeLessThanOrEqual(riserDesign.width / 2 + 1e-9)
+      expect(p.center[1] + p.size[1] / 2).toBeLessThanOrEqual(riserDesign.height + 1e-9)
+      expect(p.center[1] - p.size[1] / 2).toBeGreaterThanOrEqual(-1e-9)
+    }
+    const ps = q.assembly.panels
+    for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) expect(overlapVolume(ps[i], ps[j])).toBeCloseTo(0, 6)
+    expect(q.assembly.notes.map((n) => n.id)).toEqual(['riserProvisional'])
+  })
+
+  it('makes the riser the lowest-priced piece on the site', () => {
+    const lowestOf = (id: string) => {
+      const p = products.find((x) => x.id === id)!
+      return quote({ ...defaultDesign(id), width: p.ranges.width.min, depth: p.ranges.depth.min, height: p.ranges.height.min, finish: 'raw' }).priceExVat
+    }
+    expect(quote(riserDesign).priceExVat).toBe(1950)
+    const riserLowest = lowestOf('riser')
+    expect(riserLowest).toBe(1800)
+    for (const p of products) if (p.id !== 'riser') expect(lowestOf(p.id)).toBeGreaterThan(riserLowest)
+    // the "from" price on the first page is that same lowest price, and no preset is cheaper
+    for (const p of products) {
+      expect(lowestPriceExVat(p.id)).toBe(lowestOf(p.id))
+      for (const preset of p.presets ?? []) expect(quote({ ...defaultDesign(p.id), ...preset, finish: 'raw' }).priceExVat).toBeGreaterThanOrEqual(lowestPriceExVat(p.id))
+    }
+    expect(lowestPriceExVat('podium')).toBe(3400)
+    // the design survives the URL round trip like every other product
+    expect(designFromQuery(designToQuery(riserDesign))).toEqual(riserDesign)
+  })
+
+  it('fills the handover receipt from the order and leaves the unknown values blank', () => {
+    const items = [{ design: defaultDesign('podium'), qty: 2 }, { design: riserDesign, qty: 1 }]
+    const html = handoverReceiptHtml(items, { ...base, edges: 'round' })
+    expect(html).toContain('Hämtkvitto')
+    expect(html).toContain('SK-TEST · 3 st / pieces')
+    expect(html).toContain('Podium 500 × 500 × 900 mm, 18 mm, Birch, clear oil')
+    expect(html).toContain('Display riser 400 × 250 × 150 mm')
+    expect(html).toContain('Rundade kanter')
+    expect(html.match(/<td class="box">/g)).toHaveLength(2)
+    expect(html).toContain('inom den tid som står i offerten')
+    expect(handoverReceiptHtml(items, { ...base, handover: 'deliver' })).toContain('Leveranskvitto')
+    expect(handoverReceiptHtml(items, { ...base, ref: '<b>' })).not.toContain('<b>')
+  })
+
+  it('keeps the freight placeholders ordered by price and inside the published pallet limits', () => {
+    const z = freightPlaceholders.zones
+    expect(z[0].palletKr).toBe(780)
+    for (let i = 1; i < z.length; i++) expect(z[i].palletKr).toBeGreaterThan(z[i - 1].palletKr)
+    for (const zone of z) expect(zone.halfPalletKr).toBeLessThan(zone.palletKr)
+    // the tallest plinth on a pallet (144 mm) stays under the full-pallet height limit
+    const tallest = Math.max(...products.map((p) => p.ranges.height.max))
+    expect(tallest + 144).toBeLessThan(freightPlaceholders.pallet.maxHeightMm)
   })
 })

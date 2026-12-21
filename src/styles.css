@@ -514,7 +514,7 @@ td {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-left: 1px solid var(--line);
   border-top: 1px solid var(--line);
 }
@@ -547,9 +547,15 @@ td {
 }
 
 .tile-text {
-  margin: 6px 0 22px;
+  margin: 6px 0 10px;
   font-size: 14px;
   color: var(--muted);
+}
+
+.tile-from {
+  margin-bottom: 18px;
+  font-family: var(--mono);
+  font-size: 13px;
 }
 
 .tile-go {
@@ -1422,4 +1428,27 @@ td {
     padding-left: 20px !important;
     padding-right: 20px !important;
   }
+}
+
+/* Session 22: drawing download next to the size readout on the 3D view */
+.readout-drawing {
+  pointer-events: auto;
+  margin-left: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.readout-drawing:hover,
+.readout-drawing:focus-visible {
+  border-color: var(--ink);
+}
+
+/* Session 22: six pieces in two rows of three; the drawing stays a moderate size */
+.tile svg {
+  max-height: 200px;
 }

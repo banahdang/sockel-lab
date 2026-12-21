@@ -1,6 +1,7 @@
-import { currency } from '../config/pricing'
+import { costs, currency } from '../config/pricing'
 import { brand } from '../config/site'
-import { normalise, quote } from '../core/quote'
+import { lowestPriceExVat, normalise, quote } from '../core/quote'
+import { loadVatView } from '../core/vatview'
 import { LangSwitch, useLang } from '../i18n'
 import { products } from '../products'
 import { Logo } from './Logo'
@@ -15,6 +16,10 @@ export function Landing() {
   const studentPrice = new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, maximumFractionDigits: 0 }).format(
     quote(normalise({ product: 'podium', width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw', joinery: 'domino' })).priceIncVat,
   )
+  const money = (n: number) =>
+    new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, maximumFractionDigits: 0 }).format(n)
+  // Follows the visitor's earlier excl./incl. VAT choice; excl. VAT when none was made.
+  const inc = brand.vatMode !== 'exempt' && loadVatView() === 'inc'
   return (
     <div className="landing">
       <header className="site-head">
@@ -52,6 +57,12 @@ export function Landing() {
               <ProductIcon product={p} />
               <span className="tile-name">{t.products[p.id].name}</span>
               <span className="tile-text">{t.products[p.id].tagline}</span>
+              <span className="tile-from">
+                {t.landing.from(
+                  money(lowestPriceExVat(p.id) * (inc ? 1 + costs.vatRate : 1)),
+                  brand.vatMode === 'exempt' ? '' : inc ? t.order.vatViewInc : t.order.vatViewEx,
+                )}
+              </span>
               <span className="tile-go">{t.landing.go}</span>
             </a>
           ))}

@@ -173,3 +173,73 @@ export function requestCopyText(head: string[], sections: CopySection[], foot: s
   out.push(...foot)
   return out.join('\n') + '\n'
 }
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+/**
+ * Handover receipt (hämtkvitto / leveranskvitto) filled in from the order (session 22): one
+ * printable page in Swedish and English with the order lines, a "checked" box and a remarks
+ * column per line, and two signature lines. Until now it was retyped from the order by hand
+ * for each handover (docs/outreach/collection-confirmed-and-handover-day.md). Values that are
+ * YJ's or the workshop's to set (place, time, the notice period for hidden defects, tolerance)
+ * are left as blanks to fill in from the quote: nothing is invented here.
+ */
+export function handoverReceiptHtml(items: OrderItem[], c: OrderChoices): string {
+  const collect = c.handover === 'collect'
+  const edges =
+    c.edges === 'round' ? 'Rundade kanter, cirka 3 mm / Rounded edges, about 3 mm'
+    : c.edges === 'chamfer' ? 'Fasade kanter, cirka 2 mm / Chamfered edges, about 2 mm'
+    : 'Brutna kanter (standard) / Eased edges (standard)'
+  const rows = items
+    .map((it, i) => {
+      const d = it.design
+      const finish = finishes.find((f) => f.id === d.finish)!.label
+      return `<tr><td>${i + 1}</td><td>${it.qty}</td><td>${esc(productById(d.product).name)} ${d.width} × ${d.depth} × ${d.height} mm, ${d.thickness} mm, ${esc(finish)}</td><td class="box">☐</td><td class="remarks"></td></tr>`
+    })
+    .join('\n')
+  const pieces = items.reduce((n, it) => n + it.qty, 0)
+  return `<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Sockel ${esc(c.ref)} – ${collect ? 'hämtkvitto' : 'leveranskvitto'}</title>
+<style>
+  body { font: 13px/1.45 system-ui, sans-serif; color: #111; max-width: 180mm; margin: 12mm auto; }
+  h1 { font-size: 18px; margin: 0 0 2px; } h2 { font-size: 13px; margin: 18px 0 6px; }
+  .en { color: #555; } table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
+  td.box { text-align: center; width: 14mm; font-size: 16px; } td.remarks { width: 55mm; height: 9mm; }
+  .blank { display: inline-block; min-width: 45mm; border-bottom: 1px solid #111; }
+  .sign { display: flex; gap: 12mm; margin-top: 14mm; } .sign div { flex: 1; border-top: 1px solid #111; padding-top: 4px; }
+  ul { padding-left: 18px; margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>${collect ? 'Hämtkvitto' : 'Leveranskvitto'} <span class="en">/ ${collect ? 'Handover receipt (collection)' : 'Delivery receipt'}</span></h1>
+<p>Sockel · ${esc(c.ref)} · ${pieces} st / pieces · cirka / about ${orderWeightKg(items)} kg (beräknad / calculated)</p>
+<p>Datum / Date: <span class="blank"></span> &nbsp; Plats / Place: <span class="blank"></span></p>
+<h2>Delar <span class="en">/ Pieces</span></h2>
+<table>
+<thead><tr><th>#</th><th>Antal<br><span class="en">Qty</span></th><th>Del<br><span class="en">Piece</span></th><th>Kontr.<br><span class="en">Checked</span></th><th>Anmärkning<br><span class="en">Remarks</span></th></tr></thead>
+<tbody>
+${rows}
+</tbody>
+</table>
+<h2>Utförande <span class="en">/ As ordered</span></h2>
+<ul>
+<li>${c.packing === 'flat' ? 'Platt paketerat, skruvförband / Flat-packed, screw joints' : 'Monterat och inplastat, ett kolli per del / Assembled and wrapped, one parcel per piece'}</li>
+<li>${edges}</li>
+<li>${c.matched ? 'Färg och ådring matchade inom varje del / Colour and grain matched within each piece' : 'Björkplywood BB/BB enligt sortering: lagningar och färgskillnader förekommer / Birch plywood BB/BB as graded: plugs and colour variation occur'}</li>
+</ul>
+<h2>Vid överlämnandet <span class="en">/ At handover</span></h2>
+<ul>
+<li>Delarna har kontrollerats tillsammans. Synliga skador är antecknade ovan. <span class="en">/ The pieces were checked together. Visible damage is noted above.</span></li>
+<li>Antal foton / Number of photos: <span class="blank" style="min-width:15mm"></span></li>
+<li>Risken för varan går över till köparen vid överlämnandet. <span class="en">/ The risk passes to the buyer at handover.</span></li>
+<li>Fel som inte kunde ses vid överlämnandet anmäls skriftligen inom den tid som står i offerten. <span class="en">/ Defects that could not be seen at handover are reported in writing within the period stated in the quote.</span></li>
+</ul>
+<div class="sign"><div>Köpare, namn och underskrift<br><span class="en">Buyer, name and signature</span></div><div>Sockel, namn och underskrift<br><span class="en">Sockel, name and signature</span></div></div>
+</body>
+</html>
+`
+}

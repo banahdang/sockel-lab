@@ -17,6 +17,7 @@ const en = {
     heroAlt: 'Plywood book display wall and plinth in a reading corner',
     choose: 'Choose a piece',
     go: 'Design yours →',
+    from: (price: string, vat: string) => `From ${price}${vat ? ` ${vat}` : ''}`,
     steps: [
       { title: 'Design', text: 'Pick a piece and set width, depth and height to the millimetre. The price updates as you go.' },
       { title: 'Request', text: 'Send us the design. We check it and return drawings for your approval.' },
@@ -145,6 +146,7 @@ const en = {
     cabinet: { name: 'Display cabinet', tagline: 'Open-front cabinet with fixed shelves' },
     table: { name: 'Display table', tagline: 'Table for books, objects, print and models, from low model stand to work height' },
     cube: { name: 'Display cube', tagline: 'Open-front box for a floor, counter or table' },
+    riser: { name: 'Display riser', tagline: 'Low bridge for a counter, shelf or table: lifts small objects to a second level' },
   } as Record<string, { name: string; tagline: string }>,
   finishes: {
     birch: 'Birch, clear oil',
@@ -191,6 +193,7 @@ const en = {
     demo: 'Indicative price. We confirm it together with your drawings.',
     add: 'Add to order',
     drawing: 'Download dimension drawing (SVG)',
+    drawingShort: 'Drawing (SVG)',
     drawingViews: { front: 'Front', side: 'Side', top: 'Top' },
     drawingFooter: (t: number, finish: string) => `Outer sizes in mm. ${t} mm birch plywood BB/BB, ${finish}. Made from your design on the site, not a workshop drawing.`,
     rawHint: 'Unfinished: sanded, no oil or stain. You finish it yourself. Bare birch marks easily, so handle it with clean hands until it is treated.',
@@ -220,6 +223,8 @@ const en = {
         return `${a} fixed ${a === 1 ? 'shelf' : 'shelves'}, about ${b} mm clear between them.`
       case 'cubeProvisional':
         return 'Made to stand on a floor, a counter or a table. Stacking and wall fixing are not tested, so we do not offer them yet.'
+      case 'riserProvisional':
+        return 'For small objects on a counter, a shelf or a table. Not a step or a seat: it is not load-tested, so we give no load figure. Open at the front, the back and underneath.'
     }
   },
   order: {
@@ -435,6 +440,7 @@ const sv: Dict = {
     heroAlt: 'Bokvägg och podium i plywood i en läshörna',
     choose: 'Välj möbel',
     go: 'Designa din →',
+    from: (price: string, vat: string) => `Från ${price}${vat ? ` ${vat}` : ''}`,
     steps: [
       { title: 'Designa', text: 'Välj en möbel och ange bredd, djup och höjd på millimetern. Priset uppdateras direkt.' },
       { title: 'Beställ', text: 'Skicka designen till oss. Vi granskar den och återkommer med ritningar för godkännande.' },
@@ -563,6 +569,7 @@ const sv: Dict = {
     cabinet: { name: 'Utställningsskåp', tagline: 'Öppet skåp med fasta hyllor' },
     table: { name: 'Utställningsbord', tagline: 'Bord för böcker, föremål, trycksaker och modeller, från lågt modellbord till arbetshöjd' },
     cube: { name: 'Displaykub', tagline: 'Öppen låda för golv, disk eller bord' },
+    riser: { name: 'Displaybrygga', tagline: 'Låg brygga för disk, hylla eller bord: lyfter små föremål till en andra nivå' },
   },
   finishes: {
     birch: 'Björk, klar olja',
@@ -609,6 +616,7 @@ const sv: Dict = {
     demo: 'Preliminärt pris. Vi bekräftar det tillsammans med ritningarna.',
     add: 'Lägg till i beställning',
     drawing: 'Ladda ner måttritning (SVG)',
+    drawingShort: 'Ritning (SVG)',
     drawingViews: { front: 'Framifrån', side: 'Från sidan', top: 'Ovanifrån' },
     drawingFooter: (t: number, finish: string) => `Yttermått i mm. ${t} mm björkplywood BB/BB, ${finish}. Gjord från din design på sajten, inte en verkstadsritning.`,
     rawHint: 'Obehandlad: slipad, utan olja eller bets. Du ytbehandlar själv. Obehandlad björk får lätt fläckar, så hantera den med rena händer tills den är behandlad.',
@@ -638,6 +646,8 @@ const sv: Dict = {
         return `${a} ${a === 1 ? 'fast hylla' : 'fasta hyllor'}, cirka ${b} mm fritt mellan dem.`
       case 'cubeProvisional':
         return 'Gjord för att stå på golv, disk eller bord. Stapling och väggmontering är inte testade, så vi erbjuder det inte ännu.'
+      case 'riserProvisional':
+        return 'För små föremål på disk, hylla eller bord. Inte ett trappsteg eller en sittplats: den är inte belastningstestad, så vi anger ingen lastsiffra. Öppen framtill, baktill och undertill.'
     }
   },
   order: {

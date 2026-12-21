@@ -214,7 +214,7 @@ export function Configurator() {
             </div>
           )}
           <DimensionInput
-            label={product.id === 'podium' || product.id === 'cabinet' || product.id === 'cube' ? t.config.width : t.config.length}
+            label={product.id === 'podium' || product.id === 'cabinet' || product.id === 'cube' || product.id === 'riser' ? t.config.width : t.config.length}
             value={design.width}
             range={product.ranges.width}
             onChange={(width) => update({ width })}
@@ -431,6 +431,9 @@ export function Configurator() {
         </div>
         <p className="readout">
           {design.width} × {design.depth} × {design.height} mm
+          <button type="button" className="readout-drawing" onClick={downloadDrawing} aria-label={t.config.drawing}>
+            {t.config.drawingShort}
+          </button>
         </p>
         <p className="hint">{t.config.hint}</p>
       </main>

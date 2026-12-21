@@ -2,6 +2,50 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-21 06:52 UTC (22차)
+
+출발점: 21차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더의 로컬 main이 뒤처져 첫 시도는 `hint: ... use 'git pull' before pushing again.`, `git merge --ff-only origin/main` 뒤 "Everything up-to-date". 권한 문제 아님). 프로젝트 문서와 저장소 갱신 시각 같음(12-21 01:30 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(44 → 49개). 메일은 보내지 않음(0통).
+
+**시작할 때 떠 있던 판**: 커밋 **5221cc2**, 2026-12-21 01:26:00 UTC 배포, state ready, 저장소 main과 같음(Netlify 도구로 읽음).
+
+평가(21차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 검수 목록 7항목을 빌드에서 다시 보지는 않고(21차의 검수 에이전트가 봄) 코드와 화면 캡처로 확인. 감점: "가장 싼 포디움 4,250 kr"은 높이 900의 값이고 최저가는 3,400 kr. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(카운터 위 도자 소품을 두 높이로, 사업자, 예산 작음. 1280·390, 영어·스웨덴어 네 조합). 찾은 막힘 넷과 고친 것은 `docs/BENCHMARK.md` 22차 구현. 사이트로 풀 수 없는 막힘: 값(시판 아크릴 받침의 5배 이상)과 납기 5주.
+
+바꾼 것
+- 사이트(가): 첫 화면 품목마다 "From … kr"(부가세 보기를 따름), 품목 격자 3열 두 줄, 3D 화면 치수 옆의 도면 단추.
+- 서비스·품목(나): **진열 받침**(Display riser / Displaybrygga, `?p=riser`): 상판과 양 끝판, 200~900 × 150~400 × 80~300 mm, 1,800 kr부터. 품목 5 → 6종. ROI와 "가게에 값이 맞는 품목은 없다"는 답은 PLAN 9절 22차.
+- 자동 연계(다): 수령·인도 확인서를 주문에서 채워 내려받기(내부 화면, 스웨덴어·영어 한 장), 운임 자리값 표(내부 화면), 승인 링크·상태 쪽의 설계(AUTOMATION 7절, 구현 전). 조건은 5 / 12 그대로.
+- 잠재 고객·광고(라): 96곳(스톡홀름 상업 갤러리 11곳 추가). Market Art Fair 2027 날짜. 가게 세그먼트는 값으로 다투지 않기로 함.
+- 운영(마): OPS 6번에 말뫼 출발 팔레트의 공개 목록가·규격·책임 한도. 9차의 "말뫼 출발에는 쓸 수 없다"를 정정(출발 구역 행이 Zon 1~6·8 공통).
+
+내린 판단(DIRECTION 표에 9줄): 진열 받침을 팖 / 가게 세그먼트는 값으로 다투지 않고 광고 쪽을 만들지 않음 / 운임 목록가는 내부 화면에만 / 확인서는 내부 화면에서, 하자 통지 기한은 "견적에 적힌 기간" / 첫 화면에 "From" 값 / 값 인하 기준 10 %·상한 25 %를 규정으로 / 우리 쪽 사유의 원가 상승은 고객가를 지킴, 할인은 파일럿 10 % 이하만 / 색·결 맞춤은 주문마다 계산, 판 1장 여유는 넣지 않음 / 부가세 별도 기준, 전자청구서 순서, 납작 포장 받음, 늦게 온 판 항목 닫음. 대시보드의 "YJ가 해야 하는 것"에서 9항목(3·9·10·15·16·24·31·33·39번)을 뺌: 39 → 30.
+
+가정·자리값으로 남긴 것: 운임 자리값(DHL 2024-11 목록가), 받침의 치수 범위(구조 근거 없이 정한 범위. 목공소 확인 전), 갤러리가 페어 좌대를 3월에 마련한다는 것(추정).
+
+### 검수 목록 (22차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
+1. `/` 첫 화면 "Choose a piece"("Välj möbel"): 품목 타일 **여섯**, 1280 폭에서 3열 두 줄(390 폭 2열). 여섯째가 "Display riser"("Displaybrygga").
+2. 같은 곳: 타일마다 설명 아래에 "From 3 400 kr excl. VAT"(포디움), "From 2 750 kr excl. VAT"(벤치), "From 1 800 kr excl. VAT"(받침). 스웨덴어 "Från 3 400 kr exkl. moms". 구성기에서 "incl. VAT"를 고른 뒤 첫 화면으로 돌아오면 "From 4 250 kr incl. VAT"("Från 4 250 kr inkl. moms").
+3. `/?p=riser`: 제목 "Display riser"("Displaybrygga"), 품목 단추 여섯째, 흔한 치수 넷(300 × 200 × 100 … 900 × 300 × 150), 큰 값 "1 950 kr", 치수 범위 200–900 / 150–400 / 80–300, 패널 아래쪽 안내 "For small objects on a counter, a shelf or a table. Not a step or a seat…"("För små föremål på disk, hylla eller bord. Inte ett trappsteg eller en sittplats…"). 3D 화면에 다리 둘 달린 낮은 받침.
+4. `/?p=riser&w=200&d=150&h=80&f=raw`: 큰 값 "1 800 kr".
+5. 구성기 아무 품목(예: `/?p=podium`): 3D 화면 오른쪽 위 치수("500 × 500 × 900 mm") 옆에 단추 "Drawing (SVG)"("Ritning (SVG)"). 1280 폭에서 x 약 1132, y 24. 390 폭에서는 3D 화면 아래쪽 오른편. 누르면 `sockel-podium-500x500x900.svg`가 받아짐.
+6. `/?order&internal`(물건을 하나 담은 뒤): 내부 묶음에 단추 "Download handover receipt (.html)"(영어뿐, 내부 화면). 누르면 `sockel-draft-receipt.html`이 받아지고 안에 "Leveranskvitto / Delivery receipt"(직접 수령을 고르면 "Hämtkvitto"), 주문 줄, "Köpare, namn och underskrift".
+7. 같은 화면: "Freight" 목록 아래에 표 "Destination from Malmö (placeholder, not a quote)", 다섯 줄, 첫 줄 "780 kr" / "429 kr", 마지막 줄 "Zon 12 (Umeå 90x)" "1 320 kr". `?order`(internal 없이)에는 이 표와 단추가 **없어야** 함.
+8. 390 폭: `/`, `/?p=riser`, `/?order`, `/?order&internal`에서 가로 넘침 0.
+
+막힌 것(오류 문구)
+- 열람 실패(갤러리·소매 리서치) 3건: goteborg.com/platser/galleri-linden/ (`PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry.`), gallerips.se (`PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry.`), cantonfair.net (`Not fetched: ... failed at its site (robots_disallowed), and nothing of the page was retrieved.`).
+- 열람 실패(운임 리서치) 2건: docs.dsv.com의 S parcel 가격 PDF(`PROVENANCE_REQUIRED … Do not retry.`), dbschenker.com PDF(`REDIRECT DETECTED ... 302 Found`, 따라가지 않음). DHL 일반 조건은 196,712자 중 앞 100,000자만 읽음.
+- 찾지 못함: 계약 없는 한 건 팔레트 발송 가능 여부, 현재 유가 할증, 팔레트 + 반 팔레트 조합가, PostNord·Schenker·Sendify·Fraktjakt 팔레트 공개가, 20 ~ 35 kg 밖의 소포 값, Svenska Galleriförbundet 회원 목록, 예테보리 상업 갤러리의 대표 경로, Stockholm Art Week·Malmö Gallerihelg 2027 날짜, 합판·목재 진열 가구의 소재·규격이 적힌 제품 쪽.
+
+다음에 볼 것 (23차)
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**. 구현 후보는 BENCHMARK "다음 차례" ①(주문 전체 도면 한 파일) ②(받침 세 높이 세트) ③(우편번호와 구역) ④(상태 쪽의 틀).
+- 품목: 받침 세트, 그 밖에는 목공소 단가표가 오기 전에는 값이 내려가지 않음(PLAN 9절 22차).
+- 자동 연계: 상태 쪽의 틀을 화면으로(값 없이), 회계 프로그램의 견적 승인 기능 확인.
+- 잠재 고객: 미술·디자인·건축 업종(스웨덴 전역), 이어서 예테보리 상업 갤러리.
+- 운영: OPS "다음 차례"의 5번(여름 휴업 관행) 또는 1번(등기에 공개되는 개인 정보).
+- decisions 목록(30항목)에서 더 옮길 후보: 12(기관 약관을 따른다고 쓸지), 14(수리품 운반), 26(DDP 요구), 28(첫 접촉 시기), 35·8(하중 시험을 할지는 실제 행동이므로 한 항목으로 합치기).
+
 ## 2026-12-21 00:52 UTC (21차)
 
 출발점: 20차 항목의 "다음에 볼 것"과 00:20·00:50 항목. **푸시 권한 통과**(시작할 때 `git push origin main`: "Everything up-to-date"). 프로젝트 문서와 저장소 갱신 시각 같음(12-20 23:40 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(마지막으로 반영한 원본 커밋과 같음, 옮길 변경 없음). `npm ci`·테스트·빌드 통과(40 → 44개). 메일은 보내지 않음(0통).
