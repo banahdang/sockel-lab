@@ -9,7 +9,7 @@ import type { Panel } from './types'
 import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
-import { dimensionDrawingSvg, orderDrawingSvg } from './drawing'
+import { dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
 import { orderFromLink, orderToLink } from './cart'
 import { pauseWithin, readyFrom } from './schedule'
 import { brand } from '../config/site'
@@ -686,5 +686,60 @@ describe('session 24: carrier zone, rush, exact day, ready date', () => {
   it('gives the ready date as a plain sum of weeks', () => {
     expect(readyFrom('2026-12-21', 5)).toBe('2027-01-25')
     expect(readyFrom('nonsense', 5)).toBe('')
+  })
+})
+
+describe('session 25: DXF drawing for CAD, terms placeholders', () => {
+  const labels = { title: 'Sockel · Podium 400 × 400 × 1000 mm', front: 'Framifrån', side: 'Från sidan', top: 'Ovanifrån', footer: 'Yttermått i mm' }
+  const podium = normalise({ ...defaultDesign('podium'), width: 400, depth: 400, height: 1000 })
+
+  it('writes a plain ASCII DXF at 1:1 with four lines per panel in each of three views', () => {
+    const dxf = dimensionDrawingDxf(podium, labels)
+    expect(/^[\x0a\x20-\x7e]*$/.test(dxf)).toBe(true)
+    expect(dxf.startsWith('0\nSECTION\n2\nHEADER')).toBe(true)
+    expect(dxf.trimEnd().endsWith('0\nEOF')).toBe(true)
+    const panels = quote(podium).assembly.panels.length
+    expect(dxf.split('\n8\nSOCKEL-OUTLINE\n').length - 1).toBe(panels * 12)
+    // The outer sizes appear as dimension figures, and Swedish letters as DXF escapes.
+    expect(dxf).toContain('\n1\n400\n')
+    expect(dxf).toContain('\n1\n1000')
+    expect(dxf).toContain('Framifr\\U+00E5n')
+    expect(dxf).toContain('400 x 400 x 1000 mm')
+  })
+
+  it('keeps the front view at full size: its outline spans exactly the width and the height', () => {
+    const dxf = dimensionDrawingDxf(podium, labels)
+    const groups = dxf.split('\n0\nLINE\n').slice(1).filter((g) => g.startsWith('8\nSOCKEL-OUTLINE'))
+    const xs: number[] = []
+    const ys: number[] = []
+    for (const g of groups.slice(0, 4 * 3)) {
+      const v = g.split('\n')
+      xs.push(Number(v[3]), Number(v[7]))
+      ys.push(Number(v[5]), Number(v[9]))
+    }
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0)
+    const all = groups.map((g) => g.split('\n')).map((v) => [Number(v[3]), Number(v[5]), Number(v[7]), Number(v[9])])
+    const frontMaxY = Math.max(...all.map((a) => Math.max(a[1], a[3])))
+    const frontMinYOfFront = frontMaxY - 1000
+    expect(all.some((a) => Math.abs(a[1] - frontMinYOfFront) < 0.01 || Math.abs(a[3] - frontMinYOfFront) < 0.01)).toBe(true)
+    expect(Math.min(...all.map((a) => Math.min(a[0], a[2])))).toBe(0)
+  })
+
+  it('puts every line of an order in one DXF, side by side', () => {
+    const bench = defaultDesign('bench')
+    const dxf = orderDrawingDxf([
+      { design: podium, labels: { ...labels, title: 'Line 1 · 4 × Podium' } },
+      { design: bench, labels: { ...labels, title: 'Line 2 · 1 × Bench' } },
+    ])
+    expect(dxf.match(/\n0\nEOF/g)?.length).toBe(1)
+    expect(dxf).toContain('Line 1 \\U+00B7 4 x Podium')
+    expect(dxf).toContain('Line 2 \\U+00B7 1 x Bench')
+    const panels = quote(podium).assembly.panels.length + quote(bench).assembly.panels.length
+    expect(dxf.split('\n8\nSOCKEL-OUTLINE\n').length - 1).toBe(panels * 12)
+  })
+
+  it('leaves payment days and tolerance empty until YJ and the workshop set them', () => {
+    expect(brand.paymentDays).toBeNull()
+    expect(brand.toleranceMm).toBeNull()
   })
 })

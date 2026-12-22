@@ -22,4 +22,15 @@ export const brand = {
    * order page then warns for the real dates. Dates are inclusive, YYYY-MM-DD.
    */
   productionPauses: [{ from: '2027-07-12', to: '2027-08-08', confirmed: false }] as { from: string; to: string; confirmed: boolean }[],
+  /**
+   * Terms a buyer asks for before sending a request (session 25): an architecture or design
+   * office wants them in writing. All three are YJ's or the workshop's to set, so they are
+   * null until then and the site says "stated in the quote" instead of a number.
+   *   paymentDays   days net on the invoice (the customer's payment term)
+   *   toleranceMm   permitted deviation on an outer size, plus or minus, agreed with the workshop
+   *                 (questionnaire item 8)
+   * `quoteValidDays` above is the third.
+   */
+  paymentDays: null as number | null,
+  toleranceMm: null as number | null,
 }

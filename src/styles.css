@@ -1475,3 +1475,72 @@ td {
   font-weight: 600;
   background: rgba(0, 0, 0, 0.05);
 }
+
+/* Session 25: DXF buttons, terms block, optional choices that fold away on a phone */
+.drawing-dxf,
+.all-drawings-dxf {
+  margin-top: 0.5rem;
+}
+details.terms {
+  margin-top: 0.9rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  padding-top: 0.7rem;
+}
+details.terms summary,
+details.more-choices summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  list-style: none;
+  position: relative;
+  padding-right: 2rem;
+}
+details.terms summary::-webkit-details-marker,
+details.more-choices summary::-webkit-details-marker {
+  display: none;
+}
+details.terms summary::after,
+details.more-choices summary::after {
+  content: '+';
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+details.terms[open] summary::after,
+details.more-choices[open] summary::after {
+  content: '\2212';
+}
+details.terms summary:focus-visible,
+details.more-choices summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+details.terms ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+details.terms li + li {
+  margin-top: 0.35rem;
+}
+details.more-choices {
+  margin: 1.4rem 0 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.12);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 0.4rem 0;
+}
+details.more-choices[open] {
+  padding-bottom: 1rem;
+}
+details.more-choices .more-hint {
+  font-weight: 400;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}

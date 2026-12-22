@@ -100,7 +100,27 @@
 - 사이트에 필요한 것(이번에 넣음): 정해진 날 배송, 급행, 우편번호로 구역 보기, 오늘 승인하면 언제쯤인지. 아직 없는 것: 페어용 한 쪽("부스용 좌대: 포개지는 셋, 설치일에 장소로")과 운반용 덮개.
 - 광고 경로(검토만, 집행 없음): 페어의 참가 안내 자료에 공급사가 실리는지 **미확인**. 주최 쪽 문의처가 개인 주소뿐이라 기록하지 않음.
 
+## 25차 추가: 전시 설계·제작 스튜디오(스톡홀름 밖)와 지역 공공 전시장 (근거 `docs/research/prospects-studios-fairs-25.md`, 모두 요약 열람)
+- 목록 123 → **138곳**(P-124 ~ 138). 미술·디자인·건축 업종 9곳(말뫼·스코네 3, 예테보리 근교 3, 노르셰핑 1, 외레브로 2)과 공공 전시장 6곳(린셰핑, 웁살라, 셰브데, 트롤헤탄, 알링소스, 보로스). 적합도는 모두 추정. 대표 경로를 확인하지 못한 곳 3(LYON, Ristenstrand, Ictus: 개인 이름 메일과 휴대전화만 있어 적지 않음). SPARK(말뫼)는 LTH 연구 플랫폼 쪽에 이름이 있어 **보류**. Molnhavet의 도시는 쪽의 메타 키워드에만 있음(확인 필요). 우메오의 후보는 찾지 못함.
+- 무엇을 사는가(추정): 전시 설계 스튜디오(Molnhavet, LYON)는 설계자가 치수를 정해 발주하는 유형이라 **DXF 도면과 조건 묶음**(25차)이 바로 쓰임. 자체 목공이 있는 제작사(TSOI, Ictus)는 경쟁에 가까워 우선순위 낮음. 모형 제작소(Karlssons, Modellrepro)는 모형에 받침이 따라갈 때만.
+- 언제(2027 달력에 더한 것):
+  | 행사 | 도시 | 2027 날짜 | 비고 |
+  | --- | --- | --- | --- |
+  | Stockholm Art Week | 스톡홀름 | 4월 20 ~ 25일 | visitstockholm.com |
+  | Malmö Design Days(옛 Southern Sweden Design Days) | 말뫼 | 5월 19 ~ 22일 | 프로그램 참가 신청은 2026-11-02 ~ 12-21(마감됨). 참가비 미확인 |
+  | Enter Art Fair | 코펜하겐 | 8월 26 ~ 29일 | 덴마크는 보류 |
+  | Möbelmässan | 예테보리 | 9월 13 ~ 15일 | Svenska Mässan |
+  | Malmö Gallerihelg | 말뫼 | 9월 24 ~ 26일 | |
+  | CHART, Göteborg Design Festival | - | **미확인** | CHART는 메뉴에 "2027"만, 예테보리는 "9월 한 주" |
+  - 23차의 "Stockholm Design Week 2월 8 ~ 14일"(stockholmsmassan.se)과 별도로, visitstockholm.com에는 "Stockholm Creative Edition 2월 9 ~ 13일"이 있음. 같은 주의 다른 이름인지 **미확인**(다음에 한 번 확인).
+- 페어가 좌대를 주는가: Market Art Fair(부스에 벽·조명·콘센트·인터넷·청소. 부스비 3,950 / 2,500 SEK/m2), SUPERMARKET(유료 추가 목록에 테이블 90 ~ 280 SEK·벽 230 ~ 250 SEK, 부가세 별도), Enter(패키지에 벽·스폿·간판) 어디에도 **좌대가 적혀 있지 않음**. "안 준다"의 증거는 아님. CHART는 참가 안내서를 찾지 못함.
+- 광고 경로와 값(제3자 매체 목록의 값, 공식 가격표는 확인 못 함): Arkitekten(Sveriges Arkitekter 회원지) 전면 28,612 SEK·1/4면 12,022 SEK·뉴스레터 배너 15,000 SEK/주, Arkitektur 전면 30,270 SEK·웹 배너 4,000 SEK/주. Form·Rum은 값을 공개하지 않음. Forum för utställare(전시 종사자 협회)는 개인 회원 연 350 SEK이고 공급사 명부·광고 상품은 쪽에 없음.
+- 판단: 잡지 광고는 하지 않는다(1/4면 한 번이 포디움 두 점의 값이고, 스튜디오가 실제로 어디서 공급사를 찾는지의 근거가 없음). 이 세그먼트는 **설계자용 한 쪽**("치수를 넣으면 DXF와 값이 나온다")을 검색 쪽으로 두는 편이 맞음: 시안은 다음 차례.
+
 ## 다음 차례
+- (25차에 한 것: 전시 설계·제작 스튜디오 9곳과 지역 공공 전시장 6곳, 2027 달력 보강, 건축 매체의 광고 값.) 다음은 대학·학생(스웨덴 전역: Konstfack·HDK-Valand 밖의 folkhögskola와 지역 대학), 이어서 설계자용 한 쪽 시안(opus: "Podier och modellbord efter mått, med DXF").
+- 대표 경로 미확인 3곳(LYON, Ristenstrand, Ictus), 소재지 미확인 4곳(Formalis, MTAB, Lokstallet Snickeri, Groundfloor Studio), 예비 4곳(Vänersborgs konsthall, Bror Hjorths Hus, Passagen Linköping, Motala konsthall).
+- Stockholm Design Week와 Stockholm Creative Edition이 같은 행사인지, CHART·Göteborg Design Festival 2027 날짜, 페어의 참가 안내서(좌대).
 - (22차에 한 것: 상업 갤러리 스톡홀름 11곳, Market Art Fair 2027 날짜, 가게 세그먼트 판단.) 다음은 미술·디자인·건축 업종(스웨덴 전역: 전시 디자인·제작 업체 포함), 이어서 예테보리의 상업 갤러리.
 - (21차에 한 것: 대학·학생 10곳과 달력.) 다음은 상업 갤러리(스웨덴 전역: Market Art Fair 참가 목록), 이어서 가게·진열(스웨덴 전역).
 - 학교가 좌대를 빌려주는지(KKH 지침 문서 재열람), 스코네의 folkhögskola 미술 과정, Malmö universitet K3의 창구.

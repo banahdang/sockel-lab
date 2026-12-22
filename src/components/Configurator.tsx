@@ -7,7 +7,7 @@ import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
 import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinOuter, setsFor, type DesignSet } from '../core/sets'
 import { useVatView } from '../core/vatview'
 import type { Design, Range } from '../core/types'
-import { dimensionDrawingSvg } from '../core/drawing'
+import { dimensionDrawingDxf, dimensionDrawingSvg } from '../core/drawing'
 import { designFromQuery, designToQuery } from '../core/url'
 import { LangSwitch, useLang } from '../i18n'
 import { productById, products } from '../products'
@@ -133,17 +133,18 @@ export function Configurator() {
     window.location.assign('?order')
   }
 
-  const downloadDrawing = () => {
+  const downloadDrawing = (format: 'svg' | 'dxf' = 'svg') => {
     const name = t.products[product.id].name
-    const svg = dimensionDrawingSvg(design, {
+    const labels = {
       title: `${brand.name} · ${name} ${design.width} × ${design.depth} × ${design.height} mm`,
       ...t.config.drawingViews,
       footer: t.config.drawingFooter(design.thickness, t.finishes[design.finish]),
-    })
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+    }
+    const text = format === 'dxf' ? dimensionDrawingDxf(design, labels) : dimensionDrawingSvg(design, labels)
+    const url = URL.createObjectURL(new Blob([text], { type: format === 'dxf' ? 'application/dxf' : 'image/svg+xml' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `sockel-${product.id}-${design.width}x${design.depth}x${design.height}.svg`
+    a.download = `sockel-${product.id}-${design.width}x${design.depth}x${design.height}.${format}`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -330,8 +331,11 @@ export function Configurator() {
           <button className="primary" onClick={addAndReview}>
             {t.config.add}
           </button>
-          <button className="secondary" onClick={downloadDrawing}>
+          <button className="secondary" onClick={() => downloadDrawing('svg')}>
             {t.config.drawing}
+          </button>
+          <button className="secondary drawing-dxf" onClick={() => downloadDrawing('dxf')}>
+            {t.config.drawingDxf}
           </button>
           <button className="secondary" onClick={copyLink}>
             {copied ? t.config.copied : t.config.copy}
@@ -436,7 +440,7 @@ export function Configurator() {
         </div>
         <p className="readout">
           {design.width} × {design.depth} × {design.height} mm
-          <button type="button" className="readout-drawing" onClick={downloadDrawing} aria-label={t.config.drawing}>
+          <button type="button" className="readout-drawing" onClick={() => downloadDrawing('svg')} aria-label={t.config.drawing}>
             {t.config.drawingShort}
           </button>
         </p>

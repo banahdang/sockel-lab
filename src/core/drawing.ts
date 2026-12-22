@@ -118,3 +118,95 @@ export function orderDrawingSvg(pieces: { design: Design; labels: DrawingLabels 
     `</svg>\n`
   )
 }
+
+/**
+ * The same three views as a DXF for CAD programs (session 25). An architecture office places
+ * the piece in its own plan at 1:1: an SVG has to be traced or rescaled first, a DXF does not.
+ * Plain ASCII DXF in the R12 style (LINE and TEXT only), which AutoCAD, Rhino, Vectorworks,
+ * ArchiCAD and the free viewers all read. 1 drawing unit = 1 mm, Y points up. Layers:
+ * SOCKEL-OUTLINE (the panels), SOCKEL-DIM (dimension lines and figures), SOCKEL-TEXT (labels).
+ */
+const dxfText = (s: string) =>
+  // Non-ASCII characters as the \U+XXXX escape that DXF readers understand; × becomes a plain x.
+  s.replace(/×/g, 'x').replace(/[^\x20-\x7e]/g, (ch) => `\\U+${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
+
+const n = (v: number) => (Math.round(v * 100) / 100).toString()
+
+function dxfEntities(input: Design, labels: DrawingLabels, ox: number, oy: number): { body: string; width: number; height: number } {
+  const q = quote(input)
+  const panels = q.assembly.panels
+  const W = Math.max(...panels.map((p) => Math.abs(p.center[0]) + p.size[0] / 2)) * 2
+  const H = Math.max(...panels.map((p) => p.center[1] + p.size[1] / 2))
+  const D = Math.max(...panels.map((p) => Math.abs(p.center[2]) + p.size[2] / 2)) * 2
+  const fs = Math.max(W + D, H + D) / 40
+  const gap = fs * 5
+  const out: string[] = []
+  const line = (layer: string, x1: number, y1: number, x2: number, y2: number) =>
+    out.push(`0\nLINE\n8\n${layer}\n10\n${n(ox + x1)}\n20\n${n(oy + y1)}\n11\n${n(ox + x2)}\n21\n${n(oy + y2)}`)
+  const text = (layer: string, x: number, y: number, s: string, size = fs, rot = 0) =>
+    out.push(`0\nTEXT\n8\n${layer}\n10\n${n(ox + x)}\n20\n${n(oy + y)}\n40\n${n(size)}\n1\n${dxfText(s)}${rot ? `\n50\n${rot}` : ''}`)
+  const rect = (x: number, y: number, w: number, h: number) => {
+    line('SOCKEL-OUTLINE', x, y, x + w, y)
+    line('SOCKEL-OUTLINE', x + w, y, x + w, y + h)
+    line('SOCKEL-OUTLINE', x + w, y + h, x, y + h)
+    line('SOCKEL-OUTLINE', x, y + h, x, y)
+  }
+  // Page layout, Y up: the top view at the bottom, front and side views above it.
+  const topY = fs * 3
+  const frontY = topY + D + gap
+  const sideX = W + gap
+  for (const p of panels) {
+    rect(W / 2 + p.center[0] - p.size[0] / 2, frontY + p.center[1] - p.size[1] / 2, p.size[0], p.size[1]) // front: X by Y
+    rect(sideX + D / 2 + p.center[2] - p.size[2] / 2, frontY + p.center[1] - p.size[1] / 2, p.size[2], p.size[1]) // side: Z by Y
+    rect(W / 2 + p.center[0] - p.size[0] / 2, topY + D / 2 - p.center[2] - p.size[2] / 2, p.size[0], p.size[2]) // top: X by Z
+  }
+  const hDim = (x: number, y: number, len: number) => {
+    line('SOCKEL-DIM', x, y, x + len, y)
+    line('SOCKEL-DIM', x, y - fs / 2, x, y + fs / 2)
+    line('SOCKEL-DIM', x + len, y - fs / 2, x + len, y + fs / 2)
+    text('SOCKEL-DIM', x + len / 2 - fs, y - fs * 1.6, String(Math.round(len)))
+  }
+  const vDim = (x: number, y: number, len: number) => {
+    line('SOCKEL-DIM', x, y, x, y + len)
+    line('SOCKEL-DIM', x - fs / 2, y, x + fs / 2, y)
+    line('SOCKEL-DIM', x - fs / 2, y + len, x + fs / 2, y + len)
+    text('SOCKEL-DIM', x - fs * 0.6, y + len / 2 - fs, String(Math.round(len)), fs, 90)
+  }
+  hDim(0, frontY - fs * 1.2, W)
+  vDim(-fs * 1.2, frontY, H)
+  hDim(sideX, frontY - fs * 1.2, D)
+  vDim(-fs * 1.2, topY, D)
+  text('SOCKEL-TEXT', 0, frontY + H + fs * 0.6, labels.front, fs * 0.9)
+  text('SOCKEL-TEXT', sideX, frontY + H + fs * 0.6, labels.side, fs * 0.9)
+  text('SOCKEL-TEXT', 0, topY + D + fs * 0.6, labels.top, fs * 0.9)
+  text('SOCKEL-TEXT', 0, frontY + H + fs * 3, labels.title, fs * 1.3)
+  text('SOCKEL-TEXT', 0, 0, labels.footer, fs * 0.8)
+  return { body: out.join('\n'), width: sideX + D, height: frontY + H + fs * 5 }
+}
+
+const dxfWrap = (entities: string) =>
+  [
+    '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC',
+    '0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n3',
+    ...['SOCKEL-OUTLINE', 'SOCKEL-DIM', 'SOCKEL-TEXT'].map((l, i) => `0\nLAYER\n2\n${l}\n70\n0\n62\n${[7, 8, 8][i]}\n6\nCONTINUOUS`),
+    '0\nENDTAB\n0\nENDSEC',
+    '0\nSECTION\n2\nENTITIES',
+    entities,
+    '0\nENDSEC\n0\nEOF\n',
+  ].join('\n')
+
+export function dimensionDrawingDxf(input: Design, labels: DrawingLabels): string {
+  return dxfWrap(dxfEntities(input, labels, 0, 0).body)
+}
+
+/** Every piece of an order in one DXF, side by side along X with a gap, all at 1:1. */
+export function orderDrawingDxf(pieces: { design: Design; labels: DrawingLabels }[]): string {
+  let x = 0
+  const bodies: string[] = []
+  for (const p of pieces) {
+    const e = dxfEntities(p.design, p.labels, x, 0)
+    bodies.push(e.body)
+    x += e.width + 500
+  }
+  return dxfWrap(bodies.join('\n'))
+}

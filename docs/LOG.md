@@ -2,6 +2,60 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-22 00:52 UTC (25차)
+
+출발점: 24차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date"). 프로젝트 문서와 저장소의 갱신 시각 같음(12-21 19:21 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(60 → 64개). 메일은 보내지 않음(0통).
+
+**시작할 때 떠 있던 판**: 커밋 **6b46ca5**, 2026-12-21 19:10:29 UTC 배포, state ready(Netlify 도구로 읽음). 저장소 main은 5504a1f였으나 그 사이의 커밋은 문서만 바뀜(`git diff 6b46ca5 HEAD -- src index.html public`이 빔): 사이트 내용은 main과 같음.
+
+평가(24차, 합계 20): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 3 / 인계 5. 빌드에서 구역 안내·"오늘 승인하면 약 …"·급행 단추를 다시 봄. 감점: 선택이 18가지로 늘면서 390 폭의 양식 길이(2,853 px)를 재지 않았고, "SVG를 CAD에 넣어 보지 않음"을 23차에 이어 또 남기기만 했고, 앞 세션의 틀린 점을 찾아 고친 것이 없음. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(둘째 바퀴. 모형 테이블 1800 × 1000 × 900 무마감 + 포디움 400 × 400 × 1000 무마감 둘, 기관, 예테보리로 배송. 1280·390, 영어·스웨덴어 네 조합). 찾은 막힘 넷과 고친 것은 `docs/BENCHMARK.md` 25차 구현. 사이트로 풀 수 없는 막힘: 지급 일수·공차·값의 유효기간의 숫자(YJ와 목공소의 값).
+
+바꾼 것
+- 사이트(가): 구성기의 **CAD용 도면(DXF, 1:1 mm)**, 주문 화면과 보낸 뒤 화면의 **주문 전체 DXF**, 요약 아래 **"Terms" 묶음**(지급·공차·값·변경·기관 약관. 인쇄 요약에도), 양식의 선택 사양 다섯을 **접는 묶음**으로(390 폭 2,853 → 2,309 px).
+- 서비스·품목(나): 도면 형식이 둘(SVG·DXF), 조건을 보내기 전에 글로. 고를 수 있는 것은 **18 / 24 그대로**. 운반용 덮개의 ROI(두지 않음), 포개지는 세트의 수량 할인(두지 않음). 품목 6종 그대로. PLAN 9절 25차.
+- 자동 연계(다): 조건 값의 자리 둘(`site.ts`의 `paymentDays`·`toleranceMm`), 목공소 질문지 17번(지급 조건, 보내지 않음), **주문 기록을 둘 곳 비교표**(AUTOMATION 10절: Netlify Forms / Blobs + Function / Database / Sheets / Airtable / Baserow / Notion / 회계 프로그램의 견적). 조건 5 / 12 그대로.
+- 잠재 고객·광고(라): 123 → **138곳**(전시 설계·제작 스튜디오와 모형 제작소 9, 지역 공공 전시장 6). 2027 달력 보강(Stockholm Art Week 4월 20 ~ 25일, Malmö Design Days 5월 19 ~ 22일, Möbelmässan 9월 13 ~ 15일, Malmö Gallerihelg 9월 24 ~ 26일). 건축 매체의 광고 값. MARKETING 25차 절.
+- 운영(마): OPS 1번에 등기에 공개되는 개인 정보와 enskild firma → aktiebolag 전환(두 번 미룬 것).
+- 벤치마크: Bänkskivor Online(스웨덴 구성기), Expresszuschnitt(공차표, 견적 PDF의 14일 고정), zehntelgenau(±0.4 mm, DXF 주문).
+
+내린 판단(DIRECTION 표에 7줄): 도면을 DXF로도 연다(바깥 치수뿐, 재단표는 여전히 내부) / "Terms" 묶음을 두되 숫자는 비우고 "견적에 적힘" / 선택 사양 다섯은 좁은 화면에서 접힌 채로 / 운반용 덮개와 세트 수량 할인은 두지 않음 / 주문 기록은 첫 주문 전에는 만들지 않고, 만들 때는 Netlify Blobs + Function(EU 지역, 추측할 수 없는 열쇠), 견적 승인은 회계 프로그램에 맡기지 않음 / 선지출은 목공소 30일 지급을 질문지로 요청하는 것을 기본으로, 공차·빈칸 값 항목은 하나로 합침(decisions 18 → 17: 둘을 빼고 "Netlify 요금제 확인" 하나를 더함) / SPARK는 보류, 페어용 한 쪽과 "다시 쓰기 쉬운 구성" 묶음은 페어가 좌대를 주는지 확인될 때까지 미룸.
+
+가정·자리값으로 남긴 것: `paymentDays`·`toleranceMm`·`quoteValidDays`는 모두 null(화면은 "견적에 적힘"). 덮개 ROI의 "점당 수십 kr"(가정). 새 15곳의 적합도(추정).
+
+보지 못한 것: 실제 CAD 프로그램에서 DXF를 여는 것(파서 ezdxf로 대신: 오류 0), 스웨덴어 글자의 `\U+` 표기가 CAD에서 어떻게 보이는지, 접수 서버의 실제 응답(가짜 200으로 대신), 1280·390 밖의 폭, 화면 낭독기로 접는 묶음을 듣는 것(키보드 Enter로 여닫히는 것만 봄).
+
+### 검수 목록 (25차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
+1. `/?p=table&w=1800&d=1000&h=900&t=18&f=raw`: "Download dimension drawing (SVG)" 단추 바로 아래에 단추 "Download for CAD (DXF, 1:1 in mm)"("Ladda ner för CAD (DXF, 1:1 i mm)"). 1280: x 약 28, 폭 343, 높이 43. 390: x 20, 폭 350.
+2. 그 단추를 누르면 `sockel-table-1800x1000x900.dxf`(약 5.4 kB)가 받아짐. 글 파일이고 첫 줄들이 `0 / SECTION / 2 / HEADER`, 안에 `SOCKEL-OUTLINE`·`SOCKEL-DIM`·`SOCKEL-TEXT`, 치수 글자 `1800`·`900`·`1000`, 끝이 `0 / EOF`. ASCII만(스웨덴어는 `Framifr\U+00E5n`처럼).
+3. `/?order&items=table.1800.1000.900.18.raw.domino*1~podium.400.400.1000.18.raw.domino*2`: "Download all drawings in one file (SVG)" 다음에 단추 "All drawings for CAD (DXF)"("Alla ritningar för CAD (DXF)"). 누르면 `sockel-drawings.dxf`(약 10 kB), 안에 `Line 1 \U+00B7 1 x Display table 1800 x 1000 x 900 mm`와 `Line 2 \U+00B7 2 x Podium 400 x 400 x 1000 mm`, `0 / EOF`는 한 번. 1280: x 약 64, 폭 217, 높이 39. 390: x 20.
+4. 같은 화면, 단추들 아래 안내 "SVG opens in a browser and prints. DXF opens in CAD programs at full size, 1 unit = 1 mm, with the outlines and the dimensions on separate layers."("SVG öppnas i webbläsaren och går att skriva ut. DXF öppnas i CAD-program i full storlek, …").
+5. 같은 화면, 주문 링크 안내 아래: 접힌 묶음 "Terms: payment, tolerances, price, changes"("Villkor: betalning, toleranser, pris, ändringar"). 누르면 다섯 줄: "Payment: invoice after delivery, no advance payment. The number of days is stated in the quote." / "Sizes: … The permitted deviation (tolerance) is stated in the quote; it is not agreed with the workshop yet." / "Price: … The quote states its price and how long it holds." / "Changes: … there is no change fee." / "Your own terms: … (for example ALOS 05) …"(스웨덴어 "Betalning: faktura efter leverans, inget förskott. Antalet dagar anges i offerten." …). 1280: x 약 64, 폭 687, 높이 44. 390: x 20, 폭 350.
+6. 오른쪽 양식에서 "Private"("Privatperson")을 누르면 5번의 줄이 넷이 되고 첫 줄이 "Payment: the quote states how and when you pay. Nothing is charged before you approve it."("Betalning: offerten anger hur och när du betalar. …").
+7. 인쇄 보기(print): 요약 끝에 소제목 "Terms"("Villkor")와 5번의 줄이 펼쳐진 채로 보임(접힌 묶음은 인쇄에서 숨음).
+8. 양식의 "Production time" 묶음 다음: 접는 묶음 "More choices: packing, edges, load, matching, sample"("Fler val: paketering, kanter, last, matchning, prov"), 그 아래 작은 글 "All optional. The standard is already selected."("Allt är valfritt. Standard är redan valt."). **1280에서는 펼쳐진 채**(x 약 854, 폭 388), **390에서는 접힌 채**(x 20, 폭 350)로 시작. 안에 "Assembled or flat-packed", "Edges and corners", "Heaviest object …", "Match colour and grain …", "Send me a finish sample …". 머리에 초점을 두고 Enter를 누르면 여닫힘.
+9. 8번 안에서 "Flat-packed"를 누르면 머리의 작은 글이 "1 changed from standard"("1 ändrat från standard")로 바뀜. 묶음을 다시 접고 보내도 보낸 내용에 `packing=flat`.
+10. 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임): "Download all drawings in one file (SVG)" 다음에 "All drawings for CAD (DXF)", 파일 이름 `sockel-drawings-SK-….dxf`. 390: x 20, 폭 350.
+11. 390 폭: `/?order`(물건 담은 뒤)의 양식 높이가 약 2,310 px(24차에는 약 2,850), `/?order`와 `/?p=table`에서 가로 넘침 0.
+
+### 검수 결과
+(검수 에이전트의 보고를 받은 뒤 적음)
+
+막힌 것(오류 문구)
+- 열람 실패(운영 리서치): Bolagsverket의 쪽과 PDF 9건이 오류 문구 대신 봇 확인 화면("What code is in the image?")으로 옴: 풀지 않았고 다시 열지 않음. allabolag.se/info/om-informationen/ (`Not fetched: https://www.allabolag.se/info/om-informationen/ failed at its site (client_error), and nothing of the page was retrieved.`), aktiebolags.lagen.nu와 docs.topograph.co (`REDIRECT DETECTED … Status: 302 Found`, 따라가지 않음).
+- 열람 실패(잠재 고객 리서치): konkretstudio.se와 pressrum.formdesigncenter.com (`failed at its site (client_error)`), arkitekten.se 기사 (`failed at its site (robots_disallowed)`), editochbjörnen.se·independentdekor.se·studiogoteborg.se (`ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.`), ictus.se/produktion (`REDIRECT DETECTED … Status: 302 Found`).
+- 찾지 못함: Bolagsverket 2026 요금표 원문, 이사 주소의 공개 범위, CHART·Göteborg Design Festival 2027 날짜, 페어가 좌대를 주는지를 밝힌 문장, 우메오·웁살라의 전시 설계 스튜디오, DXF·DWG를 내려받게 하는 좌대 사이트, 좌대 크기의 맞춤 덮개 값, Netlify Forms의 보존 기간과 저장 지역.
+- 벤치마크·리서치의 열람은 모두 요약 응답(원문 전체를 직접 읽지 않음).
+
+다음에 볼 것 (26차)
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(둘째 바퀴). 구현 후보는 BENCHMARK "다음 차례" ①(구성 저장·사양서 내려받기) ②(FAQ의 운반·치수 책임 한 줄) ⑤(첫 화면이 390에서 6,449 px: 묶음 접기).
+- 품목·서비스: 견적서 PDF에 조건 묶음과 견적 번호. 바퀴·아크릴 덮개의 값(세 번 못 찾음: 한 번 더 찾고 없으면 닫기).
+- 자동 연계: 상태 쪽을 Blobs + Function으로 만드는 설계를 코드 수준으로(가입 없이 가능한 부분), 자동 접수 확인 메일의 문안 견본.
+- 잠재 고객: 대학·학생(스웨덴 전역), 설계자용 한 쪽 시안(opus).
+- 운영: OPS 7번(외주 제작품의 제품 책임 보험 조건) 또는 3번의 남은 것.
+- decisions 목록(17항목)에서 더 볼 것: "수리품 운반·손실 상한"(운반은 YJ의 사실, 상한은 22차 판단과 겹침: 나누기), "WBP에 확인"(판을 목공소가 대는 것이 기본이 됐으므로 닫을 수 있는지).
+
 ## 2026-12-21 18:52 UTC (24차)
 
 출발점: 23차 항목의 "다음에 볼 것". **푸시 권한 통과**(첫 시도는 로컬 main이 뒤처져 `hint: ... use 'git pull' before pushing again.`, `git merge --ff-only origin/main` 뒤 "Everything up-to-date"). 프로젝트 문서와 저장소의 갱신 시각 같음(12-21 13:35 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(55 → 60개). 메일은 보내지 않음(0통).

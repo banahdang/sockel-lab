@@ -49,6 +49,8 @@ Sockel säljer utställningsmöbler i björkplywood BB/BB (podier, bänkar, bord
 
 **16. Expressbeställning** – Tar ni emot expressbeställningar? Hur många veckor kan produktionstiden kortas för en liten beställning (1–6 möbler), och hur prissätter ni det (procent på arbetet, fast tillägg eller offert varje gång)? Finns det perioder då express inte går?
 
+**17. Betalningsvillkor** – Vilka betalningsvillkor har ni mot oss (antal dagar netto), och när fakturerar ni: vid leverans eller tidigare? Våra kunder är ofta offentliga och betalar 30 dagar efter leverans, så vi vill helst ha 30 dagar netto efter att möblerna är hämtade eller levererade. Går det?
+
 Tack på förhand.
 
 ---
@@ -60,3 +62,4 @@ Tack på förhand.
 - 스웨덴어는 원어민 검토 전이다.
 - 23차에 더한 것: 15번(2027년 휴업 주와 그 앞뒤의 제작 기간, 판재 공급사의 휴업). 사이트의 자리값은 `src/config/site.ts`의 `productionPauses`(2027년 28 ~ 31주, 확인 전).
 - 24차에 더한 것: 16번(급행을 받는지, 줄어드는 주 수, 값의 방식). 사이트의 선택지는 `options.ts`의 `speedOptions`(값은 "견적에서").
+- 25차에 더한 것: 17번(목공소의 지급 조건과 청구 시점. 30일 지급을 요청함: 선지출 문제의 세션 판단). 8번(공차)의 답은 `src/config/site.ts`의 `toleranceMm`에 넣으면 주문 화면의 "Terms" 묶음과 인쇄 요약에 바로 나옴.

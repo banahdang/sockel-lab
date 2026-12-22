@@ -5,7 +5,7 @@ import { brand } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadOrder, orderFromLink, orderToLink, saveOrder, type OrderItem } from '../core/cart'
 import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
-import { dimensionDrawingSvg, orderDrawingSvg } from '../core/drawing'
+import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
@@ -241,6 +241,12 @@ export function Order() {
       ),
       'image/svg+xml',
     )
+  const allDrawingsDxf = (list: OrderItem[], ref = '') =>
+    download(
+      `sockel-drawings${ref ? `-${ref}` : ''}.dxf`,
+      orderDrawingDxf(list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) }))),
+      'application/dxf',
+    )
   const drawing = (d: OrderItem['design']) =>
     download(
       `sockel-${d.product}-${d.width}x${d.depth}x${d.height}.svg`,
@@ -252,6 +258,8 @@ export function Order() {
       'image/svg+xml',
     )
   const [customer, setCustomer] = useState<CustomerType>('organisation')
+  // Session 25: the optional choices fold away on a narrow screen (the form was 2 850 px long at 390).
+  const [moreOpen, setMoreOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 900)
   const [handover, setHandover] = useState<'deliver' | 'collect'>('deliver')
   const [deadline, setDeadline] = useState('')
   const [receiveBy, setReceiveBy] = useState('')
@@ -266,6 +274,8 @@ export function Order() {
   const [placement, setPlacement] = useState<PlacementId>('unknown')
   const [sample, setSample] = useState(false)
   const [heaviest, setHeaviest] = useState('')
+  const changedCount = [packing !== 'assembled', edges !== 'eased', Number(heaviest) > 0, matched, sample].filter(Boolean).length
+  const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
   const [notes, setNotes] = useState('')
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
   const [vatView, setVatView] = useVatView()
@@ -479,6 +489,9 @@ export function Order() {
             <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(sent.items, sent.ref)}>
               {o.allDrawings}
             </button>
+            <button type="button" className="secondary no-print all-drawings all-drawings-dxf" onClick={() => allDrawingsDxf(sent.items, sent.ref)}>
+              {o.allDrawingsDxf}
+            </button>
             <h2>{o.doneChoices}</h2>
             <ul>
               <li>{o.doneChoice.handover[sent.choices.handover]}</li>
@@ -688,10 +701,30 @@ export function Order() {
           <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(items)}>
             {o.allDrawings}
           </button>
+          <button type="button" className="secondary no-print all-drawings all-drawings-dxf" onClick={() => allDrawingsDxf(items)}>
+            {o.allDrawingsDxf}
+          </button>
           <button type="button" className="secondary no-print order-link" onClick={copyOrderLink} aria-live="polite">
             {linkCopied ? o.orderLinkCopied : o.orderLink}
           </button>
+          <p className="muted small no-print drawings-hint">{o.drawingsHint}</p>
           <p className="muted small no-print">{o.orderLinkHint}</p>
+          <details className="terms no-print">
+            <summary>{o.termsTitle}</summary>
+            <ul>
+              {termLines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </details>
+          <div className="print-only print-look print-terms">
+            <h3>{o.termsPrint}</h3>
+            <ul>
+              {termLines.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </div>
           {internal && <WorkSheet items={items} choices={choicesFor('(not sent yet)')} reasons={reasonsFor(choicesFor(''))} />}
         </section>
 
@@ -803,25 +836,6 @@ export function Order() {
             </>
           )}
 
-          <h2>{o.packing}</h2>
-          <div className="choices">
-            {packingOptions.map((p) => (
-              <button key={p.id} type="button" className={packing === p.id ? 'on' : ''} aria-pressed={packing === p.id} onClick={() => setPacking(p.id)}>
-                {o.packingOpts[p.id]}
-              </button>
-            ))}
-          </div>
-          <p className="muted small">{o.packingNote[packing]}</p>
-
-          <h2>{o.edges}</h2>
-          <div className="choices">
-            {edgeOptions.map((e) => (
-              <button key={e.id} type="button" className={edges === e.id ? 'on' : ''} aria-pressed={edges === e.id} onClick={() => setEdges(e.id)}>
-                {o.edgeOpts[e.id]}
-              </button>
-            ))}
-          </div>
-          <p className="muted small">{o.edgeNote[edges]}</p>
 
           <h2>{o.deadline}</h2>
           <label>
@@ -878,6 +892,30 @@ export function Order() {
             </p>
           )}
 
+          <details className="more-choices" open={moreOpen} onToggle={(e) => setMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
+            <summary>
+              <span className="more-title">{o.moreChoices}</span>
+              <span className="more-hint">{changedCount > 0 ? o.moreChoicesChanged(changedCount) : o.moreChoicesHint}</span>
+            </summary>
+          <h3 className="sub-choice">{o.packing}</h3>
+          <div className="choices">
+            {packingOptions.map((p) => (
+              <button key={p.id} type="button" className={packing === p.id ? 'on' : ''} aria-pressed={packing === p.id} onClick={() => setPacking(p.id)}>
+                {o.packingOpts[p.id]}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">{o.packingNote[packing]}</p>
+
+          <h3 className="sub-choice">{o.edges}</h3>
+          <div className="choices">
+            {edgeOptions.map((e) => (
+              <button key={e.id} type="button" className={edges === e.id ? 'on' : ''} aria-pressed={edges === e.id} onClick={() => setEdges(e.id)}>
+                {o.edgeOpts[e.id]}
+              </button>
+            ))}
+          </div>
+          <p className="muted small">{o.edgeNote[edges]}</p>
           <label>
             {o.heaviestObject} <span className="opt">{o.optional}</span>
             <input
@@ -920,6 +958,7 @@ export function Order() {
             </span>
           </label>
           <p className="field-hint matched-hint">{o.sampleHint}</p>
+          </details>
 
           <label>
             {o.notes} <span className="opt">{o.optional}</span>

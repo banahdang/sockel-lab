@@ -197,6 +197,7 @@ const en = {
     add: 'Add to order',
     drawing: 'Download dimension drawing (SVG)',
     drawingShort: 'Drawing (SVG)',
+    drawingDxf: 'Download for CAD (DXF, 1:1 in mm)',
     drawingViews: { front: 'Front', side: 'Side', top: 'Top' },
     drawingFooter: (t: number, finish: string) => `Outer sizes in mm. ${t} mm birch plywood BB/BB, ${finish}. Made from your design on the site, not a workshop drawing.`,
     rawHint: 'Unfinished: sanded, no oil or stain. You finish it yourself. Bare birch marks easily, so handle it with clean hands until it is treated.',
@@ -386,6 +387,22 @@ const en = {
     pauseNote: (from: string, to: string) =>
       `Between today and your date lies ${from} to ${to}, when many Swedish workshops and suppliers close for the summer. Our workshop's weeks for that year are not confirmed yet, so the usual production time may not hold. The quote gives the dates.`,
     allDrawings: 'Download all drawings in one file (SVG)',
+    allDrawingsDxf: 'All drawings for CAD (DXF)',
+    drawingsHint: 'SVG opens in a browser and prints. DXF opens in CAD programs at full size, 1 unit = 1 mm, with the outlines and the dimensions on separate layers.',
+    termsTitle: 'Terms: payment, tolerances, price, changes',
+    termsPrint: 'Terms',
+    terms: (org: boolean, paymentDays: number | null, toleranceMm: number | null, validDays: number | null): string[] => [
+      org
+        ? `Payment: invoice after delivery, no advance payment. ${paymentDays ? `${paymentDays} days net.` : 'The number of days is stated in the quote.'}`
+        : 'Payment: the quote states how and when you pay. Nothing is charged before you approve it.',
+      `Sizes: built to the outer sizes you entered, in millimetres. ${toleranceMm ? `Permitted deviation ±${toleranceMm} mm.` : 'The permitted deviation (tolerance) is stated in the quote; it is not agreed with the workshop yet.'}`,
+      `Price: the prices on this page are indicative. ${validDays ? `The quote holds its price for ${validDays} days.` : 'The quote states its price and how long it holds.'}`,
+      'Changes: until you approve the drawings you can change sizes, finish and quantities. The price is recalculated and there is no change fee.',
+      ...(org ? ['Your own terms: if your organisation buys on its own terms (for example ALOS 05), write that under Notes. The quote then follows them.'] : []),
+    ],
+    moreChoices: 'More choices: packing, edges, load, matching, sample',
+    moreChoicesHint: 'All optional. The standard is already selected.',
+    moreChoicesChanged: (n: number) => `${n} changed from standard`,
     allDrawingsTitle: (pieces: number) => `Sockel · dimension drawings for ${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · all at the same scale, mm`,
     drawingLine: (line: number, qty: number) => `Line ${line} · ${qty} ×`,
     orderLink: 'Copy link to this order',
@@ -661,6 +678,7 @@ const sv: Dict = {
     add: 'Lägg till i beställning',
     drawing: 'Ladda ner måttritning (SVG)',
     drawingShort: 'Ritning (SVG)',
+    drawingDxf: 'Ladda ner för CAD (DXF, 1:1 i mm)',
     drawingViews: { front: 'Framifrån', side: 'Från sidan', top: 'Ovanifrån' },
     drawingFooter: (t: number, finish: string) => `Yttermått i mm. ${t} mm björkplywood BB/BB, ${finish}. Gjord från din design på sajten, inte en verkstadsritning.`,
     rawHint: 'Obehandlad: slipad, utan olja eller bets. Du ytbehandlar själv. Obehandlad björk får lätt fläckar, så hantera den med rena händer tills den är behandlad.',
@@ -850,6 +868,22 @@ const sv: Dict = {
     pauseNote: (from, to) =>
       `Mellan i dag och ditt datum ligger ${from} till ${to}, då många svenska snickerier och leverantörer har sommarstängt. Vårt snickeris veckor för det året är inte bekräftade än, så den vanliga produktionstiden kanske inte håller. Offerten anger datumen.`,
     allDrawings: 'Ladda ner alla ritningar i en fil (SVG)',
+    allDrawingsDxf: 'Alla ritningar för CAD (DXF)',
+    drawingsHint: 'SVG öppnas i webbläsaren och går att skriva ut. DXF öppnas i CAD-program i full storlek, 1 enhet = 1 mm, med konturer och mått på egna lager.',
+    termsTitle: 'Villkor: betalning, toleranser, pris, ändringar',
+    termsPrint: 'Villkor',
+    terms: (org, paymentDays, toleranceMm, validDays) => [
+      org
+        ? `Betalning: faktura efter leverans, inget förskott. ${paymentDays ? `${paymentDays} dagar netto.` : 'Antalet dagar anges i offerten.'}`
+        : 'Betalning: offerten anger hur och när du betalar. Inget debiteras innan du har godkänt den.',
+      `Mått: byggs efter de yttermått du angav, i millimeter. ${toleranceMm ? `Tillåten avvikelse ±${toleranceMm} mm.` : 'Tillåten avvikelse (tolerans) anges i offerten; den är inte avtalad med snickeriet än.'}`,
+      `Pris: priserna på den här sidan är ungefärliga. ${validDays ? `Offertens pris gäller i ${validDays} dagar.` : 'Offerten anger sitt pris och hur länge det gäller.'}`,
+      'Ändringar: tills du har godkänt ritningarna kan du ändra mått, ytbehandling och antal. Priset räknas om och det finns ingen ändringsavgift.',
+      ...(org ? ['Era egna villkor: om er organisation köper på egna villkor (till exempel ALOS 05), skriv det under Övrigt. Offerten följer då dem.'] : []),
+    ],
+    moreChoices: 'Fler val: paketering, kanter, last, matchning, prov',
+    moreChoicesHint: 'Allt är valfritt. Standard är redan valt.',
+    moreChoicesChanged: (n) => `${n} ändrat från standard`,
     allDrawingsTitle: (pieces) => `Sockel · måttritningar för ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · alla i samma skala, mm`,
     drawingLine: (line, qty) => `Rad ${line} · ${qty} ×`,
     orderLink: 'Kopiera länk till beställningen',
