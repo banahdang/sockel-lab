@@ -6,7 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cutListCsv, handoverReceiptHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -741,5 +741,37 @@ describe('session 25: DXF drawing for CAD, terms placeholders', () => {
   it('leaves payment days and tolerance empty until YJ and the workshop set them', () => {
     expect(brand.paymentDays).toBeNull()
     expect(brand.toleranceMm).toBeNull()
+  })
+})
+
+describe('specification sheet (session 26)', () => {
+  const d = normalise({ ...defaultDesign('podium'), width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw' })
+  const q = quote(d)
+  const svg = dimensionDrawingSvg(d, { title: 'Sockel · Podium 300 × 300 × 900 mm', front: 'Front', side: 'Side', top: 'Top', footer: 'Outer sizes in mm.' })
+  const html = specSheetHtml(svg, {
+    heading: 'Sockel · Specification',
+    title: 'Podium 300 × 300 × 900 mm',
+    rows: [
+      ['Outer sizes', '300 × 300 × 900 mm'],
+      ['Estimated price excl. VAT', `${q.priceExVat} kr`],
+      ['Estimated price incl. 25% VAT', `${q.priceIncVat} kr`],
+    ],
+    notes: ['Not a quote & not an order <yet>.'],
+    linkLabel: 'Open or change this design:',
+    link: `https://example.test/?${designToQuery(d)}`,
+    dated: 'Made on the site on 22 December 2026.',
+  })
+  it('is one self-contained page with the drawing, both prices and the link back', () => {
+    expect(html.startsWith('<!doctype html>')).toBe(true)
+    expect(html).toContain('<svg')
+    expect(html).not.toContain('<?xml')
+    expect(html).toContain(`${q.priceExVat} kr`)
+    expect(html).toContain(`${q.priceIncVat} kr`)
+    expect(q.priceIncVat).toBeCloseTo(q.priceExVat * 1.25)
+    expect(html).toContain('p=podium&amp;w=300&amp;d=300&amp;h=900')
+    expect(html).not.toMatch(/<script|src=|@import|url\(/)
+  })
+  it('escapes the wording it is given', () => {
+    expect(html).toContain('Not a quote &amp; not an order &lt;yet&gt;.')
   })
 })

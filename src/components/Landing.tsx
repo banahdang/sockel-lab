@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react'
 import { costs, currency } from '../config/pricing'
 import { brand } from '../config/site'
 import { lowestPriceExVat, normalise, quote } from '../core/quote'
@@ -10,6 +11,36 @@ import { ProductIcon } from './ProductIcon'
 /** The lowest-priced plinth on offer: smallest footprint in the examples, 18 mm, unfinished. */
 const STUDENT_PLINTH = 'p=podium&w=300&d=300&h=900&t=18&f=raw'
 const STUDENT_NEST = 'p=podium&w=500&d=500&h=900&t=18&f=raw'
+
+/** Narrow screens at load: the reference blocks of the first page start folded (session 26). */
+const narrow = typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches
+
+/**
+ * A block of the first page. On a wide screen it is a plain section. On a phone it is a
+ * disclosure that starts closed, unless the address points at it (#service, #settled), so the
+ * page is short enough to reach the pieces, the student block and the questions.
+ */
+function Fold({ id, className, title, hint, children }: { id?: string; className: string; title: string; hint: string; children: ReactNode }) {
+  const [open, setOpen] = useState(() => !narrow || (!!id && window.location.hash === `#${id}`))
+  if (!narrow)
+    return (
+      <section className={className} id={id}>
+        <h2>{title}</h2>
+        {children}
+      </section>
+    )
+  return (
+    <section className={`${className} folded`} id={id}>
+      <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <summary>
+          <h2>{title}</h2>
+          <span className="fold-hint">{open ? '−' : `${hint} +`}</span>
+        </summary>
+        {children}
+      </details>
+    </section>
+  )
+}
 
 export function Landing() {
   const { t } = useLang()
@@ -79,8 +110,7 @@ export function Landing() {
         ))}
       </section>
 
-      <section className="inst">
-        <h2>{t.landing.instTitle}</h2>
+      <Fold className="inst" title={t.landing.instTitle} hint={t.landing.foldHint}>
         <ol>
           {t.landing.inst.map((s) => (
             <li key={s.title}>
@@ -88,10 +118,9 @@ export function Landing() {
             </li>
           ))}
         </ol>
-      </section>
+      </Fold>
 
-      <section className="service" id="service">
-        <h2>{t.landing.serviceTitle}</h2>
+      <Fold className="service" id="service" title={t.landing.serviceTitle} hint={t.landing.foldHint}>
         <div className="service-grid">
           {t.landing.service.map((block) => (
             <div key={block.title}>
@@ -104,7 +133,7 @@ export function Landing() {
             </div>
           ))}
         </div>
-      </section>
+      </Fold>
 
       <section className="service students" id="students">
         <h2>{t.landing.studentTitle}</h2>
@@ -121,8 +150,7 @@ export function Landing() {
         </p>
       </section>
 
-      <section className="service trust" id="settled">
-        <h2>{t.landing.trustTitle}</h2>
+      <Fold className="service trust" id="settled" title={t.landing.trustTitle} hint={t.landing.foldHint}>
         <div className="service-grid trust-grid">
           {t.landing.trust.map((block) => (
             <div key={block.title}>
@@ -135,7 +163,7 @@ export function Landing() {
             </div>
           ))}
         </div>
-      </section>
+      </Fold>
 
       <section className="faq">
         <h2>{t.landing.faqTitle}</h2>

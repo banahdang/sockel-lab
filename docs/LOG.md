@@ -2,6 +2,68 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-22 06:52 UTC (26차)
+
+**사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready. Netlify 도구로 읽음). 25차의 36c2df7은 배포된 적이 없음. 26차의 검수 결과는 아래 "검수 결과".
+
+출발점: 25차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date". 작업 폴더가 한 커밋 뒤처져 있어 먼저 `git merge --ff-only origin/main`). 프로젝트 문서와 저장소의 갱신 시각 같음(12-22 01:25 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(64 → 66개). 메일 1통([SIM], 아래).
+
+평가(25차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 올린 커밋을 빌드해 DXF 단추·"Terms" 묶음·접는 묶음(390 폭 양식 2,309 px)을 다시 봄: 모두 목록대로. 감점: 개인 구매자의 요청 사본에 동의한 소비자 조건이 빠져 있는 것(21차부터)을 못 봄, 첫 화면 길이(390에서 6,449 px)를 재고도 후보로만 남김, 배포가 건너뛰어진 것은 세션의 잘못이 아니나 사이트에 반영된 것이 0건. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(둘째 바퀴. 첫 화면의 학생 묶음 → 가장 싼 포디움 300 × 300 × 900 무마감 → 개인, 직접 수령으로 보냄. 1280·390, 영어·스웨덴어). 찾은 막힘과 고친 것:
+1. 구성한 것을 **다른 사람(지도 교수, 학교 사무실)에게 보여 줄 한 장**이 없음: 링크와 도면뿐이고 값·무게·재료가 한 쪽에 없음 → 사양서 내려받기.
+2. 390 폭의 첫 화면이 **6,449 px**: 학생 묶음이 4,449 px 아래에 있음 → 참고 묶음 셋을 접음(4,226 px, 학생 묶음은 약 2,460 px).
+3. 개인으로 보낸 뒤의 화면과 내려받는 사본에 **동의한 소비자 조건이 없음**(법은 계약 뒤 지속 가능한 매체의 확인을 요구: Lag 2005:59 2 kap. 4 §, 요약 열람) → 보낸 뒤 화면과 사본에 넣음.
+4. "모든 가구는 당신의 치수로 만들어지므로 철회권이 없다"는 문장이, **사이트가 제안한 치수를 그대로 고른 주문**에는 맞지 않을 수 있음(Konsumentverket Q&A: 표준 선택지만 고른 경우는 철회권을 주장할 수 있을 것) → 문장을 고침(단정하지 않고 견적이 밝힘).
+5. "누가 재고, 어떻게 들여오나"를 답하는 문항이 FAQ에 없음(25차 후보 ②) → 한 문항.
+사이트로 풀 수 없는 막힘: 사업자 정보(이름·조직번호·주소·전화)가 주문 전 화면에 없음(YJ의 값), 학생에게는 값 자체(5,313 kr)가 높음.
+
+바꾼 것
+- 사이트(가): 구성기의 **사양서 한 장 내려받기**(.html, 인쇄하면 PDF), 첫 화면의 참고 묶음 셋을 **좁은 화면에서 접음**(6,449 → 4,226 px), FAQ 한 문항(치수 책임과 반입), 개인 구매자 고지의 문장 하나 수정과 분쟁 해결(ARN) 한 줄, 보낸 뒤 화면과 요청 사본에 **소비자 조건 묶음**.
+- 서비스·품목(나): 바퀴와 아크릴 덮개의 값을 네 번째 시도에 찾음(바퀴 추가 GBP 46 ~ 57 / 벌, 스웨덴 소매 4개 70 ~ 284 kr, 덮개 400³ EUR 180 · SEK 2,100). ROI를 보고 **둘 다 두지 않음**(PLAN 9절 26차). 고를 수 있는 것 18 / 24 그대로, 품목 6종 그대로.
+- 자동 연계(다): 자동 접수 확인 메일의 견본 1통([SIM], 본문 = 사이트의 요청 사본 그대로). 사양서가 "구성한 것을 메일로 설명하는 일"을 대신함. AUTOMATION 11절.
+- 잠재 고객·광고(라): 138 → **150곳**(대학·학생 12: 예비 미술학교·folkhögskola·지방 대학). 2027 졸업전 날짜(Konstfack 5월 12 ~ 23일, HDK-Valand 4월 22일 ~ 6월 6일), 학생이 좌대를 마련하는 방식(직접 제작이 관행), 학생회 광고 값. MARKETING 26차 절.
+- 운영(마): 이번에는 조사하지 않음(다음 차례: OPS 7번). 소비자 판매 규정의 정리는 MARKETING의 소비자 절에 더함.
+- 벤치마크: Puffin Plastics(영국, 맞춤 아크릴: 공차 ±1 mm·치수 확인 책임을 약관에 명시), Galeriesockel(독일, 좌대 구성기: 부가세 포함·배송 별도, 7 ~ 10영업일). 둘 다 구성 저장·공유·PDF가 보이지 않음.
+
+내린 판단(DIRECTION 표에 7줄): 사양서 한 장을 고객에게 연다(견적이 아니라고 적음) / 첫 화면의 참고 묶음 셋은 좁은 화면에서 접고 학생 묶음·질문은 펴 둔다 / 제안 치수 그대로인 개인 주문에는 철회권이 없다고 단정하지 않는다 / 개인 구매자의 조건을 보낸 뒤 화면과 사본에 남기고 ARN을 알린다 / 바퀴·아크릴 덮개는 두지 않는다(닫음) / 학생에게는 광고비를 쓰지 않고 구매자를 학교의 전시 담당으로 본다 / decisions에서 "손실 상한"과 "WBP에 확인"을 닫음(18 → 17줄).
+
+보낸 메일(1통): `[SIM] Sockel: we have received your request SK-20261222-FW9T (자동 접수 확인 메일 견본, 26차)` → yjlih.inter@gmail.com. 첫 줄 "시뮬레이션: 실제 수신 대상은 졸업 전시를 앞둔 대학생(개인 구매자, 직접 수령)". 본문은 사이트의 "Download a copy (.txt)"가 만든 글 그대로.
+
+가정·자리값으로 남긴 것: 사양서의 납기 줄은 `leadTimeWeeks` 5(자리값) 그대로. 새 12곳의 적합도와 구매 담당 역할(추정). "학교의 전시 담당이 구매자"는 추론(Konstfack 2016-17 안내서와 KHiO 한 곳).
+
+보지 못한 것: 사양서를 실제로 인쇄한 종이(화면 800 폭으로만 봄), 1280·390 밖의 폭, 화면 낭독기, 접수 서버의 실제 응답(가짜 200), 벤치마크 두 곳의 실제 화면(요약 열람).
+
+### 검수 목록 (26차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
+1. `/?p=podium&w=300&d=300&h=900&t=18&f=raw&vat=inc`: "Download for CAD (DXF, 1:1 in mm)" 단추 다음에 단추 "Download specification sheet (one page)"("Ladda ner specifikation (en sida)"), 그 아래 작은 글 "One page with the sizes, material, weight, price with and without VAT and the drawing. …"("En sida med mått, material, vikt, pris med och utan moms och ritningen. …"). 1280: x 약 28, 폭 343, 높이 43. 390: x 20, 폭 350.
+2. 그 단추를 누르면 `sockel-podium-300x300x900-spec.html`(약 6.0 kB)이 받아짐. 열면 제목 "Sockel · Specification"("Sockel · Specifikation"), 표 일곱 줄(Outer sizes, Material, Finish, Calculated weight, Estimated price excl. VAT **4 250 kr**, Estimated price incl. 25% VAT **5 313 kr**, Production time), 세 면 도면(SVG가 쪽 안에), "It is not a quote and not an order.", "The pieces are not load tested yet, so no load figure is given.", 링크 `…/?p=podium&w=300&d=300&h=900&t=18&f=raw`, "Made on the site on …". 파일 안에 `<script`와 바깥 주소의 `src=`가 없음.
+3. `/`(390 폭): 접힌 묶음 셋 "How ordering works for institutions", "Making, handover and buying", "What is settled, and what is not yet"("Så beställer institutioner", "Tillverkning, överlämning och inköp", "Vad som är klart, och vad som inte är det än"), 머리 오른쪽에 "Show +"("Visa +"). x 20, 폭 350, 높이 53 또는 74. 쪽 높이 약 4,226 px(스웨덴어 4,178. 25차에는 6,449). 머리에 초점을 두고 Enter를 누르면 열리고 "−"로 바뀜. "Degree show, or a small budget" 묶음과 "Questions"는 펼쳐진 채.
+4. `/#service`(390 폭): 둘째 묶음만 열린 채로 시작.
+5. `/`(1280 폭): 세 묶음이 접히지 않고 예전처럼 보임("Show +" 없음). 쪽 높이 약 4,411 px.
+6. `/`의 "Questions" 마지막 문항: "Who measures, and how do the pieces get into the room?"("Vem mäter, och hur kommer möblerna in i rummet?").
+7. `/?order`(물건 담은 뒤) 양식에서 "Private"("Privatperson"): "Buying as a private person" 아래 **다섯 줄**. 둘째 줄 끝이 "If every piece in your request is one of the sizes suggested on the site, unchanged, the quote states whether the right of withdrawal applies to it."("Om varje möbel i din förfrågan är ett av måtten som föreslås på sajten, oförändrat, anger offerten om ångerrätten gäller för den."), 다섯째 줄 "If we cannot agree about a complaint, you can turn to Allmänna reklamationsnämnden (ARN), arn.se, …".
+8. 개인으로 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임): "What happens next" 목록 아래 접힌 묶음 "Buying as a private person"("Köp som privatperson"). 1280: x 64, 폭 632, 높이 40. 390: x 20, 폭 350. 열면 여섯 줄, 마지막이 "You ticked: "I understand that …""("Du kryssade i: …"). 기관으로 보내면 이 묶음이 없음.
+9. 같은 화면의 "Download a copy (.txt)": 개인이면 파일 끝쪽에 "BUYING AS A PRIVATE PERSON"과 여섯 줄. 기관이면 없음.
+10. 1280·390 폭: `/`, `/?p=podium…`, `/?order`에서 가로 넘침 0, 화면 오류 0.
+(25차의 11항목도 이번 검수에 함께 넣음: 배포된 판에서 확인된 적이 없음.)
+
+막힌 것(오류 문구)
+- **배포**: 시작할 때 떠 있는 커밋 6b46ca5. 25차의 36c2df7은 "Skipped due to account credit usage exceeded"(25차 기록). 26차 결과는 "검수 결과".
+- 열람 실패(대학·학생 리서치 8건): lidingo.se 행사 쪽 2건·lidingosidan.se·dalastudent.se·karenkonstfack.com (`Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved.`), kulturkoll.se·orebrostudentkar.se·konstforumnorrkoping.konstforeningar.se (`ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.`).
+- 열람 실패(벤치마크 리서치 1건): `Not fetched: https://hallakonsument.se/lagar/e-handelslagen failed at its site (client_error), and nothing of the page was retrieved.`
+- 리서치 담당이 KKH 연례보고서를 검색 결과의 `kkh.se` 주소에 `www.`를 붙여 열었다고 보고함(검색 결과에 없던 형태). 그 쪽에서 온 숫자(졸업전 총비용)는 문서에 쓰지 않음.
+- 찾지 못함: 2027 졸업전 날짜(Konstfack·HDK-Valand 밖 전부), 스웨덴 학교의 좌대 대여 규정과 학생 1인당 전시 예산, 미술·디자인 학교 학생회의 광고 값, Mecenat·Studentkortet의 파트너 조건, 독일어권 좌대의 바퀴 추가 값, 부가세 여부가 밝혀진 스웨덴의 덮개 값, 벤치마크 두 곳의 모바일 화면 구조.
+- 벤치마크·리서치의 열람은 모두 요약 응답(원문 전체를 직접 읽지 않음), 일부는 저장본.
+
+다음에 볼 것 (27차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25·26차의 검수 목록을 배포된 판에서 확인. 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(둘째 바퀴). 후보: ① 주문 화면에서 "Private"을 골랐을 때 사업자 정보 줄의 자리(값이 오면 한 줄로 나오게), ② 사양서를 주문 전체에도(여러 점 한 장), ③ 구성기 390 폭의 길이(2,621 px), ④ 견적서 PDF의 틀(견적 번호·조건 묶음).
+- 품목·서비스: 벽 선반·계단형 좌대의 ROI를 다시 볼지(19 ~ 22차 판단 뒤 바뀐 근거가 있는지).
+- 자동 연계: 승인 단계의 문구("지급 의무가 드러나는 단추": 2 kap. 9 §)를 승인 링크 설계에 넣기, 상태 쪽 설계의 코드 수준 정리.
+- 잠재 고객: 가게·진열 밖의 세그먼트 가운데 덴마크 전 단계(스웨덴 북부·중부 공공 전시장), 설계자용 한 쪽 시안(opus. 두 번 미룸).
+- 운영: OPS 7번(외주 제작품의 제품 책임 보험 조건. 한 번 미룸).
+- decisions(17줄)에서 더 볼 것: "B2Brouter 가입 확인"(실제 행동이라 남김), "고객 지급 조건"과 "견적·확인서의 빈칸 값"을 하나로 합칠지.
+
 ## 2026-12-22 00:52 UTC (25차)
 
 **사이트에 반영 안 됨**: 25차 커밋 36c2df7은 저장소에 올라갔으나 Netlify가 빌드를 건너뜀("Skipped due to account credit usage exceeded"). 떠 있는 것은 24차의 6b46ca5(12-21 19:10 UTC). 아래 "검수 결과"에 YJ가 할 일.

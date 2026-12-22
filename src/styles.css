@@ -1544,3 +1544,47 @@ details.more-choices .more-hint {
   font-size: 0.85rem;
   opacity: 0.75;
 }
+
+/* Session 26: reference blocks of the first page fold away on a phone. */
+section.folded {
+  padding-bottom: 0;
+  margin: 0 clamp(20px, 5vw, 64px);
+  padding-left: 0;
+  padding-right: 0;
+  border-top: 1px solid var(--line, #e3e0da);
+}
+section.folded summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  cursor: pointer;
+  list-style: none;
+}
+section.folded summary::-webkit-details-marker {
+  display: none;
+}
+section.folded summary h2 {
+  margin: 0;
+  font-size: 18px;
+}
+section.folded .fold-hint {
+  flex: none;
+  font-size: 14px;
+  color: var(--muted, #666);
+}
+section.folded details[open] {
+  padding-bottom: 24px;
+}
+.spec-hint {
+  margin: 4px 0 8px;
+}
+.done-consumer {
+  margin: 12px 0;
+}
+.done-consumer summary {
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 500;
+}

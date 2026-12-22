@@ -35,6 +35,7 @@
 - 하자: 인도 때 있던 하자가 3년 안에 드러나면 판매자 책임(Konsumentköplag 2022:260, 4 kap. 14 §).
 - 2026-06-19부터 온라인 판매자에게 철회 버튼(ångerknapp) 의무. 철회권이 없는 맞춤 제작품에도 필요한지는 **미확인**.
 - 19차에 사이트에 넣은 것: 개인을 고르면 부가세 포함 값, 고지 네 줄, 동의 칸(필수). 아직 없는 것: 사업자 정보(이름·주소·조직번호: YJ의 것), 약관 쪽, 인도 시점의 확정, 분쟁 안내(ARN).
+- 26차(근거 `docs/research/benchmark-accessories-consumer-26.md` 과제 3, 요약 열람·일부 저장본. 공개 자료 정리이며 법률 자문이 아님): 계약 전에 알릴 것(2 kap. 2 §)은 사업자 이름·조직번호·주소·전화·메일, 세금 포함 총액 또는 계산 방법, 배송비, 지급·인도 조건, 하자 청구 방법, 철회권의 유무와 조건, 법원 밖 분쟁 해결 방법. 계약 뒤에는 지속 가능한 매체의 확인(4 §). 웹 주문은 지급 의무를 주문 전에 분명히 해야 구속됨(9 §). Konsumentverket Q&A: 웹사이트의 표준 선택지만 고른 상품은 철회권을 주장할 수 있을 것. 사이트에 한 것: 고지 문장 수정, ARN 한 줄, 보낸 뒤 화면과 사본에 조건 묶음. 남은 것: 사업자 정보의 값(YJ), 승인 단추의 문구(승인 링크를 만들 때), "배송비는 견적에서"가 총액 요건을 채우는지(미확인: 지금은 구속되는 승인 전에 총액을 보이는 것으로 설계).
 
 ## 20차 추가 (근거 `docs/research/prospects-marketing-20.md`, 요약 열람)
 
@@ -116,6 +117,13 @@
 - 페어가 좌대를 주는가: Market Art Fair(부스에 벽·조명·콘센트·인터넷·청소. 부스비 3,950 / 2,500 SEK/m2), SUPERMARKET(유료 추가 목록에 테이블 90 ~ 280 SEK·벽 230 ~ 250 SEK, 부가세 별도), Enter(패키지에 벽·스폿·간판) 어디에도 **좌대가 적혀 있지 않음**. "안 준다"의 증거는 아님. CHART는 참가 안내서를 찾지 못함.
 - 광고 경로와 값(제3자 매체 목록의 값, 공식 가격표는 확인 못 함): Arkitekten(Sveriges Arkitekter 회원지) 전면 28,612 SEK·1/4면 12,022 SEK·뉴스레터 배너 15,000 SEK/주, Arkitektur 전면 30,270 SEK·웹 배너 4,000 SEK/주. Form·Rum은 값을 공개하지 않음. Forum för utställare(전시 종사자 협회)는 개인 회원 연 350 SEK이고 공급사 명부·광고 상품은 쪽에 없음.
 - 판단: 잡지 광고는 하지 않는다(1/4면 한 번이 포디움 두 점의 값이고, 스튜디오가 실제로 어디서 공급사를 찾는지의 근거가 없음). 이 세그먼트는 **설계자용 한 쪽**("치수를 넣으면 DXF와 값이 나온다")을 검색 쪽으로 두는 편이 맞음: 시안은 다음 차례.
+
+## 26차 추가: 대학·학생(스웨덴 전역, 예비 미술학교·folkhögskola) (근거 `docs/research/prospects-students-26.md`, 모두 요약 열람, 일부 저장본)
+- 새 12곳(P-139 ~ P-150): Östra Grevie folkhögskola(전시를 말뫼에서 엶, 적합도 5), Konstskolan Idun Lovén·Gerlesborgsskolan·Nyckelviksskolan(4), Umeå konsthögskola·Linnéuniversitetet 디자인(3), Borås Textilhögskolan·Mittuniversitetet·Jönköping University·Capellagården·Stenebyskolan·Forsbergs Skola(2). 적합도와 구매 담당 역할은 추정. Umeå konsthögskola는 대표 경로 미확인.
+- **언제 사는가(2027, 공개된 것)**: Konstfack 졸업전 5월 12 ~ 23일. HDK-Valand: 자유미술 4월 22 / 23일 ~ 5월 16일, 사진 4월 24일 ~ 5월 16일, 공예 학사 5월 22 ~ 30일, 디자인 6월 5 ~ 6일. 나머지는 2026 날짜를 패턴으로만(4월 하순 ~ 6월 초: Östra Grevie 5월 1 ~ 3일·22 ~ 23일, Gerlesborg 5월 20 ~ 24일, KTH 6월 1 ~ 5일, Umeå Institute of Design 6월 3일). 납기 5주(자리값)로 거꾸로 세면 승인은 3월 중순 ~ 4월 말, 학교 비품으로 사는 것이면 접촉은 1 ~ 2월.
+- **무엇을 사는가 / 누가 사는가**: Konstfack의 실내건축·가구 안내서(2016-17, 오래됨)는 학생이 좌대를 학과 기술자의 도움으로 직접 만들고 재료비를 학생이 낸다고 적음. 오슬로 KHiO는 "학교는 전시 집기를 소유하지 않는다"고 적음. 스웨덴 학교의 좌대 대여 규정과 학생 1인당 예산은 찾지 못함. → 판단: 구매자는 학생 개인보다 **학교의 전시·작업장 담당**(해마다 다시 쓰는 비품), 학생에게 하는 말은 "만드는 시간을 사는 것". 사이트의 사양서 한 장은 학생이 학교에 내밀 종이로도 쓰임.
+- **광고 경로와 값(출처 있는 것만)**: Studentkåren Malmö(Malmö universitet): Instagram 게시 + 이벤트 2,500 SEK, Facebook 2,000, Stories 850, 학생지 1/4면 3,000, 박람회 부스 하루 1,500(부가세 표기 미확인). BTH 학생회(참고): SNS 게시 1,500, 포스터 장당 250(부가세 포함). 미술·디자인 학교 학생회의 값은 찾지 못함. Mecenat·Studentkortet는 파트너 값·조건을 공개하지 않음. → 판단: **쓰지 않음**(게시 한 번이 가장 싼 포디움 값의 절반을 넘음).
+- 예비 후보(목록에 넣지 않음): Konstskolan Munka, Dômen Konstskola(연락처가 2021년 쪽), Konst & Kulturakademien, Högskolan i Gävle 산업디자인, LiU GDK, Galleri Tripp(운영 여부 미확인), Konstfack 학생회.
 
 ## 다음 차례
 - (25차에 한 것: 전시 설계·제작 스튜디오 9곳과 지역 공공 전시장 6곳, 2027 달력 보강, 건축 매체의 광고 값.) 다음은 대학·학생(스웨덴 전역: Konstfack·HDK-Valand 밖의 folkhögskola와 지역 대학), 이어서 설계자용 한 쪽 시안(opus: "Podier och modellbord efter mått, med DXF").

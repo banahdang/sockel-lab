@@ -450,6 +450,7 @@ export function Order() {
             },
             { title: o.doneOpen, lines: sent.reasons.length === 0 ? [o.doneOpenNone] : sent.reasons.map((r) => o.reasons[r]) },
             { title: o.doneNextTitle, lines: o.doneNext },
+            { title: o.consumerTitle, lines: c.customer === 'private' ? [...o.consumer, o.consumerAcked] : [] },
           ],
           [o.copyFoot],
         ),
@@ -521,6 +522,16 @@ export function Order() {
                 <li key={line}>{line}</li>
               ))}
             </ol>
+            {sent.choices.customer === 'private' && (
+              <details className="done-consumer">
+                <summary>{o.consumerTitle}</summary>
+                <ul>
+                  {[...o.consumer, o.consumerAcked].map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <p className="muted small">{o.doneKeep}</p>
           </section>
           <button type="button" className="secondary no-print" onClick={() => window.print()}>

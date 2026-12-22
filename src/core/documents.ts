@@ -270,3 +270,43 @@ ${rows}
 </html>
 `
 }
+
+export interface SpecSheetLabels {
+  /** Page heading, e.g. "Specification". */
+  heading: string
+  /** Product name with sizes, e.g. "Podium 300 × 300 × 900 mm". */
+  title: string
+  /** Label and value pairs, in the order shown. */
+  rows: [string, string][]
+  /** Short paragraphs under the table: what the price is and is not. */
+  notes: string[]
+  /** Label in front of the link that reopens the design. */
+  linkLabel: string
+  link: string
+  /** e.g. "Made on the site on 22 December 2026". */
+  dated: string
+}
+
+/**
+ * One printable page for a single design (session 26): sizes, material, weight, price with and
+ * without VAT, the usual production time and the link that reopens the design, with the
+ * dimension drawing on the same page. For the buyer who has to show the piece to someone else
+ * before ordering (a student to a tutor or a school office, a technician to a purchaser).
+ * The wording is passed in, so the page is in the language of the site. No new facts: every
+ * value is one the configurator already shows.
+ */
+export function specSheetHtml(drawingSvg: string, l: SpecSheetLabels): string {
+  const rows = l.rows.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')
+  const notes = l.notes.map((n) => `<p>${esc(n)}</p>`).join('')
+  const svg = drawingSvg.replace(/^<\?xml[^>]*>\s*/, '')
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(l.title)}</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:720px;margin:24px auto;padding:0 16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;font-weight:400;color:#555;margin:0 0 16px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}th{width:38%;font-weight:600}svg{max-width:100%;height:auto;border:1px solid #ddd;margin:8px 0}p{margin:6px 0}.small{color:#555;font-size:12px}a{color:#111;word-break:break-all}@media print{body{margin:0 auto}}</style></head><body>
+<h1>${esc(l.heading)}</h1><h2>${esc(l.title)}</h2>
+<table>${rows}</table>
+${svg}
+${notes}
+<p>${esc(l.linkLabel)} <a href="${esc(l.link)}">${esc(l.link)}</a></p>
+<p class="small">${esc(l.dated)}</p>
+</body></html>
+`
+}

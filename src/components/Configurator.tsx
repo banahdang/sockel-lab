@@ -7,6 +7,7 @@ import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
 import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinOuter, setsFor, type DesignSet } from '../core/sets'
 import { useVatView } from '../core/vatview'
 import type { Design, Range } from '../core/types'
+import { specSheetHtml } from '../core/documents'
 import { dimensionDrawingDxf, dimensionDrawingSvg } from '../core/drawing'
 import { designFromQuery, designToQuery } from '../core/url'
 import { LangSwitch, useLang } from '../i18n'
@@ -145,6 +146,41 @@ export function Configurator() {
     const a = document.createElement('a')
     a.href = url
     a.download = `sockel-${product.id}-${design.width}x${design.depth}x${design.height}.${format}`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const downloadSpec = () => {
+    const name = t.products[product.id].name
+    const sizes = `${design.width} × ${design.depth} × ${design.height} mm`
+    const drawing = dimensionDrawingSvg(design, {
+      title: `${brand.name} · ${name} ${sizes}`,
+      ...t.config.drawingViews,
+      footer: t.config.drawingFooter(design.thickness, t.finishes[design.finish]),
+    })
+    const s = t.config.spec
+    const rows: [string, string][] = [
+      [s.sizes, sizes],
+      [s.material, s.materialValue(design.thickness)],
+      [s.finish, t.finishes[design.finish]],
+      [s.weight, s.weightValue(Math.round(q.weightKg))],
+    ]
+    if (exempt) rows.push([s.price, money(q.priceExVat)])
+    else rows.push([s.priceEx, money(q.priceExVat)], [s.priceInc(costs.vatRate * 100), money(q.priceIncVat)])
+    rows.push([s.time, t.config.leadTime(brand.leadTimeWeeks)])
+    const html = specSheetHtml(drawing, {
+      heading: `${brand.name} · ${s.heading}`,
+      title: `${name} ${sizes}`,
+      rows,
+      notes: s.notes,
+      linkLabel: s.link,
+      link: `${window.location.origin}${window.location.pathname}?${designToQuery(design)}`,
+      dated: s.dated(new Date().toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long' })),
+    })
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `sockel-${product.id}-${design.width}x${design.depth}x${design.height}-spec.html`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -337,6 +373,10 @@ export function Configurator() {
           <button className="secondary drawing-dxf" onClick={() => downloadDrawing('dxf')}>
             {t.config.drawingDxf}
           </button>
+          <button className="secondary spec-sheet" onClick={downloadSpec}>
+            {t.config.spec.button}
+          </button>
+          <p className="muted small spec-hint">{t.config.spec.hint}</p>
           <button className="secondary" onClick={copyLink}>
             {copied ? t.config.copied : t.config.copy}
           </button>
