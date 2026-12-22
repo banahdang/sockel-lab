@@ -310,3 +310,115 @@ ${notes}
 </body></html>
 `
 }
+
+export interface OrderSheetLabels {
+  /** Page heading, e.g. "Sockel · Order sheet". */
+  heading: string
+  /** e.g. "8 pieces" or "8 pieces · SK-20261222-AB12". */
+  title: string
+  /** Column heads: piece, quantity, unit price, line price. */
+  columns: [string, string, string, string]
+  /** One row per order line; `detail` is the second line under the name (thickness, finish, weight). */
+  lines: { name: string; detail: string; qty: number; unit: string; amount: string }[]
+  /** Label and value pairs under the lines: subtotal, VAT, total, weight. */
+  totals: [string, string][]
+  /** Titled lists after the drawing: terms, a private buyer's conditions, the seller. Empty ones are left out. */
+  sections: CopySection[]
+  notes: string[]
+  linkLabel: string
+  link: string
+  dated: string
+}
+
+/**
+ * One printable page for a whole order (session 27): every line with quantity, unit price and
+ * line price, the totals with and without VAT, the drawings of all lines, the terms and the
+ * link that reopens the order. For the buyer who has to get the purchase approved by someone
+ * else (a shop owner's partner or accountant, a purchaser) before sending anything. It says
+ * itself that it is neither a quote nor an order. No new facts: every value is on the order page.
+ */
+export function orderSheetHtml(drawingSvg: string, l: OrderSheetLabels): string {
+  const head = l.columns.map((c, i) => `<th${i > 0 ? ' class="n"' : ''}>${esc(c)}</th>`).join('')
+  const rows = l.lines
+    .map(
+      (r, i) =>
+        `<tr><td>${i + 1}. ${esc(r.name)}<br><span class="small">${esc(r.detail)}</span></td><td class="n">${r.qty}</td><td class="n">${esc(r.unit)}</td><td class="n">${esc(r.amount)}</td></tr>`,
+    )
+    .join('')
+  const totals = l.totals.map(([k, v]) => `<tr><th>${esc(k)}</th><td class="n">${esc(v)}</td></tr>`).join('')
+  const sections = l.sections
+    .filter((sec) => sec.lines.length > 0)
+    .map((sec) => `<h3>${esc(sec.title)}</h3><ul>${sec.lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>`)
+    .join('')
+  const notes = l.notes.map((n) => `<p>${esc(n)}</p>`).join('')
+  const svg = drawingSvg.replace(/^<\?xml[^>]*>\s*/, '')
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(l.heading)} ${esc(l.title)}</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;font-weight:400;color:#555;margin:0 0 16px}h3{font-size:14px;margin:18px 0 4px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}.n{text-align:right;white-space:nowrap}.totals{width:auto;margin-left:auto;min-width:55%}.totals tr:last-child th,.totals tr:last-child td{border-bottom:0}svg{max-width:100%;height:auto;border:1px solid #ddd;margin:8px 0}p{margin:6px 0}ul{margin:4px 0;padding-left:18px}.small{color:#555;font-size:12px}a{color:#111;word-break:break-all}@media print{body{margin:0 auto}}</style></head><body>
+<h1>${esc(l.heading)}</h1><h2>${esc(l.title)}</h2>
+<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
+<table class="totals">${totals}</table>
+${notes}
+${svg}
+${sections}
+<p>${esc(l.linkLabel)} <a href="${esc(l.link)}">${esc(l.link)}</a></p>
+<p class="small">${esc(l.dated)}</p>
+</body></html>
+`
+}
+
+/**
+ * The order as one machine-readable record (session 27, internal view). Everything a later
+ * step needs without anyone retyping: the lines with their prices, the customer's choices, the
+ * questions still open, and the workshop's side (parts, sheets to buy, parcels). It is what an
+ * order store, the workshop's job sheet or the invoice would be filled from
+ * (docs/AUTOMATION.md section 12). Contact details are not in it: they stay in the form post.
+ */
+export function orderRecordJson(items: OrderItem[], c: OrderChoices, reasons: ManualReason[], createdIso: string): string {
+  const w = workOrder(items)
+  const lines = items.map(({ design: d, qty }, i) => {
+    const q = quote(d)
+    return {
+      line: i + 1,
+      product: d.product,
+      widthMm: d.width,
+      depthMm: d.depth,
+      heightMm: d.height,
+      thicknessMm: d.thickness,
+      finish: d.finish,
+      joinery: d.joinery,
+      qty,
+      unitExVatKr: q.priceExVat,
+      lineExVatKr: q.priceExVat * qty,
+      unitWeightKg: Math.round(q.weightKg * 10) / 10,
+    }
+  })
+  // The address is contact data: only its postcode zone goes into the record.
+  const { ref, address, ...choices } = c
+  const zone = c.handover === 'deliver' ? zoneForAddress(address ?? '') : null
+  return (
+    JSON.stringify(
+      {
+        schema: 'sockel-order/1',
+        ref,
+        created: createdIso,
+        priceBasis: 'indicative',
+        lines,
+        totalExVatKr: orderTotalExVat(items),
+        choices,
+        carrierZone: zone ? { postcode: zone.postcode, zone: zone.zone } : null,
+        openQuestions: reasons,
+        standardOrder: reasons.length === 0,
+        workshop: {
+          pieces: w.pieces,
+          panels: w.panels,
+          weightKg: Math.round(w.weightKg),
+          sheets: w.sheets,
+          parts: w.parts,
+          parcels: w.parcels,
+        },
+      },
+      null,
+      2,
+    ) + '\n'
+  )
+}

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
-import { brand } from '../config/site'
+import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadOrder, orderFromLink, orderToLink, saveOrder, type OrderItem } from '../core/cart'
-import { cutListCsv, handoverReceiptHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
+import { cutListCsv, handoverReceiptHtml, manualReasons, orderRecordJson, orderSheetHtml, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -54,6 +54,13 @@ function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: O
         </button>{' '}
         <button type="button" className="secondary" onClick={() => download('sockel-cut-list.csv', cutListCsv(items), 'text/csv')}>
           Download cutting list (.csv)
+        </button>{' '}
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => download(`sockel-${choices.ref.startsWith('SK-') ? choices.ref : 'draft'}-record.json`, orderRecordJson(items, choices, reasons, new Date().toISOString()), 'application/json')}
+        >
+          Download order record (.json)
         </button>{' '}
         <button
           type="button"
@@ -247,6 +254,67 @@ export function Order() {
       orderDrawingDxf(list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) }))),
       'application/dxf',
     )
+  // Session 27: the seller's details, or the sentence that says where they will be given.
+  const sellerText = (() => {
+    const line = sellerLine()
+    return line ? o.sellerIs(line) : o.sellerPending
+  })()
+  const orderSheet = (list: OrderItem[], inc: boolean, isPrivate: boolean, ref = '') => {
+    const count = list.reduce((n, it) => n + it.qty, 0)
+    const sub = list.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
+    const show = (exVat: number) => money(inc ? exVat * (1 + costs.vatRate) : exVat)
+    const s = o.sheet
+    const totals: [string, string][] = exempt
+      ? [[s.totalExempt, money(sub)]]
+      : [
+          [s.subtotal, money(sub)],
+          [s.vat(costs.vatRate * 100), money(sub * costs.vatRate)],
+          [s.total, money(sub * (1 + costs.vatRate))],
+        ]
+    totals.push([s.weight, s.weightValue(Math.round(orderWeightKg(list)))])
+    const columns: [string, string, string, string] = [
+      s.columns[0],
+      s.columns[1],
+      `${s.columns[2]}${exempt ? '' : inc ? ` (${o.vatViewInc})` : ` (${o.vatViewEx})`}`,
+      s.columns[3],
+    ]
+    download(
+      `sockel-order${ref ? `-${ref}` : ''}-sheet.html`,
+      orderSheetHtml(
+        orderDrawingSvg(
+          list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) })),
+          o.allDrawingsTitle(count) + (ref ? ` · ${ref}` : ''),
+        ),
+        {
+          heading: `${brand.name} · ${s.heading}`,
+          title: s.title(count) + (ref ? ` · ${ref}` : ''),
+          columns,
+          lines: list.map((it) => {
+            const d = it.design
+            const q = quote(d)
+            return {
+              name: `${t.products[d.product].name} ${d.width} × ${d.depth} × ${d.height} mm`,
+              detail: s.detail(d.thickness, t.finishes[d.finish], Math.round(q.weightKg)),
+              qty: it.qty,
+              unit: show(q.priceExVat),
+              amount: show(q.priceExVat * it.qty),
+            }
+          }),
+          totals,
+          sections: [
+            { title: s.terms, lines: o.terms(!isPrivate, brand.paymentDays, brand.toleranceMm, brand.quoteValidDays) },
+            { title: o.consumerTitle, lines: isPrivate ? o.consumer : [] },
+            { title: s.seller, lines: [sellerLine() ?? o.sellerPending] },
+          ],
+          notes: s.notes,
+          linkLabel: s.link,
+          link: `${window.location.origin}${window.location.pathname}?order&items=${orderToLink(list)}`,
+          dated: s.dated(new Date().toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long' })),
+        },
+      ),
+      'text/html',
+    )
+  }
   const drawing = (d: OrderItem['design']) =>
     download(
       `sockel-${d.product}-${d.width}x${d.depth}x${d.height}.svg`,
@@ -450,7 +518,7 @@ export function Order() {
             },
             { title: o.doneOpen, lines: sent.reasons.length === 0 ? [o.doneOpenNone] : sent.reasons.map((r) => o.reasons[r]) },
             { title: o.doneNextTitle, lines: o.doneNext },
-            { title: o.consumerTitle, lines: c.customer === 'private' ? [...o.consumer, o.consumerAcked] : [] },
+            { title: o.consumerTitle, lines: c.customer === 'private' ? [...o.consumer, sellerText, o.consumerAcked] : [] },
           ],
           [o.copyFoot],
         ),
@@ -526,7 +594,7 @@ export function Order() {
               <details className="done-consumer">
                 <summary>{o.consumerTitle}</summary>
                 <ul>
-                  {[...o.consumer, o.consumerAcked].map((line) => (
+                  {[...o.consumer, sellerText, o.consumerAcked].map((line) => (
                     <li key={line}>{line}</li>
                   ))}
                 </ul>
@@ -539,6 +607,9 @@ export function Order() {
           </button>{' '}
           <button type="button" className="secondary no-print" onClick={downloadCopy}>
             {o.copy}
+          </button>{' '}
+          <button type="button" className="secondary no-print order-sheet" onClick={() => orderSheet(sent.items, sent.inc, sent.choices.customer === 'private', sent.ref)}>
+            {o.sheet.button}
           </button>{' '}
           <a className="cta no-print" href="/">
             {o.back}
@@ -718,6 +789,10 @@ export function Order() {
           <button type="button" className="secondary no-print order-link" onClick={copyOrderLink} aria-live="polite">
             {linkCopied ? o.orderLinkCopied : o.orderLink}
           </button>
+          <button type="button" className="secondary no-print order-sheet" onClick={() => orderSheet(items, showInc, customer === 'private')}>
+            {o.sheet.button}
+          </button>
+          <p className="muted small no-print">{o.sheet.hint}</p>
           <p className="muted small no-print drawings-hint">{o.drawingsHint}</p>
           <p className="muted small no-print">{o.orderLinkHint}</p>
           <details className="terms no-print">
@@ -759,6 +834,7 @@ export function Order() {
                 {o.consumer.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
+                <li className="seller-line">{sellerText}</li>
               </ul>
               <label className="check">
                 <input type="checkbox" name="consumerAck" required />

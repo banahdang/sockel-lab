@@ -34,13 +34,17 @@ export function saveOrder(items: OrderItem[]): void {
   }
 }
 
-/** Adds a design, or raises the quantity if the same design is already listed. */
-export function addToOrder(items: OrderItem[], design: Design): OrderItem[] {
+/**
+ * Adds a design, or raises the quantity if the same design is already listed. `qty` is how many
+ * to add (session 27: the configurator asks for a quantity, so six of the same go in at once).
+ */
+export function addToOrder(items: OrderItem[], design: Design, qty = 1): OrderItem[] {
+  const n = Math.min(99, Math.max(1, Math.round(qty) || 1))
   const key = designToQuery(design)
   if (items.some((i) => designToQuery(i.design) === key)) {
-    return items.map((i) => (designToQuery(i.design) === key ? { ...i, qty: Math.min(99, i.qty + 1) } : i))
+    return items.map((i) => (designToQuery(i.design) === key ? { ...i, qty: Math.min(99, i.qty + n) } : i))
   }
-  return [...items, { design, qty: 1 }]
+  return [...items, { design, qty: n }]
 }
 
 /**

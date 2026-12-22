@@ -6,13 +6,13 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, handoverReceiptHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cutListCsv, handoverReceiptHtml, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
-import { orderFromLink, orderToLink } from './cart'
+import { addToOrder, orderFromLink, orderToLink } from './cart'
 import { pauseWithin, readyFrom } from './schedule'
-import { brand } from '../config/site'
+import { brand, sellerLine } from '../config/site'
 
 const overlapVolume = (a: Panel, b: Panel) =>
   [0, 1, 2].reduce((v, i) => {
@@ -773,5 +773,92 @@ describe('specification sheet (session 26)', () => {
   })
   it('escapes the wording it is given', () => {
     expect(html).toContain('Not a quote &amp; not an order &lt;yet&gt;.')
+  })
+})
+
+describe('session 27: quantity, order sheet, seller details, order record', () => {
+  const riser = normalise({ ...defaultDesign('riser'), finish: 'raw' })
+  const cube = defaultDesign('cube')
+  const choices: OrderChoices = {
+    ref: 'SK-TEST',
+    customer: 'organisation',
+    handover: 'deliver',
+    packing: 'assembled',
+    address: 'Storgatan 1, 211 34 Malmö',
+    invoice: 'email',
+    placement: 'unknown',
+    sample: false,
+    matched: false,
+    heaviestObjectKg: null,
+    deadline: '',
+    receiveBy: '',
+    notes: '',
+  }
+
+  it('adds several of one design at once and keeps the quantity between 1 and 99', () => {
+    const six = addToOrder([], riser, 6)
+    expect(six).toEqual([{ design: riser, qty: 6 }])
+    expect(addToOrder(six, riser, 2)[0].qty).toBe(8)
+    expect(addToOrder(six, riser, 500)[0].qty).toBe(99)
+    expect(addToOrder([], riser, 0)[0].qty).toBe(1)
+    expect(addToOrder([], riser)[0].qty).toBe(1)
+  })
+
+  it('gives no seller line until all five details are set, and never a half one', () => {
+    expect(sellerLine()).toBeNull()
+    expect(sellerLine({ name: 'X AB', orgNumber: null, address: 'a', phone: 'p', email: 'e' })).toBeNull()
+    expect(sellerLine({ name: 'X AB', orgNumber: '1', address: 'a', phone: 'p', email: 'e' })).toBe('X AB, 1, a, p, e')
+  })
+
+  it('makes the order sheet one self-contained page with every line, the totals and the sections', () => {
+    const html = orderSheetHtml('<?xml version="1.0"?><svg><text>drawing</text></svg>', {
+      heading: 'Sockel · Order sheet',
+      title: '7 pieces',
+      columns: ['Piece', 'Qty', 'Unit price', 'Line price'],
+      lines: [
+        { name: 'Display riser 400 × 250 × 150 mm', detail: '18 mm', qty: 6, unit: '1 850 kr', amount: '11 100 kr' },
+        { name: 'Cube <b>', detail: 'd', qty: 1, unit: '3 850 kr', amount: '3 850 kr' },
+      ],
+      totals: [['Subtotal excl. VAT', '14 950 kr']],
+      sections: [
+        { title: 'Terms', lines: ['Payment: stated in the quote'] },
+        { title: 'Empty', lines: [] },
+      ],
+      notes: ['It is not a quote and not an order.'],
+      linkLabel: 'Open:',
+      link: 'https://example.test/?order&items=a*6',
+      dated: 'Made today.',
+    })
+    expect(html).toContain('1. Display riser 400 × 250 × 150 mm')
+    expect(html).toContain('<td class="n">6</td>')
+    expect(html).toContain('11 100 kr')
+    expect(html).toContain('Cube &lt;b&gt;')
+    expect(html).toContain('<h3>Terms</h3>')
+    expect(html).not.toContain('Empty')
+    expect(html).toContain('<svg><text>drawing</text></svg>')
+    expect(html).toContain('href="https://example.test/?order&amp;items=a*6"')
+    expect(html).not.toContain('<script')
+    expect(html).not.toMatch(/src=/)
+  })
+
+  it('writes the order record with prices that add up, the zone instead of the address, and the open questions', () => {
+    const items = [
+      { design: riser, qty: 6 },
+      { design: cube, qty: 1 },
+    ]
+    const reasons = manualReasons(choices, '2026-12-22', brand.leadTimeWeeks)
+    const rec = JSON.parse(orderRecordJson(items, choices, reasons, '2026-12-22T14:00:00.000Z'))
+    expect(rec.schema).toBe('sockel-order/1')
+    expect(rec.ref).toBe('SK-TEST')
+    expect(rec.lines).toHaveLength(2)
+    expect(rec.lines[0]).toMatchObject({ line: 1, product: 'riser', qty: 6, unitExVatKr: quote(riser).priceExVat })
+    expect(rec.lines[0].lineExVatKr + rec.lines[1].lineExVatKr).toBe(rec.totalExVatKr)
+    expect(rec.choices.address).toBeUndefined()
+    expect(JSON.stringify(rec)).not.toContain('Storgatan')
+    expect(rec.carrierZone).toMatchObject({ postcode: '211 34' })
+    expect(rec.openQuestions).toEqual(reasons)
+    expect(rec.standardOrder).toBe(reasons.length === 0)
+    expect(rec.workshop.pieces).toBe(7)
+    expect(rec.workshop.sheets.length).toBeGreaterThan(0)
   })
 })

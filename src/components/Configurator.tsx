@@ -124,8 +124,12 @@ export function Configurator() {
 
   const update = (patch: Partial<Design>) => setDesign((d) => normalise({ ...d, ...patch }))
 
+  // Session 27: how many of this design to add (a shop wants six of the same, not six clicks).
+  const [qty, setQty] = useState(1)
+  const setQtySafe = (n: number) => setQty(Math.min(99, Math.max(1, Math.round(n) || 1)))
+
   const addAndReview = () => {
-    saveOrder(addToOrder(loadOrder(), design))
+    saveOrder(addToOrder(loadOrder(), design, qty))
     window.location.assign('?order')
   }
 
@@ -364,8 +368,33 @@ export function Configurator() {
             {t.config.leadTime(brand.leadTimeWeeks)} {t.config.leadDate(new Date(`${readyFrom(new Date().toISOString().slice(0, 10), brand.leadTimeWeeks)}T00:00:00Z`).toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }))}
           </p>
           <p className="demo">{t.config.demo}</p>
+          <div className="qty-row">
+            <label htmlFor="config-qty">{t.config.qty}</label>
+            <div className="qty">
+              <button type="button" onClick={() => setQtySafe(qty - 1)} disabled={qty <= 1} aria-label={t.config.qtyLess}>
+                −
+              </button>
+              <input
+                id="config-qty"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={99}
+                value={qty}
+                onChange={(e) => setQtySafe(Number(e.target.value))}
+              />
+              <button type="button" onClick={() => setQtySafe(qty + 1)} disabled={qty >= 99} aria-label={t.config.qtyMore}>
+                +
+              </button>
+            </div>
+            {qty > 1 && (
+              <span className="qty-total" aria-live="polite">
+                {t.config.qtyTotal(qty, shown(q.priceExVat), shown(q.priceExVat * qty))}
+              </span>
+            )}
+          </div>
           <button className="primary" onClick={addAndReview}>
-            {t.config.add}
+            {qty > 1 ? t.config.addMany(qty) : t.config.add}
           </button>
           <button className="secondary" onClick={() => downloadDrawing('svg')}>
             {t.config.drawing}
@@ -461,7 +490,7 @@ export function Configurator() {
           <small>{exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}</small>
         </span>
         <button className="primary" onClick={addAndReview}>
-          {t.config.add}
+          {qty > 1 ? t.config.addMany(qty) : t.config.add}
         </button>
       </div>
 

@@ -33,4 +33,24 @@ export const brand = {
    */
   paymentDays: null as number | null,
   toleranceMm: null as number | null,
+  /**
+   * Who the seller is (session 27). A private buyer has to be told this before ordering
+   * (lagen om distansavtal 2 kap. 2 §: name, organisation number, address, phone, e-mail).
+   * The business is not registered yet, so every field is null and the order page says the
+   * details are given in the quote. Fill all five in and the order page, the sent page, the
+   * customer's copy and the order sheet show them at once. Never put invented values here.
+   */
+  seller: { name: null, orgNumber: null, address: null, phone: null, email: null } as {
+    name: string | null
+    orgNumber: string | null
+    address: string | null
+    phone: string | null
+    email: string | null
+  },
+}
+
+/** The seller's details as one line, or null while any of the five is missing. */
+export function sellerLine(s: typeof brand.seller = brand.seller): string | null {
+  if (!s.name || !s.orgNumber || !s.address || !s.phone || !s.email) return null
+  return `${s.name}, ${s.orgNumber}, ${s.address}, ${s.phone}, ${s.email}`
 }

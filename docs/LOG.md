@@ -2,6 +2,69 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-22 12:52 UTC (27차)
+
+**사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready. 12:53 UTC에 Netlify 도구로 읽음). 25·26차는 배포된 적이 없음. 27차 푸시의 결과는 아래 "검수 결과".
+
+출발점: 26차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date". 작업 폴더가 여러 커밋 뒤처져 있어 첫 시도는 non-fast-forward 안내가 나왔고, `git fetch` · `git merge --ff-only origin/main` 뒤 통과). 프로젝트 문서와 저장소의 갱신 시각 같음(12-22 11:06 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(66 → 70개). 메일 0통.
+
+평가(26차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. HEAD를 빌드해 사양서 단추, 390 폭 첫 화면 4,226 px, 개인 구매자의 조건 묶음을 다시 봄: 모두 목록대로. 감점: 조건 5 / 12 그대로이고 배포된 것이 0건, 사양서가 한 점짜리뿐이라 여러 점을 사는 고객에게는 닿지 않음, 구성기 390 폭이 사양서 단추로 더 길어진 것(2,621 → 2,699 px)을 후보로만 남김. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(둘째 바퀴. 첫 화면 → 진열 받침 400 × 250 × 150 무마감 → 여섯 개 → 진열 큐브 하나 → 주문 화면 → 개인·직접 수령으로 보냄. 1280·390, 영어·스웨덴어). 찾은 막힘과 고친 것:
+1. 구성기에 **수량이 없음**: 같은 받침 여섯 개를 담으려면 주문 화면까지 가서 "+"를 다섯 번 눌러야 하고, 여섯 개의 값은 그 뒤에야 보임 → 구성기에 수량과 "6 × 1 850 kr = 11 100 kr".
+2. 주문 전체를 **남에게 보여 줄 한 장이 없음**(26차의 사양서는 한 점짜리, "Print or save as PDF"는 화면 인쇄) → 주문서 한 장 내려받기(주문 화면, 보낸 뒤 화면).
+3. 고객 유형의 **"Organisation"** 이 가게 주인에게는 자기 일로 읽히지 않음(작은 가게는 "Private"을 누를 수 있고 그러면 부가세 포함·소비자 고지로 감) → "Company or organisation".
+4. 개인으로 살 때 **누구에게서 사는지**가 화면 어디에도 없음(26차가 사이트로 풀 수 없는 막힘으로 남긴 것) → 값은 여전히 없으나 자리를 만들고 "견적에서 알려 줌, 아직 등록 전"을 적음.
+사이트로 풀 수 없는 막힘: 수량 할인의 값(목공소 단가표), 판매자 정보의 값(YJ), 가게에는 값 자체가 높음(받침 1,850 kr 대 시판 £6.20 ~ 35.30).
+
+바꾼 것
+- 사이트(가): 구성기의 **수량**, **주문서 한 장**(.html, 인쇄하면 PDF), 고객 유형 단추 이름, **판매자 정보의 자리**(`site.ts`의 `seller`).
+- 서비스·품목(나): 벽 선반·계단형 받침·포개지는 진열 탁자의 ROI를 새 시판 값 8건으로 다시 봄: **셋 다 두지 않음 유지**(PLAN 9절 27차). 고를 수 있는 것 18 / 24, 품목 6종 그대로.
+- 자동 연계(다): 내부 화면의 **주문 기록 한 파일**(.json, `sockel-order/1`), 상태 단계 이름 여덟과 옆길 셋, 승인 단추의 문구, 목공소 질문지 **18번**(보험 증서·추적 정보·등급 증명·결함 분담). AUTOMATION 12절.
+- 잠재 고객·광고(라): 150 → **165곳**(공공 전시장 15: 스웨덴 북부·중부의 주립 박물관과 쿤스트할). 재개관·신축 세 곳(Örebro läns museum, Gotlands 새 미술관, Norrbottens museum). MARKETING 27차 절.
+- 운영(마): OPS 7번, **외주로 만들고 자기 이름으로 팔 때의 제품 책임과 보험**. 자기 이름으로 파는 쪽이 책임 주체, 새 Produktansvarslag(2026:1969)이 2027-01-01 시행, 읽은 보험 4곳은 제품책임을 포함하되 납품품 자체·회수 비용·시험하지 않은 제품을 뺌.
+- 벤치마크: Mestra Shelving(영국, 자작 합판 맞춤 선반: 부가세·배송 포함 값, 60일 반품), AJ Products UK(자작 진열 선반 £45 / £59 별도, 계정 안에서 견적·승인·주문 조회).
+
+내린 판단(DIRECTION 표에 8줄): 구성기에서 수량을 받고 할인은 넣지 않는다 / 주문서 한 장을 고객에게 연다 / 판매자 정보는 다섯 값이 모두 올 때까지 "견적에서"라고 적는다 / "Company or organisation" / 벽 선반·계단형 받침·포개지는 탁자는 두지 않는다(닫음) / 주문 기록에 주소를 넣지 않는다 / 북부·중부 15곳은 3차 후보 / 책임보험은 첫 납품 전에, 목공소에는 18번으로 묻고, decisions의 "고객 지급 조건"을 "견적·확인서의 빈칸 값"에 합침(17 → 16줄).
+
+26차 판단의 판정: 사양서 공개 **유지**(같은 원칙으로 주문서를 더함) / 첫 화면 접기 **유지** / 철회권을 단정하지 않는 문장 **유지** / 보낸 뒤 화면과 사본의 소비자 조건 **유지**(판매자 줄을 더함) / 바퀴·덮개 두지 않음 **유지** / 학생 광고비 0 **유지** / 졸업전 날짜는 예년으로 추정(YJ 지시) **유지**.
+
+보낸 메일: 없음(이번에 새로 생긴 자동 문안이 없음).
+
+가정·자리값으로 남긴 것: `seller`의 다섯 값(null), 주문서의 납기·지급·공차(기존 자리값 그대로), 환율 1 £ = 13 ~ 14 kr(ROI 비교에만 쓴 가정), 새 15곳의 적합도와 구매 담당 역할(추정).
+
+보지 못한 것: 주문서를 인쇄한 종이와 10줄이 넘는 주문의 쪽 넘김, 1280·390 밖의 폭, 화면 낭독기, 접수 서버의 실제 응답(가짜 200), 벤치마크 두 곳의 실제 화면(요약 열람), 디자인 비평(opus)은 이번에 맡기지 않음.
+
+### 검수 목록 (27차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임)
+1. `/?p=riser&w=400&d=250&h=150&t=18&f=raw`: "Add to order" 단추 바로 위에 "Quantity"("Antal")와 "−", 숫자 칸(1), "+". 1280: x 28, 폭 343, 높이 36. 390: x 20, 폭 350.
+2. 같은 화면에서 "+"를 누르거나 숫자 칸에 6을 넣으면: 옆에 "6 × 1 850 kr = 11 100 kr", 단추가 "Add 6 to order"("Lägg till 6 i beställningen"). 390 폭의 아래 고정 막대의 단추도 같은 글. 수량 1에서 "−"는 눌리지 않음.
+3. 그 단추를 누르면 `/?order`로 가고 첫 줄의 수량이 6.
+4. `/?order`(물건 담은 뒤): "Copy link to this order" 다음에 단추 "Download order sheet (one page)"("Ladda ner beställningsblad (en sida)"), 그 아래 작은 글 "One page with every line, the quantities, the total with and without VAT, the drawings and the terms. …". 1280: 폭 260(스웨덴어 278), 높이 39. 390: x 20.
+5. 그 단추를 누르면 `sockel-order-sheet.html`(받침 6개 한 줄이면 약 7.0 kB)이 받아짐. 열면 제목 "Sockel · Order sheet"("Sockel · Beställningsblad"), "6 pieces"("6 möbler"), 표(Piece / Qty / Unit price (excl. VAT) / Line price: 6, 1 850 kr, 11 100 kr), 합계 넉 줄(Subtotal excl. VAT **11 100 kr**, VAT 25% **2 775 kr**, Total incl. VAT **13 875 kr**, Calculated weight about 12 kg), "It is not a quote and not an order", 전체 도면(SVG가 쪽 안에), "Terms"("Villkor") 다섯 줄, "Seller"("Säljare") 한 줄, 링크 `…/?order&items=riser.400.250.150.18.raw.domino*6`, "Made on the site on …". 파일 안에 `<script`와 `src=`가 없음.
+6. `/?order` 양식의 첫 단추: "Company or organisation"("Företag eller organisation"), 둘째는 "Private"("Privatperson").
+7. "Private"을 누르면 "Buying as a private person" 아래 **여섯 줄**, 여섯째가 "The seller's name, organisation number, address, phone and e-mail are given in the quote, before you approve anything. The business is not registered yet, so they are not on this page."("Säljarens namn, organisationsnummer, adress, telefon och e-post anges i offerten, innan du godkänner något. Företaget är inte registrerat än, så uppgifterna finns inte på den här sidan."). 1280: x 887, 폭 340. 390: x 53, 폭 302.
+8. 개인으로 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임): 접힌 묶음 "Buying as a private person"을 열면 **일곱 줄**(판매자 줄이 여섯째, "You ticked: …"가 마지막). "Download a copy (.txt)" 옆에 "Download order sheet (one page)": 1280에서 x 64·폭 632·높이 43, 390에서 x 20·폭 350. 받으면 `sockel-order-SK-…-sheet.html`, 둘째 제목이 "6 pieces · SK-…", 묶음 "Terms", "Buying as a private person", "Seller".
+9. 같은 화면의 "Download a copy (.txt)": 개인이면 "BUYING AS A PRIVATE PERSON" 아래에 판매자 줄이 있음.
+10. `/?order&internal&items=riser.400.250.150.18.raw.domino*6`: 내부 묶음에 "Download cutting list (.csv)" 다음 단추 "Download order record (.json)". 받으면 `sockel-draft-record.json`: `"schema": "sockel-order/1"`, `lines` 1줄(qty 6), `totalExVatKr` 11100, `openQuestions` ["freight"], `workshop.sheets` 1개. 파일에 주소가 없음.
+11. 1280·390 폭: `/?p=riser…`, `/?order`, 보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 구성기 390 폭의 쪽 높이 약 2,783 px(26차 2,699).
+(25차 11항목과 26차 10항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
+
+막힌 것(오류 문구)
+- **배포**: 시작할 때 떠 있는 커밋 6b46ca5. 결과는 "검수 결과".
+- 열람 실패(운영 리서치 4건): Länsförsäkringar 약관 PDF (`{"error_type":"ROBOTS_UNREACHABLE","source":"target","message":"This site's rules for automated access (robots.txt) could not be read, so the page was not fetched. …"}`), riksdagen.se `/_he01cu4/` (`{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}`), webgate.ec.europa.eu의 GPSR 발표 PDF와 nymek.se/inkopsvillkor.pdf (`REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically.`, 따라가지 않음).
+- 열람 실패(잠재 고객 리서치 1건): sundsvall.se의 konst-25 쪽이 404 쪽을 돌려줌(열람 도구의 요약 문구뿐, 원문 오류 문자열 없음).
+- 리서치 담당이 규칙 밖으로 한 것 2건(숨기지 않고 적음): Mestra 구성기 쪽을 검색 결과가 아니라 열어 본 쪽의 링크로 엶 / riksdagen의 CU4 보고서를 첫 주소가 실패한 뒤 나중 검색에 나온 다른 주소로 엶. 둘 다 그 쪽에서 온 내용은 "요약 열람"으로만 씀.
+- 찾지 못함: 외주 제작품을 명시한 보험 약관 문구, 실제 보험료, 자작·합판 계단형 받침과 포개지는 진열 탁자의 공개 값, 북유럽·독일의 새 맞춤 구성기, 공공 전시장의 좌대 구매 시점·예산 주기, Västmanlands läns museum의 대표 경로.
+- 리서치의 열람은 모두 요약 응답(원문 전체를 직접 읽지 않음), 일부는 저장본.
+
+다음에 볼 것 (28차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25·26·27차의 검수 목록을 배포된 판에서 확인. 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(둘째 바퀴). 후보: ① 구성기 390 폭 줄이기(2,783 px: 마감 다섯 단추를 두 줄로, 내려받기 셋을 한 묶음으로) ② 값 옆에 "이 값에 든 것 / 안 든 것" 한 줄 ③ 치수 재는 법 한 문장 ④ 10줄이 넘는 주문의 주문서 쪽 넘김.
+- 자동 연계: 주문 기록에 `status`와 날짜 칸, 접수 양식에 주문 기록을 숨은 칸으로 함께 보내기, 보낸 뒤 화면의 단계 이름을 12절의 이름에 맞추기.
+- 잠재 고객: 가게·진열을 스웨덴 전역으로(박물관 숍·공예 조합 숍), 설계자용 한 쪽 시안(opus. 세 번 미룸: 첫 일로).
+- 운영: OPS 3번의 남은 것(Fortnox·Spiris의 Peppol 요금제) 또는 2번(부가세).
+- decisions(16줄)에서 더 볼 것: "수리품 운반"과 "견적·확인서의 빈칸 값"의 수령 장소·시간대를 하나로 묶을지.
+
 ## 2026-12-22 06:52 UTC (26차)
 
 **사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready. Netlify 도구로 읽음). 25차의 36c2df7은 배포된 적이 없음. **26차 푸시(dd45e7e)도 반영 안 됨**: 아래 "검수 결과".

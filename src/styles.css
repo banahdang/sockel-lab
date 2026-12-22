@@ -1588,3 +1588,41 @@ section.folded details[open] {
   cursor: pointer;
   font-weight: 500;
 }
+
+/* Session 27: quantity in the configurator, above the order button. */
+.qty-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+.qty-row label {
+  font-size: 13px;
+  font-weight: 600;
+}
+.qty input {
+  width: 44px;
+  height: 34px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  background: none;
+  -moz-appearance: textfield;
+}
+.qty input::-webkit-outer-spin-button,
+.qty input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.qty button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.qty-total {
+  font-family: var(--mono);
+  font-size: 13px;
+}

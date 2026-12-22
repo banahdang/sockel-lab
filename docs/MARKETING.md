@@ -154,7 +154,16 @@
 - 읽는 법: 개막이 4월 말 ~ 6월 초에 몰려 있어 **승인 기한은 03-26 ~ 04-29, 접촉은 02-12 ~ 03-18경**에 몰림. 학교 비품으로 사는 경우는 예산 결정이 더 이르므로 1 ~ 2월(26차 판단 그대로).
 - 날짜를 못 옮긴 곳(지난 날짜도 없음): Umeå konsthögskola(P-139), Jönköping University(P-143), Capellagården(P-148, 여름 전시), Malmö universitet 디자인(P-59), KKH(P-85), Österlenskolan(P-61).
 
+## 27차 추가: 스웨덴 북부·중부의 공공 전시장 (근거 `docs/research/prospects-north-central-27.md`, 요약 열람·일부 저장본)
+- 15곳을 더함(P-151 ~ P-165, 150 → **165곳**): 주립 박물관 9(Norrbotten, Västerbotten, Jamtli, Västernorrland, Gävleborg, Dalarna, Värmland, Sörmland, Örebro län), 쿤스트할·미술관 5(Havremagasinet, Luleå Konsthallen, Museum Anna Nordlander, Sundsvalls museum, Kristinehamns konstmuseum), Gotlands Museum. Västmanland은 대표 경로를 확인하지 못해 넣지 않음.
+- 어디서 찾는가: 각 län의 박물관과 kommun의 문화 부서. 무엇을 사는가: 기획전의 좌대·전시대·벤치(추정). **언제 사는가**: 재개관·신축이 가장 뚜렷한 때: Örebro läns museum(2027년 말까지 재개관 예정이라고 게시), Gotlands 새 미술관(첫 삽 2027-01-13), Norrbottens museum(시내 본관 개조 휴관). 전시 교체로는 Sörmlands museum(현 전시가 2027-04-25까지), Havremagasinet(연 3회).
+- 걸림: 모두 말뫼에서 멀어 팔레트 운임이 큼(운송 견적이 온 뒤에야 값을 말할 수 있음). Gotland는 해상 운송이 더해짐. 그래서 이 15곳은 **3차 후보**이고 접촉 순서는 스코네 → 예테보리·스톡홀름 → 여기(세션 판단).
+- 광고 경로: 따로 쓰지 않음. 재개관·신축 세 곳은 전시 설계 스튜디오(25차의 9곳)가 가구를 정할 가능성이 커서, 스튜디오용 한 쪽이 이 세그먼트에도 닿음(추정).
+- 적합도·구매 담당 역할은 모두 추정. 휴대전화 대역의 번호만 게시한 곳(Havremagasinet, Länsmuseet Gävleborg, Sörmlands museum의 교환대)은 번호를 적지 않음.
+
 ## 다음 차례
+- (27차에 한 것: 스웨덴 북부·중부 공공 전시장 15곳.) 다음은 덴마크 전의 마지막 스웨덴 묶음(가게·진열을 스웨덴 전역으로: 박물관 숍과 공예 조합 숍 위주, 값이 맞지 않는다는 판단은 유지), 이어서 설계자용 한 쪽 시안(opus. 세 번 미룸: 다음 세션의 첫 일로).
+- 예비 4곳(Örnsköldsviks museum och konsthall, Skellefteå konsthall, Sandvikens konsthall, Rackstadmuseet)과 Västmanlands läns museum의 대표 경로.
 - (25차에 한 것: 전시 설계·제작 스튜디오 9곳과 지역 공공 전시장 6곳, 2027 달력 보강, 건축 매체의 광고 값.) 다음은 대학·학생(스웨덴 전역: Konstfack·HDK-Valand 밖의 folkhögskola와 지역 대학), 이어서 설계자용 한 쪽 시안(opus: "Podier och modellbord efter mått, med DXF").
 - 대표 경로 미확인 3곳(LYON, Ristenstrand, Ictus), 소재지 미확인 4곳(Formalis, MTAB, Lokstallet Snickeri, Groundfloor Studio), 예비 4곳(Vänersborgs konsthall, Bror Hjorths Hus, Passagen Linköping, Motala konsthall).
 - Stockholm Design Week와 Stockholm Creative Edition이 같은 행사인지, CHART·Göteborg Design Festival 2027 날짜, 페어의 참가 안내서(좌대).
