@@ -10,7 +10,7 @@ import { cutListCsv, handoverReceiptHtml, orderRecordJson, orderSheetHtml, specS
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
-import { addToOrder, orderFromLink, orderToLink } from './cart'
+import { addToOrder, choicesFromLink, choicesToLink, defaultLinkChoices, orderFromLink, orderLinkQuery, orderToLink } from './cart'
 import { pauseWithin, readyFrom } from './schedule'
 import { brand, sellerLine } from '../config/site'
 
@@ -862,3 +862,76 @@ describe('session 27: quantity, order sheet, seller details, order record', () =
     expect(rec.workshop.sheets.length).toBeGreaterThan(0)
   })
 })
+
+describe('session 28', () => {
+  const podium = defaultDesign('podium')
+  it('carries the choices in the order link, only where they differ from standard', () => {
+    expect(choicesToLink(defaultLinkChoices)).toBe('')
+    expect(orderLinkQuery([{ design: podium, qty: 2 }], defaultLinkChoices)).not.toContain('&c=')
+    const c = { ...defaultLinkChoices, handover: 'collect' as const, packing: 'flat' as const, sample: true, deadline: '2027-03-12', receiveBy: '2027-03-08' }
+    const part = choicesToLink(c)
+    expect(part).toBe('handover.collect~packing.flat~sample.1~deadline.2027-03-12~receiveBy.2027-03-08')
+    const query = `?${orderLinkQuery([{ design: podium, qty: 2 }], c)}`
+    expect(choicesFromLink(query)).toEqual(c)
+    expect(orderFromLink(query)).toEqual([{ design: podium, qty: 2 }])
+    // the link holds nothing but ids, flags and dates
+    expect(query).not.toMatch(/@|notes|address/)
+  })
+
+  it('ignores junk in the choices of a link', () => {
+    expect(choicesFromLink('?order')).toEqual(defaultLinkChoices)
+    expect(choicesFromLink('?c=handover.teleport~packing~edges.round~deadline.tomorrow~receiveBy.2027-99-99~notes.hello~sample.yes')).toEqual({
+      ...defaultLinkChoices,
+      edges: 'round',
+    })
+  })
+
+  it('gives the order record a status and the dates a later step fills in', () => {
+    const choices: OrderChoices = {
+      ref: 'SK-20261222-AB12',
+      customer: 'organisation',
+      handover: 'collect',
+      packing: 'assembled',
+      invoice: 'email',
+      placement: 'unknown',
+      sample: false,
+      matched: false,
+      heaviestObjectKg: null,
+      deadline: '2027-03-12',
+      receiveBy: '',
+      notes: '',
+    }
+    const sent = JSON.parse(orderRecordJson([{ design: podium, qty: 1 }], choices, [], '2026-12-22T20:00:00.000Z'))
+    expect(sent.status).toBe('received')
+    expect(sent.dates).toMatchObject({ received: '2026-12-22T20:00:00.000Z', opening: '2027-03-12', receiveBy: null, quoted: null, paid: null })
+    const draft = JSON.parse(orderRecordJson([{ design: podium, qty: 1 }], { ...choices, ref: '(not sent yet)' }, [], '2026-12-22T20:00:00.000Z'))
+    expect(draft.status).toBe('draft')
+    expect(draft.dates.received).toBeNull()
+  })
+
+  it('prints a long order sheet with one drawing per line and rows that do not split', () => {
+    const labels = {
+      heading: 'Sockel · Order sheet',
+      title: '12 pieces',
+      columns: ['Piece', 'Qty', 'Unit', 'Line'] as [string, string, string, string],
+      lines: Array.from({ length: 12 }, (_, i) => ({ name: `Plinth ${i}`, detail: '18 mm', qty: 1, unit: '1 kr', amount: '1 kr' })),
+      totals: [['Total', '12 kr']] as [string, string][],
+      sections: [],
+      notes: [],
+      linkLabel: 'Open',
+      link: 'https://example.invalid/?order',
+      dated: 'today',
+    }
+    const html = orderSheetHtml(Array.from({ length: 12 }, () => '<?xml version="1.0"?><svg viewBox="0 0 1 1"></svg>'), labels)
+    expect(html.match(/<svg /g)!.length).toBe(12)
+    expect(html).not.toContain('<?xml')
+    expect(html).toContain('thead{display:table-header-group}')
+    expect(html).toContain('svg{break-inside:avoid')
+  })
+
+  it('never offers a size finer than the step the copy states (10 mm)', () => {
+    for (const p of products) for (const r of [p.ranges.width, p.ranges.depth, p.ranges.height]) expect(r.step).toBe(10)
+    expect(normalise({ ...podium, width: 403 }).width).toBe(400)
+  })
+})
+

@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { loadOrder, orderFromLink, orderToLink, saveOrder, type OrderItem } from '../core/cart'
+import { choicesFromLink, loadOrder, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
 import { cutListCsv, handoverReceiptHtml, manualReasons, orderRecordJson, orderSheetHtml, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
@@ -30,6 +30,9 @@ type CustomerType = 'organisation' | 'private'
 const internal = new URLSearchParams(window.location.search).has('internal')
 /** `?order&items=…` carries a whole order (session 23). Read once; the link then wins over what this browser had stored. */
 const linked = orderFromLink(window.location.search)
+/** Session 28: the choices a link carries (collection, packing, dates...). Standard choices when the page was not opened from a link. */
+const linkedChoices = choicesFromLink(linked ? window.location.search : '')
+const linkedHasChoices = linked !== null && new URLSearchParams(window.location.search).has('c')
 
 /** Hands a generated text file to the browser as a download. */
 function download(name: string, text: string, type: string) {
@@ -222,10 +225,11 @@ export function Order() {
     if (!linked) return
     const q = new URLSearchParams(window.location.search)
     q.delete('items')
+    q.delete('c')
     window.history.replaceState(null, '', `${window.location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`)
   }, [])
   const copyOrderLink = async () => {
-    const link = `${window.location.origin}${window.location.pathname}?order&items=${orderToLink(items)}`
+    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}`
     try {
       await navigator.clipboard.writeText(link)
       setLinkCopied(true)
@@ -259,7 +263,7 @@ export function Order() {
     const line = sellerLine()
     return line ? o.sellerIs(line) : o.sellerPending
   })()
-  const orderSheet = (list: OrderItem[], inc: boolean, isPrivate: boolean, ref = '') => {
+  const orderSheet = (list: OrderItem[], inc: boolean, isPrivate: boolean, ref = '', lc: LinkChoices = linkChoices()) => {
     const count = list.reduce((n, it) => n + it.qty, 0)
     const sub = list.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
     const show = (exVat: number) => money(inc ? exVat * (1 + costs.vatRate) : exVat)
@@ -281,10 +285,13 @@ export function Order() {
     download(
       `sockel-order${ref ? `-${ref}` : ''}-sheet.html`,
       orderSheetHtml(
-        orderDrawingSvg(
-          list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) })),
-          o.allDrawingsTitle(count) + (ref ? ` · ${ref}` : ''),
-        ),
+        // Up to three lines: one drawing at a common scale. More: one drawing per line, so the printout breaks between them.
+        list.length > 3
+          ? list.map((it, i) => dimensionDrawingSvg(it.design, labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `)))
+          : orderDrawingSvg(
+              list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) })),
+              o.allDrawingsTitle(count) + (ref ? ` · ${ref}` : ''),
+            ),
         {
           heading: `${brand.name} · ${s.heading}`,
           title: s.title(count) + (ref ? ` · ${ref}` : ''),
@@ -308,7 +315,7 @@ export function Order() {
           ],
           notes: s.notes,
           linkLabel: s.link,
-          link: `${window.location.origin}${window.location.pathname}?order&items=${orderToLink(list)}`,
+          link: `${window.location.origin}${window.location.pathname}?${orderLinkQuery(list, lc)}`,
           dated: s.dated(new Date().toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long' })),
         },
       ),
@@ -327,21 +334,27 @@ export function Order() {
     )
   const [customer, setCustomer] = useState<CustomerType>('organisation')
   // Session 25: the optional choices fold away on a narrow screen (the form was 2 850 px long at 390).
-  const [moreOpen, setMoreOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 900)
-  const [handover, setHandover] = useState<'deliver' | 'collect'>('deliver')
-  const [deadline, setDeadline] = useState('')
-  const [receiveBy, setReceiveBy] = useState('')
-  const [matched, setMatched] = useState(false)
-  const [packing, setPacking] = useState<PackingId>('assembled')
-  const [edges, setEdges] = useState<EdgeId>('eased')
-  const [access, setAccess] = useState<AccessId>('kerb')
+  const [moreOpen, setMoreOpen] = useState(
+    () => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.packing !== 'assembled' || linkedChoices.edges !== 'eased' || linkedChoices.matched || linkedChoices.sample,
+  )
+  const [handover, setHandover] = useState<'deliver' | 'collect'>(linkedChoices.handover)
+  const [deadline, setDeadline] = useState(linkedChoices.deadline)
+  const [receiveBy, setReceiveBy] = useState(linkedChoices.receiveBy)
+  const [matched, setMatched] = useState(linkedChoices.matched)
+  const [packing, setPacking] = useState<PackingId>(linkedChoices.packing)
+  const [edges, setEdges] = useState<EdgeId>(linkedChoices.edges)
+  const [access, setAccess] = useState<AccessId>(linkedChoices.access)
   const [address, setAddress] = useState('')
-  const [speed, setSpeed] = useState<SpeedId>('usual')
-  const [exactDay, setExactDay] = useState(false)
+  const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
+  const [exactDay, setExactDay] = useState(linkedChoices.exactDay)
   const [invoice, setInvoice] = useState<InvoiceId>('email')
-  const [placement, setPlacement] = useState<PlacementId>('unknown')
-  const [sample, setSample] = useState(false)
+  const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
+  const [sample, setSample] = useState(linkedChoices.sample)
   const [heaviest, setHeaviest] = useState('')
+  /** What an order link carries besides the pieces: the choices as they stand now. */
+  function linkChoices(): LinkChoices {
+    return { handover, packing, edges, access, speed, exactDay: handover === 'deliver' && exactDay, sample, matched, placement, deadline, receiveBy }
+  }
   const changedCount = [packing !== 'assembled', edges !== 'eased', Number(heaviest) > 0, matched, sample].filter(Boolean).length
   const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
   const [notes, setNotes] = useState('')
@@ -452,6 +465,8 @@ export function Order() {
       )
     }
     body.set('totalExVat', `${subtotal} ${currency.code}`)
+    // Session 28: the machine-readable record travels with the request, so a later step (order store, job sheet, invoice) is filled from it instead of being retyped. No contact details in it.
+    body.set('orderRecord', orderRecordJson(items, choices, reasons, new Date().toISOString()))
 
     setStatus('sending')
     try {
@@ -608,7 +623,21 @@ export function Order() {
           <button type="button" className="secondary no-print" onClick={downloadCopy}>
             {o.copy}
           </button>{' '}
-          <button type="button" className="secondary no-print order-sheet" onClick={() => orderSheet(sent.items, sent.inc, sent.choices.customer === 'private', sent.ref)}>
+          <button type="button" className="secondary no-print order-sheet" onClick={() =>
+              orderSheet(sent.items, sent.inc, sent.choices.customer === 'private', sent.ref, {
+                handover: sent.choices.handover,
+                packing: sent.choices.packing,
+                edges: sent.choices.edges ?? 'eased',
+                access: sent.choices.access ?? 'kerb',
+                speed: sent.choices.speed ?? 'usual',
+                exactDay: !!sent.choices.exactDay,
+                sample: sent.choices.sample,
+                matched: sent.choices.matched,
+                placement: sent.choices.placement,
+                deadline: sent.choices.deadline,
+                receiveBy: sent.choices.receiveBy,
+              })
+            }>
             {o.sheet.button}
           </button>{' '}
           <a className="cta no-print" href="/">
@@ -642,7 +671,7 @@ export function Order() {
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
-          {linked && <p className="muted small link-loaded" role="status">{o.orderLinkLoaded}</p>}
+          {linked && <p className="muted small link-loaded" role="status">{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}</p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null

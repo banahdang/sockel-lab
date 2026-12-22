@@ -150,6 +150,17 @@ export function Landing() {
         </p>
       </section>
 
+      <section className="service students designers" id="designers">
+        <h2>{t.landing.designerTitle}</h2>
+        <p className="designer-text">{t.landing.designerText}</p>
+        <p className="student-links">
+          <a className="cta" href="?p=table&w=1200&d=1000&h=450&t=18&f=raw">
+            {t.landing.designerCta}
+          </a>{' '}
+          <a href="?p=podium">{t.landing.designerPlinth}</a>
+        </p>
+      </section>
+
       <Fold className="service trust" id="settled" title={t.landing.trustTitle} hint={t.landing.foldHint}>
         <div className="service-grid trust-grid">
           {t.landing.trust.map((block) => (

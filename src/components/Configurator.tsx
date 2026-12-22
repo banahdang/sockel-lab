@@ -273,6 +273,7 @@ export function Configurator() {
             range={product.ranges.height}
             onChange={(height) => update({ height })}
           />
+          <p className="muted small measure-hint">{t.config.measure}</p>
           <p className="muted small">{t.config.outOfRange}</p>
           {product.id === 'podium' && <ObjectHeight plinthHeight={design.height} />}
           {setsFor(design).length > 0 && (
@@ -363,6 +364,7 @@ export function Configurator() {
               </button>
             </p>
           )}
+          <p className="muted small price-includes">{t.config.includes}</p>
           <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
           <p className="muted small">
             {t.config.leadTime(brand.leadTimeWeeks)} {t.config.leadDate(new Date(`${readyFrom(new Date().toISOString().slice(0, 10), brand.leadTimeWeeks)}T00:00:00Z`).toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }))}
@@ -396,16 +398,19 @@ export function Configurator() {
           <button className="primary" onClick={addAndReview}>
             {qty > 1 ? t.config.addMany(qty) : t.config.add}
           </button>
-          <button className="secondary" onClick={() => downloadDrawing('svg')}>
-            {t.config.drawing}
-          </button>
-          <button className="secondary drawing-dxf" onClick={() => downloadDrawing('dxf')}>
-            {t.config.drawingDxf}
-          </button>
-          <button className="secondary spec-sheet" onClick={downloadSpec}>
-            {t.config.spec.button}
-          </button>
-          <p className="muted small spec-hint">{t.config.spec.hint}</p>
+          <details className="downloads">
+            <summary>{t.config.downloads}</summary>
+            <button className="secondary" onClick={() => downloadDrawing('svg')}>
+              {t.config.drawing}
+            </button>
+            <button className="secondary drawing-dxf" onClick={() => downloadDrawing('dxf')}>
+              {t.config.drawingDxf}
+            </button>
+            <button className="secondary spec-sheet" onClick={downloadSpec}>
+              {t.config.spec.button}
+            </button>
+            <p className="muted small spec-hint">{t.config.spec.hint}</p>
+          </details>
           <button className="secondary" onClick={copyLink}>
             {copied ? t.config.copied : t.config.copy}
           </button>

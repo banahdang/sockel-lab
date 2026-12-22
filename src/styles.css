@@ -1626,3 +1626,46 @@ section.folded details[open] {
   font-family: var(--mono);
   font-size: 13px;
 }
+
+/* Session 28: the three downloads of the configurator fold into one row; finishes in two columns on a phone. */
+.panel details.downloads {
+  margin: 8px 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.downloads summary {
+  padding: 11px 12px;
+  margin: 0;
+  min-height: 0;
+  line-height: 1.3;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.panel details.downloads[open] {
+  padding: 0 12px 8px;
+}
+.downloads[open] summary {
+  padding-left: 0;
+}
+.downloads summary:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.price-includes {
+  margin: 6px 0;
+}
+.designer-text {
+  max-width: 44em;
+}
+@media (max-width: 800px) {
+  .swatches {
+    grid-template-columns: 1fr 1fr;
+  }
+  .swatches button {
+    padding: 8px;
+    gap: 8px;
+    font-size: 13px;
+  }
+}

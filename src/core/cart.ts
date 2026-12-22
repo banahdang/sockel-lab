@@ -82,3 +82,92 @@ export function orderFromLink(search: string): OrderItem[] | null {
   }
   return out.length > 0 ? out : null
 }
+
+/**
+ * The choices that travel with an order link (session 28). The person who plans the pieces (an
+ * exhibition technician, a designer) also knows how they should arrive: collected or delivered,
+ * flat-packed, how far carried in, the opening date. Until now the link carried only pieces and
+ * quantities, so the person placing the order had to be briefed by e-mail on the rest. Contact
+ * details, the address and free-text notes are never in the link.
+ */
+export interface LinkChoices {
+  handover: 'deliver' | 'collect'
+  packing: 'assembled' | 'flat'
+  edges: 'eased' | 'round' | 'chamfer'
+  access: 'kerb' | 'ground' | 'upstairs'
+  speed: 'usual' | 'rush'
+  exactDay: boolean
+  sample: boolean
+  matched: boolean
+  placement: 'unknown' | 'surface' | 'points'
+  /** YYYY-MM-DD or ''. */
+  deadline: string
+  receiveBy: string
+}
+
+export const defaultLinkChoices: LinkChoices = {
+  handover: 'deliver',
+  packing: 'assembled',
+  edges: 'eased',
+  access: 'kerb',
+  speed: 'usual',
+  exactDay: false,
+  sample: false,
+  matched: false,
+  placement: 'unknown',
+  deadline: '',
+  receiveBy: '',
+}
+
+const LINK_ENUMS = {
+  handover: ['deliver', 'collect'],
+  packing: ['assembled', 'flat'],
+  edges: ['eased', 'round', 'chamfer'],
+  access: ['kerb', 'ground', 'upstairs'],
+  speed: ['usual', 'rush'],
+  placement: ['unknown', 'surface', 'points'],
+} as const
+const LINK_FLAGS = ['exactDay', 'sample', 'matched'] as const
+const LINK_DATES = ['deadline', 'receiveBy'] as const
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+
+/**
+ * Only what differs from the standard choices, as `key.value` pairs joined with `~`
+ * (e.g. `handover.collect~packing.flat~deadline.2027-03-12`). Empty when everything is standard,
+ * and then the link needs no `c=` at all.
+ */
+export function choicesToLink(c: LinkChoices): string {
+  const out: string[] = []
+  for (const k of Object.keys(LINK_ENUMS) as (keyof typeof LINK_ENUMS)[]) if (c[k] !== defaultLinkChoices[k]) out.push(`${k}.${c[k]}`)
+  for (const k of LINK_FLAGS) if (c[k]) out.push(`${k}.1`)
+  for (const k of LINK_DATES) if (ISO_DAY.test(c[k])) out.push(`${k}.${c[k]}`)
+  return out.join('~')
+}
+
+/** Reads `c=` from a query string. Unknown keys and values are ignored: the standard choice stands. */
+export function choicesFromLink(search: string): LinkChoices {
+  const c: LinkChoices = { ...defaultLinkChoices }
+  const raw = new URLSearchParams(search).get('c')
+  if (!raw) return c
+  for (const part of raw.split('~').slice(0, 20)) {
+    const dot = part.indexOf('.')
+    if (dot < 1) continue
+    const key = part.slice(0, dot)
+    const value = part.slice(dot + 1)
+    if (key in LINK_ENUMS) {
+      const k = key as keyof typeof LINK_ENUMS
+      if ((LINK_ENUMS[k] as readonly string[]).includes(value)) (c[k] as string) = value
+    } else if ((LINK_FLAGS as readonly string[]).includes(key)) {
+      c[key as (typeof LINK_FLAGS)[number]] = value === '1'
+    } else if ((LINK_DATES as readonly string[]).includes(key) && ISO_DAY.test(value) && !Number.isNaN(Date.parse(value))) {
+      c[key as (typeof LINK_DATES)[number]] = value
+    }
+  }
+  return c
+}
+
+/** The query part of an order link: the pieces, and the choices when any differ from standard. */
+export function orderLinkQuery(items: OrderItem[], c?: LinkChoices): string {
+  const choices = c ? choicesToLink(c) : ''
+  return `order&items=${orderToLink(items)}${choices ? `&c=${choices}` : ''}`
+}

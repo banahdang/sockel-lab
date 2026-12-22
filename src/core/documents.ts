@@ -337,7 +337,7 @@ export interface OrderSheetLabels {
  * else (a shop owner's partner or accountant, a purchaser) before sending anything. It says
  * itself that it is neither a quote nor an order. No new facts: every value is on the order page.
  */
-export function orderSheetHtml(drawingSvg: string, l: OrderSheetLabels): string {
+export function orderSheetHtml(drawingSvg: string | string[], l: OrderSheetLabels): string {
   const head = l.columns.map((c, i) => `<th${i > 0 ? ' class="n"' : ''}>${esc(c)}</th>`).join('')
   const rows = l.lines
     .map(
@@ -351,9 +351,11 @@ export function orderSheetHtml(drawingSvg: string, l: OrderSheetLabels): string 
     .map((sec) => `<h3>${esc(sec.title)}</h3><ul>${sec.lines.map((line) => `<li>${esc(line)}</li>`).join('')}</ul>`)
     .join('')
   const notes = l.notes.map((n) => `<p>${esc(n)}</p>`).join('')
-  const svg = drawingSvg.replace(/^<\?xml[^>]*>\s*/, '')
+  // Session 28: a long order passes one drawing per line, so a printer can break the page between
+  // drawings; a single drawing taller than a page cannot be split.
+  const svg = (Array.isArray(drawingSvg) ? drawingSvg : [drawingSvg]).map((d) => d.replace(/^<\?xml[^>]*>\s*/, '')).join('\n')
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(l.heading)} ${esc(l.title)}</title>
-<style>body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;font-weight:400;color:#555;margin:0 0 16px}h3{font-size:14px;margin:18px 0 4px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}.n{text-align:right}td.n{white-space:nowrap}.totals{width:auto;margin-left:auto;min-width:55%}.totals td.n{white-space:normal}@media (max-width:560px){body{font-size:13px;padding:0 12px}th,td{padding:5px 4px}.totals{width:100%}}.totals tr:last-child th,.totals tr:last-child td{border-bottom:0}svg{max-width:100%;height:auto;border:1px solid #ddd;margin:8px 0}p{margin:6px 0}ul{margin:4px 0;padding-left:18px}.small{color:#555;font-size:12px}a{color:#111;word-break:break-all}@media print{body{margin:0 auto}}</style></head><body>
+<style>body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;font-weight:400;color:#555;margin:0 0 16px}h3{font-size:14px;margin:18px 0 4px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;vertical-align:top}.n{text-align:right}td.n{white-space:nowrap}.totals{width:auto;margin-left:auto;min-width:55%}.totals td.n{white-space:normal}@media (max-width:560px){body{font-size:13px;padding:0 12px}th,td{padding:5px 4px}.totals{width:100%}}.totals tr:last-child th,.totals tr:last-child td{border-bottom:0}svg{max-width:100%;height:auto;border:1px solid #ddd;margin:8px 0}p{margin:6px 0}ul{margin:4px 0;padding-left:18px}.small{color:#555;font-size:12px}a{color:#111;word-break:break-all}@media print{body{margin:0 auto}thead{display:table-header-group}tr,li,h3+ul{break-inside:avoid}h3{break-after:avoid}.totals{break-inside:avoid}svg{break-inside:avoid;max-height:112mm;width:auto;display:block}@page{margin:14mm}}</style></head><body>
 <h1>${esc(l.heading)}</h1><h2>${esc(l.title)}</h2>
 <table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>
 <table class="totals">${totals}</table>
@@ -401,6 +403,19 @@ export function orderRecordJson(items: OrderItem[], c: OrderChoices, reasons: Ma
         schema: 'sockel-order/1',
         ref,
         created: createdIso,
+        // Session 28. 'draft' until the request is sent; the later stage names are in docs/AUTOMATION.md section 12.
+        status: ref.startsWith('SK-') ? 'received' : 'draft',
+        dates: {
+          received: ref.startsWith('SK-') ? createdIso : null,
+          opening: c.deadline || null,
+          receiveBy: c.receiveBy || null,
+          quoted: null,
+          approved: null,
+          ready: null,
+          handedOver: null,
+          invoiced: null,
+          paid: null,
+        },
         priceBasis: 'indicative',
         lines,
         totalExVatKr: orderTotalExVat(items),

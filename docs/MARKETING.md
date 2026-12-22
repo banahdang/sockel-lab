@@ -161,7 +161,22 @@
 - 광고 경로: 따로 쓰지 않음. 재개관·신축 세 곳은 전시 설계 스튜디오(25차의 9곳)가 가구를 정할 가능성이 커서, 스튜디오용 한 쪽이 이 세그먼트에도 닿음(추정).
 - 적합도·구매 담당 역할은 모두 추정. 휴대전화 대역의 번호만 게시한 곳(Havremagasinet, Länsmuseet Gävleborg, Sörmlands museum의 교환대)은 번호를 적지 않음.
 
+## 28차 추가: 가게·진열(스웨덴 전역: 박물관 숍과 공예 조합 숍) (근거 `docs/research/prospects-shops-benchmark-28.md`, 모두 요약 열람·일부 저장본)
+- 15곳(P-166 ~ P-180): 미술관·박물관 숍 9(Nationalmuseum, Moderna Museet Stockholm, Röhsska, Vandalorum, Artipelag, Nordiska, Historiska, Uppsala konstmuseum, Bildmuseet), 공예가 공동 운영 숍 4(Blås & Knåda, Lerverk, Kaleido, Handkraft), 그 밖 2(Östergötlands Hemslöjd 매장, Floramor & Krukatös). 적합도 5는 Vandalorum 숍·Blås & Knåda·Lerverk(모두 추정). 숍 4곳은 같은 기관이 전시장으로 이미 목록에 있음(P-26, P-15, P-33, P-32): 접촉은 한 번에.
+- 어디서 찾는가: 박물관의 "butik" 쪽(숍 전용 메일이 따로 있는 곳이 많음), 도시 관광 사이트의 공예 숍 목록. 무엇을 사는가(추정): 낮은 받침, 높이가 다른 큐브 세트, 진열 테이블. 전시를 달마다 바꾸는 곳(Lerverk)은 재조합되는 세트.
+- 언제 사는가: **Formex 2027-01-19 ~ 21, 08-24 ~ 26**(Stockholmsmässan, 연 2회, 리테일 바이어 대상. formex.se), **Stockholm Furniture Fair 2027-02-09 ~ 12**. 페어 뒤 입고 철(3 ~ 5월, 9 ~ 10월)에 진열을 바꾼다는 것은 추정(출처 없음).
+- 비용(출처 있는 것만, 부가세 제외): Formex 부스 1,630 SEK/m²(9 m² 이상) + Starter 6,895 SEK → 가장 작은 부스가 약 21,565 SEK(산술). Stockholm Furniture Fair 995 SEK/m²(매출 400만 SEK 미만) + 8,590 SEK. 업계 매체의 광고 값은 찾지 못함.
+- 비교 값: podierochmontrar.se의 창가용 포디움 40 × 60 × 10 cm 1,140 SEK, 포디움 50 × 50 × 100 cm 3,108 SEK(부가세 제외, 자작 합판 아님). 사이트의 같은 크기 포디움(500 × 500 × 1000, 무마감)과 견줄 값이 스웨덴 안에서 처음 나옴: PLAN 9절 28차.
+- **판단(세션)**: 가게·진열 15곳은 3차 후보(22차의 "가게에는 값이 맞지 않는다" 유지). 페어에는 출품하지 않음(가장 작은 부스가 포디움 네댓 개 값). 덴마크 전의 스웨덴 묶음은 이것으로 끝: 다음은 덴마크(코펜하겐의 상업 갤러리와 디자인 숍. 부가세는 OPS 2번 28차: B2B·배송만).
+- 찾지 못함: Österlen·Umeå·Lund의 조건에 맞는 공예 조합 숍(휴대전화뿐인 곳은 넣지 않음), 가게가 진열 가구를 실제로 어디서·언제 사는지, 2027년에 옮기거나 고치는 숍.
+
+## 28차 추가: 설계자용 한 쪽 시안 (opus. 전문은 `docs/outreach/designer-page-28.md`, 게시·발송 없음)
+- 고른 제목: **"You design. Your client orders." / "Du ritar. Kunden beställer."** 여섯 묶음(여는 말, 링크, 도면, 시작점 둘, 재료, 견적이 정하는 것), 검색어 제안 9개(측정값 아님), LinkedIn·Instagram 초안(스웨덴어, 게시하지 않음), 자기 비평 셋(완성품 사진 없음, 하중 시험 없음, 링크로 넘긴 실제 주문 없음).
+- 사이트에는 **줄인 한 묶음만** 넣음(첫 화면 `#designers`, 28차). 온전한 한 쪽은 사진이 생긴 뒤(판단).
+- 시안을 쓰던 담당이 사이트의 틀린 말 둘을 찾음: "to the millimetre"(실제 10 mm 단위)와 주문 링크가 품목·수량만 싣는 것. 둘 다 28차에 고침. 스웨덴어 문안은 스웨덴어를 모국어로 쓰는 사람이 한 번 읽어야 함(미확인).
+
 ## 다음 차례
+- (28차에 한 것: 가게·진열 15곳(스웨덴 전역), 설계자용 한 쪽 시안과 첫 화면의 줄인 묶음.) 다음은 **덴마크**(코펜하겐의 상업 갤러리·디자인 숍·전시장: 기존 덴마크 4곳은 보류에 준함), 이어서 갤러리용 검색 쪽 시안(스웨덴어).
 - (27차에 한 것: 스웨덴 북부·중부 공공 전시장 15곳.) 다음은 덴마크 전의 마지막 스웨덴 묶음(가게·진열을 스웨덴 전역으로: 박물관 숍과 공예 조합 숍 위주, 값이 맞지 않는다는 판단은 유지), 이어서 설계자용 한 쪽 시안(opus. 세 번 미룸: 다음 세션의 첫 일로).
 - 예비 4곳(Örnsköldsviks museum och konsthall, Skellefteå konsthall, Sandvikens konsthall, Rackstadmuseet)과 Västmanlands läns museum의 대표 경로.
 - (25차에 한 것: 전시 설계·제작 스튜디오 9곳과 지역 공공 전시장 6곳, 2027 달력 보강, 건축 매체의 광고 값.) 다음은 대학·학생(스웨덴 전역: Konstfack·HDK-Valand 밖의 folkhögskola와 지역 대학), 이어서 설계자용 한 쪽 시안(opus: "Podier och modellbord efter mått, med DXF").

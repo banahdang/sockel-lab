@@ -2,6 +2,76 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-22 18:52 UTC (28차)
+
+**사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready, 배포 id 6b29798e…. 18:55 UTC쯤 Netlify 도구로 읽음). 저장소 main은 52f1ddd(27차)라 25·26·27차가 배포된 적이 없음. 28차 푸시의 결과는 아래 "검수 결과".
+
+출발점: 27차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-22 13:21 UTC)과 저장소 data.json(13:24 UTC)이 같은 세션의 것: 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(70 → 75개). 메일 0통.
+
+평가(27차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. HEAD를 빌드해 수량·주문서·보낸 뒤 화면을 다시 봄: 목록대로. 감점: "to the millimetre"라는 틀린 말을 대조하지 않음, 주문서의 링크가 선택을 싣지 않음, 긴 주문서의 인쇄. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(둘째 바퀴. 첫 화면 → 포디움 구성 → 높이가 다른 포디움 12줄(24점) → 주문 화면에서 직접 수령·납작 포장·개막일 → 링크를 구매 담당에게 넘김 → 구매 담당이 열어 보냄 → 보낸 뒤 화면. 1280·390, 영어·스웨덴어). 찾은 막힘과 고친 것:
+1. **넘긴 링크가 품목과 수량만 실음**: 기술자가 고른 수령 방식·포장·개막일이 구매 담당의 화면에서는 모두 처음 값으로 돌아가 "무엇을 골랐는지" 메일로 다시 알려야 함 → 링크에 선택을 실음(`&c=handover.collect~packing.flat~deadline.2027-03-12`). 연락처·주소·메모는 싣지 않음.
+2. **12줄짜리 주문서를 인쇄하면** 도면 한 장이 A4보다 길어 잘림(27차가 "보지 못한 것"으로 남김) → 네 줄부터는 도면을 줄마다 따로, 표의 줄과 도면이 쪽 사이에서 쪼개지지 않게. 12줄이 A4 8쪽.
+3. **치수가 안쪽인지 바깥인지, 무엇을 재야 하는지**가 구성기에 없음(FAQ에만) → 치수 아래 한 문장.
+4. **값에 무엇이 들었는지**가 값 옆에 없음(운임이 밖이라는 것은 작은 글로만) → 값 아래 한 줄.
+5. **"to the millimetre"는 틀린 말**: 모든 치수가 10 mm 단위로 맞춰짐(403을 넣으면 400). 첫 화면과 구성기 두 곳씩(영어·스웨덴어) → "in 10 mm steps". 설계자용 시안을 쓰던 opus 담당이 코드에서 찾음.
+6. 구성기 390 폭이 세션마다 길어짐 → 내려받기 셋을 한 줄로 접고 마감 단추를 두 줄로.
+사이트로 풀 수 없는 막힘: 값이 스웨덴 안의 시판 값의 1.6 ~ 2.0배(목공소 단가표), 운임의 값, 확정 날짜, 하중.
+
+바꾼 것
+- 사이트(가): 주문 링크의 선택, 긴 주문서의 쪽 넘김, 재는 법 한 문장, 값에 든 것 한 줄, 문구 정정, 내려받기 접기, 첫 화면의 설계자 묶음(`#designers`), 보낸 뒤 화면의 단계 이름 여섯.
+- 서비스·품목(나): 고를 수 있는 것 18 / 24, 품목 6종 그대로. 스웨덴 안의 견줄 값 둘을 처음 찾아 사이트 값과 나란히 둠(PLAN 9절 28차): 포디움 500 × 500 × 1000이 3,108 SEK 대 5,100 kr(무마감)·6,200 kr(흰색), 낮은 받침이 1,140 SEK 대 1,950 kr.
+- 자동 연계(다): 주문 기록에 `status`·`dates`, 접수 양식에 주문 기록(`orderRecord`)이 함께 감, 단계 이름을 화면에 맞춤. AUTOMATION 13절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 잠재 고객·광고(라): 165 → **180곳**(가게·진열 15: 박물관 숍 9, 공예가 공동 운영 숍 4, 그 밖 2. 스웨덴 전역, 3차 후보). Formex 2027-01-19 ~ 21·08-24 ~ 26, 부스 값. 설계자용 한 쪽 시안(opus, `docs/outreach/designer-page-28.md`). MARKETING 28차 절 둘.
+- 운영(마): OPS 2번, **부가세**(한도 120,000 kr과 직전 2년 조건, 등록 최대 6주, 신고 주기와 기한, 소비자 가격 표시, 덴마크 B2B·B2C·조립, bokslutsmetoden). 공개 자료 정리이며 자문 아님.
+- 벤치마크: Cut To Size Acrylic(호주: 안쪽/바깥 치수 고르기), Luminati(영국: 견적형, 맞춤 최소 £250), 보조 둘(Granary Woodshop, Bespoke MDF).
+
+내린 판단(DIRECTION 표에 9줄): 치수 단위는 10 mm 그대로 두고 문구를 고친다 / 링크에 선택을 싣고 연락처·주소·메모는 싣지 않는다 / 내려받기 셋은 접고 "든 것"과 "재는 법"은 편다 / 주문서는 네 줄부터 도면을 줄마다 / 접수에 주문 기록을 함께 보내고 연락처는 넣지 않는다 / 설계자용은 한 묶음만, 온전한 쪽은 사진 뒤 / 가게·진열 15곳은 3차 후보, 페어 출품과 새 품목은 없음 / 부가세는 등록 + bokslutsmetoden + 분기 신고를 전제로, 덴마크는 B2B·배송만 / decisions의 "수리품 운반"을 내림(16 → 15줄).
+
+27차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(28차 작성)". 모두 유지, 주문서는 수정(도면·링크).
+
+보낸 메일: 없음(새로 생긴 자동 문안이 없음. 접수 알림에 `orderRecord` 칸이 하나 더 실릴 뿐).
+
+가정·자리값으로 남긴 것: 새 15곳의 적합도와 구매 담당 역할(추정), 부가세의 "현재 최선"(등록 신청은 YJ), 페어 뒤 입고 철이 구매 시점이라는 것(추정).
+
+보지 못한 것: 실제 프린터의 출력(Chromium의 PDF로만 봄: A4, 12줄 8쪽), 1280·390 밖의 폭, 화면 낭독기, 접수 서버의 실제 응답(가짜 200)과 Netlify가 약 11 kB의 `orderRecord` 칸을 그대로 받는지, 스웨덴어 문안의 원어민 검토, 벤치마크 두 곳의 실제 화면(요약 열람), 주문 화면 390 폭의 길이(이번에 재지 않음).
+
+### 검수 목록 (28차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`)
+1. `/`: 첫 화면의 단계 01 글이 "Pick a piece and set width, depth and height in 10 mm steps. The price updates as you go."("Välj en möbel och ange bredd, djup och höjd i steg om 10 mm. Priset uppdateras direkt."). 쪽 어디에도 "to the millimetre"("på millimetern")가 없음.
+2. `/#designers`: 학생 묶음 다음, "Settled / not settled" 묶음 앞에 제목 "You design. Your client orders."("Du ritar. Kunden beställer."), 한 문단("Set the sizes, see the price and download drawings for CAD. Then send your client one link …"), 단추 "Start with a model table"("Börja med ett modellbord") → `?p=table&w=1200&d=1000&h=450&t=18&f=raw`, 링크 "Or a plinth"("Eller ett podium"). 1280: y 약 3,355, 높이 246. 390: y 약 3,496, 폭 390.
+3. `/?p=podium&w=500&d=500&h=900&t=18&f=raw`: 높이 슬라이더 아래에 "Outer sizes of the finished piece, in 10 mm steps. Measure the place it will stand in, and the doors and lift on the way."("Yttermått på den färdiga möbeln, i steg om 10 mm. Mät platsen där den ska stå, och dörrarna och hissen på vägen."). 1280: x 28, y 약 746, 폭 343. 390: x 20, 폭 350. "Common sizes" 아래 글은 "A starting point: every size stays adjustable."
+4. 같은 화면의 값 아래(무게 줄 위): "Included: plywood, cutting, joints, the finish you chose, assembly, packaging. Not included: delivery (collecting near Malmö is free) and options priced in the quote."("Ingår: plywood, sågning, fogar, vald ytbehandling, montering, emballage. Ingår inte: frakt (att hämta nära Malmö kostar inget) och tillval som prissätts i offerten."). 1280: x 28, 폭 343, 높이 56.
+5. 같은 화면의 "Add to order" 아래: 접힌 한 줄 "Drawings and specification sheet"("Ritningar och specifikationsblad"), 높이 약 42. 닫혀 있을 때 "Download for CAD (DXF, 1:1 in mm)" 단추는 보이지 않음. 줄을 누르거나 키보드로 초점을 두고 Enter를 누르면 단추 셋(SVG, DXF, 사양서)이 나오고, DXF를 누르면 `sockel-podium-500x500x900.dxf`가 받아짐. "Copy link to this design"은 접힌 줄 밖에 그대로.
+6. 390 폭에서 마감 단추 다섯이 두 줄씩(한 줄에 둘). 같은 화면의 쪽 높이 약 2,721 px(스웨덴어 약 2,702), 가로 넘침 0.
+7. `/?order&items=podium.500.500.900.18.raw.domino*2&c=handover.collect~packing.flat~deadline.2027-03-12`: 품목 아래 알림 "This order was opened from a link. Check the pieces before you send it. The choices below (delivery or collection, packing, dates) came with the link too."("… Valen nedan (leverans eller hämtning, emballage, datum) följde också med länken."). 양식에서 "We collect"가 눌려 있고, 개막일 칸이 2027-03-12, "More choices" 묶음이 열려 있고 "Flat-packed"("Platt paket")가 눌려 있음. 주소 표시줄에서는 `items`와 `c`가 사라짐.
+8. `/?order`(물건 담고 "We collect"·"Flat-packed"를 고른 뒤) "Copy link to this order"를 누르면 복사된 링크 끝에 `&c=handover.collect~packing.flat`. 아무것도 바꾸지 않았으면 `&c=`가 없음. 그 아래 안내 글이 "The link opens this order on another computer with the same pieces and quantities, and with the choices made below (…). Contact details, the address and the notes are not in the link."
+9. 주문서("Download order sheet (one page)"): 네 줄 이상인 주문이면 받은 파일 안의 `<svg`가 줄 수만큼(12줄이면 12개, 약 55 kB), 세 줄 이하면 한 개. 파일의 링크가 `…?order&items=…&c=…`(선택을 바꿨을 때). 파일 안에 `thead{display:table-header-group}`. 12줄 주문서를 A4로 인쇄(PDF)하면 8쪽이고 표의 줄과 도면이 쪽 사이에서 잘리지 않음. `<script`와 `src=` 없음.
+10. 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임) "What happens next": 여섯 줄, 각각 "Received:", "Quoted:", "Approved:", "In production:", "Ready:", "Handed over:"로 시작("Mottagen:", "Offert:", "Godkänd:", "I produktion:", "Klar:", "Överlämnad:").
+11. 보낼 때의 POST 본문에 `orderRecord` 칸: JSON, `"status": "received"`, `dates.received`가 보낸 시각, `dates.opening`이 개막일, `lines`가 줄 수만큼. 기록 안에 이름·메일·기관명이 없음. `index.html`의 숨은 양식에 `<input name="orderRecord" />`.
+12. `/?order&internal&items=riser.400.250.150.18.raw.domino*6`의 "Download order record (.json)": `"status": "draft"`, `dates.received`가 null.
+13. 1280·390 폭, 영어·스웨덴어: 첫 화면, 구성기, `/?order`, 보낸 뒤 화면, 내려받은 주문서에서 가로 넘침 0, 화면 오류 0. 테스트 75개.
+(25차 11항목, 26차 10항목, 27차 11항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
+
+### 검수 결과
+(검수 에이전트의 보고를 받은 뒤 채움)
+
+막힌 것(오류 문구)
+- **배포**: 시작할 때 떠 있는 커밋 6b46ca5. 결과는 "검수 결과".
+- 열람 실패(운영 리서치 2건): www4.skatteverket.se/rattsligvagledning/edition/2026.14/411638.html·394192.html ("Request Rejected", support ID 9072184154524843648·9072184154524925724).
+- 열람 실패(잠재 고객·벤치마크 리서치 1건): `Not fetched: https://www.luminati.co.uk/mtm-vol/ failed at its site (client_error), and nothing of the page was retrieved.`
+- 리서치 담당이 규칙 밖으로 한 것: 없음(두 담당의 보고). 참고: 두 담당이 중복 확인용으로 프로젝트 문서를 읽음(쓰지 않음). opus 담당은 조사 없이 쓰라는 지시였으나 저장소의 코드를 읽어(읽기만) 틀린 말 둘을 찾음.
+- 찾지 못함: 2027년 부가세 면제 한도의 변경 여부, 연 신고가 소득신고와 별도라는 문장, 공공기관 판매에 부가세를 붙인다는 직접 문장, Österlen·Umeå·Lund의 공예 조합 숍, 업계 매체의 광고 값, 가게가 진열 가구를 사는 곳과 때, 값 옆의 포함·제외와 재는 법을 함께 갖춘 맞춤 목재 플린스 판매점.
+- 리서치의 열람은 모두 요약 응답(원문 전체를 직접 읽지 않음), 일부는 저장본.
+
+다음에 볼 것 (29차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25 ~ 28차의 검수 목록을 배포된 판에서 확인. 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(셋째 바퀴). 후보: ① 주문 화면 390 폭의 길이 다시 재기 ② 견본 요청만 따로 보내는 길 ③ 구성 둘을 나란히 견주기 ④ 주문 링크에 메모를 실을지 다시 보기.
+- 자동 연계: 접수된 `orderRecord`에서 견적서 초안을 만드는 함수와 견적 번호의 꼴, 기록 파일을 끌어다 놓으면 단계가 보이는 내부 화면.
+- 잠재 고객: **덴마크**(코펜하겐의 상업 갤러리·디자인 숍·전시장), 갤러리용 검색 쪽 시안(스웨덴어).
+- 운영: OPS 3번의 남은 것(Fortnox·Spiris의 Peppol 요금제), 이어서 4번(판재상의 공개 값 재확인).
+- decisions(15줄)에서 더 볼 것: "마감 견본의 값과 우편료"를 "견적·확인서의 빈칸 값"에 합칠지.
+
 ## 2026-12-22 12:52 UTC (27차)
 
 **사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready. 12:53 UTC에 Netlify 도구로 읽음). 25·26차는 배포된 적이 없음. 27차 푸시의 결과는 아래 "검수 결과".
