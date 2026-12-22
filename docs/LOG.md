@@ -59,6 +59,11 @@
 - **YJ가 할 일**(25차와 같음): Netlify 팀의 Billing·Usage에서 크레딧 한도를 보고 충전하거나 요금제를 바꾸거나 다시 채워지는 날을 기다린 뒤 https://app.netlify.com/projects/sockel-lab 의 Deploys에서 **Trigger deploy**. 한 번이면 25·26차가 함께 올라감. 세션은 셸에서 직접 올릴 수 없고 고칠 수 있는 버그가 아님.
 - 이 검수 결과를 적은 커밋은 문서만 바꾸므로 빌드를 돌리지 않고(netlify.toml의 ignore) 다시 검수하지 않음.
 
+### 보고 뒤 YJ의 지시와 고친 것 (12-22)
+- YJ: 졸업전은 예년과 비슷하므로 2027 일정을 찾기보다 작년·재작년 날짜로 추정하는 편이 낫다.
+- 고친 것: MARKETING에 "26차 보강" 절(16줄의 2027 추정 달력: 같은 주·같은 요일, 승인 기한과 접촉 시기), prospects.csv의 13곳 비고에 추정 날짜, DIRECTION에 지시를 옮김. "찾지 못함: 2027 졸업전 날짜"와 "다음에 볼 것"의 날짜 재확인은 더 하지 않음. 사이트 코드는 바뀌지 않음(빌드·검수 없음).
+- 한계: 근거가 대부분 2026년 한 해뿐. Konstfack 한 건으로만 방법을 확인(추정 = 공개값).
+
 막힌 것(오류 문구)
 - **배포**: 시작할 때 떠 있는 커밋 6b46ca5. 25차의 36c2df7은 "Skipped due to account credit usage exceeded"(25차 기록). 26차 결과는 "검수 결과".
 - 열람 실패(대학·학생 리서치 8건): lidingo.se 행사 쪽 2건·lidingosidan.se·dalastudent.se·karenkonstfack.com (`Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved.`), kulturkoll.se·orebrostudentkar.se·konstforumnorrkoping.konstforeningar.se (`ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.`).
