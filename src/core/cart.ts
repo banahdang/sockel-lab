@@ -171,3 +171,34 @@ export function orderLinkQuery(items: OrderItem[], c?: LinkChoices): string {
   const choices = c ? choicesToLink(c) : ''
   return `order&items=${orderToLink(items)}${choices ? `&c=${choices}` : ''}`
 }
+
+const CHOICES_KEY = 'sockel-order-choices-v1'
+
+/**
+ * The choices are kept for this browser tab (session 28, found in verification): a link's `c=`
+ * is dropped from the address after loading, so without this a reload, or going to the 3D view
+ * and back, would silently reset collection, packing and dates to the standard ones.
+ */
+export function saveChoices(c: LinkChoices): void {
+  try {
+    window.sessionStorage.setItem(CHOICES_KEY, choicesToLink(c))
+  } catch {
+    // Without storage the choices still hold for this page view.
+  }
+}
+
+export function loadChoices(): LinkChoices {
+  try {
+    return choicesFromLink(`?c=${window.sessionStorage.getItem(CHOICES_KEY) ?? ''}`)
+  } catch {
+    return { ...defaultLinkChoices }
+  }
+}
+
+export function clearChoices(): void {
+  try {
+    window.sessionStorage.removeItem(CHOICES_KEY)
+  } catch {
+    // nothing to clear
+  }
+}

@@ -46,15 +46,28 @@
 6. 390 폭에서 마감 단추 다섯이 두 줄씩(한 줄에 둘). 같은 화면의 쪽 높이 약 2,721 px(스웨덴어 약 2,702), 가로 넘침 0.
 7. `/?order&items=podium.500.500.900.18.raw.domino*2&c=handover.collect~packing.flat~deadline.2027-03-12`: 품목 아래 알림 "This order was opened from a link. Check the pieces before you send it. The choices below (delivery or collection, packing, dates) came with the link too."("… Valen nedan (leverans eller hämtning, emballage, datum) följde också med länken."). 양식에서 "We collect"가 눌려 있고, 개막일 칸이 2027-03-12, "More choices" 묶음이 열려 있고 "Flat-packed"("Platt paket")가 눌려 있음. 주소 표시줄에서는 `items`와 `c`가 사라짐.
 8. `/?order`(물건 담고 "We collect"·"Flat-packed"를 고른 뒤) "Copy link to this order"를 누르면 복사된 링크 끝에 `&c=handover.collect~packing.flat`. 아무것도 바꾸지 않았으면 `&c=`가 없음. 그 아래 안내 글이 "The link opens this order on another computer with the same pieces and quantities, and with the choices made below (…). Contact details, the address and the notes are not in the link."
-9. 주문서("Download order sheet (one page)"): 네 줄 이상인 주문이면 받은 파일 안의 `<svg`가 줄 수만큼(12줄이면 12개, 약 55 kB), 세 줄 이하면 한 개. 파일의 링크가 `…?order&items=…&c=…`(선택을 바꿨을 때). 파일 안에 `thead{display:table-header-group}`. 12줄 주문서를 A4로 인쇄(PDF)하면 8쪽이고 표의 줄과 도면이 쪽 사이에서 잘리지 않음. `<script`와 `src=` 없음.
+9. 주문서("Download order sheet". 검수 뒤 "(one page)"를 뗌): 네 줄 이상인 주문이면 받은 파일 안의 `<svg`가 줄 수만큼(12줄이면 12개, 약 55 kB), 세 줄 이하면 한 개. 파일의 링크가 `…?order&items=…&c=…`(선택을 바꿨을 때). 파일 안에 `thead{display:table-header-group}`. 12줄 주문서를 A4로 인쇄(PDF)하면 8쪽이고 표의 줄과 도면이 쪽 사이에서 잘리지 않음. `<script`와 `src=` 없음.
 10. 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임) "What happens next": 여섯 줄, 각각 "Received:", "Quoted:", "Approved:", "In production:", "Ready:", "Handed over:"로 시작("Mottagen:", "Offert:", "Godkänd:", "I produktion:", "Klar:", "Överlämnad:").
 11. 보낼 때의 POST 본문에 `orderRecord` 칸: JSON, `"status": "received"`, `dates.received`가 보낸 시각, `dates.opening`이 개막일, `lines`가 줄 수만큼. 기록 안에 이름·메일·기관명이 없음. `index.html`의 숨은 양식에 `<input name="orderRecord" />`.
 12. `/?order&internal&items=riser.400.250.150.18.raw.domino*6`의 "Download order record (.json)": `"status": "draft"`, `dates.received`가 null.
 13. 1280·390 폭, 영어·스웨덴어: 첫 화면, 구성기, `/?order`, 보낸 뒤 화면, 내려받은 주문서에서 가로 넘침 0, 화면 오류 0. 테스트 75개.
 (25차 11항목, 26차 10항목, 27차 11항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
 
-### 검수 결과
-(검수 에이전트의 보고를 받은 뒤 채움)
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영 안 됨.** 떠 있는 커밋은 여전히 **6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC, 배포 id 6b29798e…). 푸시한 커밋은 **9e25014**(그 뒤 고침 한 건은 아래). 검수 에이전트가 19:11 ~ 19:32 UTC에 여섯 번 읽어 모두 같은 배포(commit_ref를 직접 읽은 것은 첫 번, 간격은 2분보다 짧거나 긴 때가 있었음).
+- 원인: 배포 목록을 읽지 못해 이번에도 **확인하지 못함**. 25차에 읽은 문구는 "Skipped due to account credit usage exceeded"였고 그 뒤 YJ의 조치가 기록된 것이 없음.
+- 그 사이에 사이트에서 바뀐 것(`git log --oneline 6b46ca5..9e25014 -- src index.html public`): 9e25014(28차), ac4c184·037e974(27차), dd45e7e(26차), 36c2df7(25차). 다섯 커밋 모두 미배포.
+- 떠 있는 판(6b46ca5를 빌드, 테스트 60개)에서: 28차 목록 1 ~ 12 **없음**("to the millimetre"가 그대로 있음, `#designers` 없음, 링크의 선택 없음, 주문서 단추 없음, 다음 단계는 다섯 줄, `orderRecord` 없음). 13은 넘침 0·오류 0, 구성기 390 높이 2,675 px.
+- 참고로 **올린 커밋 9e25014를 따로 빌드**하면(배포된 것이 아님) 13항목 **모두 있음**: 1280·390, 영어·스웨덴어, 테스트 75개. DXF(4,642 B)·SVG·사양서, 12줄 주문서(54,853 B, `<svg` 12개, A4 8쪽, 줄과 도면이 잘리지 않음), 보낸 뒤의 사본·주문서, 기록(.json)을 실제로 받아 확인. 접힌 줄은 누르기·Enter·Space로 여닫히고 초점 테두리가 보임. POST의 `orderRecord`는 4줄 주문에서 6,793자, 가짜 이름·메일·기관명이 기록에 없음. 화면 오류 0, 넘침 0.
+- 목록의 글과 화면이 다른 곳: 2번의 y 3,355는 창 높이 800일 때(900이면 3,453). 6번의 마감 단추는 한 줄에 둘이고 다섯째는 혼자 셋째 줄. 9번의 "세 줄 이하면 `<svg` 한 개"는 바깥 도면이 하나라는 뜻이고 글자 수로는 줄 수 + 1(안에 겹쳐 든 것).
+- **검수가 목록 밖에서 찾은 결함**과 처리:
+  - A. 링크로 온 선택이 **새로고침하거나 3D 화면에 다녀오면 사라짐**(주소에서 `c=`를 지우고 저장하지 않았음. 구매 담당이 모르고 다른 조건으로 보낼 수 있음) → **고침**: 선택을 그 탭에 저장(`saveChoices()`·`loadChoices()`, 보내면 지움). 세션이 직접 확인(검수 에이전트를 다시 띄우지 않음): 1280·390에서 링크로 열고 새로고침·구성기에 다녀온 뒤에도 "We collect"·2027-03-12·"Flat-packed" 그대로, 새 탭에는 넘어가지 않음, 화면 오류 0.
+  - B. 단추의 **"(one page)"/"(en sida)"가 틀림**: 주문서는 한 줄짜리도 A4 2쪽, 사양서도 2쪽 → **고침**: 단추를 "Download order sheet"·"Download specification sheet"("Ladda ner beställningsblad"·"Ladda ner specifikation")로, 안내 글의 "One page with"를 "One file with"("En fil med")로. 26·27차 검수 목록의 단추 이름은 이 이름으로 읽을 것.
+  - C. 4줄 주문서의 쪽 아래가 크게 비고 마지막 쪽은 조건과 링크뿐 → 두었음(잘리지 않는 쪽을 골랐음. 29차 후보: 도면을 두 단으로).
+  - D. 주문서 조건의 "in millimetres"는 단위를 말하는 것이라 두었음(10 mm 단위 안내와 어긋나지 않음).
+- 보지 않은 것: 배포 주소의 실제 화면, 배포 목록과 크레딧 상태, 실제 프린터, 1280·390 밖의 폭, 화면 낭독기, Netlify의 실제 접수, 스웨덴어 원어민 검토, 25 ~ 27차의 검수 목록.
+- 배포 주소를 직접 여는 것은 실패: `HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)`. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **YJ가 할 일**(25 ~ 27차와 같음): Netlify 팀의 Billing·Usage에서 크레딧 한도를 보고, https://app.netlify.com/projects/sockel-lab 의 Deploys에서 **Trigger deploy**. 한 번이면 25 ~ 28차가 함께 올라감. 저장소 연결이 끊겼는지도 Build & deploy → Continuous deployment에서 함께 확인. 세션은 셸에서 직접 올릴 수 없고 고칠 수 있는 버그가 아님.
 
 막힌 것(오류 문구)
 - **배포**: 시작할 때 떠 있는 커밋 6b46ca5. 결과는 "검수 결과".

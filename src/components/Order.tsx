@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { choicesFromLink, loadOrder, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { choicesFromLink, clearChoices, loadChoices, loadOrder, saveChoices, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
 import { cutListCsv, handoverReceiptHtml, manualReasons, orderRecordJson, orderSheetHtml, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
@@ -31,7 +31,7 @@ const internal = new URLSearchParams(window.location.search).has('internal')
 /** `?order&items=…` carries a whole order (session 23). Read once; the link then wins over what this browser had stored. */
 const linked = orderFromLink(window.location.search)
 /** Session 28: the choices a link carries (collection, packing, dates...). Standard choices when the page was not opened from a link. */
-const linkedChoices = choicesFromLink(linked ? window.location.search : '')
+const linkedChoices = linked ? choicesFromLink(window.location.search) : loadChoices()
 const linkedHasChoices = linked !== null && new URLSearchParams(window.location.search).has('c')
 
 /** Hands a generated text file to the browser as a download. */
@@ -355,6 +355,8 @@ export function Order() {
   function linkChoices(): LinkChoices {
     return { handover, packing, edges, access, speed, exactDay: handover === 'deliver' && exactDay, sample, matched, placement, deadline, receiveBy }
   }
+  // Kept for this tab, so a reload or a trip to the 3D view does not reset what was chosen.
+  useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, access, speed, exactDay, sample, matched, placement, deadline, receiveBy])
   const changedCount = [packing !== 'assembled', edges !== 'eased', Number(heaviest) > 0, matched, sample].filter(Boolean).length
   const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
   const [notes, setNotes] = useState('')
@@ -478,6 +480,7 @@ export function Order() {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons })
       setItems([])
+      clearChoices()
       setStatus('editing')
       window.scrollTo(0, 0)
     } catch {

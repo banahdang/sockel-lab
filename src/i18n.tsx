@@ -219,8 +219,8 @@ const en = {
     drawingFooter: (t: number, finish: string) => `Outer sizes in mm. ${t} mm birch plywood BB/BB, ${finish}. Made from your design on the site, not a workshop drawing.`,
     rawHint: 'Unfinished: sanded, no oil or stain. You finish it yourself. Bare birch marks easily, so handle it with clean hands until it is treated.',
     spec: {
-      button: 'Download specification sheet (one page)',
-      hint: 'One page with the sizes, material, weight, price with and without VAT and the drawing. Opens in a browser and prints or saves as PDF: for a tutor, a school office or whoever approves the purchase.',
+      button: 'Download specification sheet',
+      hint: 'One file with the sizes, material, weight, price with and without VAT and the drawing. Opens in a browser and prints or saves as PDF: for a tutor, a school office or whoever approves the purchase.',
       heading: 'Specification',
       sizes: 'Outer sizes (width × depth × height)',
       material: 'Material',
@@ -446,8 +446,8 @@ const en = {
     drawingLine: (line: number, qty: number) => `Line ${line} · ${qty} ×`,
     orderLink: 'Copy link to this order',
     sheet: {
-      button: 'Download order sheet (one page)',
-      hint: 'One page with every line, the quantities, the total with and without VAT, the drawings and the terms. Opens in a browser and prints or saves as PDF: for the partner, accountant or purchaser who has to say yes before you send the request.',
+      button: 'Download order sheet',
+      hint: 'One file with every line, the quantities, the total with and without VAT, the drawings and the terms. Opens in a browser and prints or saves as PDF: for the partner, accountant or purchaser who has to say yes before you send the request.',
       heading: 'Order sheet',
       title: (n: number) => (n === 1 ? '1 piece' : `${n} pieces`),
       columns: ['Piece', 'Qty', 'Unit price', 'Line price'] as [string, string, string, string],
@@ -768,8 +768,8 @@ const sv: Dict = {
     drawingFooter: (t: number, finish: string) => `Yttermått i mm. ${t} mm björkplywood BB/BB, ${finish}. Gjord från din design på sajten, inte en verkstadsritning.`,
     rawHint: 'Obehandlad: slipad, utan olja eller bets. Du ytbehandlar själv. Obehandlad björk får lätt fläckar, så hantera den med rena händer tills den är behandlad.',
     spec: {
-      button: 'Ladda ner specifikation (en sida)',
-      hint: 'En sida med mått, material, vikt, pris med och utan moms och ritningen. Öppnas i webbläsaren och går att skriva ut eller spara som PDF: till en handledare, skolans kansli eller den som godkänner köpet.',
+      button: 'Ladda ner specifikation',
+      hint: 'En fil med mått, material, vikt, pris med och utan moms och ritningen. Öppnas i webbläsaren och går att skriva ut eller spara som PDF: till en handledare, skolans kansli eller den som godkänner köpet.',
       heading: 'Specifikation',
       sizes: 'Yttermått (bredd × djup × höjd)',
       material: 'Material',
@@ -995,8 +995,8 @@ const sv: Dict = {
     drawingLine: (line, qty) => `Rad ${line} · ${qty} ×`,
     orderLink: 'Kopiera länk till beställningen',
     sheet: {
-      button: 'Ladda ner beställningsblad (en sida)',
-      hint: 'En sida med varje rad, antal, summa med och utan moms, ritningarna och villkoren. Öppnas i en webbläsare och kan skrivas ut eller sparas som PDF: för kompanjonen, revisorn eller inköparen som ska säga ja innan du skickar förfrågan.',
+      button: 'Ladda ner beställningsblad',
+      hint: 'En fil med varje rad, antal, summa med och utan moms, ritningarna och villkoren. Öppnas i en webbläsare och kan skrivas ut eller sparas som PDF: för kompanjonen, revisorn eller inköparen som ska säga ja innan du skickar förfrågan.',
       heading: 'Beställningsblad',
       title: (n: number) => (n === 1 ? '1 möbel' : `${n} möbler`),
       columns: ['Möbel', 'Antal', 'Styckpris', 'Radpris'] as [string, string, string, string],

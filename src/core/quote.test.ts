@@ -876,6 +876,8 @@ describe('session 28', () => {
     expect(orderFromLink(query)).toEqual([{ design: podium, qty: 2 }])
     // the link holds nothing but ids, flags and dates
     expect(query).not.toMatch(/@|notes|address/)
+    // what a browser tab keeps is the same string, so it reads back the same way
+    expect(choicesFromLink(`?c=${part}`)).toEqual(c)
   })
 
   it('ignores junk in the choices of a link', () => {
