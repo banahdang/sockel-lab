@@ -49,6 +49,18 @@
 11. 1280·390 폭: `/?p=riser…`, `/?order`, 보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 구성기 390 폭의 쪽 높이 약 2,783 px(26차 2,699).
 (25차 11항목과 26차 10항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
 
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영 안 됨.** 떠 있는 커밋은 여전히 **6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC). 푸시한 커밋은 **037e974**(그 뒤 고침 한 건 **ac4c184**, origin/main과 같음). 검수 에이전트가 다섯 번 읽었고(commit_ref를 직접 읽은 것은 첫 번, 나머지는 currentDeploy id가 같은지. 간격이 매번 2분은 아니었고 전체 약 6분), 세션이 ac4c184를 올린 뒤 13:21 UTC에 한 번 더 읽어도 같은 배포(6b29798e…).
+- 원인: 배포 목록을 읽지 못해 이번에도 **확인하지 못함**. 25차에 읽은 문구는 "Skipped due to account credit usage exceeded"였고 그 뒤 YJ의 조치가 기록된 것이 없음.
+- 그 사이에 사이트에서 바뀐 것(`git log --oneline 6b46ca5..037e974 -- src index.html public`): `037e974 Session 27: …`, `dd45e7e Session 26: …`, `36c2df7 Session 25: …` 세 건(+ ac4c184).
+- 떠 있는 판(6b46ca5를 빌드)에서: 27차 목록 1 ~ 10 **없음**(11은 넘침 0·오류 0, 구성기 390 높이 2,545 px).
+- 참고로 **올린 커밋 037e974를 따로 빌드**하면(배포된 것이 아님) 11항목 **모두 있음**: 1280·390, 영어·스웨덴어. 주문서(EN 6,977 B, SV 7,051 B)·보낸 뒤 주문서·.txt·.json(1,835 B)을 실제로 받아 내용을 확인. 화면 오류 0, 넘침 0.
+- 목록의 글과 화면이 다른 곳: 2번의 합계 "6 × 1 850 kr = 11 100 kr"은 수량 칸의 "옆"이 아니라 **아래 줄**(1280에서 y 821 대 775). 4번의 주문서 단추 x는 영어 464, 스웨덴어 64(앞 단추의 폭에 따라 줄이 바뀜). 11번의 구성기 390 높이는 수량 1에서 2,778, 수량 6에서 2,803(목록의 2,783은 6을 넣고 합계 줄이 나오기 전의 값으로 보임).
+- **검수가 목록 밖에서 찾은 결함 1건**: 내려받은 주문서를 390 폭에서 열면 가로로 넘침(영어 146 px, 스웨덴어 94 px: 합계 표와 품목 표의 줄바꿈 금지). → 세션이 고쳐 **ac4c184**로 다시 푸시(표 머리와 합계 칸의 줄바꿈을 풀고 좁은 화면에서 여백을 줄임). 이 고침은 세션이 직접 확인함(검수 에이전트를 다시 띄우지 않음): 두 줄짜리 주문의 주문서를 390·820 폭, 영어·스웨덴어로 열어 넘침 0, 테스트 70개 통과.
+- 보지 않은 것: 배포 주소의 실제 화면, 배포 목록과 크레딧 상태, 접수 서버의 실제 응답, 인쇄·PDF와 10줄이 넘는 주문, 실제 휴대폰과 Chromium 밖의 브라우저, 25·26차의 검수 목록(이번 검수에는 넣지 않음).
+- 배포 주소를 직접 여는 것은 실패: `HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)`. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **YJ가 할 일**(25·26차와 같음): Netlify 팀의 Billing·Usage에서 크레딧 한도를 보고, https://app.netlify.com/projects/sockel-lab 의 Deploys에서 **Trigger deploy**. 한 번이면 25·26·27차가 함께 올라감. 저장소 연결 자체가 끊겼는지도 Build & deploy → Continuous deployment에서 함께 확인. 세션은 셸에서 직접 올릴 수 없고 고칠 수 있는 버그가 아님.
+
 막힌 것(오류 문구)
 - **배포**: 시작할 때 떠 있는 커밋 6b46ca5. 결과는 "검수 결과".
 - 열람 실패(운영 리서치 4건): Länsförsäkringar 약관 PDF (`{"error_type":"ROBOTS_UNREACHABLE","source":"target","message":"This site's rules for automated access (robots.txt) could not be read, so the page was not fetched. …"}`), riksdagen.se `/_he01cu4/` (`{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}`), webgate.ec.europa.eu의 GPSR 발표 PDF와 nymek.se/inkopsvillkor.pdf (`REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically.`, 따라가지 않음).
