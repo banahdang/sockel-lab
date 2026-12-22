@@ -1,16 +1,16 @@
 # Sockel 운영 대시보드 (시뮬레이션)
 
-갱신 2026-12-22 01:15 UTC. 고객·주문·목공소 관련 숫자는 가정이며 실제 거래가 아니다.
+갱신 2026-12-22 01:25 UTC. 고객·주문·목공소 관련 숫자는 가정이며 실제 거래가 아니다.
 
 ## 현재 시점
 - 단계: 0단계: 사실 확보 (시뮬레이션 운영 중)
-- 25차: 건축·디자인 사무소 직원으로 걸어 봄(둘째 바퀴). 구성기와 주문 화면에서 CAD용 도면(DXF, 1:1 mm)을 내려받고, 주문 화면에 지급·공차·값·변경의 조건 묶음("Terms")이 생기고(숫자는 YJ·목공소의 값이라 빈칸, "견적에 적힘"), 양식의 선택 사양 다섯이 좁은 화면에서 접힘(390 폭 2,853 → 2,309 px). 조건 5 / 12 그대로, 고를 수 있는 것 18 / 24 그대로, 테스트 64개.
+- 사이트에 반영 안 됨: 25차 커밋 36c2df7을 Netlify가 건너뜀("Skipped due to account credit usage exceeded"). 떠 있는 것은 24차의 6b46ca5. 25차: 건축·디자인 사무소 직원으로 걸어 봄(둘째 바퀴). 구성기와 주문 화면에서 CAD용 도면(DXF, 1:1 mm)을 내려받고, 주문 화면에 지급·공차·값·변경의 조건 묶음("Terms")이 생기고(숫자는 YJ·목공소의 값이라 빈칸, "견적에 적힘"), 양식의 선택 사양 다섯이 좁은 화면에서 접힘(390 폭 2,853 → 2,309 px). 조건 5 / 12 그대로, 고를 수 있는 것 18 / 24 그대로, 테스트 64개. (이 변경은 올린 커밋을 따로 빌드해 확인한 것이고 배포된 판에는 아직 없음)
 - 이번 방향: YJ 지시(12-20): 서비스가 웹사이트에서 끝나게 하고, 목공소와 자동으로 연계하고, 관리자 개입을 줄임. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지(docs/DIRECTION.md). 가상 주문 S-01·S-02는 더 잇지 않고 사례로만 씀. 12-21 추가 지시: 판단은 세션이 스스로 내리고, 보고마다 사이트 링크 https://sockel-lab.netlify.app 를 함께 줌.
 
 ## 핵심 지표
 | 지표 | 값 | 비고 |
 | --- | --- | --- |
-| 사이트에 떠 있는 판 | 검수 중 | 25차 시작 때: 떠 있는 커밋 6b46ca5(12-21 19:10 UTC 배포, state ready), 저장소 main과 사이트 내용 같음. 25차 푸시 뒤의 판정은 검수가 끝나면 적음 |
+| 사이트에 떠 있는 판 | 반영 안 됨 · 6b46ca5 | 검수 에이전트 판정(12-22 01:17 UTC): 떠 있는 커밋 6b46ca5(24차, 12-21 19:10 UTC 배포, state ready) ≠ 푸시한 36c2df7. Netlify 배포 목록: 36c2df7은 state skipped, "Skipped due to account credit usage exceeded". 떠 있는 판에는 25차 목록 11항목이 모두 없음. 올린 커밋을 따로 빌드하면 11항목 모두 있음(1280·390, 영어·스웨덴어, DXF 파일 12개를 파서로 열어 오류 0). YJ가 할 일: Netlify 팀의 크레딧 한도 확인(충전·요금제·기다리기) 뒤 Deploys에서 Trigger deploy |
 | 메일 없이 끝나는 주문의 조건 | 5 / 12 | 25차: 새로 채운 조건 없음. 10번(도면)을 보강: CAD용 DXF. 지급 조건·공차·유효기간을 묻는 메일은 화면의 "Terms" 묶음이 "견적에 적힘"이라고 먼저 답함(숫자는 값이 와야 함). 사람이 물어야 하는 이유는 12가지 그대로. 남은 것: 확정 값(단가표), 선택 사양 값, 운임표, 확정 날짜, 하중, 승인·결제, 상태 쪽(docs/AUTOMATION.md 3절) |
 | 주문 한 건의 관리자 개입 | 현재 26회 / 목표 2회 | S-01에서 관리자가 쓴 메일 수(세션 표에서 셈, 가정). 사건을 빼면 19회. 목표는 표준 주문 기준이며 목공소 단가표·납기 규칙이 정해져야 가능. 25차: CAD용 도면을 따로 보내는 일과 조건을 묻는 메일에 답하는 일이 사이트로 옴(측정값은 그대로) |
 | 고를 수 있는 선택 사양 | 18 / 24 | 25차: 수는 그대로. 도면 형식이 둘(SVG·DXF)이 되고 조건 묶음이 생김. 운반용 덮개는 두지 않기로 판단(이사용 담요 69 kr을 고객이 직접 사는 쪽이 쌈: PLAN 9절 25차). 없는 것: 바퀴, 아크릴 덮개, 대여, 회수 등 |
@@ -38,10 +38,11 @@
 | (다) 목공소 자동 연계 | 진행 | 조건 5 / 12. 조건 값의 자리 둘(paymentDays·toleranceMm), 목공소 질문지 17번(지급 조건), 주문 기록을 둘 곳 비교표(판단: 첫 주문 전에는 만들지 않고, 만들 때는 Netlify Blobs + Function·EU 지역·추측할 수 없는 열쇠) | 상태 쪽을 Blobs + Function으로 만드는 설계를 코드 수준으로, 자동 접수 확인 메일의 문안 견본 |
 | (라) 잠재 고객과 광고 | 진행 | 138곳. 전시 설계·제작 스튜디오와 모형 제작소 9곳, 지역 공공 전시장 6곳 추가. 2027 달력 보강: Stockholm Art Week 4월 20 ~ 25일, Malmö Design Days 5월 19 ~ 22일, Möbelmässan 9월 13 ~ 15일, Malmö Gallerihelg 9월 24 ~ 26일. 건축 매체 광고는 하지 않기로 판단(Arkitekten 1/4면 12,022 SEK) | 대학·학생(스웨덴 전역), 설계자용 한 쪽 시안, 대표 경로 미확인 3곳 |
 | (마) 사업자·세무·운영 | 진행 | 1번: 등기에 공개되는 개인 정보(enskild firma는 청구서의 부가세 번호가 personnummer, 주민등록 주소는 검색 사이트에 남음. aktiebolag도 이사의 이름은 등기에 남음)와 enskild firma → aktiebolag 전환(F-skatt·부가세를 새로 등록) | 7번: 외주 제작품의 제품 책임 보험 조건, 또는 3번의 남은 것 |
-| 복사본 배포 | 진행 | 25차 시작 때 6b46ca5가 떠 있었음(main과 사이트 내용 같음). 25차 푸시의 검수는 진행 중 | 매 세션 검수. 팀 로그인은 그대로 |
+| 복사본 배포 | 막힘 | 25차 푸시(36c2df7)의 배포가 건너뛰어짐: "Skipped due to account credit usage exceeded". 떠 있는 것은 6b46ca5(12-21 19:10 UTC). 문서만 바뀐 푸시는 빌드하지 않게 netlify.toml에 ignore 줄을 넣음(세션 판단) | YJ: Netlify 크레딧 한도 확인 뒤 Trigger deploy. 26차: 떠 있는 커밋을 먼저 보고 25차 목록까지 함께 검수 |
 
 ## YJ의 결정이 필요한 것
 - (12-21부터) 판단은 세션이 내리고 docs/DIRECTION.md "세션이 내린 판단" 표에 적음. 이 목록에는 YJ만 아는 값과 실제 행동만 남기며, 남은 항목 가운데 세션이 판단할 수 있는 것은 세션마다 표로 옮김
+- **Netlify 크레딧 한도**: 25차 배포가 "Skipped due to account credit usage exceeded"로 건너뛰어짐(12-21 19:21 UTC의 커밋부터). 팀 "YJ Lih's team"의 Billing·Usage에서 한도를 보고 충전하거나 요금제를 바꾸거나 다시 채워지는 날을 기다린 뒤, https://app.netlify.com/projects/sockel-lab 의 Deploys에서 Trigger deploy. 그 전에는 사이트가 24차(6b46ca5)에 머묾
 - 목공소 질문지(스웨덴어 17문항, docs/outreach/workshop-standing-terms-sv.md. 24차에 급행, 25차에 지급 조건 추가)를 실제로 보내기와 보낼 곳: 답이 오면 pricing.ts·options.ts·site.ts의 숫자만 바꾸면 됨. AUTOMATION 2절의 11항목도 이 질문지로 물음(세션 판단). 첫 실제 고객 접촉은 이 답과 운송 견적 뒤(세션 판단) 24차: 판은 목공소가 대는 것을 기본으로 묻고(세션 판단), 판재 값도 이 답으로 받음 25차: 선지출은 목공소에 인도 뒤 30일 지급을 17번으로 요청하는 것을 기본으로 함(세션 판단). 목공소가 받아 주지 않을 때 YJ가 먼저 낼 수 있는 금액은 YJ의 값
 - 마감 견본의 값과 우편료: 선택지는 넣었고 값은 빈칸(src/config/options.ts)
 - 소비자에게 팔 때 주문 전에 보여야 하는 사업자 정보의 값(이름, 조직번호, 주소, 전화: Lag 2005:59 2 kap. 2 §). 개인에게 파는 것은 세션이 정함(판다). 값이 오면 주문 화면에 넣음
@@ -58,9 +59,9 @@
 - 책임보험 견적 2곳 받기(공개 가격 없음. 물을 항목 12개는 OPS 7번, 핵심은 외주 제작 제품의 보장 여부)
 - 룬드대 소속 기관 판매 여부 (인사 부서 확인)
 - WBP에 전화·메일로 확인(자체 웹사이트 없음): 배송비, 재단 서비스, 개인사업자 계정, 수령 시간
-- Netlify 요금제 확인(크레딧형인지 옛 무료형인지): 상태 쪽을 만들 때의 한도가 달라짐(크레딧형 무료는 월 300 크레딧에서 멈춤, 옛 무료형은 접수 월 100건). 첫 실제 주문 전에만 확인하면 됨
 
 ## 막힌 것
+- 25차 배포: Netlify가 36c2df7의 빌드를 건너뜀. 배포 목록의 문구 그대로 "Skipped due to account credit usage exceeded". 세션이 셸에서 직접 올리는 길은 네트워크가 막음(12-21 확인). YJ가 크레딧 한도를 풀어야 함
 - 25차 열람 실패: Bolagsverket의 쪽·PDF 9건이 봇 확인 화면("What code is in the image?")으로 옴(풀지 않음), allabolag.se/info/om-informationen/("failed at its site (client_error)"), aktiebolags.lagen.nu·docs.topograph.co·ictus.se/produktion("REDIRECT DETECTED … 302 Found"), konkretstudio.se·pressrum.formdesigncenter.com("client_error"), arkitekten.se("robots_disallowed"), editochbjörnen.se·independentdekor.se·studiogoteborg.se("ROBOTS_UNREACHABLE"). 찾지 못함: Bolagsverket 2026 요금표 원문, 이사 주소의 공개 범위, CHART·Göteborg Design Festival 2027 날짜, 페어가 좌대를 주는지, 우메오·웁살라의 전시 설계 스튜디오, DXF를 내려받게 하는 좌대 사이트, 좌대 크기의 맞춤 덮개 값
 - 24차 열람 실패 9건: gallerips.se, englesongallerier.com, mivafineart.com/sv, 3vaningen.se, gallerimajnabbe.se, galleriuddenberg.se("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."), goteborg.com/en/near/galleri-ps와 cantonfair.net("Not fetched: ... failed at its site (robots_disallowed)"), nevvengallery.com/about("REDIRECT DETECTED ... 302", 따라가지 않음). 찾지 못함: 북유럽의 좌대 대여 업체, 같은 물건의 대여·판매 값, 바퀴·아크릴 덮개·운반 가방의 값, 페어가 좌대를 주는지, CHART·Enter·Stockholm Art Week 2027 날짜, 전시 설계 스튜디오(스톡홀름 밖), 예테보리 9곳의 대표 경로
 - 23차 열람 실패 4건: wingardhs.se("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), archello.com("failed at its site (client_error)"), holmen.com의 2025 여름 안내("failed at its site (client_error)"), svt.se 기사("failed at its site (robots_disallowed)"). 찾지 못함: 업계 단체·단체협약의 "28 ~ 31주" 문구, 스웨덴 목공소·합판 공급사의 휴업 공지, 정부의 2027 공휴일 쪽, Southern Sweden Design Days·예테보리 디자인 행사·Stockholm Craft Week 2027 날짜, 웁살라·우메오·린셰핑의 후보, 대표 경로 6곳
@@ -72,7 +73,6 @@
 - 17차 열람 실패 3건: opendesk.cc, clicknetherfield.co.uk, www.rian.se ("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."). 찾지 못함: 값 인하의 공개 산정 사례, 첫 청구서 전의 값 인하 처리 안내, RIAN·Gummifabrikens konsthall 운영 주체, Karlshamn·Sölvesborg 대표 메일(난독화)
 - 16차 열람 실패 2건: https://spaceproduction.se/ ("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time."), mogd-nuxthub-new.pages.dev ("REDIRECT DETECTED 302", 따라가지 않음). 법조문은 lagen.nu·riksdagen.se 모두 요약만 돌려줌("I can't reproduce those sections verbatim")
 - 찾지 못함(16차): 스웨덴어권 전시 가구·진열장 업체 사이트(업종 검색어 6개), Nässjö Konsthall 운영 주체·연락 경로(두 번째), Karlshamns konsthall 대표 메일(난독화), RIAN·Blickfånget 운영 주체, Pickawood의 공유 기능·부가세 표시, 청구서 필수 항목(대조 전)
-- 15차 열람 오류 0건(검색 결과 URL만 여는 방식 유지, 일부는 저장본이라 최신 여부 불명). 리서치 담당이 malmo.se를 한 번 열었다고 보고함(쓰지 않음). 14차 실패 1건: kulturen.com livets museum 쪽("failed at its site (client_error)")
 
 ## 세션별 방향과 성과 (최신순, 25점 만점, 다음 세션이 채점)
 | 세션 | 시각(UTC) | 방향 | 성과 | 점수 |

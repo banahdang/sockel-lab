@@ -1,3 +1,7 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  # Session 25: skip the build when a push changes only documents (docs/, scripts/). Every build
+  # costs account credits, and on 2026-12-22 the account ran out ("Skipped due to account credit
+  # usage exceeded"). Exit code 0 = nothing the site is built from changed = skip.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- src public index.html package.json package-lock.json vite.config.ts tsconfig.json netlify.toml"

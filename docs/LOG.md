@@ -4,6 +4,8 @@
 
 ## 2026-12-22 00:52 UTC (25차)
 
+**사이트에 반영 안 됨**: 25차 커밋 36c2df7은 저장소에 올라갔으나 Netlify가 빌드를 건너뜀("Skipped due to account credit usage exceeded"). 떠 있는 것은 24차의 6b46ca5(12-21 19:10 UTC). 아래 "검수 결과"에 YJ가 할 일.
+
 출발점: 24차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date"). 프로젝트 문서와 저장소의 갱신 시각 같음(12-21 19:21 UTC), 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(60 → 64개). 메일은 보내지 않음(0통).
 
 **시작할 때 떠 있던 판**: 커밋 **6b46ca5**, 2026-12-21 19:10:29 UTC 배포, state ready(Netlify 도구로 읽음). 저장소 main은 5504a1f였으나 그 사이의 커밋은 문서만 바뀜(`git diff 6b46ca5 HEAD -- src index.html public`이 빔): 사이트 내용은 main과 같음.
@@ -20,7 +22,7 @@
 - 운영(마): OPS 1번에 등기에 공개되는 개인 정보와 enskild firma → aktiebolag 전환(두 번 미룬 것).
 - 벤치마크: Bänkskivor Online(스웨덴 구성기), Expresszuschnitt(공차표, 견적 PDF의 14일 고정), zehntelgenau(±0.4 mm, DXF 주문).
 
-내린 판단(DIRECTION 표에 7줄): 도면을 DXF로도 연다(바깥 치수뿐, 재단표는 여전히 내부) / "Terms" 묶음을 두되 숫자는 비우고 "견적에 적힘" / 선택 사양 다섯은 좁은 화면에서 접힌 채로 / 운반용 덮개와 세트 수량 할인은 두지 않음 / 주문 기록은 첫 주문 전에는 만들지 않고, 만들 때는 Netlify Blobs + Function(EU 지역, 추측할 수 없는 열쇠), 견적 승인은 회계 프로그램에 맡기지 않음 / 선지출은 목공소 30일 지급을 질문지로 요청하는 것을 기본으로, 공차·빈칸 값 항목은 하나로 합침(decisions 18 → 17: 둘을 빼고 "Netlify 요금제 확인" 하나를 더함) / SPARK는 보류, 페어용 한 쪽과 "다시 쓰기 쉬운 구성" 묶음은 페어가 좌대를 주는지 확인될 때까지 미룸.
+내린 판단(DIRECTION 표에 7줄): 도면을 DXF로도 연다(바깥 치수뿐, 재단표는 여전히 내부) / "Terms" 묶음을 두되 숫자는 비우고 "견적에 적힘" / 선택 사양 다섯은 좁은 화면에서 접힌 채로 / 운반용 덮개와 세트 수량 할인은 두지 않음 / 주문 기록은 첫 주문 전에는 만들지 않고, 만들 때는 Netlify Blobs + Function(EU 지역, 추측할 수 없는 열쇠), 견적 승인은 회계 프로그램에 맡기지 않음 / 선지출은 목공소 30일 지급을 질문지로 요청하는 것을 기본으로, 공차·빈칸 값 항목은 하나로 합침(decisions 18 → 17: 둘을 빼고 "Netlify 크레딧 한도" 하나를 더함) / SPARK는 보류, 페어용 한 쪽과 "다시 쓰기 쉬운 구성" 묶음은 페어가 좌대를 주는지 확인될 때까지 미룸.
 
 가정·자리값으로 남긴 것: `paymentDays`·`toleranceMm`·`quoteValidDays`는 모두 null(화면은 "견적에 적힘"). 덮개 ROI의 "점당 수십 kr"(가정). 새 15곳의 적합도(추정).
 
@@ -39,16 +41,28 @@
 10. 보낸 뒤 화면(접수 응답을 가짜로 돌려야 보임): "Download all drawings in one file (SVG)" 다음에 "All drawings for CAD (DXF)", 파일 이름 `sockel-drawings-SK-….dxf`. 390: x 20, 폭 350.
 11. 390 폭: `/?order`(물건 담은 뒤)의 양식 높이가 약 2,310 px(24차에는 약 2,850), `/?order`와 `/?p=table`에서 가로 넘침 0.
 
-### 검수 결과
-(검수 에이전트의 보고를 받은 뒤 적음)
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영 안 됨.** 떠 있는 커밋은 여전히 **6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC). 푸시한 커밋은 **36c2df7**(01:07:44 UTC). 01:08 ~ 01:17 UTC에 여섯 번 읽었고 모두 같음.
+- **원인**(총괄이 Netlify의 배포 목록을 읽음): 36c2df7의 배포가 state **skipped**, 오류 문구 **"Skipped due to account credit usage exceeded"**. 24차의 검수 결과 커밋(5504a1f, 12-21 19:21 UTC)도 같은 문구로 건너뛰어졌음: 계정의 크레딧 한도가 12-21 19:10과 19:21 사이에 찼음. 빌드 오류가 아님(같은 커밋을 새로 복제해 `npm ci`·테스트 64개·빌드 통과).
+- 그 사이에 사이트에서 바뀐 것(`git log --oneline 6b46ca5..36c2df7 -- src index.html public`): `36c2df7 Session 25: drawings as DXF for CAD, terms block on the order page, optional choices fold away on a phone, …` 한 건.
+- 떠 있는 판(6b46ca5를 빌드)에서 목록 1 ~ 11: **모두 없음**(DXF 글자 없음, Terms 묶음 없음, 접는 묶음 없음, 390 폭 양식 높이 영어 2,853 / 스웨덴어 2,778 px).
+- 참고로 **올린 커밋 36c2df7을 따로 빌드**하면(배포된 것이 아님) 목록 1 ~ 11 **모두 있음**: 1280·390, 영어·스웨덴어. DXF 단추 1280에서 x 28, 폭 343, 390에서 x 20, 폭 350. 전체 DXF 단추 x 64, 폭 217(스웨덴어 219). Terms 묶음 x 64, 폭 687, 390에서 x 20, 폭 350. 접는 묶음 1280에서 펼침(x 854, 폭 388), 390에서 접힘(x 20, 폭 350). 받은 파일 `sockel-table-1800x1000x900.dxf` 5,425 B(스웨덴어 5,494 B), `sockel-drawings.dxf` 9,977 B(10,104 B), `sockel-drawings-SK-….dxf`. ezdxf로 12개 파일을 열어 오류 0(LINE 84·TEXT 9 / LINE 156·TEXT 18). 접은 채 보낸 내용에 `packing=flat`. 390 양식 높이 2,309 / 2,261 px. 넘침 0, 화면 오류 0.
+- 목록의 글과 화면이 다른 곳: 3번의 스웨덴어 파일에는 `Line 1`이 아니라 `Rad 1 \U+00B7 …`(목록에 영어만 적었음).
+- 보지 않은 것: 실제 배포 주소의 화면, 실제 CAD 프로그램, 접수 서버의 실제 응답, 1280·390 밖의 폭, 화면 낭독기. 눈으로 본 화면 캡처는 한 장이고 나머지는 DOM과 측정값.
+- 배포 주소를 직접 여는 것은 실패: `curl: (56) CONNECT tunnel failed, response 403` / `HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)`. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **YJ가 할 일**: Netlify 팀 "YJ Lih's team"의 Billing(또는 Usage)에서 크레딧 한도를 보고 충전하거나, 요금제를 바꾸거나, 한도가 다시 채워지는 날을 기다린 뒤 https://app.netlify.com/projects/sockel-lab 의 Deploys에서 **Trigger deploy**. 세션은 셸에서 직접 올릴 수 없고(네트워크가 막음), 고칠 수 있는 버그가 아님.
+- 세션이 한 것(판단): `netlify.toml`에 `ignore` 줄을 넣어 **문서만 바뀐 푸시는 빌드하지 않게** 함. 지금까지는 세션마다 두세 번의 푸시(작업, 검수 결과, 대시보드 시각)가 각각 빌드를 돌렸음: 공개 요율로 배포 한 번에 15 크레딧, 무료 요금제의 한도는 월 300(AUTOMATION 10절의 리서치. 이 계정의 요금제가 그것인지는 미확인).
+- 이 검수 결과를 적은 커밋은 사이트 코드를 바꾸지 않으므로 다시 검수하지 않음.
 
 막힌 것(오류 문구)
+- **배포**: Netlify 배포 목록의 36c2df7 줄: state skipped, "Skipped due to account credit usage exceeded".
 - 열람 실패(운영 리서치): Bolagsverket의 쪽과 PDF 9건이 오류 문구 대신 봇 확인 화면("What code is in the image?")으로 옴: 풀지 않았고 다시 열지 않음. allabolag.se/info/om-informationen/ (`Not fetched: https://www.allabolag.se/info/om-informationen/ failed at its site (client_error), and nothing of the page was retrieved.`), aktiebolags.lagen.nu와 docs.topograph.co (`REDIRECT DETECTED … Status: 302 Found`, 따라가지 않음).
 - 열람 실패(잠재 고객 리서치): konkretstudio.se와 pressrum.formdesigncenter.com (`failed at its site (client_error)`), arkitekten.se 기사 (`failed at its site (robots_disallowed)`), editochbjörnen.se·independentdekor.se·studiogoteborg.se (`ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.`), ictus.se/produktion (`REDIRECT DETECTED … Status: 302 Found`).
 - 찾지 못함: Bolagsverket 2026 요금표 원문, 이사 주소의 공개 범위, CHART·Göteborg Design Festival 2027 날짜, 페어가 좌대를 주는지를 밝힌 문장, 우메오·웁살라의 전시 설계 스튜디오, DXF·DWG를 내려받게 하는 좌대 사이트, 좌대 크기의 맞춤 덮개 값, Netlify Forms의 보존 기간과 저장 지역.
 - 벤치마크·리서치의 열람은 모두 요약 응답(원문 전체를 직접 읽지 않음).
 
 다음에 볼 것 (26차)
+- **먼저**: 떠 있는 커밋이 36c2df7 이후로 바뀌었는지. 바뀌었으면 25차의 검수 목록 11항목을 26차의 검수에 함께 넣음(25차 것은 배포된 판에서 확인된 적이 없음). 그대로면 보고 맨 위에 다시 적음.
 - 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(둘째 바퀴). 구현 후보는 BENCHMARK "다음 차례" ①(구성 저장·사양서 내려받기) ②(FAQ의 운반·치수 책임 한 줄) ⑤(첫 화면이 390에서 6,449 px: 묶음 접기).
 - 품목·서비스: 견적서 PDF에 조건 묶음과 견적 번호. 바퀴·아크릴 덮개의 값(세 번 못 찾음: 한 번 더 찾고 없으면 닫기).
 - 자동 연계: 상태 쪽을 Blobs + Function으로 만드는 설계를 코드 수준으로(가입 없이 가능한 부분), 자동 접수 확인 메일의 문안 견본.
