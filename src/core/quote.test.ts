@@ -963,6 +963,7 @@ describe('session 28', () => {
     expect(recordProgress(r)).toMatchObject({ next: 'quoted' })
     expect(recordProgress(r).stages[0]).toEqual({ id: 'received', date: '2026-12-23T02:00:00.000Z' })
     expect(readOrderRecord(text.replace(`"totalExVatKr": ${r.totalExVatKr}`, '"totalExVatKr": 1'))).toHaveProperty('error')
+    expect(readOrderRecord(JSON.stringify({ ...r, lines: [null] }))).toEqual({ error: 'A line in the record is empty.' })
     expect(readOrderRecord('hello')).toEqual({ error: 'Not JSON.' })
     expect(readOrderRecord('{"schema":"other"}')).toHaveProperty('error')
   })

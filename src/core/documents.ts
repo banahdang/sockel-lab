@@ -480,6 +480,7 @@ export function readOrderRecord(text: string): OrderRecord | { error: string } {
   if (!Array.isArray(r.lines) || r.lines.length === 0) return { error: 'The record has no lines.' }
   if (typeof r.ref !== 'string' || !r.dates || !Array.isArray(r.openQuestions)) return { error: 'The record is missing ref, dates or openQuestions.' }
   for (const l of r.lines) {
+    if (!l || typeof l !== 'object') return { error: 'A line in the record is empty.' }
     if (![l.qty, l.unitExVatKr, l.lineExVatKr].every((n) => Number.isFinite(n))) return { error: `Line ${l.line}: quantity or price is not a number.` }
     if (l.unitExVatKr * l.qty !== l.lineExVatKr) return { error: `Line ${l.line}: unit price × quantity is not the line total.` }
   }

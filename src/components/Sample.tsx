@@ -26,6 +26,14 @@ export function Sample() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // A name or an address of spaces only is nothing to post a sample to.
+    const typed = new FormData(event.currentTarget)
+    for (const field of ['name', 'postalAddress']) {
+      if (String(typed.get(field) ?? '').trim() === '') {
+        event.currentTarget.querySelector<HTMLElement>(`[name=${field}]`)?.focus()
+        return
+      }
+    }
     if (wanted.length === 0) {
       setMissing(true)
       return
