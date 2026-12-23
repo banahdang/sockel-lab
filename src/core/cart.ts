@@ -24,8 +24,9 @@ export const MARK_MAX = 24
 export function cleanMark(raw: unknown): string {
   if (typeof raw !== 'string') return ''
   return raw
-    .replace(/[^\p{L}\p{N} ._/#-]/gu, '')
     .replace(/\s+/g, ' ')
+    .replace(/[^\p{L}\p{N} ._/#-]/gu, '')
+    .replace(/ +/g, ' ')
     .trim()
     .slice(0, MARK_MAX)
     .trim()
