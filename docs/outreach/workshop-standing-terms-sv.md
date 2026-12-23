@@ -53,6 +53,8 @@ Sockel säljer utställningsmöbler i björkplywood BB/BB (podier, bänkar, bord
 
 18. **Försäkring och spårbarhet.** Har ni en ansvarsförsäkring som omfattar produktansvar, och kan vi få ett försäkringsbevis (försäkringsbelopp, giltighetstid)? Kan ni för varje leverans ange tillverkningsdatum, plywoodleverantör och parti, samt lim och ytbehandling (produktnamn)? Kan ni lämna intyg om plywoodens formaldehydklass? Hur ser ni på fördelningen om ett fel upptäcks efter leverans: tillverkningsfel hos er, mått och anvisningar hos oss?
 
+19. **Offert och allmänna villkor.** Tar ni en startavgift eller ställkostnad per order, och har ni ett lägsta fakturabelopp? Hur länge gäller en offert från er (dagar)? Begär ni förskott, och i så fall över vilket ordervärde och hur stor andel? Vilket leveransvillkor gäller hos er (hämtas hos er, eller fritt levererat)? Vilka dagar har ni stängt kring jul och nyår 2027?
+
 Tack på förhand.
 
 ---
@@ -66,3 +68,4 @@ Tack på förhand.
 - 24차에 더한 것: 16번(급행을 받는지, 줄어드는 주 수, 값의 방식). 사이트의 선택지는 `options.ts`의 `speedOptions`(값은 "견적에서").
 - 25차에 더한 것: 17번(목공소의 지급 조건과 청구 시점. 30일 지급을 요청함: 선지출 문제의 세션 판단). 8번(공차)의 답은 `src/config/site.ts`의 `toleranceMm`에 넣으면 주문 화면의 "Terms" 묶음과 인쇄 요약에 바로 나옴.
 - 27차에 더한 것: 18번(책임보험 증서, 납품별 추적 정보, 포름알데히드 등급 증명, 결함 분담의 원칙). 근거는 OPS 7번의 27차 절: 자기 이름으로 파는 쪽이 책임 주체이고 보험은 납품품 자체와 회수 비용을 빼므로 계약으로 정해야 함.
+- 32차에 더한 것: 19번(착수비·최소 청구액, 견적 유효일, 선금, 인도 조건, 연말 휴업). 근거는 OPS 5번의 31차 절(공개 자료에서 견적 유효 14 / 30일, 5만 kr 초과 시 선금 30 %의 예를 봄. 착수비·최소 청구액·성탄 휴업은 공개 자료에서 찾지 못함).

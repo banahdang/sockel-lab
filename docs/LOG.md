@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-23 18:52 UTC (32차)
+
+출발점: 31차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 fetch·ff 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-23 13:30 UTC)은 저장소 data.json(13:30 UTC)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC. 18:53 UTC에 읽음): 저장소 main(55d480f)보다 일곱 세션 뒤처져 있음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 보지 않음). `npm ci`·테스트·빌드 통과(88 → 90개). 메일 0통.
+
+평가(31차, 합계 20): 근거 3 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. HEAD(55d480f)를 빌드해 표시 칸·링크·내려받기 묶음·학생 탭을 다시 봄: 있음, 오류 0. 감점: 검수 목록의 수치 넷이 틀림, 표시 칸이 모든 줄에 늘 보여 줄이 길어짐, quoted 기록에 견적 금액이 없음, 유령 줄을 검수가 찾음. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(셋째 바퀴. 같은 반 셋이 포디움 300 × 300을 높이 둘로 넷 주문, 무마감, 자기 돈. 첫 화면 `#students` → 가장 싼 포디움 → 주문 화면 → "Private". 1280·390, 영어·스웨덴어). 찾은 막힘과 고친 것:
+1. **쓸 일이 없는 칸이 줄마다 있음**(31차의 "Your mark for this line"과 세 줄짜리 안내. 390 폭에서 첫 줄 365 px, 다음 줄 295 px) → 줄마다 단추 "+ Add your own mark (position number, room or name)" 뒤로 접음. 표시가 있는 줄(링크로 온 것 포함)과 한 번 연 줄은 열린 채. 표시 없는 줄 **365 → 304 px**(390), 309 → 246 px(1280).
+2. **"어떻게 내나"가 견적이 올 때까지 안 보임**("How you pay is stated in the quote") → "You pay by bank transfer against an invoice (bankgiro or account number on the invoice); card and Swish are not offered. The quote states when the payment is due." 학생 탭에도 한 문장.
+3. **한 반이 함께 주문하는 길이 안 보임**(각자 주문하면 운임이 각자) → 학생 탭에 "Ordering as a class? …": 한 주문, 줄마다 이름(줄 표시), 주문 링크를 돌려 각자 자기 줄을 확인, 운임 한 줄. 새 코드 없이 31차의 줄 표시와 28차의 링크로 됨.
+4. 31차 검수의 결함 4: 표시에서 `:`가 말없이 지워짐 → `, : +`를 받고, 안내에 "Up to 24 characters: letters, digits, spaces and . , : + _ / # -".
+사이트로 풀 수 없는 막힘: 언제 내는지(제작 전 / 인도 뒤), 운임, 확정 값·날짜, 판매자 정보(등록 전). 전과 같음.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 4. 내부 화면의 견적·승인·단계 단추가 브라우저 기본 모양이던 것을 사이트의 모양으로(테두리, 둥근 모서리 4 px, 높이 35 px).
+- 서비스·품목(나): 고를 수 있는 것 21 / 27 그대로, 품목 6종 그대로. 지급 방법을 정해 적음(판단). 자동 두께·카드 결제·단체 할인은 두지 않음. PLAN 9절 32차.
+- 자동 연계(다): 기록이 **ready → handedOver → invoiced**까지. 인도 확인서가 기록에서, **청구서 초안**(영어·스웨덴어)이 기록에서 나옴. 견적의 금액이 기록의 `quote`에 남음. 목공소 질문지 19번. AUTOMATION 17절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 잠재 고객·광고(라): 225 → **240곳**(스웨덴 남부의 상업·사설 갤러리 15: 스코네 3, 할란드 1, 스몰란드·칼마르 3, 외란드 7, 블레킹에 1. 모두 요약 열람, 적합도·담당은 추정). 지역 행사 달력(2027 날짜는 2026에서 추정). MARKETING 32차 절.
+- 운영(마): 이번에는 다루지 않음(OPS 6번의 남은 것은 33차).
+- 벤치마크: Puffin Plastics(맞춤 아크릴 좌대, 즉시 값), unfnshed(벤치 구성기). 둘 다 쪽만 읽음. BENCHMARK 32차 절.
+
+내린 판단(DIRECTION 표에 9줄): 줄 표시 칸을 접음 / `, : +`를 받음 / 개인 고객은 청구서 + 은행 이체, 카드·Swish 없음 / 반 단위 주문은 새 기능 없이 안내, 단체 할인 없음 / 견적 금액을 기록에 남기고 이름·주소는 남기지 않음 / 청구서는 초안만, 번호와 발송은 회계 프로그램, 인도 전에는 만들지 않음 / 자동 두께·값 상자의 배송비·카드는 가져오지 않음 / 운영 형태 미확인 세 곳도 상업 갤러리로 넣음 / decisions의 "목공소 실제 공임과 납기"를 질문지 줄에 합침(14 → 13줄).
+
+31차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(32차 작성)". 대부분 유지, 하나 수정(줄 표시 칸을 접음), 하나 이어 씀(기록의 단계).
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: 새 15곳의 적합도와 구매 담당 역할(추정), 2027 지역 행사 날짜(추정), "사는 때는 개막 4 ~ 8주 전"(출처 없는 추정). "은행 이체로 낸다"는 세션의 판단이지 YJ가 정한 값이 아님(되돌리는 방법은 DIRECTION 표).
+
+보지 못한 것: 배포 주소의 실제 화면, 청구서 초안·인도 확인서의 인쇄, 개인 고객 기록의 청구서 초안(테스트 없음: 기관 기록만 걸어 봄), 화면 낭독기로 접힌 표시 단추를 듣는 것, Chromium 밖의 브라우저, 스웨덴어 원어민 검토(새 글 포함), 리서치의 원문(모두 요약 열람), 25 ~ 31차의 검수 목록(배포가 안 됨).
+
+### 검수 목록 (32차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`)
+1. `/?order&items=podium.300.300.900.18.raw.domino*2~podium.300.300.1100.18.raw.domino*1*Anna%20K~podium.300.300.900.18.raw.domino*1`: 줄 셋. 첫째·셋째 줄에는 입력칸이 없고 단추 "+ Add your own mark"("+ Lägg till egen märkning", id `mark-add-1`, `mark-add-3`)와 곁의 글 "(position number, room or name)"("(positionsnummer, rum eller namn)"). 둘째 줄에는 칸 `mark-2`(값 "Anna K")가 열려 있고 안내 글은 없음. 390: 단추 y 약 434 / 1,201, 폭 143(스웨덴어 168), 높이 40. 1280: y 약 442 / 1,040. 줄 높이 390에서 304 / 295 / 304, 1280에서 246 / 254 / 246.
+2. 같은 화면: `mark-add-1`을 누르면 칸 `mark-1`이 나오고 초점이 그 칸에 있음. 그 아래 안내 "A mark is your own position number, room or name for a line. … Up to 24 characters: letters, digits, spaces and . , : + _ / # -"("En märkning är ert eget positionsnummer, rum eller namn … Högst 24 tecken: …"). `2:1 A+B, <x>`를 치면 값이 `2:1 A+B,x`. 첫 줄의 "Remove"를 누르면 줄 둘이 남고 "Anna K"가 `mark-1`, 단추는 `mark-add-2`.
+3. 같은 화면: "Who is ordering?"에서 "Private"("Privatperson")을 누르면 그 아래 "… You pay by bank transfer against an invoice (bankgiro or account number on the invoice); card and Swish are not offered. The quote states when the payment is due."("… Du betalar med banköverföring mot faktura (bankgiro eller kontonummer på fakturan); kort och Swish erbjuds inte. I offerten står när betalningen förfaller."). "How you pay is stated in the quote"는 없음.
+4. `/#students`: 탭 "Degree show, or a small budget"의 목록이 여섯 줄. 다섯째 줄에 "You pay by bank transfer against an invoice: no card and no account are needed."("Du betalar med banköverföring mot faktura: inget kort och inget konto behövs."), 여섯째 줄 "Ordering as a class? Put everyone's pieces in one order …"("Beställer ni som klass? …"). 묶음 높이 390 약 791(스웨덴어 840), 1280 약 459.
+5. `/?order&internal&items=podium.400.400.900.18.birch.domino*2*P-01`: "Download order record (.json)"으로 받은 파일의 `ref`를 `SK-20261223-AB12`, `dates.received`를 `2026-12-23T08:00:00.000Z`로 고쳐 "Or paste the orderRecord field …"에 붙이고, 견적 칸을 채워(freight 1200, ready 2027-02-01, valid 2027-01-15, payment days 30, tolerance 2) "Download record marked as quoted" → 파일에 `"quote": {"extras":[{"reason":"freight","kr":1200}],"totalExVatKr":11400,"readyDate":"2027-02-01","paymentDays":30,"paymentText":""}`. 그 파일을 붙여 승인을 기록(31차 목록 7)해 받은 approved 파일을 붙이면: 작업 지시서 단추 아래에 "Record that the workshop reports the pieces ready", 칸 `#s-date`, 상태 글 "The day is missing.", 단추 "Download record marked as ready"(`#record-stage`, 꺼져 있음). 날짜를 오늘로 하면 "Ready to record. Next: the handover receipt."와 단추가 켜짐 → `sockel-order-SK-20261223-AB12-ready.json`(`status` "ready").
+6. 5의 ready 파일을 붙이면: "Record the handover", 단추 "Download handover receipt SK-20261223-AB12"(`#record-receipt`) → `sockel-handover-receipt-SK-20261223-AB12.html`(약 2.9 kB), 날짜를 적고 "Download record marked as handed over" → `…-handed-over.json`(`status` "handedOver").
+7. 6의 handed-over 파일을 붙이면: "Handed over <날짜>: invoice draft", 칸 `#i-customer`, `#i-reference`, 단추 "Draft in English / Draft in Swedish", 상태 글 "Customer name and address are missing."와 꺼진 단추 "Download invoice draft SK-20261223-AB12"(`#invoice-draft`). 고객 칸을 채우면 "Ready. 11 400 kr ex VAT, as in quote SK-20261223-AB12-Q1." → `sockel-invoice-draft-SK-20261223-AB12.html`(약 2.5 kB): 맨 위 "DRAFT, not an invoice: … SPECIMEN: the seller is not registered yet.", "Invoice number: given by the accounting program", "Due: <오늘 + 30일>", "Quote: SK-20261223-AB12-Q1", 줄 "Freight to your address 1 200 kr", "Total ex VAT 11 400 kr", "VAT 25 % 2 850 kr", "To pay, incl. VAT 14 250 kr", "Your mark: P-01". 스웨덴어로 받으면 제목 "Fakturautkast …". 390 폭으로 열어 가로 넘침 0.
+8. 같은 화면: `#i-number`에 "1001", `#i-date`에 오늘 → "Download record marked as invoiced"(`#record-invoiced`) → `…-invoiced.json`(`status` "invoiced", `invoiceNumber` "1001"). 그 파일을 붙이면 "Invoiced <날짜> as 1001. The payment is followed in the accounting program."이고 단계 목록의 끝이 "invoiced: <날짜>", "paid: next". handed-over 파일에서 `quote`를 지우고 붙이면 "This record holds no quote amounts …"와 꺼진 초안 단추.
+9. 내부 화면의 단추("Download record marked as …", "Download job sheet …" 등)가 테두리 1 px·둥근 모서리 4 px·높이 약 35 px(전에는 브라우저 기본 모양).
+10. 1280·390 폭, 영어·스웨덴어: `/#students`, 위 1의 주문 화면(단추를 누르기 전과 후), 내부 화면에서 가로 넘침 0, 화면 오류 0. 테스트 90개(`npm test`).
+(25차 11항목, 26차 10항목, 27차 11항목, 28차 13항목, 29차 10항목, 30차 11항목, 31차 10항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
+
+### 검수 결과
+VERIFY_PLACEHOLDER
+
+막힌 것(오류 문구)
+- **배포**: 시작할 때 떠 있는 커밋이 6b46ca5(24차). 위 "검수 결과".
+- 열람 실패(리서치 11건): riksdagen.se의 법령 쪽 "SERVER_ERROR: There was an error while fetching.", varberg.se 같은 문구, arstadskonsthall.se "PROVENANCE_REQUIRED: The permission request for this URL was not answered in time. Do not retry.", skanekonst.se "ROBOTS_UNREACHABLE: …", galleriforss.se·gomagallery.se·en.oland.se "REDIRECT DETECTED … 302", osterlen.se·gallerihantverket.se·rentevent.se "failed at its site (client_error), and nothing of the page was retrieved." 주소와 전문은 `docs/research/prospects-south-galleries-benchmark-32.md`의 끝.
+- 리서치 담당이 스스로 적은 경계: 검색 결과가 아닌 쪽 안의 링크 하나(arstadskonsthall.se)를 열려 했음(권한 요청 무응답으로 내용은 받지 못함). 외부 연락과 개인 연락처 기록은 없음. "원문 열람"은 모두 도구의 요약이라 저장소에서는 "요약 열람"으로 적음.
+- 찾지 못함: 2027년 Konstrundan·외란드 행사의 공개 날짜, 옌셰핑 권역의 갤러리, 남부 갤러리가 받침을 사는 곳과 때를 직접 말하는 자료, 두 벤치마크의 맞춤품 취소 조건, 법령 원문의 문구(철회권 예외는 ARN 결정의 인용으로만 확인: 2 kap. 11 § 3).
+
+다음에 볼 것 (33차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25 ~ 32차의 검수 목록을 배포된 판에서 확인(새 양식 `sample`, 새 칸 `receivingHours`가 Netlify에 등록됐는지 포함). 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(넷째 바퀴). 후보: ① 첫 화면의 접힌 묶음 셋을 하나로 합칠지(30차에서 넘어옴) ② 학생 탭이 여섯 줄로 길어짐(390 폭 791 px): 줄을 묶거나 접을지 ③ 개인 고객의 청구서 초안(줄은 부가세 제외)을 걸어 보고 테스트 ④ 주문 화면의 "Private" 고지가 일곱 문단: 꼭 보여야 하는 것과 접을 수 있는 것을 가르기(소비자 고지는 접으면 안 되는 것이 있음: 26차의 규정 정리 참조).
+- 자동 연계: paid 날짜 칸, 기록 파일 여럿을 한 번에 열어 단계별 건수를 보는 내부 표, 청구서 초안을 회계 프로그램이 읽는 꼴로 낼 수 있는지.
+- 잠재 고객: 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부, 스웨덴 남부의 1차 후보 한 표(2027년 2 ~ 3월에 승인해야 하는 곳).
+- 운영: OPS 6번(납품)의 남은 것: 직접 수령 장소·시간대의 틀, 수리품 회수. 이번에 건너뜀.
+- 기록을 쓸 때: 글은 파일로 쓴 스크립트로 넣을 것. 시각은 `date -u`. 작업 폴더가 옛 커밋에 머물러 있으니 시작할 때 fetch·ff. 긴 Bash 호출이 "Repeat the identical Bash call once now"로 한 번 되돌아오는 일이 있음: 같은 호출을 그대로 한 번 더 하면 됨.
+
 ## 2026-12-23 12:52 UTC (31차)
 
 출발점: 30차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 첫 시험은 non-fast-forward 안내, fetch·ff 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-23 07:40 UTC)은 저장소 data.json(07:40 UTC)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC. 12:53 UTC에 읽음): 저장소 main(f25b1ef)보다 여섯 세션 뒤처져 있음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치가 보이나 main만 봄). `npm ci`·테스트·빌드 통과(83 → 87개). 메일 0통.
