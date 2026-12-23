@@ -3,7 +3,7 @@ import { zoneForAddress } from '../config/freight'
 import type { AccessId, EdgeId, InvoiceId, PackingId, PlacementId, SpeedId } from '../config/options'
 import { productById } from '../products'
 import type { OrderItem } from './cart'
-import { quote } from './quote'
+import { normalise, quote } from './quote'
 import { approveBy, neededBy, pauseWithin } from './schedule'
 import { orderRecordLines, orderWeightKg } from './sets'
 import { workOrder } from './workorder'
@@ -104,7 +104,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   out.push('PIECES')
   items.forEach((it, i) => {
     const finish = finishes.find((f) => f.id === it.design.finish)!.label
-    out.push(`${i + 1}. ${it.qty} x ${pieceName(it)} mm, ${it.design.thickness} mm birch plywood BB/BB, ${finish}`)
+    out.push(`${i + 1}. ${it.qty} x ${pieceName(it)} mm, ${it.design.thickness} mm birch plywood BB/BB, ${finish}${it.mark ? ` | CUSTOMER'S MARK: ${it.mark} (write it on the label of this piece)` : ''}`)
   })
   out.push('')
   out.push('PARTS (mm, face grain along the length)')
@@ -162,7 +162,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
 export function orderLinesText(items: OrderItem[]): string {
   const lines = orderRecordLines(items)
   return items
-    .map((it, i) => `Line ${lines[i].line}: ${it.qty} x ${pieceName(it)} mm = ${lines[i].total} ${currency.code} ex VAT`)
+    .map((it, i) => `Line ${lines[i].line}${it.mark ? ` [${it.mark}]` : ''}: ${it.qty} x ${pieceName(it)} mm = ${lines[i].total} ${currency.code} ex VAT`)
     .join('\n')
 }
 
@@ -380,10 +380,12 @@ ${sections}
  */
 export function orderRecordJson(items: OrderItem[], c: OrderChoices, reasons: ManualReason[], createdIso: string): string {
   const w = workOrder(items)
-  const lines = items.map(({ design: d, qty }, i) => {
+  const lines = items.map(({ design: d, qty, mark }, i) => {
     const q = quote(d)
     return {
       line: i + 1,
+      // Session 31: the customer's own mark for the line, null when none.
+      mark: mark || null,
       product: d.product,
       widthMm: d.width,
       depthMm: d.depth,
@@ -450,12 +452,14 @@ export interface OrderRecord {
   dates: Record<string, string | null>
   lines: {
     line: number
+    mark?: string | null
     product: string
     widthMm: number
     depthMm: number
     heightMm: number
     thicknessMm: number
     finish: string
+    joinery?: string
     qty: number
     unitExVatKr: number
     lineExVatKr: number
@@ -464,6 +468,10 @@ export interface OrderRecord {
   choices: Partial<OrderChoices>
   openQuestions: ManualReason[]
   standardOrder: boolean
+  /** Session 31. Revision of the quote that went out last (1 = Q1). Absent before any quote. */
+  quoteRevision?: number
+  /** Session 31. The quote number the customer accepted, set with `dates.approved`. */
+  approvedQuote?: string
 }
 
 /**
@@ -650,6 +658,11 @@ const quoteLabels = {
     seller: 'Seller',
     pieces: 'Pieces',
     cols: ['#', 'Piece', 'Qty', 'Unit ex VAT', 'Line ex VAT'],
+    colsInc: ['#', 'Piece', 'Qty', 'Unit incl. VAT', 'Line incl. VAT'],
+    piecesSumInc: 'Pieces, incl. VAT',
+    ofWhichVat: 'of which VAT',
+    mark: 'Your mark',
+    replaces: 'Replaces quote',
     plywood: 'mm birch plywood BB/BB',
     piecesSum: 'Pieces, ex VAT',
     totalEx: 'Total ex VAT',
@@ -684,6 +697,11 @@ const quoteLabels = {
     seller: 'Säljare',
     pieces: 'Möbler',
     cols: ['#', 'Möbel', 'Antal', 'À-pris exkl. moms', 'Rad exkl. moms'],
+    colsInc: ['#', 'Möbel', 'Antal', 'À-pris inkl. moms', 'Rad inkl. moms'],
+    piecesSumInc: 'Möbler, inkl. moms',
+    ofWhichVat: 'varav moms',
+    mark: 'Er märkning',
+    replaces: 'Ersätter offert',
     plywood: 'mm björkplywood BB/BB',
     piecesSum: 'Möbler, exkl. moms',
     totalEx: 'Summa exkl. moms',
@@ -726,21 +744,33 @@ export function quoteHtml(
   if (missing.length) return { missing }
   const l = quoteLabels[o.lang]
   const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
-  const number = quoteNumber(r.ref, o.revision ?? 1)!
+  const revision = o.revision ?? 1
+  const number = quoteNumber(r.ref, revision)!
   const c = r.choices
+  // Session 31: a private buyer reads every amount including VAT (prisinformationslagen: the price
+  // to a consumer is the price with VAT), with öre kept so the lines add up to the total exactly.
+  const inc = c.customer === 'private' && o.vatRate > 0
+  const f = inc ? 1 + o.vatRate : 1
+  const amount = (n: number) => {
+    const v = Math.round(n * f * 100) / 100
+    return inc && !Number.isInteger(v) ? `${v.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f/g, ' ')} kr` : kr(v)
+  }
+  const cols = inc ? l.colsInc : l.cols
   const rows = r.lines
     .map(
       (x) =>
-        `<tr><td>${x.line}</td><td>${esc(o.names.product(x.product))} ${x.widthMm} × ${x.depthMm} × ${x.heightMm} mm<br><small>${x.thicknessMm} ${l.plywood}, ${esc(o.names.finish(x.finish))}</small></td><td class="n">${x.qty}</td><td class="n">${kr(x.unitExVatKr)}</td><td class="n">${kr(x.lineExVatKr)}</td></tr>`,
+        `<tr><td>${x.line}</td><td>${esc(o.names.product(x.product))} ${x.widthMm} × ${x.depthMm} × ${x.heightMm} mm<br><small>${x.thicknessMm} ${l.plywood}, ${esc(o.names.finish(x.finish))}${x.mark ? ` · ${l.mark}: ${esc(x.mark)}` : ''}</small></td><td class="n">${x.qty}</td><td class="n">${amount(x.unitExVatKr)}</td><td class="n">${amount(x.lineExVatKr)}</td></tr>`,
     )
     .join('')
   const priced = r.openQuestions
     .filter((q) => pricedReasons.includes(q))
-    .map((q) => `<tr><td colspan="4">${esc(l.reasons[q])}${a.words[q]?.trim() ? `<br><small>${esc(a.words[q]!.trim())}</small>` : ''}</td><td class="n">${a.amounts[q] === 0 ? l.included : kr(a.amounts[q]!)}</td></tr>`)
+    .map((q) => `<tr><td colspan="4">${esc(l.reasons[q])}${a.words[q]?.trim() ? `<br><small>${esc(a.words[q]!.trim())}</small>` : ''}</td><td class="n">${a.amounts[q] === 0 ? l.included : amount(a.amounts[q]!)}</td></tr>`)
     .join('')
   const worded = r.openQuestions.filter((q) => wordReasons.includes(q))
   const total = quoteTotalExVat(r, a)
-  const vatRows = o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${kr(total * o.vatRate)}</td></tr><tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${kr(total * (1 + o.vatRate))}</strong></td></tr>` : ''
+  const sumRows = inc
+    ? `<tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${amount(total)}</strong></td></tr><tr><td colspan="4">${l.ofWhichVat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${amount(total - total / f)}</td></tr>`
+    : `<tr><td colspan="4"><strong>${l.totalEx}</strong></td><td class="n"><strong>${kr(total)}</strong></td></tr>${o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${kr(total * o.vatRate)}</td></tr><tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${kr(total * (1 + o.vatRate))}</strong></td></tr>` : ''}`
   return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${l.title} ${esc(number)}</title><style>
 body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}
 h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
@@ -750,15 +780,14 @@ thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white
 .who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}@media (max-width:480px){body{padding:0 12px;font-size:13px}th,td{padding:5px 4px}th.n{white-space:normal}}@media print{body{margin:0}}
 </style></head><body>
 ${o.seller ? '' : `<p class="specimen">${l.specimen}</p>`}<h1>${l.title} ${esc(number)}</h1>
-<p>${l.order} ${esc(r.ref)} · ${l.date} ${esc(o.todayIso)} · ${l.validUntil} ${esc(a.validUntil)}</p>
+<p>${l.order} ${esc(r.ref)} · ${l.date} ${esc(o.todayIso)} · ${l.validUntil} ${esc(a.validUntil)}${revision > 1 ? ` · ${l.replaces} ${esc(quoteNumber(r.ref, revision - 1)!)}` : ''}</p>
 <p class="who"><strong>${l.customer}</strong>\n${esc(a.customer.trim())}</p>
 ${o.seller ? `<p><strong>${l.seller}</strong><br>${esc(o.seller)}</p>` : ''}
 <h2>${l.pieces}</h2>
-<div class="scroll"><table><thead><tr><th>${l.cols[0]}</th><th>${l.cols[1]}</th><th class="n">${l.cols[2]}</th><th class="n">${l.cols[3]}</th><th class="n">${l.cols[4]}</th></tr></thead><tbody>${rows}
-<tr><td colspan="4">${l.piecesSum}</td><td class="n">${kr(r.totalExVatKr)}</td></tr>
+<div class="scroll"><table><thead><tr><th>${cols[0]}</th><th>${cols[1]}</th><th class="n">${cols[2]}</th><th class="n">${cols[3]}</th><th class="n">${cols[4]}</th></tr></thead><tbody>${rows}
+<tr><td colspan="4">${inc ? l.piecesSumInc : l.piecesSum}</td><td class="n">${amount(r.totalExVatKr)}</td></tr>
 ${priced}
-<tr><td colspan="4"><strong>${l.totalEx}</strong></td><td class="n"><strong>${kr(total)}</strong></td></tr>
-${vatRows}
+${sumRows}
 </tbody></table></div>
 <h2>${l.terms}</h2>
 <ul>
@@ -777,8 +806,81 @@ ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.rea
 }
 
 /** The record after the quote went out (session 30): `dates.quoted` filled and the status moved on. The input is not changed. */
-export function markQuoted(r: OrderRecord, quotedIso: string): OrderRecord {
-  return { ...r, status: 'quoted', dates: { ...r.dates, quoted: quotedIso } }
+export function markQuoted(r: OrderRecord, quotedIso: string, revision = 1): OrderRecord {
+  return { ...r, status: 'quoted', dates: { ...r.dates, quoted: quotedIso }, quoteRevision: revision }
+}
+
+/**
+ * The revision the next quote for this record gets (session 31): 1 before any quote, otherwise one
+ * more than the last one sent. A record that is already approved gets no further quote.
+ */
+export function nextQuoteRevision(r: OrderRecord): number | null {
+  if (r.dates.approved) return null
+  if (!r.dates.quoted) return 1
+  return (Number.isInteger(r.quoteRevision) && r.quoteRevision! >= 1 ? r.quoteRevision! : 1) + 1
+}
+
+/** The number of the quote that is in force for a quoted record, null before any quote. */
+export function currentQuoteNumber(r: OrderRecord): string | null {
+  if (!r.dates.quoted) return null
+  return quoteNumber(r.ref, Number.isInteger(r.quoteRevision) && r.quoteRevision! >= 1 ? r.quoteRevision! : 1)
+}
+
+/**
+ * The record after the customer accepted the quote in writing (session 31). The person recording
+ * it types the quote number from the customer's reply: it must be the quote in force, so an
+ * acceptance of a replaced quote (Q1 after Q2 went out) is caught here and not at the workshop.
+ * Returns a reason instead of a record when the approval cannot be recorded.
+ */
+export function markApproved(r: OrderRecord, approvedIso: string, acceptedQuote: string, todayIso?: string): OrderRecord | { error: string } {
+  const inForce = currentQuoteNumber(r)
+  if (!inForce) return { error: 'No quote has gone out for this record yet.' }
+  if (r.dates.approved) return { error: `Already approved on ${r.dates.approved.slice(0, 10)}.` }
+  if (!isIsoDay(approvedIso)) return { error: 'The day of the approval is missing.' }
+  if (approvedIso < r.dates.quoted!.slice(0, 10)) return { error: `The approval cannot be before the quote (${r.dates.quoted!.slice(0, 10)}).` }
+  if (todayIso !== undefined && approvedIso > todayIso) return { error: 'The approval cannot be in the future.' }
+  if (acceptedQuote.trim().toUpperCase() !== inForce) return { error: `The customer must have accepted ${inForce}, the quote in force.` }
+  return { ...r, status: 'approved', dates: { ...r.dates, approved: approvedIso }, approvedQuote: inForce }
+}
+
+/**
+ * The order lines of a record as designs again (session 31), so the workshop's job sheet and the
+ * cutting list come from the same record the quote came from, and nobody rebuilds the order by
+ * hand after the approval. Each line is priced again with today's site: if a price differs from
+ * the record, the price list changed since the request and the record's quote no longer matches
+ * what the site would build, so a reason is returned instead of items.
+ */
+export function recordItems(r: OrderRecord): OrderItem[] | { error: string } {
+  const out: OrderItem[] = []
+  for (const x of r.lines) {
+    const asked = { product: x.product, width: x.widthMm, depth: x.depthMm, height: x.heightMm, thickness: x.thicknessMm, finish: x.finish, joinery: x.joinery ?? 'domino' } as unknown as OrderItem['design']
+    let design: OrderItem['design']
+    try {
+      design = normalise(asked)
+    } catch {
+      return { error: `Line ${x.line}: the piece cannot be read.` }
+    }
+    if (design.product !== x.product || design.width !== x.widthMm || design.depth !== x.depthMm || design.height !== x.heightMm || design.thickness !== x.thicknessMm || design.finish !== x.finish)
+      return { error: `Line ${x.line}: the site no longer builds this piece as recorded (product, size, thickness or finish is outside today's ranges).` }
+    const price = quote(design).priceExVat
+    if (price !== x.unitExVatKr) return { error: `Line ${x.line}: the record says ${x.unitExVatKr} kr each but the site now calculates ${price} kr. The price list changed after the request.` }
+    out.push(x.mark ? { design, qty: x.qty, mark: x.mark } : { design, qty: x.qty })
+  }
+  return out
+}
+
+/**
+ * The workshop's job sheet from an approved record (session 31). Refused until `dates.approved`
+ * is set: nothing is built before the customer has approved. The delivery address is not in the
+ * record, so the postcode line says to take it from the request.
+ */
+export function jobSheetFromRecord(r: OrderRecord): string | { error: string } {
+  if (!r.dates.approved) return { error: 'Not approved yet: nothing is built before the customer has accepted the quote.' }
+  const items = recordItems(r)
+  if ('error' in items) return items
+  const c = { customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'pdf', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '', ...r.choices, ref: r.ref } as OrderChoices
+  const sheet = workInstruction(items, c).replace('- DELIVERY POSTCODE not found in the address: ask for it before booking freight.', '- DELIVERY ADDRESS: not kept in the record. Take it from the received request before booking freight.')
+  return `APPROVED ${r.dates.approved.slice(0, 10)}${r.approvedQuote ? ` (quote ${r.approvedQuote})` : ''}\n${sheet}`
 }
 
 /** Finishes a customer can ask a sample of (session 29): the ones the configurator offers. */

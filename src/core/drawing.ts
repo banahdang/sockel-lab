@@ -1,4 +1,4 @@
-import { quote } from './quote'
+import { normalise, quote } from './quote'
 import type { Design, Panel } from './types'
 
 /**
@@ -209,4 +209,37 @@ export function orderDrawingDxf(pieces: { design: Design; labels: DrawingLabels 
     x += e.width + 500
   }
   return dxfWrap(bodies.join('\n'))
+}
+
+/**
+ * The piece as a 3D model (session 31): Wavefront OBJ, one named box per plywood panel, in
+ * millimetres, Y up, the piece standing on Y = 0 and centred on X and Z as in the assembly.
+ * OBJ is plain text that SketchUp, Rhino, Blender and most CAD viewers import; it carries no
+ * unit, so the header says millimetres. Geometry only: no material, no load information.
+ */
+export function designObj(input: Design, title: string): string {
+  const d = normalise(input)
+  const { assembly } = quote(d)
+  const minY = Math.min(...assembly.panels.map((p) => p.center[1] - p.size[1] / 2))
+  const n = (v: number) => String(Math.round(v * 10) / 10)
+  const out: string[] = [`# ${title.replace(/[\r\n]+/g, ' ')}`, '# Units: millimetres. Y is up. One object per plywood panel.', '# Geometry only, from the configurator. Not a production drawing.']
+  let base = 0
+  for (const p of assembly.panels) {
+    out.push(`o ${p.id.replace(/[^A-Za-z0-9_-]/g, '_')}`)
+    const [cx, cy, cz] = [p.center[0], p.center[1] - minY, p.center[2]]
+    const [hx, hy, hz] = [p.size[0] / 2, p.size[1] / 2, p.size[2] / 2]
+    for (const sz of [-1, 1]) for (const sy of [-1, 1]) for (const sx of [-1, 1]) out.push(`v ${n(cx + sx * hx)} ${n(cy + sy * hy)} ${n(cz + sz * hz)}`)
+    // Vertex k (1-based) = 1 + (x>0) + 2(y>0) + 4(z>0). Faces wound counter-clockwise seen from outside.
+    for (const f of [
+      [1, 3, 4, 2],
+      [5, 6, 8, 7],
+      [1, 2, 6, 5],
+      [3, 7, 8, 4],
+      [1, 5, 7, 3],
+      [2, 4, 8, 6],
+    ])
+      out.push(`f ${f.map((k) => k + base).join(' ')}`)
+    base += 8
+  }
+  return out.join('\n') + '\n'
 }

@@ -8,7 +8,7 @@ import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinHeight, nestingMinOuter, se
 import { useVatView } from '../core/vatview'
 import type { Design, Range } from '../core/types'
 import { specSheetHtml } from '../core/documents'
-import { dimensionDrawingDxf, dimensionDrawingSvg } from '../core/drawing'
+import { designObj, dimensionDrawingDxf, dimensionDrawingSvg } from '../core/drawing'
 import { designFromQuery, designToQuery } from '../core/url'
 import { LangSwitch, useLang } from '../i18n'
 import { productById, products } from '../products'
@@ -138,15 +138,15 @@ export function Configurator() {
     window.location.assign('?order')
   }
 
-  const downloadDrawing = (format: 'svg' | 'dxf' = 'svg') => {
+  const downloadDrawing = (format: 'svg' | 'dxf' | 'obj' = 'svg') => {
     const name = t.products[product.id].name
     const labels = {
       title: `${brand.name} · ${name} ${design.width} × ${design.depth} × ${design.height} mm`,
       ...t.config.drawingViews,
       footer: t.config.drawingFooter(design.thickness, t.finishes[design.finish]),
     }
-    const text = format === 'dxf' ? dimensionDrawingDxf(design, labels) : dimensionDrawingSvg(design, labels)
-    const url = URL.createObjectURL(new Blob([text], { type: format === 'dxf' ? 'application/dxf' : 'image/svg+xml' }))
+    const text = format === 'obj' ? designObj(design, labels.title) : format === 'dxf' ? dimensionDrawingDxf(design, labels) : dimensionDrawingSvg(design, labels)
+    const url = URL.createObjectURL(new Blob([text], { type: format === 'obj' ? 'model/obj' : format === 'dxf' ? 'application/dxf' : 'image/svg+xml' }))
     const a = document.createElement('a')
     a.href = url
     a.download = `sockel-${product.id}-${design.width}x${design.depth}x${design.height}.${format}`
@@ -408,6 +408,9 @@ export function Configurator() {
             </button>
             <button className="secondary drawing-dxf" onClick={() => downloadDrawing('dxf')}>
               {t.config.drawingDxf}
+            </button>
+            <button className="secondary model-obj" title={t.config.modelObjHint} onClick={() => downloadDrawing('obj')}>
+              {t.config.modelObj}
             </button>
             <button className="secondary spec-sheet" onClick={downloadSpec}>
               {t.config.spec.button}

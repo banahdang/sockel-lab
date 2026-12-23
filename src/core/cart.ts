@@ -9,6 +9,39 @@ import { designToQuery } from './url'
 export interface OrderItem {
   design: Design
   qty: number
+  /**
+   * Session 31. The customer's own mark for this line: a position number from a furniture
+   * schedule, a room, a plinth's place in the hang ("P-03", "Room 2.14"). It travels with the
+   * order link, the drawings, the order sheet, the record and the job sheet, so the workshop can
+   * label the piece and nobody has to e-mail a list of which piece goes where.
+   */
+  mark?: string
+}
+
+export const MARK_MAX = 24
+
+/** A mark as it is stored: letters, digits, space and . _ / # - only, single spaces, at most 24 characters. */
+export function cleanMark(raw: unknown): string {
+  if (typeof raw !== 'string') return ''
+  return raw
+    .replace(/[^\p{L}\p{N} ._/#-]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MARK_MAX)
+    .trim()
+}
+
+const withMark = (item: OrderItem, mark: string): OrderItem => {
+  const { mark: _old, ...rest } = item
+  return mark ? { ...rest, mark } : rest
+}
+
+/** Sets or clears the mark of one line. The list is not changed in place. */
+export function setMark(items: OrderItem[], index: number, raw: string): OrderItem[] {
+  // While typing, a trailing space must survive: clean without the final trim, then cap.
+  const typed = cleanMark(raw + (/\s$/.test(raw) && cleanMark(raw).length < MARK_MAX ? '.' : ''))
+  const mark = /\s$/.test(raw) && typed.endsWith('.') ? typed.slice(0, -1) : typed
+  return items.map((it, i) => (i === index ? withMark(it, mark) : it))
 }
 
 const KEY = 'showroom-order-v1'
@@ -19,7 +52,7 @@ export function loadOrder(): OrderItem[] {
     if (!Array.isArray(raw)) return []
     return raw
       .filter((i) => i && typeof i === 'object' && i.design)
-      .map((i) => ({ design: normalise(i.design), qty: Math.min(99, Math.max(1, Math.round(Number(i.qty)) || 1)) }))
+      .map((i) => withMark({ design: normalise(i.design), qty: Math.min(99, Math.max(1, Math.round(Number(i.qty)) || 1)) }, cleanMark(i.mark)))
   } catch {
     // Storage can be unavailable or hold junk; an empty order is the safe reading.
     return []
@@ -41,8 +74,10 @@ export function saveOrder(items: OrderItem[]): void {
 export function addToOrder(items: OrderItem[], design: Design, qty = 1): OrderItem[] {
   const n = Math.min(99, Math.max(1, Math.round(qty) || 1))
   const key = designToQuery(design)
-  if (items.some((i) => designToQuery(i.design) === key)) {
-    return items.map((i) => (designToQuery(i.design) === key ? { ...i, qty: Math.min(99, i.qty + n) } : i))
+  // A marked line is one particular piece in the customer's plan: more of the same design go on an unmarked line.
+  const same = (i: OrderItem) => !i.mark && designToQuery(i.design) === key
+  if (items.some(same)) {
+    return items.map((i) => (same(i) ? { ...i, qty: Math.min(99, i.qty + n) } : i))
   }
   return [...items, { design, qty: n }]
 }
@@ -50,11 +85,12 @@ export function addToOrder(items: OrderItem[], design: Design, qty = 1): OrderIt
 /**
  * The whole order as one link (session 23), so the person who designs the pieces can hand the
  * order to the person who places it without retyping or e-mailing a list. One item is
- * `product.w.d.h.t.finish.joinery*qty`, items are joined with `~`.
+ * `product.w.d.h.t.finish.joinery*qty`, items are joined with `~`. A line's mark (session 31)
+ * follows as a third `*` part, percent-encoded: `podium.400.400.900.18.oil.domino*1*P-03`.
  */
 export function orderToLink(items: OrderItem[]): string {
   return items
-    .map(({ design: d, qty }) => `${[d.product, d.width, d.depth, d.height, d.thickness, d.finish, d.joinery].join('.')}*${qty}`)
+    .map(({ design: d, qty, mark }) => `${[d.product, d.width, d.depth, d.height, d.thickness, d.finish, d.joinery].join('.')}*${qty}${mark ? `*${encodeURIComponent(mark)}` : ''}`)
     .join('~')
 }
 
@@ -64,7 +100,7 @@ export function orderFromLink(search: string): OrderItem[] | null {
   if (!raw) return null
   const out: OrderItem[] = []
   for (const part of raw.split('~').slice(0, 40)) {
-    const [spec, qty] = part.split('*')
+    const [spec, qty, mark] = part.split('*')
     const f = spec.split('.')
     if (f.length !== 7 || f.slice(1, 5).some((n) => !Number.isFinite(Number(n)))) continue
     const design = normalise({
@@ -78,7 +114,7 @@ export function orderFromLink(search: string): OrderItem[] | null {
     })
     // normalise() falls back to the first product for an unknown id: keep only what was asked for.
     if (design.product !== f[0]) continue
-    out.push({ design, qty: Math.min(99, Math.max(1, Math.round(Number(qty)) || 1)) })
+    out.push(withMark({ design, qty: Math.min(99, Math.max(1, Math.round(Number(qty)) || 1)) }, cleanMark(mark)))
   }
   return out.length > 0 ? out : null
 }
@@ -173,6 +209,28 @@ export function orderLinkQuery(items: OrderItem[], c?: LinkChoices): string {
 }
 
 const CHOICES_KEY = 'sockel-order-choices-v1'
+const HOURS_KEY = 'sockel-order-hours-v1'
+
+/**
+ * The receiving hours are kept for this browser tab too (session 31, left open by the session 30
+ * verification): they were lost on a reload. Like the address they are never put in an order link.
+ */
+export function saveReceivingHours(text: string): void {
+  try {
+    if (text.trim() === '') window.sessionStorage.removeItem(HOURS_KEY)
+    else window.sessionStorage.setItem(HOURS_KEY, text.slice(0, 120))
+  } catch {
+    // Without storage the text still holds for this page view.
+  }
+}
+
+export function loadReceivingHours(): string {
+  try {
+    return (window.sessionStorage.getItem(HOURS_KEY) ?? '').slice(0, 120)
+  } catch {
+    return ''
+  }
+}
 
 /**
  * The choices are kept for this browser tab (session 28, found in verification): a link's `c=`
@@ -197,6 +255,7 @@ export function loadChoices(): LinkChoices {
 
 export function clearChoices(): void {
   try {
+    window.sessionStorage.removeItem(HOURS_KEY)
     window.sessionStorage.removeItem(CHOICES_KEY)
   } catch {
     // nothing to clear

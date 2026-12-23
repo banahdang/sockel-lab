@@ -6,11 +6,11 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { currentQuoteNumber, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
-import { dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
-import { addToOrder, choicesFromLink, choicesToLink, defaultLinkChoices, orderFromLink, orderLinkQuery, orderToLink } from './cart'
+import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
+import { cleanMark, setMark, addToOrder, choicesFromLink, choicesToLink, defaultLinkChoices, orderFromLink, orderLinkQuery, orderToLink } from './cart'
 import { pauseWithin, readyFrom } from './schedule'
 import { brand, sellerLine } from '../config/site'
 
@@ -1080,5 +1080,139 @@ describe('session 28', () => {
     expect(text).toContain('- Birch, white stain')
     expect(text).not.toMatch(/\d+ kr/)
   })
-})
 
+  it('carries a customer mark per line through the link, the record and the job sheet (session 31)', () => {
+    expect(cleanMark('  P-03 <b>/ Rum 2.14</b> ~*&  ')).toBe('P-03 b/ Rum 2.14/b')
+    expect(cleanMark('x'.repeat(40))).toHaveLength(24)
+    expect(cleanMark(7)).toBe('')
+    const two = setMark(setMark([{ design: plinth, qty: 1 }, { design: plinth, qty: 2 }], 0, 'P-03'), 1, 'Rum 2.14 ')
+    expect(two[0].mark).toBe('P-03')
+    // a space typed at the end stays while typing, and clearing removes the key
+    expect(two[1].mark).toBe('Rum 2.14 ')
+    expect('mark' in setMark(two, 0, '')[0]).toBe(false)
+    const link = orderToLink(two)
+    expect(link).toContain('*1*P-03~')
+    expect(link).toContain('*2*Rum%202.14')
+    const back = orderFromLink(`?order&items=${link}`)!
+    expect(back.map((i) => i.mark)).toEqual(['P-03', 'Rum 2.14'])
+    // an unmarked link reads exactly as before, and junk in the mark is cleaned, never executed or kept
+    expect(orderFromLink(`?items=${orderToLink([{ design: plinth, qty: 4 }])}`)).toEqual([{ design: normalise(plinth), qty: 4 }])
+    expect(orderFromLink(`?items=${orderToLink([{ design: plinth, qty: 1 }])}*${encodeURIComponent('<script>')}`)![0].mark).toBe('script')
+    // adding the same design again does not pile onto a marked line
+    expect(addToOrder(back, plinth, 3)).toHaveLength(3)
+    const rec = readOrderRecord(orderRecordJson(back, sentChoices, [], '2026-12-23T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    expect(rec.lines.map((l) => l.mark)).toEqual(['P-03', 'Rum 2.14'])
+    expect(workInstruction(back, sentChoices)).toContain("CUSTOMER'S MARK: P-03")
+    expect(workInstruction([{ design: plinth, qty: 1 }], sentChoices)).not.toContain('MARK')
+  })
+
+  it('records an approval only for the quote in force, and makes the job sheet from the approved record (session 31)', () => {
+    const items = [{ design: plinth, qty: 3, mark: 'P-01' }]
+    const received = readOrderRecord(orderRecordJson(items, { ...sentChoices, handover: 'deliver', receivingHours: 'Tue-Sat 11-17' }, ['freight'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in received) throw new Error(received.error)
+    expect(nextQuoteRevision(received)).toBe(1)
+    expect(currentQuoteNumber(received)).toBeNull()
+    expect(markApproved(received, '2026-12-28', `${received.ref}-Q1`)).toEqual({ error: 'No quote has gone out for this record yet.' })
+    expect(jobSheetFromRecord(received)).toHaveProperty('error')
+    const q1 = markQuoted(received, '2026-12-24')
+    expect(q1.quoteRevision).toBe(1)
+    expect(nextQuoteRevision(q1)).toBe(2)
+    const q2 = markQuoted(q1, '2026-12-27', nextQuoteRevision(q1)!)
+    expect(currentQuoteNumber(q2)).toBe(`${received.ref}-Q2`)
+    // the customer answered the replaced quote, a day before the quote, a future day, no day
+    expect(markApproved(q2, '2026-12-28', `${received.ref}-Q1`)).toHaveProperty('error')
+    expect(markApproved(q2, '2026-12-26', `${received.ref}-Q2`)).toHaveProperty('error')
+    expect(markApproved(q2, '2026-12-30', `${received.ref}-Q2`, '2026-12-29')).toHaveProperty('error')
+    expect(markApproved(q2, '', `${received.ref}-Q2`)).toHaveProperty('error')
+    const ok = markApproved(q2, '2026-12-28', ` ${received.ref.toLowerCase()}-q2 `, '2026-12-29')
+    if ('error' in ok) throw new Error(ok.error)
+    expect(ok.status).toBe('approved')
+    expect(ok.approvedQuote).toBe(`${received.ref}-Q2`)
+    expect(q2.dates.approved).toBeNull()
+    expect(nextQuoteRevision(ok)).toBeNull()
+    expect(markApproved(ok, '2026-12-29', `${received.ref}-Q2`)).toHaveProperty('error')
+    // the approved record survives a round trip through its file and gives the workshop's documents
+    const again = readOrderRecord(JSON.stringify(ok))
+    if ('error' in again) throw new Error(again.error)
+    expect(recordProgress(again).next).toBe('ready')
+    expect(recordItems(again)).toEqual([{ design: normalise(plinth), qty: 3, mark: 'P-01' }])
+    const sheet = jobSheetFromRecord(again)
+    if (typeof sheet !== 'string') throw new Error(sheet.error)
+    expect(sheet.startsWith(`APPROVED 2026-12-28 (quote ${received.ref}-Q2)\nSOCKEL JOB SHEET ${received.ref}`)).toBe(true)
+    expect(sheet).toContain("CUSTOMER'S MARK: P-01")
+    expect(sheet).toContain('RECEIVING HOURS given by the customer: Tue-Sat 11-17')
+    expect(sheet).toContain('DELIVERY ADDRESS: not kept in the record')
+    expect(sheet).not.toContain('POSTCODE not found')
+    // same parts as the job sheet made at the time of the request
+    expect(sheet).toContain(workInstruction(items, { ...sentChoices, handover: 'deliver' }).split('PARTS')[1].split('SHEETS')[0])
+    // a record whose price no longer matches the site is refused, with both figures
+    const stale = { ...again, lines: again.lines.map((l) => ({ ...l, unitExVatKr: l.unitExVatKr - 100, lineExVatKr: (l.unitExVatKr - 100) * l.qty })) }
+    const refused = jobSheetFromRecord(stale)
+    expect(refused).toHaveProperty('error')
+    expect((refused as { error: string }).error).toContain('price list changed')
+  })
+
+  it('shows a private buyer every amount including VAT, adding up exactly, and names the quote it replaces (session 31)', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: plinth, qty: 3, mark: 'P-01' }], { ...sentChoices, customer: 'private', handover: 'deliver' }, ['freight'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const names = { product: (id: string) => id, finish: (id: string) => id }
+    const a = { ...emptyQuoteAnswers(), customer: 'A Student\nGatan 1', amounts: { freight: 1201 }, readyDate: '2027-02-01', validUntil: '2027-01-15', paymentText: 'Invoice, 10 days', withdrawal: 'Does not apply: made to your measurements.', toleranceMm: 2 }
+    const html = quoteHtml(rec, a, { vatRate: 0.25, seller: null, todayIso: '2026-12-23', lang: 'en', revision: 2, names })
+    if (typeof html !== 'string') throw new Error(html.missing.join())
+    const fmt = (n: number) => (Number.isInteger(n) ? n.toLocaleString('sv-SE') : n.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })).replace(/\u00a0|\u202f/g, ' ') + ' kr'
+    const unit = quote(plinth).priceExVat
+    expect(html).toContain('Unit incl. VAT')
+    expect(html).not.toContain('ex VAT')
+    expect(html).toContain(`<td class="n">${fmt(unit * 1.25)}</td><td class="n">${fmt(unit * 3 * 1.25)}</td>`)
+    expect(html).toContain(`<td class="n">${fmt(1201 * 1.25)}</td>`)
+    expect(html).toContain('1 501,25 kr')
+    expect(html).toContain(`<strong>${fmt((unit * 3 + 1201) * 1.25)}</strong>`)
+    expect(html).toContain(`of which VAT 25 %</td><td class="n">${fmt((unit * 3 + 1201) * 0.25)}</td>`)
+    expect(html).toContain('Your mark: P-01')
+    expect(html).toContain(`${rec.ref}-Q2`)
+    expect(html).toContain(`Replaces quote ${rec.ref}-Q1`)
+    // an organisation still reads prices without VAT, and a first quote replaces nothing
+    const org = readOrderRecord(orderRecordJson([{ design: plinth, qty: 3 }], { ...sentChoices, customer: 'organisation', handover: 'deliver' }, ['freight'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in org) throw new Error(org.error)
+    const orgHtml = quoteHtml(org, { ...a, paymentDays: 30 }, { vatRate: 0.25, seller: null, todayIso: '2026-12-23', lang: 'en', names })
+    if (typeof orgHtml !== 'string') throw new Error(orgHtml.missing.join())
+    expect(orgHtml).toContain('Unit ex VAT')
+    expect(orgHtml).not.toContain('Replaces quote')
+    expect(orgHtml).not.toContain('Your mark')
+  })
+
+  it('exports every product as a 3D model whose boxes are the panels, standing on the floor (session 31)', () => {
+    for (const p of products) {
+      const d = defaultDesign(p.id)
+      const obj = designObj(d, `Sockel · ${p.id}\ninjected`)
+      const panels = quote(d).assembly.panels
+      const v = obj.split('\n').filter((l) => l.startsWith('v ')).map((l) => l.split(' ').slice(1).map(Number))
+      const f = obj.split('\n').filter((l) => l.startsWith('f ')).map((l) => l.split(' ').slice(1).map(Number))
+      expect(obj.split('\n')[0]).toBe(`# Sockel · ${p.id} injected`)
+      expect(obj.match(/^o /gm)).toHaveLength(panels.length)
+      expect(v).toHaveLength(panels.length * 8)
+      expect(f).toHaveLength(panels.length * 6)
+      expect(Math.max(...f.flat())).toBe(v.length)
+      // the model's outer size is the size asked for, and it stands on Y = 0
+      const span = (i: number) => Math.max(...v.map((x) => x[i])) - Math.min(...v.map((x) => x[i]))
+      expect(span(0)).toBeCloseTo(d.width, 0)
+      expect(span(1)).toBeCloseTo(d.height, 0)
+      expect(span(2)).toBeCloseTo(d.depth, 0)
+      expect(Math.min(...v.map((x) => x[1]))).toBe(0)
+      // every face points outwards: its normal looks away from the centre of its own box
+      for (let b = 0; b < panels.length; b++) {
+        const box = v.slice(b * 8, b * 8 + 8)
+        const c = [0, 1, 2].map((i) => box.reduce((s, x) => s + x[i], 0) / 8)
+        for (const face of f.slice(b * 6, b * 6 + 6)) {
+          const [p0, p1, p2] = face.slice(0, 3).map((k) => v[k - 1])
+          const u = p1.map((x, i) => x - p0[i])
+          const w = p2.map((x, i) => x - p1[i])
+          const nrm = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]
+          const fc = [0, 1, 2].map((i) => face.reduce((s, k) => s + v[k - 1][i], 0) / 4)
+          expect(nrm.reduce((s, x, i) => s + x * (fc[i] - c[i]), 0)).toBeGreaterThan(0)
+        }
+      }
+    }
+  })
+})

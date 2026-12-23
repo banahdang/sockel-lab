@@ -3,8 +3,8 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { choicesFromLink, clearChoices, loadChoices, loadOrder, saveChoices, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, manualReasons, markQuoted, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, jobSheetFromRecord, manualReasons, markApproved, markQuoted, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -57,12 +57,13 @@ function download(name: string, text: string, type: string) {
 function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { record: OrderRecord; answers: QuoteAnswers; set: (p: Partial<QuoteAnswers>) => void; num: (v: string) => number | null; quoteLang: Lang; setQuoteLang: (l: Lang) => void }) {
   const today = new Date().toISOString().slice(0, 10)
   const missing = quoteMissing(record, answers, today)
-  const number = quoteNumber(record.ref)
+  const revision = nextQuoteRevision(record) ?? 1
+  const number = quoteNumber(record.ref, revision)
   const isPrivate = record.choices.customer === 'private'
   const d = dictFor(quoteLang)
   return (
     <div className="quote-form">
-      <h3>Fill in the quote</h3>
+      <h3>{revision > 1 ? `Fill in the revised quote (Q${revision} replaces Q${revision - 1})` : 'Fill in the quote'}</h3>
       <label>
         Customer name and address (from the request)
         <textarea rows={3} id="q-customer" value={answers.customer} onChange={(e) => set({ customer: e.target.value })} />
@@ -125,14 +126,73 @@ function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { rec
           id="quote-final"
           disabled={missing.length > 0}
           onClick={() => {
-            const html = quoteHtml(record, answers, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang: quoteLang, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
+            const html = quoteHtml(record, answers, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang: quoteLang, revision, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
             if (typeof html === 'string') download(`sockel-quote-${number}.html`, html, 'text/html')
           }}
         >
           Download customer quote{number ? ` ${number}` : ''}
         </button>{' '}
-        <button type="button" id="record-quoted" disabled={missing.length > 0} onClick={() => download(`sockel-order-${record.ref}-quoted.json`, `${JSON.stringify(markQuoted(record, today), null, 2)}\n`, 'application/json')}>
+        <button type="button" id="record-quoted" disabled={missing.length > 0} onClick={() => download(`sockel-order-${record.ref}-quoted${revision > 1 ? `-Q${revision}` : ''}.json`, `${JSON.stringify(markQuoted(record, today, revision), null, 2)}\n`, 'application/json')}>
           Download record marked as quoted
+        </button>
+      </p>
+    </div>
+  )
+}
+
+/**
+ * Session 31. After the quote: record the customer's written approval (day and the quote number
+ * they accepted), then the workshop's job sheet and cutting list come from the same record.
+ */
+function ApprovalForm({ record }: { record: OrderRecord }) {
+  const today = new Date().toISOString().slice(0, 10)
+  const [day, setDay] = useState('')
+  const [accepted, setAccepted] = useState('')
+  const inForce = currentQuoteNumber(record)
+  if (!inForce) return null
+  if (record.dates.approved) {
+    const sheet = jobSheetFromRecord(record)
+    const items = recordItems(record)
+    return (
+      <div className="quote-form" id="approved-docs">
+        <h3>Approved {record.dates.approved.slice(0, 10)}: documents for the workshop</h3>
+        {typeof sheet !== 'string' ? (
+          <p className="field-error" role="alert">
+            {sheet.error}
+          </p>
+        ) : (
+          <p>
+            <button type="button" id="record-jobsheet" onClick={() => download(`sockel-job-sheet-${record.ref}.txt`, sheet, 'text/plain')}>
+              Download job sheet {record.ref}
+            </button>{' '}
+            <button type="button" id="record-cutlist" onClick={() => !('error' in items) && download(`sockel-cut-list-${record.ref}.csv`, cutListCsv(items), 'text/csv')}>
+              Download cutting list (CSV)
+            </button>
+          </p>
+        )}
+        <p className="muted small">Made from this record, priced again with today's site and refused if a price differs. The delivery address is not in the record: take it from the request.</p>
+      </div>
+    )
+  }
+  const result = markApproved(record, day, accepted, today)
+  const ok = !('error' in result)
+  return (
+    <div className="quote-form" id="approval-form">
+      <h3>Record the customer's approval</h3>
+      <label>
+        Day the customer accepted in writing
+        <input type="date" id="a-date" max={today} value={day} onChange={(e) => setDay(e.target.value)} />
+      </label>
+      <label>
+        Quote number in the customer's reply (the quote in force is {inForce})
+        <input type="text" id="a-quote" value={accepted} autoComplete="off" onChange={(e) => setAccepted(e.target.value)} />
+      </label>
+      <p className={ok ? 'muted small' : 'field-error'} id="approval-status" role="status">
+        {ok ? 'Ready. The job sheet can be made from the approved record.' : result.error}
+      </p>
+      <p>
+        <button type="button" id="record-approved" disabled={!ok} onClick={() => ok && download(`sockel-order-${record.ref}-approved.json`, `${JSON.stringify(result, null, 2)}\n`, 'application/json')}>
+          Download record marked as approved
         </button>
       </p>
     </div>
@@ -205,7 +265,8 @@ function RecordDesk() {
             </button>
           </p>
           <p className="muted small">The draft fills in what the record knows and leaves a blank for everything the workshop, the carrier or the seller sets.</p>
-          <QuoteForm record={record} answers={answers} set={set} num={num} quoteLang={quoteLang} setQuoteLang={setQuoteLang} />
+          {!record.dates.approved && <QuoteForm record={record} answers={answers} set={set} num={num} quoteLang={quoteLang} setQuoteLang={setQuoteLang} />}
+          <ApprovalForm key={`${record.ref}-${record.dates.approved ?? record.dates.quoted ?? ''}`} record={record} />
         </div>
       )}
     </section>
@@ -378,7 +439,7 @@ function describe(item: OrderItem, link: string): string {
   const finish = finishes.find((f) => f.id === d.finish)!.label
   const unit = quote(d).priceExVat
   return (
-    `${item.qty} x ${productById(d.product).name}, ${d.width} x ${d.depth} x ${d.height} mm, ` +
+    `${item.mark ? `[${item.mark}] ` : ''}${item.qty} x ${productById(d.product).name}, ${d.width} x ${d.depth} x ${d.height} mm, ` +
     `${d.thickness} mm, ${finish}, ${unit} ${currency.code} each ${brand.vatMode === 'exempt' ? '(no VAT charged)' : 'ex VAT'}\n${link}`
   )
 }
@@ -415,7 +476,7 @@ export function Order() {
     download(
       `sockel-drawings${ref ? `-${ref}` : ''}.svg`,
       orderDrawingSvg(
-        list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) })),
+        list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `) })),
         o.allDrawingsTitle(list.reduce((n, it) => n + it.qty, 0)) + (ref ? ` · ${ref}` : ''),
       ),
       'image/svg+xml',
@@ -423,7 +484,7 @@ export function Order() {
   const allDrawingsDxf = (list: OrderItem[], ref = '') =>
     download(
       `sockel-drawings${ref ? `-${ref}` : ''}.dxf`,
-      orderDrawingDxf(list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) }))),
+      orderDrawingDxf(list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `) }))),
       'application/dxf',
     )
   // Session 27: the seller's details, or the sentence that says where they will be given.
@@ -455,9 +516,9 @@ export function Order() {
       orderSheetHtml(
         // Up to three lines: one drawing at a common scale. More: one drawing per line, so the printout breaks between them.
         list.length > 3
-          ? list.map((it, i) => dimensionDrawingSvg(it.design, labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `)))
+          ? list.map((it, i) => dimensionDrawingSvg(it.design, labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `)))
           : orderDrawingSvg(
-              list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)} `) })),
+              list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `) })),
               o.allDrawingsTitle(count) + (ref ? ` · ${ref}` : ''),
             ),
         {
@@ -469,7 +530,7 @@ export function Order() {
             const q = quote(d)
             return {
               name: `${t.products[d.product].name} ${d.width} × ${d.depth} × ${d.height} mm`,
-              detail: s.detail(d.thickness, t.finishes[d.finish], Math.round(q.weightKg)),
+              detail: `${s.detail(d.thickness, t.finishes[d.finish], Math.round(q.weightKg))}${it.mark ? ` · ${o.markShort}: ${it.mark}` : ''}`,
               qty: it.qty,
               unit: show(q.priceExVat),
               amount: show(q.priceExVat * it.qty),
@@ -519,7 +580,8 @@ export function Order() {
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
   const [sample, setSample] = useState(linkedChoices.sample)
   const [heaviest, setHeaviest] = useState('')
-  const [receivingHours, setReceivingHours] = useState('')
+  const [receivingHours, setReceivingHours] = useState(loadReceivingHours)
+  useEffect(() => saveReceivingHours(receivingHours), [receivingHours])
   /** Session 30: the latest day and the exact-day tick are folded on a phone-length form; open when either is already set (a link, a reload). */
   const [dateMoreOpen, setDateMoreOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.receiveBy !== '' || !!linkedChoices.exactDay)
   /** What an order link carries besides the pieces: the choices as they stand now. */
@@ -689,7 +751,7 @@ export function Order() {
               title: o.doneRequest,
               lines: sent.items.map((it) => {
                 const d = it.design
-                return `${it.qty} × ${t.products[d.product].name}, ${d.width} × ${d.depth} × ${d.height} mm, ${d.thickness} mm, ${t.finishes[d.finish]}: ${money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}`
+                return `${it.mark ? `[${it.mark}] ` : ''}${it.qty} × ${t.products[d.product].name}, ${d.width} × ${d.depth} × ${d.height} mm, ${d.thickness} mm, ${t.finishes[d.finish]}: ${money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}`
               }),
             },
             {
@@ -737,7 +799,8 @@ export function Order() {
               {sent.items.map((it) => {
                 const d = it.design
                 return (
-                  <li key={designToQuery(d)}>
+                  <li key={`${designToQuery(d)}|${it.mark ?? ''}`}>
+                    {it.mark ? `[${it.mark}] ` : ''}
                     {it.qty} × {t.products[d.product].name}, {d.width} × {d.depth} × {d.height} mm, {d.thickness} mm,{' '}
                     {t.finishes[d.finish]}: {money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}{' '}
                     <button type="button" className="link no-print" onClick={() => drawing(d)}>
@@ -893,6 +956,13 @@ export function Order() {
                     <dt>{o.weight}</dt>
                     <dd>{o.weightEach(weightKg)}</dd>
                   </dl>
+                  <label className="line-mark">
+                    <span>
+                      {o.mark} <span className="opt">{o.optional}</span>
+                    </span>
+                    <input type="text" name={`mark-${index + 1}`} maxLength={MARK_MAX} value={item.mark ?? ''} placeholder={o.markExample} onChange={(e) => setItems((list) => setMark(list, index, e.target.value))} />
+                    {index === 0 && <span className="field-hint">{o.markHint}</span>}
+                  </label>
                   <div className="order-actions">
                     <span className="qty">
                       <button type="button" onClick={() => setQty(index, item.qty - 1)} aria-label={o.fewer}>

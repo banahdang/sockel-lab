@@ -1852,3 +1852,32 @@ details.date-more summary::-webkit-details-marker {
 .record-stages li {
   margin-left: 22px;
 }
+
+/* Session 31: the customer's own mark per order line, and the designers' list on the front page. */
+.line-mark {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 14px;
+  max-width: 30em;
+  font-size: 14px;
+}
+.line-mark input {
+  max-width: 16em;
+}
+.designer-take {
+  margin: 14px 0 6px;
+  font-weight: 500;
+}
+.designer-list {
+  margin: 0;
+  padding-left: 20px;
+  max-width: 44em;
+}
+.designer-list li {
+  margin: 4px 0;
+}
+@media print {
+  .line-mark .field-hint {
+    display: none;
+  }
+}

@@ -213,11 +213,17 @@ export function Landing() {
         <div className="students designers" id="designers" role="tabpanel" aria-labelledby="tab-designers" hidden={aud !== 'designers'}>
           <h3>{t.landing.designerTitle}</h3>
           <p className="designer-text">{t.landing.designerText}</p>
+          <p className="designer-take">{t.landing.designerTake}</p>
+          <ul className="designer-list">
+            {t.landing.designerList.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
           <p className="student-links">
             <a className="cta" href="?p=table&w=1200&d=1000&h=450&t=18&f=raw">
               {t.landing.designerCta}
             </a>{' '}
-            <a href="?p=podium">{t.landing.designerPlinth}</a>
+            <a href="?p=podium">{t.landing.designerPlinth}</a> <a href="?sample">{t.landing.designerSample}</a>
           </p>
         </div>
 

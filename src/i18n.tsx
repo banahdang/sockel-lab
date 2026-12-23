@@ -82,6 +82,14 @@ const en = {
     gallerySample: 'Ask for a finish sample first',
     designerTitle: 'You design. Your client orders.',
     designerText: 'Set the sizes, see the price and download drawings for CAD. Then send your client one link with the pieces, the quantities and the delivery choices, ready to check and request.',
+    designerTake: 'What you take with you, without writing to us:',
+    designerList: [
+      'A dimension drawing of every piece as SVG, as DXF in millimetres for CAD, and a 3D model (OBJ)',
+      'A specification sheet per piece, and one order sheet with all lines and the price',
+      'Your own position number or room on each line of the order: it is printed on the drawings and on the label of the piece',
+      'A finish sample by post before anyone orders',
+    ],
+    designerSample: 'Ask for a finish sample',
     designerCta: 'Start with a model table',
     designerPlinth: 'Or a plinth',
     studentTitle: 'Degree show, or a small budget',
@@ -255,6 +263,8 @@ const en = {
     drawing: 'Download dimension drawing (SVG)',
     drawingShort: 'Drawing (SVG)',
     drawingDxf: 'Download for CAD (DXF, 1:1 in mm)',
+    modelObj: '3D model (OBJ, in mm)',
+    modelObjHint: 'The 3D model is one box per panel, in millimetres, for SketchUp, Rhino or Blender. Geometry only.',
     drawingViews: { front: 'Front', side: 'Side', top: 'Top' },
     drawingFooter: (t: number, finish: string) => `Outer sizes in mm. ${t} mm birch plywood BB/BB, ${finish}. Made from your design on the site, not a workshop drawing.`,
     rawHint: 'Unfinished: sanded, no oil or stain. You finish it yourself. Bare birch marks easily, so handle it with clean hands until it is treated.',
@@ -359,6 +369,10 @@ const en = {
     optional: 'optional',
     orgNumber: 'Organisation number',
     reference: 'Your reference or PO number',
+    mark: 'Your mark for this line',
+    markShort: 'Mark',
+    markExample: 'e.g. P-03 or Room 2.14',
+    markHint: 'A mark is your own position number or room for a line. It is printed on the drawings, the order sheet and the label of the piece, and it travels in the order link.',
     invoiceTo: 'Invoice address or e-invoice ID (Peppol / GLN)',
     contact: 'Contact name',
     email: 'Email',
@@ -677,6 +691,14 @@ const sv: Dict = {
     gallerySample: 'Be om ett ytprov först',
     designerTitle: 'Du ritar. Kunden beställer.',
     designerText: 'Ange måtten, se priset och ladda ner ritningar för CAD. Skicka sedan en länk till kunden med möblerna, antalen och leveransvalen. Kunden kontrollerar och skickar själv förfrågan.',
+    designerTake: 'Det här får du med dig, utan att skriva till oss:',
+    designerList: [
+      'En måttritning av varje möbel som SVG, som DXF i millimeter för CAD, och en 3D-modell (OBJ)',
+      'Ett specifikationsblad per möbel, och ett beställningsblad med alla rader och priset',
+      'Ditt eget positionsnummer eller rum på varje rad i beställningen: det skrivs ut på ritningarna och på möbelns etikett',
+      'Ett ytprov med posten innan någon beställer',
+    ],
+    designerSample: 'Be om ett ytprov',
     designerCta: 'Börja med ett modellbord',
     designerPlinth: 'Eller ett podium',
     studentTitle: 'Examensutställning, eller liten budget',
@@ -850,6 +872,8 @@ const sv: Dict = {
     drawing: 'Ladda ner måttritning (SVG)',
     drawingShort: 'Ritning (SVG)',
     drawingDxf: 'Ladda ner för CAD (DXF, 1:1 i mm)',
+    modelObj: '3D-modell (OBJ, i mm)',
+    modelObjHint: '3D-modellen är en låda per skiva, i millimeter, för SketchUp, Rhino eller Blender. Endast geometri.',
     drawingViews: { front: 'Framifrån', side: 'Från sidan', top: 'Ovanifrån' },
     drawingFooter: (t: number, finish: string) => `Yttermått i mm. ${t} mm björkplywood BB/BB, ${finish}. Gjord från din design på sajten, inte en verkstadsritning.`,
     rawHint: 'Obehandlad: slipad, utan olja eller bets. Du ytbehandlar själv. Obehandlad björk får lätt fläckar, så hantera den med rena händer tills den är behandlad.',
@@ -954,6 +978,10 @@ const sv: Dict = {
     optional: 'valfritt',
     orgNumber: 'Organisationsnummer',
     reference: 'Er referens eller inköpsordernummer',
+    mark: 'Er märkning för raden',
+    markShort: 'Märkning',
+    markExample: 't.ex. P-03 eller Rum 2.14',
+    markHint: 'En märkning är ert eget positionsnummer eller rum för en rad. Den skrivs ut på ritningarna, beställningsbladet och möbelns etikett, och följer med i länken till beställningen.',
     invoiceTo: 'Fakturaadress eller e-faktura-ID (Peppol / GLN)',
     contact: 'Kontaktperson',
     email: 'E-post',
@@ -1216,7 +1244,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
     const url = new URL(window.location.href)
     if (url.searchParams.has('lang') && url.searchParams.get('lang') !== lang) {
       url.searchParams.set('lang', lang)
-      window.history.replaceState(null, '', url)
+      // URL writes a bare flag (?order, ?internal) as "order=": keep the address as it was written.
+      window.history.replaceState(null, '', `${url.pathname}${url.search.replace(/=(&|$)/g, '$1')}${url.hash}`)
     }
     try {
       window.localStorage.setItem(KEY, lang)
