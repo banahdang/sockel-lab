@@ -2,6 +2,68 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-23 12:52 UTC (31차)
+
+출발점: 30차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 첫 시험은 non-fast-forward 안내, fetch·ff 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-23 07:40 UTC)은 저장소 data.json(07:40 UTC)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC. 12:53 UTC에 읽음): 저장소 main(f25b1ef)보다 여섯 세션 뒤처져 있음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치가 보이나 main만 봄). `npm ci`·테스트·빌드 통과(83 → 87개). 메일 0통.
+
+평가(30차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. HEAD(f25b1ef)를 빌드해 탭 넷, 받는 시간 칸, 접힌 묶음, 내부 화면의 견적 칸을 다시 봄: 목록대로. 감점: 개인 고객 견적서의 줄 단가가 부가세 제외, quoted 기록에 견적 번호가 남지 않음, P-203이 폐업한 가게, 둘째 검수를 따로 띄우지 않음. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(셋째 바퀴. 작은 전시 공간의 설계를 맡아 모형 테이블 하나와 포디움 셋을 방마다 놓음. 자기 가구 목록의 번호가 M-01, P-01 … 이고, 주문은 고객이 함. 첫 화면 `#designers` → 테이블 1200 × 1000 × 450 → 포디움 → 주문 화면 → 주문 링크. 1280·390, 영어·스웨덴어). 찾은 막힘과 고친 것:
+1. **"어느 조각이 어디에 놓이는지"를 적을 곳이 없음**(같은 포디움 셋은 한 줄 "3 ×"가 되고, 방·위치는 메모 칸에 글로 쓰거나 메일로 표를 보내야 함. 목공소 라벨에도 없어 설치하는 사람이 다시 물음) → 줄마다 "Your mark for this line"(선택, 24자). 주문 링크(`…*1*M-01`), 전체 도면 SVG·DXF의 줄 제목, 주문서, 접수 양식의 줄, 보낸 뒤 화면, 주문 기록(`lines[].mark`), 작업 지시("CUSTOMER'S MARK: …"), 견적서에 실림. 표시가 있는 줄에는 같은 설계를 더해도 합쳐지지 않음.
+2. **배치 검토에 쓸 3D가 없음**(SVG·DXF는 2D) → 구성기의 "Drawings and specification sheet" 안에 "3D model (OBJ, in mm)". 판마다 상자 하나, 바닥이 Y = 0.
+3. **첫 화면의 설계자 탭이 무엇을 받는지 말하지 않음**(문단 하나와 단추 둘) → "What you take with you, without writing to us:" 목록 넷과 견본 링크.
+4. 30차 검수가 남긴 것: 받는 시간이 새로고침하면 지워짐 → 탭에 저장(링크에는 싣지 않음) / 언어를 바꾸면 주소가 `?order=&…`가 됨 → `?order&…` 그대로.
+사이트로 풀 수 없는 막힘: 운임·확정 값·날짜(전과 같음), 3D 파일을 실제 프로그램에서 여는 것(이 환경에서 확인 못 함), 설계자 할인(판단으로 닫음).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 4.
+- 서비스·품목(나): 고를 수 있는 것 19 / 25 → **21 / 27**(줄 표시, 3D 모델). 품목 6종 그대로. 짧은 구성 코드·거래 할인·무료 견본은 두지 않음(판단). PLAN 9절 31차.
+- 자동 연계(다): 내부 화면에서 **승인 기록**("Record the customer's approval": 날짜와 고객이 수락한 견적 번호. 유효한 견적의 번호여야 함) → approved 기록 → **작업 지시서와 재단표가 그 기록에서**(승인 전에는 안 나옴, 단가가 오늘 사이트와 다르면 안 나옴). **견적 수정판**(Q2, "Replaces quote …-Q1", 기록에 `quoteRevision`). **개인 고객의 견적서는 부가세 포함 금액**(외레까지, 줄의 합 = 합계). AUTOMATION 16절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 잠재 고객·광고(라): 212 → **225곳**(대학·학생 13: 스코네 밖 9, 스코네 4. 모두 요약 열람, 적합도·담당은 추정). 졸업전 날짜 표(2027 공개값은 SLU Alnarp 06-03 하나, 나머지는 2026 날짜에서 추정). P-222 보류, P-203 제외(폐업). MARKETING 31차 절.
+- 운영(마): OPS 5번, **목공소의 공개 값·견적 방식·납기·거래 조건**. 목재 가공의 시간 단가를 공개한 곳은 한 곳(800 kr/h 포함 = 640 제외). 640 kr/h라면 벤치 예산 1,908 kr은 약 3.0시간. 견적 유효 14 / 30일, 선금 30 %의 예. 공개 자료 정리이며 자문 아님.
+- 벤치마크: USM(설계자용 CAD·3D, 거래 계정), ManufakturX(스웨덴어 구성기, 즉시 값, 부가세 표기 없음).
+
+내린 판단(DIRECTION 표에 11줄): 줄 표시를 받고 링크에 실음, 글자 제한 / 표시가 있는 줄은 합치지 않음 / 3D는 OBJ, 열어 보지 못한 프로그램 이름은 적지 않음 / 받는 시간은 탭에 저장, 링크에는 싣지 않음 / 개인 고객 견적서는 부가세 포함·외레 / 수정판은 Q2 …, 승인은 유효한 견적 번호를 적어야 / 작업 지시서는 승인된 기록에서만, 단가가 다르면 거절 / 거래 할인·무료 견본·짧은 코드는 가져오지 않음 / P-222 보류, P-203 제외, 가게 넷의 대표 경로는 더 찾지 않음 / 640 kr/h는 pricing.ts에 넣지 않음 / decisions의 룬드대·부업 두 줄을 한 줄로(15 → 14줄).
+
+30차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(31차 작성)". 대부분 유지, 둘 보강(받는 시간 저장, 견적서), 하나 수정(스코네 16곳 가운데 P-203 제외).
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: 새 13곳의 적합도와 구매 담당 역할(추정), 2027 졸업전 날짜(SLU 밖은 추정), "640 kr/h라면 3.0시간"(역산 예산이 부가세 별도라는 가정).
+
+보지 못한 것: 배포 주소의 실제 화면, OBJ를 3D·CAD 프로그램에서 여는 것, DXF를 CAD에서 여는 것, **개인 고객의 견적서를 브라우저에서 받아 보는 것**(테스트로만 확인), 표시가 든 주문서의 인쇄, 화면 낭독기, Chromium 밖의 브라우저, 스웨덴어 원어민 검토(새 글 포함), 리서치의 원문(모두 요약 열람), 25 ~ 30차의 검수 목록(배포가 안 됨).
+
+### 검수 목록 (31차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`)
+1. `/?order&items=table.1200.1000.450.18.raw.domino*1*M-01~podium.400.400.900.18.oil.domino*2*Rum%202.14~podium.400.400.900.18.oil.domino*1`: 줄 셋. 줄마다 사양 표 아래, 수량 단추 위에 칸 "Your mark for this line optional"("Er märkning för raden valfritt"), 자리글 "e.g. P-03 or Room 2.14"("t.ex. P-03 eller Rum 2.14"). 입력칸 이름 `mark-1`(값 "M-01"), `mark-2`("Rum 2.14"), `mark-3`(빈칸). 첫 줄 아래에만 안내 "A mark is your own position number or room for a line. …"("En märkning är ert eget positionsnummer eller rum för en rad. …"). 390: 칸 y 약 476 / 908 / 1,270, 폭 224. 1280: y 약 467 / 825 / 1,128. 둘째·셋째 줄은 같은 포디움이지만 합쳐지지 않음. `<` `>` `*` `~` 같은 글자는 입력해도 남지 않고 24자에서 끊김.
+2. 같은 화면: "Drawings, order sheet and link to this order"를 열고 "Download all drawings in one file (SVG)" → 파일(약 8.8 kB)에 "M-01"과 "Rum 2.14". "All drawings for CAD (DXF)"(약 10 kB)도 같음. "Download order sheet" → 파일에 "Mark: M-01"("Märkning: M-01"). "Copy link to this order" → 붙여 넣은 주소에 `*1*M-01`과 `*2*Rum%202.14`. 그 주소를 새 창에서 열면 표시가 든 채로 나옴.
+3. 같은 화면: 셋째 줄의 칸에 "Entré vägg A"를 적고 "When is someone there to receive the delivery?"에 "Mon-Fri 8-16"을 적은 뒤 새로고침 → 둘 다 남아 있음(30차까지는 받는 시간이 지워졌음). 주문 링크에는 받는 시간이 없음.
+4. `/?order&lang=en`에서 SV를 누르면 주소가 `?order&lang=sv`(전에는 `?order=&lang=sv`).
+5. `/?p=table&w=1200&d=1000&h=450&t=18&f=raw`: "Drawings and specification sheet"를 열면 단추 "Download for CAD (DXF, 1:1 in mm)" 다음에 "3D model (OBJ, in mm)"("3D-modell (OBJ, i mm)"). 390: y 약 2,264, 폭 324. 1280: y 약 732, 폭 317. 누르면 `sockel-table-1200x1000x450.obj`(약 1.4 kB): 첫 줄 "# Sockel · Display table 1200 × 1000 × 450 mm", `o `로 시작하는 줄 6개, `v ` 48개, `f ` 36개. 단추에 마우스를 올리면 "One box per panel, in millimetres. …".
+6. `/#designers`: 탭 "Architects and designers" 안, 문단 아래에 "What you take with you, without writing to us:"("Det här får du med dig, utan att skriva till oss:")와 목록 넷(첫 줄 "A dimension drawing of every piece as SVG, as DXF in millimetres for CAD, and a 3D model (OBJ)"), 링크 셋 "Start with a model table / Or a plinth / Ask for a finish sample"(→ `?sample`). 묶음 높이 390 약 504, 1280 약 331.
+7. `/?order&internal&items=podium.400.400.900.18.oil.domino*2*P-01`: "Download order record (.json)"으로 받은 파일의 `ref`를 `SK-20261223-AB12`, `dates.received`를 `2026-12-23T08:00:00.000Z`로 고쳐 "Or paste the orderRecord field …"에 붙임 → 견적 칸을 채우고(30차 목록 10번) "Download record marked as quoted" → 파일에 `"quoteRevision": 1`. 그 파일을 붙여 넣으면: 제목 "Fill in the revised quote (Q2 replaces Q1)", 단추 "Download customer quote SK-20261223-AB12-Q2", 그 아래 "Record the customer's approval": 칸 "Day the customer accepted in writing"(#a-date), "Quote number in the customer's reply (the quote in force is SK-20261223-AB12-Q1)"(#a-quote), 단추 "Download record marked as approved"(#record-approved, 꺼져 있음), 상태 글 "The day of the approval is missing." 날짜를 오늘로, 번호를 `…-Q2`로 적으면 "The customer must have accepted SK-20261223-AB12-Q1, the quote in force."이고 `…-Q1`로 적으면 "Ready. The job sheet can be made from the approved record."와 단추가 켜짐 → `sockel-order-SK-20261223-AB12-approved.json`(`status` "approved", `approvedQuote` "SK-20261223-AB12-Q1").
+8. 7의 approved 파일을 붙여 넣으면: 견적 칸(#quote-final)이 없고, "Approved <날짜>: documents for the workshop", 단추 "Download job sheet SK-20261223-AB12"(#record-jobsheet) → `sockel-job-sheet-SK-20261223-AB12.txt`(약 1.1 kB. 첫 줄 "APPROVED <날짜> (quote SK-20261223-AB12-Q1)", 둘째 줄 "SOCKEL JOB SHEET SK-20261223-AB12", "CUSTOMER'S MARK: P-01", "DELIVERY ADDRESS: not kept in the record"), 단추 "Download cutting list (CSV)"(#record-cutlist) → `sockel-cut-list-SK-20261223-AB12.csv`. 단계 목록은 "approved: <날짜>", "ready: next". approved 파일의 한 줄 `unitExVatKr`와 `lineExVatKr`, `totalExVatKr`를 서로 맞게 100 낮추면 단추 대신 "… the site now calculates … The price list changed after the request."
+9. 개인 고객의 견적서(브라우저에서는 보지 않음, 테스트로 확인): 기록의 `choices.customer`가 "private"이면 열 이름 "Unit incl. VAT / Line incl. VAT"("À-pris inkl. moms / Rad inkl. moms"), 합계 "Total incl. VAT" 다음에 "of which VAT 25 %"("varav moms 25 %"), "ex VAT"라는 글이 없음. Q2 견적서에는 "Replaces quote …-Q1"("Ersätter offert …-Q1").
+10. 1280·390 폭, 영어·스웨덴어: `/#designers`, 표시가 든 주문 화면, 구성기(내려받기 묶음을 연 채), 내부 화면에서 가로 넘침 0, 화면 오류 0. 테스트 87개(`npm test`).
+(25차 11항목, 26차 10항목, 27차 11항목, 28차 13항목, 29차 10항목, 30차 11항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
+
+### 검수 결과
+(검수 에이전트의 보고를 받은 뒤 채움)
+
+막힌 것(오류 문구)
+- **배포**: 시작할 때 떠 있는 커밋이 6b46ca5(24차). 위 "검수 결과".
+- 열람 실패(잠재 고객 리서치): Sörängens의 전시 쪽, Munka의 학교 쪽, Wallåkra의 문의 쪽, BTH의 EXIT 2025 쪽 등. 문구와 주소는 `docs/research/prospects-students-south-31.md`의 끝.
+- 열람 실패(운영·벤치마크 리서치): snabbfrasning.se(302 리디렉션, 따라가지 않음) 등. 문구는 `docs/research/ops-workshop-rates-31.md`, `docs/research/benchmark-specifiers-31.md`의 끝.
+- 리서치 담당이 스스로 적은 경계: 잠재 고객 담당이 대표 경로를 찾는 일(검색 결과만 쓰라고 한 일)에서 검색에 나온 쪽 6개를 열었고, Sörängens는 전시 쪽이 열리지 않은 뒤 같은 기관의 다른 쪽(검색 결과의 URL)을 열었음. 외부 연락과 개인 연락처 기록은 없음. 운영·벤치마크 담당은 위반 없음이라고 보고. 두 담당의 "원문 열람"은 도구의 요약으로 읽은 것이라 저장소에서는 모두 "요약 열람"으로 적음.
+- 찾지 못함: 목재 CNC의 기계 시간 단가, 목공소의 착수비·최소 청구액·성탄 휴업, 2027 졸업전 날짜(SLU 밖), 가게 넷의 대표 메일, SARA의 대표 경로.
+
+다음에 볼 것 (32차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25 ~ 31차의 검수 목록을 배포된 판에서 확인(새 양식 `sample`, 새 칸 `receivingHours`가 Netlify에 등록됐는지 포함). 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(셋째 바퀴). 후보: ① 주문 화면의 줄이 길어짐(줄마다 표시 칸): 390 폭에서 줄 하나의 높이를 재고, 표시 칸을 "표시 더하기" 단추 뒤로 접을지 ② 값 단추 곁에 "승인 전에는 만들지 않음" 한 줄(벤치마크) ③ 개인 고객의 견적서를 브라우저에서 받아 390 폭으로 보기(외레가 든 금액의 줄바꿈) ④ 내부 화면의 견적·승인 단추가 브라우저 기본 모양 ⑤ 첫 화면의 접힌 묶음 셋을 하나로 합칠지(30차에서 넘어옴).
+- 자동 연계: 기록의 다음 단계 ready·handedOver(22차의 수령·인도 확인서를 기록에서), invoiced(청구서 초안을 approved 기록에서). 목공소 질문지에 착수비·최소 청구액·견적 유효일·선금·인도 조건·연말 휴업을 더하는 개정.
+- 잠재 고객: 상업 갤러리를 스웨덴 남부에서 좁히기, 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부.
+- 운영: OPS 6번(납품)의 남은 것.
+- 기록을 쓸 때: 글은 파일로 쓴 스크립트로 넣을 것(이번에 그렇게 함). 작업 폴더가 옛 커밋에 머물러 있으니 시작할 때 fetch·ff.
+
 ## 2026-12-23 06:52 UTC (30차)
 
 **사이트에 반영 안 됨**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready, 배포 id 6b29798e…). 시작할 때(06:53 UTC쯤) 읽었고, 검수 에이전트가 07:02 ~ 07:13 UTC에 다섯 번 더 읽어 같음. 저장소 main은 시작할 때 e908a1b(29차)였고 25 ~ 29차가 배포된 적이 없음. 30차 푸시는 **590861a**, 고친 뒤 **f9d3420**. 결과는 아래 "검수 결과".
