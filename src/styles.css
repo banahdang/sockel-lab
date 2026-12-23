@@ -163,8 +163,13 @@ header {
 }
 
 button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--birch);
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  /* Ink, not birch: the birch outline was 2.4:1 against the page (session 30). */
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -1758,4 +1763,89 @@ section.folded details[open] {
 }
 .record-stages .next {
   text-decoration: underline;
+}
+
+/* ---------- audiences as tabs (session 30) ---------- */
+.audiences-title {
+  margin-bottom: 12px;
+}
+.aud-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.aud-tabs button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.aud-tabs button.on {
+  background: var(--ink);
+  color: #fff;
+}
+.audiences [role='tabpanel'] h3 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+.audiences [hidden] {
+  display: none;
+}
+details.order-downloads,
+details.date-more {
+  margin: 10px 0;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  padding: 0 12px;
+}
+details.order-downloads summary,
+details.date-more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 500;
+}
+details.order-downloads[open],
+details.date-more[open] {
+  padding-bottom: 10px;
+}
+.quote-form {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.18);
+}
+.quote-form label {
+  display: block;
+  margin: 8px 0;
+}
+.quote-form input,
+.quote-form textarea {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+.quote-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+details.order-downloads summary::after,
+details.date-more summary::after {
+  content: '+';
+  margin-left: auto;
+  padding-left: 12px;
+}
+details.order-downloads[open] summary::after,
+details.date-more[open] summary::after {
+  content: '−';
+}
+details.order-downloads summary::-webkit-details-marker,
+details.date-more summary::-webkit-details-marker {
+  display: none;
 }

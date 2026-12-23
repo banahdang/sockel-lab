@@ -28,6 +28,8 @@ export interface OrderChoices {
   exactDay?: boolean
   /** Session 24. The delivery address as typed, used only to read the postcode and its carrier zone. */
   address?: string
+  /** Session 30. When someone is at the address to receive the delivery, as typed (opening hours). '' or absent when not given. Ignored for collection. */
+  receivingHours?: string
   invoice: InvoiceId
   placement: PlacementId
   sample: boolean
@@ -140,6 +142,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   out.push('')
   out.push('HANDOVER')
   out.push(c.handover === 'collect' ? '- Customer collects at the workshop at a booked time.' : '- Carrier collects from the workshop; delivery to the customer.')
+  if (c.handover === 'deliver' && c.receivingHours) out.push(`- RECEIVING HOURS given by the customer: ${c.receivingHours}. Put them on the freight booking.`)
   if (c.handover === 'deliver' && c.access && c.access !== 'kerb')
     out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
   if (c.handover === 'deliver') {
@@ -577,6 +580,197 @@ ${c.customer === 'private' ? `<li>Right of withdrawal: ${blank} (applies if ever
 <ul><li>${r.standardOrder ? 'Standard choices only: no open questions in the record.' : `${r.openQuestions.length} open question(s): ${esc(r.openQuestions.join(', '))}.`}</li>
 <li>Prices in the record are indicative (calculated by the site). Compare with the workshop's price list.</li></ul>
 </body></html>\n`
+}
+
+/** Open questions answered with a price (0 kr means "no charge") and those answered in words (session 30). */
+export const pricedReasons: ManualReason[] = ['freight', 'carryIn', 'flatPack', 'edges', 'matched', 'sample', 'rush', 'fixedDay']
+export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause']
+
+/**
+ * What the person writing the quote fills in for one order (session 30): exactly the blanks
+ * of `quoteDraftHtml`. Nothing here has a default, so a quote never carries a figure nobody typed.
+ */
+export interface QuoteAnswers {
+  /** kr ex VAT per priced open question. */
+  amounts: Partial<Record<ManualReason, number | null>>
+  /** One sentence per open question answered in words. */
+  words: Partial<Record<ManualReason, string>>
+  /** Name and address of the customer, from the request (the record does not hold them). */
+  customer: string
+  /** YYYY-MM-DD. */
+  readyDate: string
+  validUntil: string
+  /** Organisations: days net after delivery. */
+  paymentDays: number | null
+  /** Private buyers: how they pay, in words. */
+  paymentText: string
+  toleranceMm: number | null
+  /** Private buyers: whether the 14-day right of withdrawal applies to this order, in words. */
+  withdrawal: string
+}
+
+export const emptyQuoteAnswers = (): QuoteAnswers => ({ amounts: {}, words: {}, customer: '', readyDate: '', validUntil: '', paymentDays: null, paymentText: '', toleranceMm: null, withdrawal: '' })
+
+const isIsoDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d)
+
+/** Every blank still open, in the words of the internal view. An empty list means the quote can be made. */
+export function quoteMissing(r: OrderRecord, a: QuoteAnswers): string[] {
+  const out: string[] = []
+  if (quoteNumber(r.ref) === null) out.push('The record was never sent (no SK- reference), so it has no quote number')
+  if (a.customer.trim() === '') out.push('Customer name and address')
+  for (const q of r.openQuestions) {
+    if (pricedReasons.includes(q)) {
+      const n = a.amounts[q]
+      if (n === null || n === undefined || !Number.isFinite(n) || n < 0) out.push(quoteBlank[q] ?? q)
+    } else if ((a.words[q] ?? '').trim() === '') out.push(quoteBlank[q] ?? q)
+  }
+  if (!isIsoDay(a.readyDate)) out.push('Ready date')
+  if (!isIsoDay(a.validUntil)) out.push('Valid until')
+  if (r.choices.customer === 'private') {
+    if (a.paymentText.trim() === '') out.push('How the private buyer pays')
+    if (a.withdrawal.trim() === '') out.push('Right of withdrawal')
+  } else if (a.paymentDays === null || !Number.isInteger(a.paymentDays) || a.paymentDays < 0) out.push('Payment days')
+  if (a.toleranceMm === null || !Number.isFinite(a.toleranceMm) || a.toleranceMm < 0) out.push('Permitted deviation (mm)')
+  return out
+}
+
+/** Pieces plus every priced answer, ex VAT. */
+export function quoteTotalExVat(r: OrderRecord, a: QuoteAnswers): number {
+  return r.totalExVatKr + r.openQuestions.filter((q) => pricedReasons.includes(q)).reduce((n, q) => n + (a.amounts[q] ?? 0), 0)
+}
+
+const quoteLabels = {
+  en: {
+    title: 'Quote',
+    specimen: 'SPECIMEN: the seller is not registered yet, so this is not an offer.',
+    order: 'Order',
+    date: 'Date',
+    validUntil: 'Valid until',
+    customer: 'Customer',
+    seller: 'Seller',
+    pieces: 'Pieces',
+    cols: ['#', 'Piece', 'Qty', 'Unit ex VAT', 'Line ex VAT'],
+    plywood: 'mm birch plywood BB/BB',
+    piecesSum: 'Pieces, ex VAT',
+    totalEx: 'Total ex VAT',
+    vat: 'VAT',
+    totalInc: 'Total incl. VAT',
+    included: 'included',
+    terms: 'Delivery and terms',
+    delivered: 'Delivered to the address in your request',
+    collected: 'Collected near Malmö at a booked time, no freight',
+    assembled: 'assembled',
+    flat: 'flat-packed',
+    hours: 'Someone receives the delivery',
+    ready: 'Ready for delivery or collection',
+    payOrg: (n: number) => `Payment: invoice after delivery, ${n} days net. No advance payment.`,
+    pay: 'Payment',
+    tolerance: (n: number) => `Permitted deviation on outer sizes: ± ${n} mm`,
+    withdrawal: 'Right of withdrawal',
+    answers: 'Answers to your request',
+    accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
+    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date' } as Record<ManualReason, string>,
+  },
+  sv: {
+    title: 'Offert',
+    specimen: 'PROV: säljaren är inte registrerad än, så detta är inget anbud.',
+    order: 'Beställning',
+    date: 'Datum',
+    validUntil: 'Giltig till',
+    customer: 'Kund',
+    seller: 'Säljare',
+    pieces: 'Möbler',
+    cols: ['#', 'Möbel', 'Antal', 'À-pris exkl. moms', 'Rad exkl. moms'],
+    plywood: 'mm björkplywood BB/BB',
+    piecesSum: 'Möbler, exkl. moms',
+    totalEx: 'Summa exkl. moms',
+    vat: 'Moms',
+    totalInc: 'Summa inkl. moms',
+    included: 'ingår',
+    terms: 'Leverans och villkor',
+    delivered: 'Levereras till adressen i er förfrågan',
+    collected: 'Hämtas nära Malmö på bokad tid, ingen frakt',
+    assembled: 'monterad',
+    flat: 'platt emballerad',
+    hours: 'Någon tar emot leveransen',
+    ready: 'Klar för leverans eller hämtning',
+    payOrg: (n: number) => `Betalning: faktura efter leverans, ${n} dagar netto. Inget förskott.`,
+    pay: 'Betalning',
+    tolerance: (n: number) => `Tillåten avvikelse på yttermått: ± ${n} mm`,
+    withdrawal: 'Ångerrätt',
+    answers: 'Svar på er förfrågan',
+    accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
+    reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum' } as Record<ManualReason, string>,
+  },
+}
+
+/**
+ * The customer's quote (session 30): the draft with every blank filled, in English or Swedish,
+ * one self-contained HTML file that prints. Returns the list of open blanks instead of a file
+ * while anything is missing, so a quote cannot go out with a gap. While the seller is not
+ * registered the file is marked as a specimen and is not an offer. `names` gives the piece and
+ * finish names in the quote's language (they live in the site's dictionaries).
+ */
+export function quoteHtml(
+  r: OrderRecord,
+  a: QuoteAnswers,
+  o: { vatRate: number; seller: string | null; todayIso: string; lang: 'en' | 'sv'; revision?: number; names: { product: (id: string) => string; finish: (id: string) => string } },
+): string | { missing: string[] } {
+  const missing = quoteMissing(r, a)
+  if (missing.length) return { missing }
+  const l = quoteLabels[o.lang]
+  const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+  const number = quoteNumber(r.ref, o.revision ?? 1)!
+  const c = r.choices
+  const rows = r.lines
+    .map(
+      (x) =>
+        `<tr><td>${x.line}</td><td>${esc(o.names.product(x.product))} ${x.widthMm} × ${x.depthMm} × ${x.heightMm} mm<br><small>${x.thicknessMm} ${l.plywood}, ${esc(o.names.finish(x.finish))}</small></td><td class="n">${x.qty}</td><td class="n">${kr(x.unitExVatKr)}</td><td class="n">${kr(x.lineExVatKr)}</td></tr>`,
+    )
+    .join('')
+  const priced = r.openQuestions
+    .filter((q) => pricedReasons.includes(q))
+    .map((q) => `<tr><td colspan="4">${esc(l.reasons[q])}${a.words[q]?.trim() ? `<br><small>${esc(a.words[q]!.trim())}</small>` : ''}</td><td class="n">${a.amounts[q] === 0 ? l.included : kr(a.amounts[q]!)}</td></tr>`)
+    .join('')
+  const worded = r.openQuestions.filter((q) => wordReasons.includes(q))
+  const total = quoteTotalExVat(r, a)
+  const vatRows = o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${kr(total * o.vatRate)}</td></tr><tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${kr(total * (1 + o.vatRate))}</strong></td></tr>` : ''
+  return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${l.title} ${esc(number)}</title><style>
+body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
+.specimen{border:2px solid #111;padding:6px 10px;margin:0 0 16px;font-weight:600}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
+thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444}
+.who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}@media print{body{margin:0}}
+</style></head><body>
+${o.seller ? '' : `<p class="specimen">${l.specimen}</p>`}<h1>${l.title} ${esc(number)}</h1>
+<p>${l.order} ${esc(r.ref)} · ${l.date} ${esc(o.todayIso)} · ${l.validUntil} ${esc(a.validUntil)}</p>
+<p class="who"><strong>${l.customer}</strong>\n${esc(a.customer.trim())}</p>
+${o.seller ? `<p><strong>${l.seller}</strong><br>${esc(o.seller)}</p>` : ''}
+<h2>${l.pieces}</h2>
+<div class="scroll"><table><thead><tr><th>${l.cols[0]}</th><th>${l.cols[1]}</th><th class="n">${l.cols[2]}</th><th class="n">${l.cols[3]}</th><th class="n">${l.cols[4]}</th></tr></thead><tbody>${rows}
+<tr><td colspan="4">${l.piecesSum}</td><td class="n">${kr(r.totalExVatKr)}</td></tr>
+${priced}
+<tr><td colspan="4"><strong>${l.totalEx}</strong></td><td class="n"><strong>${kr(total)}</strong></td></tr>
+${vatRows}
+</tbody></table></div>
+<h2>${l.terms}</h2>
+<ul>
+<li>${c.handover === 'collect' ? l.collected : l.delivered}, ${c.packing === 'flat' ? l.flat : l.assembled}</li>
+${c.handover !== 'collect' && c.receivingHours ? `<li>${l.hours}: ${esc(c.receivingHours)}</li>` : ''}
+<li>${l.ready}: ${esc(a.readyDate)}</li>
+<li>${c.customer === 'private' ? `${l.pay}: ${esc(a.paymentText.trim())}` : l.payOrg(a.paymentDays!)}</li>
+<li>${l.tolerance(a.toleranceMm!)}</li>
+${c.customer === 'private' ? `<li>${l.withdrawal}: ${esc(a.withdrawal.trim())}</li>` : ''}
+</ul>
+${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
+<p>${l.accept}</p>
+</body></html>\n`
+}
+
+/** The record after the quote went out (session 30): `dates.quoted` filled and the status moved on. The input is not changed. */
+export function markQuoted(r: OrderRecord, quotedIso: string): OrderRecord {
+  return { ...r, status: 'quoted', dates: { ...r.dates, quoted: quotedIso } }
 }
 
 /** Finishes a customer can ask a sample of (session 29): the ones the configurator offers. */

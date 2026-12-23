@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { brand } from '../config/site'
 import { finishes, type FinishId } from '../config/pricing'
 import { sampleRef, sampleRequestText } from '../core/documents'
 import { LangSwitch, useLang } from '../i18n'
@@ -18,6 +19,9 @@ export function Sample() {
   const [wanted, setWanted] = useState<FinishId[]>(finishes.some((f) => f.id === preset) ? [preset as FinishId] : [])
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
   const [missing, setMissing] = useState(false)
+  useEffect(() => {
+    document.title = `${s.heading} | ${brand.name}`
+  }, [s])
   const [sent, setSent] = useState<{ ref: string; wanted: FinishId[] } | null>(null)
   const toggle = (id: FinishId) => {
     setMissing(false)
@@ -36,6 +40,8 @@ export function Sample() {
     }
     if (wanted.length === 0) {
       setMissing(true)
+      // Take the keyboard to the first tick box: the message is announced, and the fix is one key away (session 30).
+      event.currentTarget.querySelector<HTMLElement>('.sample-finish input')?.focus()
       return
     }
     const ref = sampleRef(new Date().toISOString().slice(0, 10), Math.random().toString(36).slice(2, 6))

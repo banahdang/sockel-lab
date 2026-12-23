@@ -4,7 +4,7 @@ import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOp
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { choicesFromLink, clearChoices, loadChoices, loadOrder, saveChoices, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { cutListCsv, handoverReceiptHtml, manualReasons, orderRecordJson, orderSheetHtml, quoteDraftHtml, quoteNumber, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord } from '../core/documents'
+import { cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, manualReasons, markQuoted, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -12,7 +12,7 @@ import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { useVatView } from '../core/vatview'
 import { workOrder } from '../core/workorder'
-import { LangSwitch, useLang } from '../i18n'
+import { dictFor, LangSwitch, useLang, type Lang } from '../i18n'
 import { productById } from '../products'
 import { Logo } from './Logo'
 import { ProductIcon } from './ProductIcon'
@@ -49,10 +49,105 @@ function download(name: string, text: string, type: string) {
  * field of a received request, and see which stage it is at and make the quote draft from it.
  * Nothing is uploaded: the file is read in this browser. English only.
  */
+/**
+ * Session 30. The blanks of the quote draft as fields. When every one is filled, the customer's
+ * quote (English or Swedish) and the record with `dates.quoted` come out as files; until then the
+ * buttons are off and the open blanks are listed. No field has a default value.
+ */
+function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { record: OrderRecord; answers: QuoteAnswers; set: (p: Partial<QuoteAnswers>) => void; num: (v: string) => number | null; quoteLang: Lang; setQuoteLang: (l: Lang) => void }) {
+  const missing = quoteMissing(record, answers)
+  const number = quoteNumber(record.ref)
+  const today = new Date().toISOString().slice(0, 10)
+  const isPrivate = record.choices.customer === 'private'
+  const d = dictFor(quoteLang)
+  return (
+    <div className="quote-form">
+      <h3>Fill in the quote</h3>
+      <label>
+        Customer name and address (from the request)
+        <textarea rows={3} id="q-customer" value={answers.customer} onChange={(e) => set({ customer: e.target.value })} />
+      </label>
+      {record.openQuestions.map((q) =>
+        pricedReasons.includes(q) ? (
+          <label key={q}>
+            {q}: kr ex VAT (0 = included)
+            <input type="number" min={0} step={1} id={`q-amount-${q}`} value={answers.amounts[q] ?? ''} onChange={(e) => set({ amounts: { ...answers.amounts, [q]: num(e.target.value) } })} />
+          </label>
+        ) : (
+          <label key={q}>
+            {q}: answer in one sentence
+            <input type="text" id={`q-words-${q}`} value={answers.words[q] ?? ''} onChange={(e) => set({ words: { ...answers.words, [q]: e.target.value } })} />
+          </label>
+        ),
+      )}
+      <label>
+        Ready date
+        <input type="date" id="q-ready" value={answers.readyDate} onChange={(e) => set({ readyDate: e.target.value })} />
+      </label>
+      <label>
+        Quote valid until
+        <input type="date" id="q-valid" value={answers.validUntil} onChange={(e) => set({ validUntil: e.target.value })} />
+      </label>
+      {isPrivate ? (
+        <>
+          <label>
+            How the private buyer pays
+            <input type="text" id="q-paytext" value={answers.paymentText} onChange={(e) => set({ paymentText: e.target.value })} />
+          </label>
+          <label>
+            Right of withdrawal for this order
+            <input type="text" id="q-withdrawal" value={answers.withdrawal} onChange={(e) => set({ withdrawal: e.target.value })} />
+          </label>
+        </>
+      ) : (
+        <label>
+          Payment days net
+          <input type="number" min={0} step={1} id="q-paydays" value={answers.paymentDays ?? ''} onChange={(e) => set({ paymentDays: num(e.target.value) })} />
+        </label>
+      )}
+      <label>
+        Permitted deviation on outer sizes, ± mm
+        <input type="number" min={0} step={0.5} id="q-tolerance" value={answers.toleranceMm ?? ''} onChange={(e) => set({ toleranceMm: num(e.target.value) })} />
+      </label>
+      <div className="choices" role="group" aria-label="Language of the quote">
+        {(['en', 'sv'] as Lang[]).map((l) => (
+          <button key={l} type="button" className={quoteLang === l ? 'on' : ''} aria-pressed={quoteLang === l} onClick={() => setQuoteLang(l)}>
+            Quote in {l === 'en' ? 'English' : 'Swedish'}
+          </button>
+        ))}
+      </div>
+      <p className={missing.length ? 'field-error' : 'muted small'} id="quote-missing" role="status">
+        {missing.length ? `Still blank (${missing.length}): ${missing.join(' · ')}` : `Nothing blank. Total ${money(quoteTotalExVat(record, answers))} ex VAT.${sellerLine() ? '' : ' The seller is not registered, so the file is marked as a specimen.'}`}
+      </p>
+      <p>
+        <button
+          type="button"
+          id="quote-final"
+          disabled={missing.length > 0}
+          onClick={() => {
+            const html = quoteHtml(record, answers, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang: quoteLang, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
+            if (typeof html === 'string') download(`sockel-quote-${number}.html`, html, 'text/html')
+          }}
+        >
+          Download customer quote{number ? ` ${number}` : ''}
+        </button>{' '}
+        <button type="button" id="record-quoted" disabled={missing.length > 0} onClick={() => download(`sockel-order-${record.ref}-quoted.json`, `${JSON.stringify(markQuoted(record, today), null, 2)}\n`, 'application/json')}>
+          Download record marked as quoted
+        </button>
+      </p>
+    </div>
+  )
+}
+
 function RecordDesk() {
   const [record, setRecord] = useState<OrderRecord | null>(null)
   const [error, setError] = useState('')
+  const [answers, setAnswers] = useState<QuoteAnswers>(emptyQuoteAnswers)
+  const [quoteLang, setQuoteLang] = useState<Lang>('en')
+  const set = (patch: Partial<QuoteAnswers>) => setAnswers((a) => ({ ...a, ...patch }))
+  const num = (v: string) => (v.trim() === '' || !Number.isFinite(Number(v)) ? null : Number(v))
   const load = (text: string) => {
+    setAnswers(emptyQuoteAnswers())
     const r = readOrderRecord(text)
     if ('error' in r) {
       setRecord(null)
@@ -110,6 +205,7 @@ function RecordDesk() {
             </button>
           </p>
           <p className="muted small">The draft fills in what the record knows and leaves a blank for everything the workshop, the carrier or the seller sets.</p>
+          <QuoteForm record={record} answers={answers} set={set} num={num} quoteLang={quoteLang} setQuoteLang={setQuoteLang} />
         </div>
       )}
     </section>
@@ -423,6 +519,9 @@ export function Order() {
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
   const [sample, setSample] = useState(linkedChoices.sample)
   const [heaviest, setHeaviest] = useState('')
+  const [receivingHours, setReceivingHours] = useState('')
+  /** Session 30: the latest day and the exact-day tick are folded on a phone-length form; open when either is already set (a link, a reload). */
+  const [dateMoreOpen, setDateMoreOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.receiveBy !== '' || !!linkedChoices.exactDay)
   /** What an order link carries besides the pieces: the choices as they stand now. */
   function linkChoices(): LinkChoices {
     return { handover, packing, edges, access, speed, exactDay: handover === 'deliver' && exactDay, sample, matched, placement, deadline, receiveBy }
@@ -482,6 +581,7 @@ export function Order() {
     speed,
     exactDay: handover === 'deliver' && exactDay,
     address: handover === 'deliver' ? address : '',
+    receivingHours: handover === 'deliver' ? receivingHours.trim() : '',
     invoice,
     placement,
     sample,
@@ -524,6 +624,7 @@ export function Order() {
     body.set('deliveryAccess', handover === 'deliver' ? (access === 'kerb' ? 'dock or street door (standard)' : `${access}, price in the quote`) : 'n/a (collection)')
     body.set('deliveryZone', handover !== 'deliver' ? 'n/a (collection)' : zone ? `postcode ${zone.postcode}, DHL zone ${zone.zone}` : 'no Swedish postcode found in the address')
     body.set('speed', speed === 'rush' ? 'faster than usual requested, date and price in the quote' : 'usual')
+    body.set('receivingHours', handover === 'deliver' && receivingHours.trim() !== '' ? receivingHours.trim() : 'not given')
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
@@ -604,6 +705,7 @@ export function Order() {
                 ...(c.receiveBy !== '' ? [(c.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(c.receiveBy))] : []),
                 ...(c.speed === 'rush' ? [o.doneRush] : []),
                 ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
+                ...(c.receivingHours ? [o.doneChoice.receivingHours(c.receivingHours)] : []),
               ],
             },
             { title: o.doneOpen, lines: sent.reasons.length === 0 ? [o.doneOpenNone] : sent.reasons.map((r) => o.reasons[r]) },
@@ -663,6 +765,7 @@ export function Order() {
               {sent.choices.receiveBy !== '' && <li>{(sent.choices.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(sent.choices.receiveBy))}</li>}
               {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
+              {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
             </ul>
             <h2>{o.doneOpen}</h2>
             {sent.reasons.length === 0 ? (
@@ -888,6 +991,8 @@ export function Order() {
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>
+          <details className="order-downloads no-print">
+            <summary>{o.downloadsTitle}</summary>
           <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(items)}>
             {o.allDrawings}
           </button>
@@ -903,6 +1008,7 @@ export function Order() {
           <p className="muted small no-print">{o.sheet.hint}</p>
           <p className="muted small no-print drawings-hint">{o.drawingsHint}</p>
           <p className="muted small no-print">{o.orderLinkHint}</p>
+          </details>
           <details className="terms no-print">
             <summary>{o.termsTitle}</summary>
             <ul>
@@ -1029,6 +1135,11 @@ export function Order() {
                 ))}
               </div>
               <p className="muted small">{o.accessNote[access]}</p>
+              <label className="receiving-hours">
+                {o.receivingHours} <span className="opt">{o.optional}</span>
+                <input name="receivingHours" type="text" maxLength={120} value={receivingHours} onChange={(e) => setReceivingHours(e.target.value)} />
+                <span className="field-hint">{o.receivingHoursHint}</span>
+              </label>
             </>
           )}
 
@@ -1044,6 +1155,8 @@ export function Order() {
               onChange={(e) => setDeadline(e.target.value)}
             />
           </label>
+          <details className="date-more" open={dateMoreOpen} onToggle={(e) => setDateMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
+            <summary>{o.dateMore}</summary>
           <label>
             {o.receiveByField} <span className="opt">{o.optional}</span>
             <input
@@ -1066,6 +1179,7 @@ export function Order() {
               <p className="field-hint matched-hint">{exactDay && receiveBy === '' ? o.exactDayNeedsDate : o.exactDayHint}</p>
             </>
           )}
+          </details>
           {receiveAfterOpening && <p className="warn">{o.receiveAfterOpening}</p>}
           {installDays > 0 && <p className="muted small">{o.installDays(installDays)}</p>}
           <p className={tight ? 'warn' : 'muted small'}>

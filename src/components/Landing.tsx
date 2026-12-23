@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { costs, currency } from '../config/pricing'
 import { brand } from '../config/site'
 import { lowestPriceExVat, normalise, quote } from '../core/quote'
@@ -9,6 +9,11 @@ import { Logo } from './Logo'
 import { ProductIcon } from './ProductIcon'
 
 /** The lowest-priced plinth on offer: smallest footprint in the examples, 18 mm, unfinished. */
+/** The audiences of the "Who is it for?" tabs (session 30), in the order of the line above the headline. A link to #shops opens that tab. */
+const AUDIENCES = ['galleries', 'shops', 'designers', 'students'] as const
+type Audience = (typeof AUDIENCES)[number]
+const audienceFromHash = (): Audience | null => AUDIENCES.find((a) => window.location.hash === `#${a}`) ?? null
+
 const STUDENT_PLINTH = 'p=podium&w=300&d=300&h=900&t=18&f=raw'
 const STUDENT_NEST = 'p=podium&w=500&d=500&h=900&t=18&f=raw'
 
@@ -51,6 +56,34 @@ export function Landing() {
     new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, maximumFractionDigits: 0 }).format(n)
   // Follows the visitor's earlier excl./incl. VAT choice; excl. VAT when none was made.
   const inc = brand.vatMode !== 'exempt' && loadVatView() === 'inc'
+  const [aud, setAud] = useState<Audience>(() => audienceFromHash() ?? 'galleries')
+  useEffect(() => {
+    document.title = `${brand.name} | ${t.landing.pageTitle}`
+  }, [t])
+  useEffect(() => {
+    const onHash = () => {
+      const a = audienceFromHash()
+      if (a) setAud(a)
+    }
+    window.addEventListener('hashchange', onHash)
+    // Opened with #shops and the like: the panel is only laid out after the first render.
+    const a = audienceFromHash()
+    if (a) document.getElementById('for')?.scrollIntoView()
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  const pick = (a: Audience) => {
+    setAud(a)
+    window.history.replaceState(null, '', `#${a}`)
+  }
+  /** Arrow keys, Home and End move between the tabs, as the tab pattern expects. */
+  const tabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = AUDIENCES.indexOf(aud)
+    const next = e.key === 'ArrowRight' ? (i + 1) % AUDIENCES.length : e.key === 'ArrowLeft' ? (i + AUDIENCES.length - 1) % AUDIENCES.length : e.key === 'Home' ? 0 : e.key === 'End' ? AUDIENCES.length - 1 : -1
+    if (next < 0) return
+    e.preventDefault()
+    pick(AUDIENCES[next])
+    document.getElementById(`tab-${AUDIENCES[next]}`)?.focus()
+  }
   return (
     <div className="landing">
       <header className="site-head">
@@ -135,41 +168,73 @@ export function Landing() {
         </div>
       </Fold>
 
-      <section className="service students" id="students">
-        <h2>{t.landing.studentTitle}</h2>
-        <ul>
-          {t.landing.studentLines(studentPrice, brand.leadTimeWeeks).map((line) => (
-            <li key={line}>{line}</li>
+      <section className="service audiences" id="for" aria-labelledby="for-title">
+        <h2 id="for-title" className="audiences-title">{t.landing.forTitle}</h2>
+        <div className="aud-tabs" role="tablist" aria-labelledby="for-title" onKeyDown={tabKey}>
+          {AUDIENCES.map((a) => (
+            <button
+              key={a}
+              type="button"
+              role="tab"
+              id={`tab-${a}`}
+              aria-selected={aud === a}
+              aria-controls={a}
+              tabIndex={aud === a ? 0 : -1}
+              className={aud === a ? 'on' : ''}
+              onClick={() => pick(a)}
+            >
+              {t.landing.tabs[a]}
+            </button>
           ))}
-        </ul>
-        <p className="student-links">
-          <a className="cta" href={`?${STUDENT_PLINTH}&vat=inc`}>
-            {t.landing.studentCta}
-          </a>{' '}
-          <a href={`?${STUDENT_NEST}&vat=inc`}>{t.landing.studentNest}</a>
-        </p>
-      </section>
+        </div>
 
-      <section className="service students designers" id="galleries">
-        <h2>{t.landing.galleryTitle}</h2>
-        <p className="designer-text">{t.landing.galleryText}</p>
-        <p className="student-links">
-          <a className="cta" href="?p=podium&w=400&d=400&h=1000&t=18&f=raw">
-            {t.landing.galleryCta}
-          </a>{' '}
-          <a href={`?${STUDENT_NEST}`}>{t.landing.galleryNest}</a> <a href="?sample">{t.landing.gallerySample}</a>
-        </p>
-      </section>
+        <div className="students designers" id="galleries" role="tabpanel" aria-labelledby="tab-galleries" hidden={aud !== 'galleries'}>
+          <h3>{t.landing.galleryTitle}</h3>
+          <p className="designer-text">{t.landing.galleryText}</p>
+          <p className="student-links">
+            <a className="cta" href="?p=podium&w=400&d=400&h=1000&t=18&f=raw">
+              {t.landing.galleryCta}
+            </a>{' '}
+            <a href={`?${STUDENT_NEST}`}>{t.landing.galleryNest}</a> <a href="?sample">{t.landing.gallerySample}</a>
+          </p>
+        </div>
 
-      <section className="service students designers" id="designers">
-        <h2>{t.landing.designerTitle}</h2>
-        <p className="designer-text">{t.landing.designerText}</p>
-        <p className="student-links">
-          <a className="cta" href="?p=table&w=1200&d=1000&h=450&t=18&f=raw">
-            {t.landing.designerCta}
-          </a>{' '}
-          <a href="?p=podium">{t.landing.designerPlinth}</a>
-        </p>
+        <div className="students designers" id="shops" role="tabpanel" aria-labelledby="tab-shops" hidden={aud !== 'shops'}>
+          <h3>{t.landing.shopTitle}</h3>
+          <p className="designer-text">{t.landing.shopText}</p>
+          <p className="student-links">
+            <a className="cta" href="?p=riser&w=400&d=250&h=150&t=18&f=raw">
+              {t.landing.shopCta}
+            </a>{' '}
+            <a href="?p=cube">{t.landing.shopCube}</a> <a href="?sample">{t.landing.gallerySample}</a>
+          </p>
+        </div>
+
+        <div className="students designers" id="designers" role="tabpanel" aria-labelledby="tab-designers" hidden={aud !== 'designers'}>
+          <h3>{t.landing.designerTitle}</h3>
+          <p className="designer-text">{t.landing.designerText}</p>
+          <p className="student-links">
+            <a className="cta" href="?p=table&w=1200&d=1000&h=450&t=18&f=raw">
+              {t.landing.designerCta}
+            </a>{' '}
+            <a href="?p=podium">{t.landing.designerPlinth}</a>
+          </p>
+        </div>
+
+        <div className="students" id="students" role="tabpanel" aria-labelledby="tab-students" hidden={aud !== 'students'}>
+          <h3>{t.landing.studentTitle}</h3>
+          <ul>
+            {t.landing.studentLines(studentPrice, brand.leadTimeWeeks).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <p className="student-links">
+            <a className="cta" href={`?${STUDENT_PLINTH}&vat=inc`}>
+              {t.landing.studentCta}
+            </a>{' '}
+            <a href={`?${STUDENT_NEST}&vat=inc`}>{t.landing.studentNest}</a>
+          </p>
+        </div>
       </section>
 
       <Fold className="service trust" id="settled" title={t.landing.trustTitle} hint={t.landing.foldHint}>

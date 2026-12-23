@@ -68,6 +68,13 @@ const en = {
         ],
       },
     ],
+    forTitle: 'Who is it for?',
+    tabs: { galleries: 'Galleries', shops: 'Shops', designers: 'Architects and designers', students: 'Students' },
+    pageTitle: 'Plywood display furniture to measure',
+    shopTitle: 'Display for the counter, the shelf and the window',
+    shopText: 'A riser lifts small goods to a second level on a counter or a shelf, and three risers of different heights make steps. A cube stands on the floor, the counter or a table. Set the sizes to your own counter in 10 mm steps and see the price at once. Need several the same? Set the quantity before you add it to the order. A small business gets the invoice as a PDF by email, with no purchase order. On the order page you can say when someone is there to receive the delivery.',
+    shopCta: 'Design a riser',
+    shopCube: 'Or a cube',
     galleryTitle: 'Plinths sized to the work',
     galleryText: 'Set width, depth and height in 10 mm steps and see the price before you contact us. Choose unfinished birch to paint it in the gallery\'s wall colour. Three plinths can be made to store inside each other. Must the delivery arrive on the fair\'s build-up day? Tick that in the request, and the quote states the price.',
     galleryCta: 'Design a plinth',
@@ -390,6 +397,10 @@ const en = {
     deadline: 'Deadline',
     deadlineField: 'Exhibition opening or date needed',
     receiveByField: 'Latest day you can receive the pieces',
+    downloadsTitle: 'Drawings, order sheet and link to this order',
+    dateMore: 'Latest delivery day, or delivery on an exact day',
+    receivingHours: 'When is someone there to receive the delivery?',
+    receivingHoursHint: 'For example your opening hours, or "weekdays 10–18, not Mondays". We give it to the carrier when the delivery is booked.',
     receiveByHint: 'If you need time to install before the opening, give the last day that still works. We use it to check the timing and to plan if anything runs late. It is not a confirmed date: the quote confirms the dates.',
     receiveAfterOpening: 'This day is after the opening date. Please check the two dates.',
     installDays: (days: number) =>
@@ -541,6 +552,7 @@ const en = {
       opening: (date: string) => `Opening or date needed: ${date}`,
       receiveBy: (date: string) => `Latest day to receive: ${date}`,
       heaviest: (kg: string) => `Heaviest object: ${kg} kg`,
+      receivingHours: (when: string) => `Someone receives the delivery: ${when}`,
     } as {
       handover: Record<string, string>
       packing: Record<string, string>
@@ -550,6 +562,7 @@ const en = {
       opening: (date: string) => string
       receiveBy: (date: string) => string
       heaviest: (kg: string) => string
+      receivingHours: (when: string) => string
     },
     doneOpen: 'The quote will answer',
     doneOpenNone: 'Your request uses only standard choices. The quote confirms the price shown here and gives the dates.',
@@ -650,6 +663,13 @@ const sv: Dict = {
         ],
       },
     ],
+    forTitle: 'Vem är det för?',
+    tabs: { galleries: 'Gallerier', shops: 'Butiker', designers: 'Arkitekter och formgivare', students: 'Studenter' },
+    pageTitle: 'Displaymöbler i plywood efter mått',
+    shopTitle: 'Skyltning för disken, hyllan och fönstret',
+    shopText: 'En brygga lyfter små varor till en andra nivå på disken eller hyllan, och tre bryggor i olika höjd blir en trappa. En kub står på golvet, disken eller ett bord. Ange måtten efter er egen disk i steg om 10 mm och se priset direkt. Behöver ni flera likadana? Ange antalet innan ni lägger till i beställningen. Ett litet företag får fakturan som PDF via e-post, utan inköpsorder. På beställningssidan kan ni ange när någon är på plats och tar emot leveransen.',
+    shopCta: 'Rita en brygga',
+    shopCube: 'Eller en kub',
     galleryTitle: 'Podier efter verket',
     galleryText: 'Ange bredd, djup och höjd i steg om 10 mm och se priset innan ni kontaktar oss. Välj obehandlad björk om ni vill måla i galleriets väggfärg. Tre podier kan göras för att förvaras i varandra. Måste leveransen komma på mässans byggdag? Kryssa i det i förfrågan, så anger offerten priset.',
     galleryCta: 'Rita ett podium',
@@ -972,6 +992,10 @@ const sv: Dict = {
     deadline: 'Deadline',
     deadlineField: 'Utställningens öppning eller önskat datum',
     receiveByField: 'Sista dag ni kan ta emot möblerna',
+    downloadsTitle: 'Ritningar, beställningsblad och länk till beställningen',
+    dateMore: 'Sista leveransdag, eller leverans en exakt dag',
+    receivingHours: 'När finns någon på plats och tar emot leveransen?',
+    receivingHoursHint: 'Till exempel era öppettider, eller ”vardagar 10–18, inte måndagar”. Vi lämnar uppgiften till transportören när leveransen bokas.',
     receiveByHint: 'Om ni behöver tid för installation före öppningen, ange den sista dag som fungerar. Vi använder den för att kontrollera tidplanen och för att planera om något blir försenat. Det är inget bekräftat datum: offerten bekräftar datumen.',
     receiveAfterOpening: 'Den här dagen ligger efter öppningsdatumet. Kontrollera gärna de två datumen.',
     installDays: (days) =>
@@ -1123,6 +1147,7 @@ const sv: Dict = {
       opening: (date) => `Vernissage eller önskat datum: ${date}`,
       receiveBy: (date) => `Sista dag att ta emot: ${date}`,
       heaviest: (kg) => `Tyngsta föremål: ${kg} kg`,
+      receivingHours: (when) => `Någon tar emot leveransen: ${when}`,
     },
     doneOpen: 'Offerten svarar på',
     doneOpenNone: 'Din förfrågan har bara standardval. Offerten bekräftar priset som visas här och anger datumen.',
@@ -1160,6 +1185,8 @@ const sv: Dict = {
 
 const dictionaries = { en, sv }
 export type Lang = keyof typeof dictionaries
+/** A dictionary by language, for documents written in a language other than the page's (the customer's quote from the internal view). */
+export const dictFor = (l: Lang) => dictionaries[l]
 const KEY = 'sockel-lang'
 
 /** `?lang=` wins, then the visitor's earlier choice, then the browser's language. */
@@ -1185,6 +1212,12 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(initialLang)
   useEffect(() => {
     document.documentElement.lang = lang
+    // A link with ?lang= must not undo the switch on reload: keep the parameter in step (session 30).
+    const url = new URL(window.location.href)
+    if (url.searchParams.has('lang') && url.searchParams.get('lang') !== lang) {
+      url.searchParams.set('lang', lang)
+      window.history.replaceState(null, '', url)
+    }
     try {
       window.localStorage.setItem(KEY, lang)
     } catch {

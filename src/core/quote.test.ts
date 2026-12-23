@@ -6,7 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, handoverReceiptHtml, quoteDraftHtml, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -995,6 +995,67 @@ describe('session 28', () => {
     expect(done).toContain(`<strong>${inc} kr</strong>`)
     expect(done).toContain('Standard choices only')
     expect(done).toContain('Collected by the customer')
+  })
+
+  it('refuses a customer quote while any blank is open, and fills every one when none is (session 30)', () => {
+    const open = readOrderRecord(orderRecordJson([{ design: plinth, qty: 3 }], { ...sentChoices, receivingHours: 'Weekdays 10-18' }, ['freight', 'load'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in open) throw new Error(open.error)
+    const names = { product: (id: string) => `P:${id}`, finish: (id: string) => `F:${id}` }
+    const opts = { vatRate: 0.25, seller: null, todayIso: '2026-12-23', lang: 'sv' as const, names }
+    const blank = emptyQuoteAnswers()
+    // nothing typed: customer, freight, load, two dates, payment days and the deviation are all open
+    expect(quoteMissing(open, blank)).toHaveLength(7)
+    expect(quoteHtml(open, blank, opts)).toEqual({ missing: quoteMissing(open, blank) })
+    const filled = { ...blank, customer: 'Butiken AB\nStorgatan 1', amounts: { freight: 1200 }, words: { load: 'Inget lastvärde lämnas före provning.' }, readyDate: '2027-02-01', validUntil: '2027-01-15', paymentDays: 30, toleranceMm: 2 }
+    // a negative price or a missing answer in words is still a blank
+    expect(quoteMissing(open, { ...filled, amounts: { freight: -1 } })).toHaveLength(1)
+    expect(quoteMissing(open, { ...filled, words: { load: '  ' } })).toHaveLength(1)
+    expect(quoteMissing(open, filled)).toEqual([])
+    const pieces = quote(plinth).priceExVat * 3
+    expect(quoteTotalExVat(open, filled)).toBe(pieces + 1200)
+    const html = quoteHtml(open, filled, opts)
+    if (typeof html !== 'string') throw new Error('expected a file')
+    const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+    expect(html).toContain('Offert SK-20261223-AB12-Q1')
+    expect(html).toContain('PROV: säljaren är inte registrerad')
+    expect(html).toContain(`<strong>${kr((pieces + 1200) * 1.25)}</strong>`)
+    expect(html).toContain('30 dagar netto')
+    expect(html).toContain('Weekdays 10-18')
+    expect(html).toContain('P:podium')
+    expect(html).toContain('Storgatan 1')
+    expect(html).not.toContain('__________')
+    expect(html).not.toContain('<script')
+    // freight at 0 kr reads "included", and a registered seller removes the specimen mark
+    const en = quoteHtml(open, { ...filled, amounts: { freight: 0 } }, { ...opts, lang: 'en', seller: 'Sockel, 000000-0000, Gatan 1, 040-0, a@example.invalid' })
+    if (typeof en !== 'string') throw new Error('expected a file')
+    expect(en).toContain('<td class="n">included</td>')
+    expect(en).not.toContain('SPECIMEN')
+    // a private buyer needs the payment in words and the withdrawal answer instead of days
+    const priv = readOrderRecord(orderRecordJson([{ design: plinth, qty: 1 }], { ...sentChoices, customer: 'private', handover: 'collect' }, [], '2026-12-23T02:00:00.000Z'))
+    if ('error' in priv) throw new Error(priv.error)
+    expect(quoteMissing(priv, { ...filled, paymentDays: null })).toEqual(['How the private buyer pays', 'Right of withdrawal'])
+    // a record that was never sent has no number and gets no quote
+    const draft = readOrderRecord(orderRecordJson([{ design: plinth, qty: 1 }], { ...sentChoices, ref: '(not sent yet)' }, [], '2026-12-23T02:00:00.000Z'))
+    if ('error' in draft) throw new Error(draft.error)
+    expect(quoteMissing(draft, filled)[0]).toContain('never sent')
+  })
+
+  it('marks a record as quoted without changing the one it was given, and the result reads back (session 30)', () => {
+    const r = readOrderRecord(orderRecordJson([{ design: plinth, qty: 2 }], sentChoices, ['freight'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in r) throw new Error(r.error)
+    const q = markQuoted(r, '2026-12-24')
+    expect(r.dates.quoted ?? null).toBeNull()
+    expect(q.status).toBe('quoted')
+    const back = readOrderRecord(JSON.stringify(q))
+    if ('error' in back) throw new Error(back.error)
+    expect(recordProgress(back).next).toBe('approved')
+  })
+
+  it('writes the receiving hours into the work instruction only for a delivery (session 30)', () => {
+    const items = [{ design: plinth, qty: 1 }]
+    expect(workInstruction(items, { ...sentChoices, handover: 'deliver', receivingHours: 'Tue-Sat 11-17' })).toContain('RECEIVING HOURS given by the customer: Tue-Sat 11-17')
+    expect(workInstruction(items, { ...sentChoices, handover: 'collect', receivingHours: 'Tue-Sat 11-17' })).not.toContain('RECEIVING HOURS')
+    expect(workInstruction(items, { ...sentChoices, handover: 'deliver' })).not.toContain('RECEIVING HOURS')
   })
 
   it('states the lowest height a nesting set can start from, and that height really nests', () => {
