@@ -1,24 +1,24 @@
 # Sockel 운영 대시보드 (시뮬레이션)
 
-갱신 2026-12-23 01:35 UTC. 고객·주문·목공소 관련 숫자는 가정이며 실제 거래가 아니다.
+갱신 2026-12-23 07:40 UTC. 고객·주문·목공소 관련 숫자는 가정이며 실제 거래가 아니다.
 
 ## 현재 시점
 - 단계: 0단계: 사실 확보 (시뮬레이션 운영 중)
-- 사이트에 반영 안 됨: 29차 커밋도 올라가지 않음. 떠 있는 것은 24차의 6b46ca5(12-21 19:10 UTC). 25 ~ 29차가 배포를 기다림(25차의 사유는 "Skipped due to account credit usage exceeded"). 29차: 상업 갤러리 운영자로 걸어 봄(셋째 바퀴). 견본만 따로 요청하는 쪽(?sample)이 생겨 색을 먼저 보려는 사람이 메일을 쓰지 않아도 되고, 첫 화면에 갤러리용 묶음이 생기고, 근거 없거나 서로 어긋난 글 일곱 곳을 고침. 내부 화면에서 받은 주문 기록을 열어 단계를 보고 견적 초안(번호 SK-…-Q1)을 만듦. 조건 5 / 12, 고를 수 있는 것 18 / 24 그대로, 테스트 80개. (올린 커밋을 따로 빌드해 확인한 것.)
+- 사이트에 반영 안 됨: 30차 커밋도 올라가지 않음. 떠 있는 것은 24차의 6b46ca5(12-21 19:10 UTC). 25 ~ 30차가 배포를 기다림(25차의 사유는 "Skipped due to account credit usage exceeded"). 30차: 진열대가 필요한 가게 주인으로 걸어 봄(셋째 바퀴). 첫 화면의 대상별 묶음을 탭 하나(갤러리·가게·설계자·학생)로 묶어 가게용 말을 넣고, 배송 받는 시간을 적는 칸을 더하고, 주문 화면을 접어 줄임(390 폭 3,868 → 3,456 px). 내부 화면에서 견적 초안의 빈칸을 채우면 고객용 견적서(영어·스웨덴어)와 quoted 기록이 나옴. 조건 5 / 12, 고를 수 있는 것 19 / 25, 테스트 83개. (올린 커밋을 따로 빌드해 확인한 것.)
 - 이번 방향: YJ 지시(12-20): 서비스가 웹사이트에서 끝나게 하고, 목공소와 자동으로 연계하고, 관리자 개입을 줄임. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지(docs/DIRECTION.md). 가상 주문 S-01·S-02는 더 잇지 않고 사례로만 씀. 12-21 추가 지시: 판단은 세션이 스스로 내리고, 보고마다 사이트 링크 https://sockel-lab.netlify.app 를 함께 줌.
 
 ## 핵심 지표
 | 지표 | 값 | 비고 |
 | --- | --- | --- |
-| 사이트에 떠 있는 판 | 반영 안 됨 · 6b46ca5 | 검수 에이전트 둘의 판정(12-23 01:10 ~ 01:24 UTC, 여덟 번 읽음): 떠 있는 커밋 6b46ca5(24차, 12-21 19:10 UTC 배포, state ready) ≠ 푸시한 1254366·9aef8a9. 25 ~ 29차의 여덟 커밋이 미배포. 배포 목록은 읽지 못해 사유는 미확인(25차에 읽은 문구는 "Skipped due to account credit usage exceeded"). 떠 있는 판에는 29차 목록 1 ~ 9가 없음. 올린 커밋을 따로 빌드하면 10항목 가운데 9개 있음, 8번은 한 문장이 남아 있었고 같은 세션에 고쳐 둘째 검수가 확인. 검수가 찾은 결함 넷(남은 문장, 빈 줄 기록의 오류, 공백뿐인 견본 요청, "1 lines")도 고침. YJ가 할 일: Netlify 크레딧 한도 확인 뒤 Deploys에서 Trigger deploy(한 번이면 25 ~ 29차가 함께 올라감) |
-| 메일 없이 끝나는 주문의 조건 | 5 / 12 | 29차: 새로 채운 조건 없음. 보강: 견본을 주문 없이 요청(?sample)해 "색을 먼저 보고 싶다"는 메일이 사라짐. 남은 것: 확정 값(단가표), 선택 사양 값, 운임표, 확정 날짜, 하중, 승인·결제, 상태 쪽(docs/AUTOMATION.md 3절) |
-| 주문 한 건의 관리자 개입 | 현재 26회 / 목표 2회 | S-01에서 관리자가 쓴 메일 수(세션 표에서 셈, 가정). 사건을 빼면 19회. 목표는 표준 주문 기준이며 목공소 단가표·납기 규칙이 정해져야 가능. 29차: 받은 주문 기록에서 견적 초안이 바로 나옴(옮겨 적는 일 0, 모르는 값은 빈칸). 측정값은 그대로 |
-| 고를 수 있는 선택 사양 | 18 / 24 | 29차: 수는 그대로. 견본을 주문과 떼어 요청할 수 있음(값·우편료는 빈칸, "답장에서"). 구성 둘 견주기는 만들지 않음(판단). 없는 것: 바퀴, 아크릴 덮개, 대여, 회수 등(모두 판단으로 닫음) |
-| 품목 | 6종 | 포디움, 벤치, 전시 캐비닛, 전시 테이블, 진열 큐브(갤러리용으로만), 진열 받침. 29차: 그대로. 갤러리가 보는 값의 예(부가세·운임 별도, 18 mm): 400 × 400 × 1000 무마감 4,650 kr, 포개지는 셋 14,100 kr |
-| 잠재 고객 | 196곳 | 공공 전시장 75 / 상업 갤러리 36 / 미술·디자인·건축 28 / 대학·학생 27 / 가게·진열 26 / 기타 4. 스웨덴 175, 덴마크 21. 보류 20곳(룬드대 소속 3 + SPARK + 29차의 덴마크 16), 기존 덴마크 5곳은 보류에 준함. 29차의 16곳: 코펜하겐의 상업 갤러리 7, 디자인 숍 4, 전시장 4, 학교 1. 적합도·구매 담당은 추정 |
-| 사이트 테스트 | 80개 통과 | 29차에 5개 추가(주문 기록 읽기와 고친 합계 거절, 견적 번호, 견적 초안의 빈칸과 합계, 포개지는 세트의 최소 높이, 견본 요청의 번호와 사본). 1280·390 폭, 영어·스웨덴어에서 첫 화면·구성기·견본 쪽·보낸 뒤 화면·주문 화면 넘침 0, 화면 오류 0 |
+| 사이트에 떠 있는 판 | 반영 안 됨 · 6b46ca5 | 검수 에이전트의 판정(12-23 07:02 ~ 07:13 UTC, 다섯 번 읽음): 떠 있는 커밋 6b46ca5(24차, 12-21 19:10 UTC 배포, state ready) ≠ 푸시한 590861a·f9d3420. 저장소 main과 다름. 25 ~ 30차의 커밋이 미배포. 배포 목록은 읽지 못해 사유는 미확인(25차에 읽은 문구는 "Skipped due to account credit usage exceeded"). 떠 있는 판에는 30차 목록 1 ~ 10이 없음. 올린 커밋 590861a를 따로 빌드하면 11항목 모두 있음. 검수가 찾은 결함 다섯(견적서에 고객 날짜 없음, 지난 날짜 통과, 스웨덴어 견적서 표의 폭, 단계 목록 겹침, aria-pressed 없음)을 고쳐 f9d3420으로 올리고 이 세션이 직접 다시 봄. YJ가 할 일: Netlify 크레딧 한도 확인 뒤 Deploys에서 Trigger deploy(한 번이면 25 ~ 30차가 함께 올라감) |
+| 메일 없이 끝나는 주문의 조건 | 5 / 12 | 30차: 새로 채운 조건 없음. 보강: 배송 받는 시간을 주문 화면에서 적음(운송 예약 때 다시 묻지 않음). 남은 것: 확정 값(단가표), 선택 사양 값, 운임표, 확정 날짜, 하중, 승인·결제, 상태 쪽(docs/AUTOMATION.md 3절) |
+| 주문 한 건의 관리자 개입 | 현재 26회 / 목표 2회 | S-01에서 관리자가 쓴 메일 수(세션 표에서 셈, 가정). 사건을 빼면 19회. 목표는 표준 주문 기준이며 목공소 단가표·납기 규칙이 정해져야 가능. 30차: 견적 초안의 빈칸을 내부 화면의 칸으로 채워 고객용 견적서와 quoted 기록이 나옴(옮겨 적는 것은 고객 이름·주소 하나, 값은 여전히 사람이 넣음). 측정값은 그대로 |
+| 고를 수 있는 선택 사양 | 19 / 25 | 30차: 새 줄 "받는 시간"(배송일 때, 선택, 값 없음). 수량 할인표는 만들지 않음(판단: 단가표 전에는 근거 없음). 없는 것: 바퀴, 아크릴 덮개, 대여, 회수 등(모두 판단으로 닫음) |
+| 품목 | 6종 | 포디움, 벤치, 전시 캐비닛, 전시 테이블, 진열 큐브, 진열 받침. 30차: 그대로. 가게가 보는 값의 예(부가세·운임 별도, 18 mm 무마감): 받침 600 × 300 × 150 한 개 1,950 kr, 넷 7,800 kr, 세 높이 세트 5,800 kr |
+| 잠재 고객 | 212곳 | 공공 전시장 75 / 상업 갤러리 36 / 가게·진열 35 / 미술·디자인·건축 35 / 대학·학생 27 / 기타 4. 스웨덴 191, 덴마크 21. 보류 20곳. 30차의 16곳: 스코네의 가게·진열 9, 건축·인테리어 사무소 7(모두 미접촉, 요약 열람, 적합도·구매 담당은 추정, 대표 경로 미확인 5) |
+| 사이트 테스트 | 83개 통과 | 30차에 3개 추가(빈칸이 있으면 견적서를 만들지 않음과 채운 견적서의 합계·날짜, quoted 기록, 작업 지시의 받는 시간). 1280·390 폭, 영어·스웨덴어에서 첫 화면(탭 넷)·견본 쪽·주문 화면·내부 화면 넘침 0, 화면 오류 0(검수 에이전트가 590861a를 빌드해 확인) |
 | 기준 가격 | 벤치 1200 = 3,500 kr | 포디움 5,700 / 테이블 6,050 / 캐비닛 9,550 / 큐브 3,850 / 받침 1,950. 품목별 최저가(최소 치수·무마감): 받침 1,800 / 벤치 2,750 / 큐브 3,300 / 포디움 3,400 / 테이블 4,000 / 캐비닛 4,800. 작업 단가는 역산값(목공소 값 아님). 21차의 "가장 싼 포디움 4,250"은 높이 900의 값(정정) |
-| 가상 주문(참고) | 1건 닫음 · −8.8 % | S-01 21,420 kr, −1,885 kr(전부 가정). S-02는 견적 전에서 멈춤(잇지 않음). 보낸 [SIM] 메일 31통(26차 1통: 자동 접수 확인 메일의 견본), 19~25·27~29차 0통 |
+| 가상 주문(참고) | 1건 닫음 · −8.8 % | S-01 21,420 kr, −1,885 kr(전부 가정). S-02는 견적 전에서 멈춤(잇지 않음). 보낸 [SIM] 메일 31통(26차 1통: 자동 접수 확인 메일의 견본), 19~25·27~30차 0통 |
 
 ## 가상 영업 파이프라인 (참고, 18차에서 멈춤)
 | 단계 | 건수 | 내용 |
@@ -33,12 +33,12 @@
 ## 업무별 상태
 | 업무 | 상태 | 지금 | 다음 |
 | --- | --- | --- | --- |
-| (가) 사이트 UX/UI | 진행 | 견본만 요청하는 쪽(?sample)과 들어가는 링크 넷, 첫 화면 갤러리 묶음(#galleries), 글 일곱 곳 정정, 포개지는 세트의 높이 안내. 잰 것: 주문 화면 390 폭 3,886 px, 첫 화면 390 폭 4,830 px. 가상 고객: 상업 갤러리 운영자(셋째 바퀴) | 가게 주인으로 걷기(셋째 바퀴). 주문 화면·첫 화면의 390 폭 줄이기, 화면마다 다른 제목 |
-| (나) 서비스의 폭과 품목 | 진행 | 고를 수 있는 것 18 / 24, 품목 6종 그대로. 견본을 주문 없이 요청할 수 있음(값은 빈칸). 벤치마크: 견본 낱개 £5·뒤의 주문에서 차감(Made in Ply). 구성 둘 견주기는 만들지 않음 | 견본의 값이 오면 화면에 숫자와 "뒤의 주문에서 뺌"을 적음. 값의 폭은 목공소 단가표 뒤에 |
-| (다) 목공소 자동 연계 | 진행 | 조건 5 / 12. 주문 기록을 다시 읽어 단계를 보이고 견적 초안을 만드는 내부 묶음, 견적 번호의 꼴(SK-…-Q1). 모르는 값은 빈칸 | 빈칸을 채워 고객용 견적서(스웨덴어·영어)로 내보내기와 quoted 날짜가 찬 기록 |
-| (라) 잠재 고객과 광고 | 진행 | 196곳. 덴마크 16곳 추가(모두 보류). 코펜하겐 달력(3daysofdesign 2027-06-09 ~ 11, Enter 2027-08-26 ~ 29, CHART 2027은 추정). 갤러리용 검색 쪽 시안(opus)과 첫 화면의 줄인 묶음 | 스웨덴 남부로 돌아가 1차 후보 좁히기, 학교의 전시·작업장 담당 창구 |
-| (마) 사업자·세무·운영 | 진행 | OPS 3번: 전자청구서의 요금제와 무료 경로. Malmö stad 포털 연 100건, Region Skåne·InExchange 연 12건, B2Brouter 연 24건 무료. 유료는 월 199 ~ 368 kr + 건당 3 kr. 세션의 순서: 포털 → 무료 서비스 → 회계 프로그램(자문 아님) | 4번(판재상의 공개 값 재확인), 이어서 5번 |
-| 복사본 배포 | 막힘 | 29차 푸시(1254366, 고친 뒤 9aef8a9)도 반영 안 됨: 떠 있는 것은 6b46ca5(12-21 19:10 UTC). 사유는 이번에도 읽지 못함 | YJ: Netlify 크레딧 한도 확인 뒤 Trigger deploy. 30차: 떠 있는 커밋을 먼저 보고 25 ~ 29차 목록을 함께 검수 |
+| (가) 사이트 UX/UI | 진행 | 첫 화면의 대상별 탭 넷(#for)과 가게 묶음, 받는 시간 칸, 주문 화면의 접힌 내려받기·날짜 세부, 언어 단추와 주소, 초점 테두리, 쪽 제목. 잰 것: 첫 화면 390 폭 4,855 → 4,071 px, 주문 화면 3,868 → 3,456 px. 가상 고객: 진열대가 필요한 가게 주인(셋째 바퀴) | 건축·디자인 사무소 직원으로 걷기(셋째 바퀴). 받는 시간이 새로고침 뒤에도 남게, 구성기 390 폭 2,597 px 줄이기 |
+| (나) 서비스의 폭과 품목 | 진행 | 고를 수 있는 것 19 / 25(받는 시간), 품목 6종 그대로. 수량 할인표는 닫음. 벤치마크: DisplayStore(기성 아크릴 큐브, 포함·제외 값 함께), Just Plinths(50·100 mm 단위, 범위 밖 1시간 견적) | 목공소 단가표에 수량 단계가 오면 수량 할인을 다시 봄. 견본 값이 오면 화면에 숫자 |
+| (다) 목공소 자동 연계 | 진행 | 조건 5 / 12. 내부 화면에서 견적 초안의 빈칸을 채워 고객용 견적서(영어·스웨덴어, SK-…-Q1)와 quoted 기록을 냄. 빈칸이 있으면 만들지 않음, 기본값 없음, 미등록이면 SPECIMEN | 승인(approved) 뒤의 문서가 같은 기록에서 나오게, 견적서 수정판(Q2) |
+| (라) 잠재 고객과 광고 | 진행 | 212곳. 스코네 16곳 추가(가게·진열 9, 건축·인테리어 사무소 7). 달력: Formex 2027-01-19 ~ 21·08-24 ~ 26, Konstrundan 2027-03-26 ~ 04-04, Malmö Design Days 2027-05-19 ~ 22 | 대학·학생(스웨덴 남부의 디자인·건축 과정과 졸업전 날짜), 대표 경로 미확인 5곳 확인 |
+| (마) 사업자·세무·운영 | 진행 | OPS 4번: 자작 합판 BB/BB 2500 × 1250 18 mm의 공개 소매 값. Holgers 1,839 kr 포함(1,471 제외, 재고 표시), Calexico 2,275 포함, Baltic Plywood 1,640(부가세 미확인). "소매는 급할 때 대체 불가"를 고침(자문 아님, 요약 열람) | 5번(제작)의 남은 것, 이어서 6번 |
+| 복사본 배포 | 막힘 | 30차 푸시(590861a, 고친 뒤 f9d3420)도 반영 안 됨: 떠 있는 것은 6b46ca5(12-21 19:10 UTC). 사유는 이번에도 읽지 못함 | YJ: Netlify 크레딧 한도 확인 뒤 Trigger deploy. 31차: 떠 있는 커밋을 먼저 보고 25 ~ 30차 목록을 함께 검수 |
 
 ## YJ의 결정이 필요한 것
 - (12-21부터) 판단은 세션이 내리고 docs/DIRECTION.md "세션이 내린 판단" 표에 적음. 이 목록에는 YJ만 아는 값과 실제 행동만 남기며, 남은 항목 가운데 세션이 판단할 수 있는 것은 세션마다 표로 옮김
@@ -50,7 +50,7 @@
 - 하중 시험을 실제로 하기(벤치는 관람객이 앉는 좌석): 자체 정적 시험(절차 초안 있음, 시험용 벤치 1개 필요) 또는 공인 시험(RISE 등, 값 비공개). 시험 전에는 사이트에 수치를 넣지 않음. 공공조달 안내는 라벨이나 공인 성적서를 증빙으로 듦
 - 재직 중 부업 신고: 교원이면 과목 분야와 관련된 부업을 대학에 알려야 한다는 공개 규정이 있음(요약 열람). 해당 여부는 YJ와 소속 기관이 판단
 - 견적·확인서의 빈칸 값(25차에 "치수 공차 값" 항목과 합침): 숨은 하자 통지 기한(며칠), 치수 공차(목공소 질문지 8번의 답), 값의 유효기간(며칠), 수령 장소·시간대, 구성기의 납기 5주(임시값. 가정한 목공소는 6주). 공차·지급 일수·유효기간은 src/config/site.ts의 toleranceMm·paymentDays·quoteValidDays에 넣으면 주문 화면의 "Terms" 묶음에 바로 나옴 27차: "고객 지급 조건(일수)" 항목을 여기에 합침(끝까지 자리표시인 값, paymentDays 한 칸) 29차: "마감 견본의 값과 우편료"를 여기에 합침(src/config/options.ts의 sampleOption.priceKr. 값이 오면 견본 쪽 ?sample과 주문 화면에 숫자가 나옴)
-- B2Brouter 무료에 가입해 Peppol 발송이 되는지 확인(공개 쪽 두 곳이 서로 다름) 29차: InExchange 무료(연 12건)도 같은 자리의 후보. 첫 고객이 Malmö stad면 그 포털이 연 100건 무료(요약 열람)
+- 전자청구서 무료 경로 하나를 실제로 열어 보기(InExchange 무료 연 12건 또는 B2Brouter 무료 연 24건): 가입해서 Peppol 발송이 되는지 확인(공개 쪽 두 곳이 서로 다름). 첫 고객이 Malmö stad면 그 포털이 연 100건 무료(요약 열람)
 - F-skatt·부가세 등록을 실제로 신청하기: 무료, 처리 최대 6주(Skatteverket). 세션은 둘 다 등록을 전제로 사이트를 유지함. 1월 접촉·2월 청구를 원하면 지금 신청 28차: 등록 신청서에서 고를 것 둘: 신고 주기(연 / 분기)와 방식(청구서 / bokslutsmetoden). 세션의 전제는 분기 + bokslutsmetoden(OPS 2번 28차, 자문 아님). 덴마크 B2B가 한 건 생기면 연 신고 기한이 2월 26일로 당겨지고 매월 요약서가 생김
 - 운송 견적 1건 받기(EUR 팔레트 1 + 반 팔레트 1, 약 150 kg, 말뫼 시내): 시뮬레이션은 2,900 kr로 가정하고 총액을 답했음. 실제 값이 없으면 첫 견적에 운임 줄을 넣을 수 없음. 22차: 공개 목록가는 말뫼 → 스코네·예테보리·스톡홀름 팔레트 1개 780 kr(2024-11, 할증 별도)이나 계약 없는 한 건에 적용되는지 모름: 운송사에 실제로 물을 것(계약 없이 한 건 예약, 현재 유가 할증, 팔레트 + 반 팔레트 값) 23차: 실내 반입(1층 / 계단·승강기)의 추가 값도 함께 물을 것 24차: 정해진 날 배송(시간 예약)의 값도 함께. 공개 목록가(2026-11-01)는 반입 팔레트당 280 kr, 시간 예약 295 / 685 kr이나 비계약 적용 여부 미확인 28차: 수리품 회수 한 건의 값도 함께(수리품은 운송사 회수가 기본: 세션 판단)
 - 목공소 실제 공임과 납기, 그리고 재단 전 변경에 비용이 붙는지
@@ -58,30 +58,20 @@
 - 룬드대 소속 기관 판매 여부 (인사 부서 확인)
 
 ## 막힌 것
+- 30차 배포: 푸시한 590861a·f9d3420이 올라가지 않음(떠 있는 것은 6b46ca5, 검수 에이전트가 07:02 ~ 07:13 UTC에 다섯 번 확인). 배포 목록을 읽지 못해 사유는 미확인. 배포 주소 직접 열람은 "HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)". YJ가 크레딧 한도를 풀고 Trigger deploy 해야 함
+- 30차 열람 실패: 잠재 고객 리서치 11건(권한 요청 시간 초과 7, robots.txt 2, 사이트 오류 2), 벤치마크·판재 리서치 3건(displaystore의 조건 쪽 권한 요청 무응답, kistamasservice 302, Beijer 값 없음). 리서치 담당 둘이 검색 결과가 아닌 쪽 안의 링크를 열거나 열려 함(외부 연락 없음). 찾지 못함: 가게가 진열 집기를 사는 때를 직접 말하는 자료, WBP 단가의 공개 쪽, 소매 판재의 운임
 - 29차 배포: 푸시한 1254366·9aef8a9가 올라가지 않음(떠 있는 것은 6b46ca5, 검수 에이전트 둘이 01:10 ~ 01:24 UTC에 여덟 번 확인). 배포 목록을 읽지 못해 사유는 미확인. 배포 주소 직접 열람은 "HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)". YJ가 크레딧 한도를 풀고 Trigger deploy 해야 함
 - 29차 열람 실패 2건(InExchange 쪽: 권한 요청 시간 초과 "PROVENANCE_REQUIRED", 다시 시도하지 않음. 검색 결과가 아닌 redirect 주소여서 규칙 밖 1건으로 적음). 찾지 못함: CHART 2027 날짜, 3daysofdesign 2027의 주최 쪽 날짜, Spiris의 전자청구서 건당 값, B2Brouter 무료의 Peppol 포함 여부
 - 28차 배포: 푸시한 9e25014와 그 뒤 고침이 올라가지 않음(떠 있는 것은 6b46ca5, 검수 에이전트가 19:11 ~ 19:32 UTC에 여섯 번 확인). 배포 목록을 읽지 못해 사유는 미확인. 배포 주소 직접 열람은 "HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)". YJ가 크레딧 한도를 풀고 Trigger deploy 해야 함
 - 28차 열람 실패 3건: www4.skatteverket.se/rattsligvagledning 두 쪽("Request Rejected"), luminati.co.uk/mtm-vol/("Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved."). 찾지 못함: 2027년 부가세 면제 한도의 변경 여부, 연 신고가 소득신고와 별도라는 문장, Österlen·Umeå·Lund의 공예 조합 숍, 업계 매체의 광고 값, 가게가 진열 가구를 사는 곳과 때
 - 27차 배포: 푸시한 037e974·ac4c184가 올라가지 않음(떠 있는 것은 6b46ca5, 검수 에이전트 다섯 번 + 세션 13:21 UTC 한 번). 배포 목록을 읽지 못해 사유는 미확인. 배포 주소 직접 열람은 "HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)". YJ가 크레딧 한도를 풀고 Trigger deploy 해야 함
 - 27차 열람 실패 5건: Länsförsäkringar 약관 PDF("ROBOTS_UNREACHABLE … robots.txt could not be read, so the page was not fetched."), riksdagen.se /_he01cu4/("SERVER_ERROR … There was an error while fetching."), webgate.ec.europa.eu의 GPSR PDF·nymek.se/inkopsvillkor.pdf("REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically."), sundsvall.se konst-25 쪽(404 쪽이 돌아옴, 원문 오류 문자열 없음). 찾지 못함: 외주 제작품을 명시한 보험 약관 문구, 실제 보험료, 자작·합판 계단형 받침과 포개지는 진열 탁자의 공개 값, 새 맞춤 구성기, 공공 전시장의 좌대 구매 시점, Västmanlands läns museum의 대표 경로
-- 26차 배포: 푸시한 dd45e7e가 올라가지 않음(떠 있는 것은 6b46ca5, 07:09 ~ 07:21 UTC에 여섯 번 확인). 배포 목록을 읽지 못해 사유는 미확인. 25차의 36c2df7은 "Skipped due to account credit usage exceeded"였음. 배포 주소 직접 열람은 "HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)". YJ가 크레딧 한도를 풀고 Trigger deploy 해야 함
-- 26차 열람 실패 9건: lidingo.se 행사 쪽 2건·lidingosidan.se·dalastudent.se·karenkonstfack.com·hallakonsument.se/lagar/e-handelslagen("Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved."), kulturkoll.se·orebrostudentkar.se·konstforumnorrkoping.konstforeningar.se("ROBOTS_UNREACHABLE … robots.txt could not be read, so the page was not fetched."). 찾지 못함: 2027 졸업전 날짜(Konstfack·HDK-Valand 밖), 학교의 좌대 대여 규정·학생 1인당 예산, 미술·디자인 학교 학생회의 광고 값, Mecenat·Studentkortet 파트너 조건, 독일어권 좌대의 바퀴 추가 값, 벤치마크 두 곳의 모바일 화면
-- 25차 열람 실패: Bolagsverket의 쪽·PDF 9건이 봇 확인 화면("What code is in the image?")으로 옴(풀지 않음), allabolag.se/info/om-informationen/("failed at its site (client_error)"), aktiebolags.lagen.nu·docs.topograph.co·ictus.se/produktion("REDIRECT DETECTED … 302 Found"), konkretstudio.se·pressrum.formdesigncenter.com("client_error"), arkitekten.se("robots_disallowed"), editochbjörnen.se·independentdekor.se·studiogoteborg.se("ROBOTS_UNREACHABLE"). 찾지 못함: Bolagsverket 2026 요금표 원문, 이사 주소의 공개 범위, CHART·Göteborg Design Festival 2027 날짜, 페어가 좌대를 주는지, 우메오·웁살라의 전시 설계 스튜디오, DXF를 내려받게 하는 좌대 사이트, 좌대 크기의 맞춤 덮개 값
-- 24차 열람 실패 9건: gallerips.se, englesongallerier.com, mivafineart.com/sv, 3vaningen.se, gallerimajnabbe.se, galleriuddenberg.se("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."), goteborg.com/en/near/galleri-ps와 cantonfair.net("Not fetched: ... failed at its site (robots_disallowed)"), nevvengallery.com/about("REDIRECT DETECTED ... 302", 따라가지 않음). 찾지 못함: 북유럽의 좌대 대여 업체, 같은 물건의 대여·판매 값, 바퀴·아크릴 덮개·운반 가방의 값, 페어가 좌대를 주는지, CHART·Enter·Stockholm Art Week 2027 날짜, 전시 설계 스튜디오(스톡홀름 밖), 예테보리 9곳의 대표 경로
-- 23차 열람 실패 4건: wingardhs.se("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), archello.com("failed at its site (client_error)"), holmen.com의 2025 여름 안내("failed at its site (client_error)"), svt.se 기사("failed at its site (robots_disallowed)"). 찾지 못함: 업계 단체·단체협약의 "28 ~ 31주" 문구, 스웨덴 목공소·합판 공급사의 휴업 공지, 정부의 2027 공휴일 쪽, Southern Sweden Design Days·예테보리 디자인 행사·Stockholm Craft Week 2027 날짜, 웁살라·우메오·린셰핑의 후보, 대표 경로 6곳
-- 22차 열람 실패 5건: goteborg.com/platser/galleri-linden/, gallerips.se, docs.dsv.com S parcel 가격 PDF("PROVENANCE_REQUIRED … Do not retry."), cantonfair.net("Not fetched: ... failed at its site (robots_disallowed)"), dbschenker.com PDF("REDIRECT DETECTED ... 302 Found", 따라가지 않음). 찾지 못함: 계약 없는 한 건 팔레트 발송 가능 여부, 현재 유가 할증, 팔레트 + 반 팔레트 조합가, PostNord·Schenker·Sendify·Fraktjakt 팔레트 공개가, Svenska Galleriförbundet 회원 목록, 예테보리 상업 갤러리의 대표 경로, Stockholm Art Week·Malmö Gallerihelg 2027 날짜
-- 21차 열람 실패 3건: liu.se 기사 2건("Not fetched: … failed at its site (client_error), and nothing of the page was retrieved."), Kungl. Konsthögskolan 졸업전 지침 PDF("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."). 찾지 못함: 2027 졸업전 날짜 7곳과 Malmö Gallerihelg 2027, 학교의 좌대 대여 여부, 학생회·게시판 광고 조건, Mecenat 값, 포개지는 세트·아크릴 덮개·바퀴·둥글림 추가금의 공개 값, Adda/Kommentus 계약 본문, SFS 2026:245 본문
-- 20차 열람 오류 0건(요약 응답). 검색 결과에 URL이 없어 열지 않은 곳 9곳(formargruppen.se, absmaland.com, slvrbrgs.com, stadstudio.se, forstbergling.com, bellevilleark.se, keramisktcenter.se, formex.se, fojab.se Contact). 찾지 못함: 스웨덴·북유럽 맞춤 구성기 판매자(세 번째), 소매 진열 업체의 주문 흐름, Malmö Gallerihelg·Konstfack·Malmö universitet 2027 날짜, Fortnox·Spiris의 Peppol 명시와 요금제별 값, 2026년에 유효한 팔레트 운임과 말뫼의 구역, 전시 디자인·제작 업체, 새 후보 9곳의 대표 경로
-- 19차 열람 실패 3건: businesswith.se/tjanst/wint ("Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved."), hurbra.se/?p=28242 (같은 문구), blogg.mau.se/k3/?p=1279 ("REDIRECT DETECTED ... 302 Found", 따라가지 않음). 찾지 못함: 스웨덴어권 구성기 판매자, 헬싱보리의 사설 상업 갤러리, 2027 졸업전·Malmö Gallerihelg 날짜, 스웨덴의 클릭당 광고 값, 아크릴 덮개만의 값, 포개지는 세트의 값, 결산·신고 대행 금액, 갤러리 5곳의 대표 경로
-- 18차 열람 실패 1건: eurofins.com 가구 하중 시험 안내("Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved."). 찾지 못함: 독일어권 좌대 제작사(두 번째), Artplinths 배송 조건·하중 수치의 시험 근거, 인증 없는 "시험 하중" 표기 안내, EN 16139 최종판의 값, RISE 시험 값, 새 후보 2곳의 2027년 일정, 첫 청구서 전 값 인하 처리(17차 추론)
-- 17차 열람 실패 3건: opendesk.cc, clicknetherfield.co.uk, www.rian.se ("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."). 찾지 못함: 값 인하의 공개 산정 사례, 첫 청구서 전의 값 인하 처리 안내, RIAN·Gummifabrikens konsthall 운영 주체, Karlshamn·Sölvesborg 대표 메일(난독화)
-- 16차 열람 실패 2건: https://spaceproduction.se/ ("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time."), mogd-nuxthub-new.pages.dev ("REDIRECT DETECTED 302", 따라가지 않음). 법조문은 lagen.nu·riksdagen.se 모두 요약만 돌려줌("I can't reproduce those sections verbatim")
-- 찾지 못함(16차): 스웨덴어권 전시 가구·진열장 업체 사이트(업종 검색어 6개), Nässjö Konsthall 운영 주체·연락 경로(두 번째), Karlshamns konsthall 대표 메일(난독화), RIAN·Blickfånget 운영 주체, Pickawood의 공유 기능·부가세 표시, 청구서 필수 항목(대조 전)
 
 ## 세션별 방향과 성과 (최신순, 25점 만점, 다음 세션이 채점)
 | 세션 | 시각(UTC) | 방향 | 성과 | 점수 |
 | --- | --- | --- | --- | --- |
-| 29차 | 12-23 00:52 | 상업 갤러리 운영자로 걸어(셋째 바퀴), 색을 먼저 보려는 사람이 메일 없이 견본만 요청하게 하고, 사이트의 글을 사실과 서로에 맞추고, 받은 주문 기록에서 견적 초안이 바로 나오게 함. 조건 5 / 12, 고를 수 있는 것 18 / 24 | 견본만 요청하는 쪽(?sample)과 들어가는 링크 넷, 첫 화면 갤러리 묶음, 글 일곱 곳 정정, 포개지는 세트의 높이 안내(테스트 80개) / 내부 화면에서 주문 기록을 열어 단계를 보고 견적 초안을 만듦, 견적 번호의 꼴(SK-…-Q1) / 잠재 고객 196곳(덴마크 16, 보류), 전자청구서의 요금제와 무료 경로, 갤러리용 검색 쪽 시안 | 미채점 |
+| 30차 | 12-23 06:52 | 진열대가 필요한 가게 주인으로 걸어(셋째 바퀴), 첫 화면의 대상별 묶음을 탭 하나로 묶어 가게용 말을 넣고, 받는 시간을 적게 하고, 주문 화면을 줄이고, 견적 초안의 빈칸을 채워 고객용 견적서가 나오게 함. 조건 5 / 12, 고를 수 있는 것 19 / 25 | 첫 화면 탭 넷과 가게 묶음(390 폭 4,855 → 4,071 px), 받는 시간 칸, 주문 화면 접기(3,868 → 3,456 px), 언어 단추와 주소, 초점 테두리, 쪽 제목(테스트 83개) / 내부 화면에서 빈칸을 채워 고객용 견적서(영어·스웨덴어)와 quoted 기록을 냄. 빈칸이 있으면 만들지 않음 / 잠재 고객 212곳(스코네의 가게·사무소 16), 자작 합판 BB/BB의 공개 소매 값, 벤치마크 2곳 | 미채점 |
+| 29차 | 12-23 00:52 | 상업 갤러리 운영자로 걸어(셋째 바퀴), 색을 먼저 보려는 사람이 메일 없이 견본만 요청하게 하고, 사이트의 글을 사실과 서로에 맞추고, 받은 주문 기록에서 견적 초안이 바로 나오게 함. 조건 5 / 12, 고를 수 있는 것 18 / 24 | 견본만 요청하는 쪽(?sample)과 들어가는 링크 넷, 첫 화면 갤러리 묶음, 글 일곱 곳 정정, 포개지는 세트의 높이 안내(테스트 80개) / 내부 화면에서 주문 기록을 열어 단계를 보고 견적 초안을 만듦, 견적 번호의 꼴(SK-…-Q1) / 잠재 고객 196곳(덴마크 16, 보류), 전자청구서의 요금제와 무료 경로, 갤러리용 검색 쪽 시안 | 21 |
 | 28차 | 12-22 18:52 | 시립 전시장의 전시 기술자로 걸어(둘째 바퀴), 짠 사람이 고른 것이 링크 하나로 보내는 사람에게 넘어가게 하고, 값에 든 것과 재는 법을 구성기에 적고, 틀린 말("to the millimetre")을 고침. 조건 5 / 12, 고를 수 있는 것 18 / 24 | 주문 링크에 선택 싣기, 값에 든 것 한 줄, 재는 법 한 문장, 내려받기 접기(390 폭 2,721 px), 긴 주문서의 쪽 넘김, 첫 화면 설계자 묶음(테스트 75개) / 주문 기록의 status·dates와 접수 양식에 기록 함께 보내기, 보낸 뒤 화면의 단계 이름 여섯 / 잠재 고객 180곳(가게·진열 15), 부가세 정리, 스웨덴 안의 견줄 값(포디움 3,108 SEK 대 5,100 kr) | 21 |
 | 27차 | 12-22 12:52 | 진열대가 필요한 가게 주인으로 걸어(둘째 바퀴), 여러 개를 한 번에 담고 주문 전체를 한 장으로 승인받게 함. 판매자 정보의 자리를 만듦. 조건 5 / 12, 고를 수 있는 것 18 / 24 | 구성기의 수량("Add 6 to order"), 주문서 한 장 내려받기, 판매자 정보의 자리, "Company or organisation"(테스트 70개) / 내부 화면의 주문 기록 한 파일(.json)과 상태 단계 이름, 목공소 질문지 18번, 벽 선반 등의 ROI 재검토(두지 않음) / 잠재 고객 165곳(북부·중부 공공 전시장 15), 외주 제작품의 제품 책임과 보험(새 법 2027-01-01 시행) | 20 |
 | 26차 | 12-22 06:52 | 졸업 전시를 앞둔 대학생으로 걸어(둘째 바퀴), 구성한 것을 남에게 보여 줄 한 장과 개인 구매자의 조건이 사이트에 남게 하고 휴대폰의 첫 화면을 줄임. 조건 5 / 12, 고를 수 있는 것 18 / 24 | 사양서 한 장 내려받기, 첫 화면 접는 묶음(390 폭 6,449 → 4,226 px), 개인 구매자의 조건을 보낸 뒤 화면과 요청 사본에(테스트 66개) / 바퀴·아크릴 덮개의 값과 ROI(두지 않음), 자동 접수 확인 메일 견본 1통, 소비자 판매 규정 정리 / 잠재 고객 150곳(대학·학생 12), 2027 졸업전 날짜, 학생회 광고 값(쓰지 않음) | 20 |
@@ -111,7 +101,7 @@
 | 2차 | 12-15 12:00 | 실제 자재 단가와 역할 분담 | 벤치 1200 = 3,500 kr 역산 / 판매 규정·파일럿 14곳·메일 시안 / 첫 [SIM] 메일 | 18 |
 | 1차 | 12-15 11:30 | 복사본 분리와 첫 진단 | lab 브랜치 분리 / 휴대폰 가격 바, 첫 화면 용량 1/5 / 성공 계획 초안 | 16 |
 
-## 잠재 고객 (196곳)
+## 잠재 고객 (212곳)
 | id | 기관 | 도시 | 세그먼트 | 유형 | 공개 연락 경로 | 적합도와 이유 | 상태 | 다음 행동 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P-01 | Malmö Konsthall | Malmö | 공공 전시장 | 시립 쿤스트할 | info.konsthall@malmo.se | 5: 전시마다 좌대 재구성, 가까움 | 시뮬 접촉 | S-01 가상 건의 모델 기관 유형. 실제 접촉 전 목공소 견적 확보 |
@@ -310,3 +300,19 @@
 | P-194 | Overgaden Institute for Contemporary Art | København | 공공 전시장 | 비영리 현대미술 기관 | overgaden@overgaden.org | 3: 전시 교체형 비영리 공간 (추정) | 보류 | 국경 간 부가세 처리(상대의 CVR/VAT 번호)와 덴마크 배송비 확인; 2027 전시 일정과 좌대 재고 확인 |
 | P-195 | Kunstforeningen GL STRAND | København | 공공 전시장 | 미술협회 전시관 | info@glstrand.dk | 2: 전시관이나 입체 전시 비중 미확인 (추정) | 보류 | 국경 간 부가세 처리(상대의 CVR/VAT 번호)와 덴마크 배송비 확인; 좌대 수요·재고 확인 |
 | P-196 | Det Kongelige Akademi (Royal Danish Academy) 전시 | København | 대학·학생 | 건축·디자인 학교 전시동 | info@kglakademi.dk | 2: 졸업전 수요 가능, 공공 조달·내부 목공실 변수 (추정) | 보류 | 국경 간 부가세 처리(상대의 CVR/VAT 번호)와 덴마크 배송비 확인; 전시 담당 경로와 조달 절차 확인 |
+| P-197 | Mölle Krukmakeri | Mölle (Höganäs) | 가게·진열 | 도예 공방 겸 가게·카페 | +46 42 34 79 91 | 3: 자체 도자를 파는 곳이라 낮은 진열 받침·큐브 수요 가능 (추정) | 미접촉 | 대표 메일과 가게 진열 방식 확인 |
+| P-198 | Wallåkra Stenkärlsfabrik | Vallåkra | 가게·진열 | 석기 공방 겸 공장 가게 | 문의 쪽 https://wallakra.com/kontakt-2/ (내용 열람 실패) | 4: 공장 가게에서 항아리를 팔아 튼튼한 받침·단 수요 가능 (추정) | 미접촉 | 대표 경로(메일·문의 쪽)부터 확인; 문의 쪽에서 대표 메일·전화 확인 |
+| P-199 | Konsthantverksgruppen KAOS | Österlen (Kivik 남쪽, 지명 미확인) | 가게·진열 | 공예가 그룹 가게 | 웹사이트 http://www.konsthantverksgruppenkaos.se/ (열람 실패) | 4: 여러 공예가의 물건을 함께 진열해 큐브·받침 수요 가능 (추정) | 미접촉 | 대표 경로(메일·문의 쪽)부터 확인; 대표 메일과 영업 기간 확인 |
+| P-200 | Slättarps Gård (갤러리·가게) | Skegrie (Trelleborg) | 가게·진열 | 농장 갤러리·가게 | info@slattarpsgard.se | 4: 도자·장신구·소품을 여러 작가에게서 받아 전시해 좌대·큐브 수요가 맞음 (추정) | 미접촉 | 2027 전시 계획과 진열 집기 확인 |
+| P-201 | CanCan (CanCan Interior) | Köpingebro (Ystad) | 가게·진열 | 인테리어 숍·쇼룸·정원 카페 | akacancan@gmail.com | 2: 인테리어 소품 진열 수요는 가능하나 예약제 소규모 (추정) | 미접촉 | 낮은 우선순위; 영업 여부 확인 |
+| P-202 | ENfamilj | Malmö | 가게·진열 | 지역 작가 공예·디자인 가게 | 웹사이트 enfamilj.com (열람 안 함) | 4: 지역 작가의 장신구·도자를 함께 팔아 진열 받침 수요가 맞음 (추정) | 미접촉 | 대표 경로(메일·문의 쪽)부터 확인; 웹사이트에서 대표 메일 확인 |
+| P-203 | Green Stories | Malmö | 가게·진열 | 공동 운영 가게(shop collective) | 웹사이트 greenstoriesmalmo.wordpress.com (열람 안 함) | 2: 작은 물건 진열 수요 가능, 예산 작을 것 (추정) | 미접촉 | 대표 경로(메일·문의 쪽)부터 확인; 영업 여부와 대표 메일 확인 |
+| P-204 | Thomas Everlund Jewellery | Malmö | 가게·진열 | 보석 공방 겸 매장 | info@thomaseverlund.com | 3: 매장 진열장·카운터의 낮은 받침 수요 가능 (추정) | 미접촉 | 매장 진열 방식 확인 |
+| P-205 | Cronerts Guld AB (Cronerts Smycken & Inredning) | Kristianstad | 가게·진열 | 보석·시계점(인테리어 겸업은 상호에서 추정) | 웹사이트 https://www.cronertsguld.se/ (열람 실패) | 3: 카운터·진열창의 낮은 받침 수요 가능 (추정) | 미접촉 | 대표 경로(메일·문의 쪽)부터 확인; 대표 전화·메일 확인 |
+| P-206 | Jais Landén Krantz Arkitekter (JLK) | Lund / Helsingborg | 미술·디자인·건축 업종 | 건축 사무소 | info@jlkark.se | 3: 모형 받침·사무실 전시용 수요 가능 (추정) | 미접촉 | 모형 전시 여부 확인 |
+| P-207 | doARK | Helsingborg | 미술·디자인·건축 업종 | 건축·프로젝트 관리 사무소 | info@doark.se | 2: 소규모로 보여 수량이 작을 것 (추정) | 미접촉 | 낮은 우선순위 |
+| P-208 | Arkitektlaget Skåne AB | Helsingborg | 미술·디자인·건축 업종 | 건축 사무소 | 042 19 96 00 | 3: 공모·프로젝트 모형 받침 수요 가능 (추정) | 미접촉 | 대표 메일 확인 |
+| P-209 | Studio Arona | Malmö | 미술·디자인·건축 업종 | 인테리어 설계 사무소 | info@studioarona.se / 040-654 06 42 | 2: 고객 공간에 맞춤 받침·벤치를 지정할 수 있으나 주거 중심 (추정) | 미접촉 | 상업 공간 작업 여부 확인 |
+| P-210 | Ideas (ideas.se) | Malmö | 미술·디자인·건축 업종 | 인테리어 콘셉트·설계 회사 | kontakt@ideas.se / 040-30 74 80 | 3: 상업 공간의 진열 집기를 지정할 수 있음, 가구를 직접 팔아 경쟁 가능 (추정) | 미접촉 | 맞춤 합판 집기 외주 여부 확인 |
+| P-211 | By Studio A | Malmö | 미술·디자인·건축 업종 | 인테리어 설계 사무소 | info@bystudioa.se | 2: 개인·기업 인테리어, 진열 수요 근거는 약함 (추정) | 미접촉 | 낮은 우선순위 |
+| P-212 | Arkitekter i Lund | Lund | 미술·디자인·건축 업종 | 스코네 건축 사무소 모임(사이트 설명, 법인 형태 미확인) | kontakt@arkitekterlund.se | 2: 실체와 모형 전시 수요 미확인 (추정) | 미접촉 | 실체·룬드대 소속 여부 확인 |

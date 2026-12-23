@@ -2,6 +2,92 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-23 06:52 UTC (30차)
+
+**사이트에 반영 안 됨**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready, 배포 id 6b29798e…). 시작할 때(06:53 UTC쯤) 읽었고, 검수 에이전트가 07:02 ~ 07:13 UTC에 다섯 번 더 읽어 같음. 저장소 main은 시작할 때 e908a1b(29차)였고 25 ~ 29차가 배포된 적이 없음. 30차 푸시는 **590861a**, 고친 뒤 **f9d3420**. 결과는 아래 "검수 결과".
+
+출발점: 29차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 첫 시험은 non-fast-forward 안내가 나왔고, fetch·ff 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-23 01:25 UTC)은 저장소 data.json(01:35 UTC)보다 새롭지 않음: 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 보이나 main만 봄). `npm ci`·테스트·빌드 통과(80 → 83개). 메일 0통. (지시문의 "7:52am"은 현지 시각이고 이 컴퓨터의 시계로는 06:52 UTC.)
+
+평가(29차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 5 / 인계 4. HEAD(e908a1b)를 빌드해 `?sample`, `#galleries`, 내부 화면의 "Open an order record"를 다시 봄: 목록대로. 감점: 리서치가 모두 요약 열람, 첫 푸시에 금지 문구 한 곳이 남아 검수 목록 8번이 틀렸음, "다음에 볼 것" ④("모든 화면의 제목이 Sockel")는 틀림(구성기와 주문 화면은 이미 제목이 따로였고 첫 화면과 견본 쪽만 "Sockel"), 내부 화면의 단계 목록 글자가 겹치는 것을 보지 못함. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(셋째 바퀴. 도자·공예 가게, 카운터에 작은 물건을 두 단으로 올리고 싶음. 같은 받침 넷. 가게는 화 ~ 토 11 ~ 17시에만 열려 있음. 첫 화면 → 진열 받침 600 × 300 × 150 → 수량 4 → 주문 화면. 1280·390, 영어·스웨덴어). 찾은 막힘과 고친 것:
+1. **첫 화면에 가게에게 하는 말이 없음**(머리줄은 "shops"를 부르는데 묶음은 학생·갤러리·설계자뿐. 묶음을 하나 더 쌓으면 390 폭이 5,200 px를 넘음) → 대상별 묶음 넷을 **탭 하나**(`#for`: Galleries / Shops / Architects and designers / Students)로 묶고 가게 묶음을 새로 씀. 첫 화면 390 폭 4,855 → **4,071 px**, 1280 폭 4,941 → 4,344 px.
+2. **가게는 열려 있을 때만 받을 수 있는데 적을 칸이 없음**(메모 칸에 쓰거나, 운송사가 닫힌 문 앞에 선 뒤 메일) → 배송일 때 "When is someone there to receive the delivery?" 칸(선택). 접수 양식·보낸 뒤 화면·주문 기록·목공소 작업 지시("RECEIVING HOURS …")·고객용 견적서에 실림.
+3. **주문 화면이 길다**(390 폭 3,868 px. 받침 하나를 사는 사람에게 내려받기 단추와 설명 세 문단, 날짜 칸 셋이 다 펼쳐져 있음) → 내려받기 넷과 설명을 "Drawings, order sheet and link to this order"로 접고, 최종 수령일·정확한 날은 "Latest delivery day, or delivery on an exact day"로 접음(390에서만 닫힘, 900 이상은 열림). 새 칸을 더하고도 3,868 → **3,456 px**(스웨덴어 3,421).
+4. 29차 검수가 남긴 것 셋: 언어 단추를 눌러도 주소의 `lang`이 남아 새로고침하면 돌아감 → 주소를 함께 바꿈 / 초점 테두리의 대비 2.4:1 → 잉크색(rgb 17,17,17) / 견본 쪽에서 마감을 안 골랐을 때 초점이 가지 않음 → 첫 체크 칸으로.
+5. 탭·북마크에서 첫 화면과 견본 쪽이 둘 다 "Sockel" → 쪽마다 제목.
+사이트로 풀 수 없는 막힘: 같은 것 넷의 수량 할인(목공소 단가표가 없어 근거 없음: 판단으로 닫음), 운임·확정 값·날짜(전과 같음), 받침의 하중(시험 전에는 수치 없음. 화면이 그렇게 말함).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 5.
+- 서비스·품목(나): 고를 수 있는 것 18 / 24 → **19 / 25**(새 줄 "받는 시간": 있음, 값 없음). 품목 6종 그대로. 수량 할인표는 만들지 않음(판단). PLAN 9절 30차.
+- 자동 연계(다): 내부 화면의 "Fill in the quote": 견적 초안의 빈칸을 칸으로 채워 **고객용 견적서**(영어·스웨덴어, `quoteHtml`)와 **quoted 날짜가 찬 기록**(`markQuoted`)을 내려받음. 빈칸이 하나라도 있으면 단추가 꺼지고 남은 빈칸을 나열(`quoteMissing`), 기본값 없음, 지난 날짜 거절, 판매자 미등록이면 "SPECIMEN" 표시. AUTOMATION 15절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 잠재 고객·광고(라): 196 → **212곳**(스코네: 가게·진열 9, 미술·디자인·건축 업종 7. 모두 미접촉, 요약 열람, 적합도·담당은 추정. 대표 경로를 더 확인해야 하는 곳 5). 달력: Formex 2027-01-19 ~ 21과 08-24 ~ 26, Konstrundan 2027-03-26 ~ 04-04, Malmö Design Days 2027-05-19 ~ 22. MARKETING 30차 절.
+- 운영(마): OPS 4번, **자작 합판 BB/BB의 공개 소매 값**(2500 × 1250, 18 mm: Holgers 1,839 kr 포함 = 1,471 제외 / Calexico 2,275 포함 / Baltic Plywood 1,640 부가세 미확인 / Hornbach BB/WG 1,899 포함). 13차의 "소매는 급할 때 대체 수단이 못 된다"를 고침. 공개 자료 정리이며 자문 아님.
+- 벤치마크: DisplayStore(스웨덴, 아크릴 큐브 기성품), Just Plinths(영국, 좌대 치수 선택).
+
+내린 판단(DIRECTION 표에 10줄): 대상별 묶음을 탭 하나로, 기본은 갤러리 / 받는 시간 칸을 더하되 주문 링크에는 싣지 않음 / 주문 화면의 내려받기와 날짜 세부를 접음 / 고객용 견적서는 빈칸이 있으면 만들지 않고 기본값을 두지 않음, 미등록이면 SPECIMEN / 초점 테두리는 잉크색 / 수량 할인표는 만들지 않음 / 범위 밖 요청의 답변 시간은 적지 않음 / 판재의 "급할 때 후보"에 Holgers를 올리고 pricing.ts의 WBP 단가는 그대로 / 스코네 16곳은 미접촉으로 넣고 대표 경로 미확인 5곳은 확인부터 / decisions의 B2Brouter 줄을 "무료 경로 하나를 실제로 열어 보기"로 넓힘(15줄 그대로).
+
+29차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(30차 작성)". 모두 유지, 하나 수정(갤러리 묶음의 자리: 따로 선 묶음 → 탭의 첫 칸).
+
+보낸 메일: 없음(고객용 견적서는 판매자·값이 없어 견본을 보낼 만한 내용이 아님).
+
+가정·자리값으로 남긴 것: 스코네 16곳의 적합도와 구매 담당 역할(추정), 견적서의 모든 값(칸에 사람이 넣음, 사이트에는 값 없음).
+
+보지 못한 것: 배포 주소의 실제 화면, Netlify가 새 칸 `receivingHours`를 받는지(가짜 200으로만 봄), 화면 낭독기, Chromium 밖의 브라우저, 견적서의 인쇄, 스웨덴어 원어민 검토(새 글 포함), 벤치마크·판재상·잠재 고객의 원문(모두 요약 열람), 25 ~ 29차의 검수 목록(배포가 안 됨).
+
+이 세션의 실수 하나: 기록을 쓰던 셸 명령에서 따옴표를 빠뜨려, 글 속의 역따옴표 안 낱말이 명령으로 실행됨. 실제로 돈 것은 `npm ci`, `npm test`, `git push origin main`("Everything up-to-date"), `git log` 넷뿐이고 나머지는 "command not found". 저장소·원격에 바뀐 것 없음(문서 네 개는 되돌리고 다시 씀).
+
+### 검수 목록 (30차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`)
+1. `/`(첫 화면): "Making, handover and buying" 접힘 다음, "What is settled, and what is not yet" 앞에 묶음 `#for`, 제목 "Who is it for?"("Vem är det för?"), 탭 넷 "Galleries / Shops / Architects and designers / Students"("Gallerier / Butiker / Arkitekter och formgivare / Studenter"), 처음에는 Galleries가 골라져 있고 묶음 하나만 보임. 1280: y 약 2,924, 높이 약 388. 390: y 약 2,840, 높이 약 525. 쪽 높이 1280 약 4,344 px(전 4,941), 390 약 4,071 px(전 4,855. 스웨덴어 약 4,001).
+2. 탭 "Shops"를 누르면: 제목 "Display for the counter, the shelf and the window"("Skyltning för disken, hyllan och fönstret"), 한 문단("A riser lifts small goods to a second level …"), 단추 "Design a riser"("Rita en brygga") → `?p=riser&w=400&d=250&h=150&t=18&f=raw`, 링크 "Or a cube"("Eller en kub") → `?p=cube`, 링크 "Ask for a finish sample first" → `?sample`. 주소 끝이 `#shops`가 됨. 탭에 초점을 두고 → ← Home End 키로 탭이 바뀜(role=tablist/tab/tabpanel, aria-selected). `/#shops`, `/#galleries`, `/#designers`, `/#students`로 열면 그 탭이 열린 채로 나옴.
+3. 쪽 제목(document.title): 첫 화면 "Sockel | Plywood display furniture to measure"("Sockel | Displaymöbler i plywood efter mått"), `/?sample` "See the finish before you order | Sockel"("Se ytan innan du beställer | Sockel").
+4. `/?order&items=riser.600.300.150.18.raw.domino*4`: "Delivery or collection"에서 "Deliver to us"일 때 "How far should the carrier bring the pieces?" 단추 셋과 그 설명 아래에 칸 "When is someone there to receive the delivery? optional"("När finns någon på plats och tar emot leveransen? valfritt")와 안내 "For example your opening hours, or "weekdays 10–18, not Mondays". We give it to the carrier when the delivery is booked." "We collect"를 고르면 칸이 사라짐. 390: y 약 2,497. 칸에 적고 보내면(접수 응답을 가짜 200으로 돌려야 보임) POST 본문에 `receivingHours=<적은 글>`(비우면 `not given`), 보낸 뒤 화면의 고른 것 목록에 "Someone receives the delivery: …"("Någon tar emot leveransen: …"). `index.html`의 숨은 양식 `order`에 `<input name="receivingHours" />`.
+5. 같은 화면: 합계·무게 줄 아래 "Print or save as PDF" 단추 다음에 접힌 묶음 "Drawings, order sheet and link to this order"("Ritningar, beställningsblad och länk till beställningen"). 처음에는 닫혀 있고(1280·390 모두), 열면 단추 넷(Download all drawings in one file (SVG) / All drawings for CAD (DXF) / Copy link to this order / Download order sheet)과 안내 세 문단. 
+6. 같은 화면 "Deadline": "Exhibition opening or date needed" 칸 아래에 접힌 묶음 "Latest delivery day, or delivery on an exact day"("Sista leveransdag, eller leverans en exakt dag"). 390에서는 닫힘, 1280(창 폭 900 이상)에서는 열림. 안에 "Latest day you can receive the pieces" 칸과 "The delivery must arrive on exactly that day" 체크 칸. 쪽 높이 390에서 약 3,456 px(전 3,868. 스웨덴어 약 3,421), 1280에서 약 3,104.
+7. 언어 단추: `/?lang=en`에서 SV를 누르면 주소가 `?lang=sv`로 바뀌고 새로고침해도 스웨덴어. `/?order&lang=en&items=…`에서도 같음. 주소에 `lang`이 없으면 주소는 바뀌지 않음.
+8. 초점 테두리: 단추·입력칸·링크·summary에 Tab으로 초점을 두면 outline 2px, 색 rgb(17, 17, 17)(전 rgb(196, 160, 106), 대비 2.4:1).
+9. `/?sample`: 이름·메일·주소를 채우고 마감을 하나도 고르지 않은 채 보내면 "Tick at least one finish."가 나오고 초점이 첫 체크 칸(input type=checkbox)으로 감. POST는 나가지 않음.
+10. `/?order&internal&items=riser.600.300.150.18.raw.domino*4`: "Open an order record" 묶음. 같은 화면의 "Download order record (.json)"으로 받은 파일의 `ref`를 `SK-20261223-AB12`로, `dates.received`를 `2026-12-23T08:00:00.000Z`로 고쳐 붙여 넣으면 견적 초안 단추 아래에 "Fill in the quote": 칸 "Customer name and address (from the request)"(#q-customer), 열린 질문마다 한 칸("freight: kr ex VAT (0 = included)", #q-amount-freight), "Ready date"(#q-ready), "Quote valid until"(#q-valid), "Payment days net"(#q-paydays), "Permitted deviation on outer sizes, ± mm"(#q-tolerance), 단추 "Quote in English" / "Quote in Swedish". 아무것도 안 채우면 "Still blank (6): Customer name and address · Freight to the delivery address (carrier quote) · Ready date · Valid until · Payment days · Permitted deviation (mm)"이고 단추 "Download customer quote SK-20261223-AB12-Q1"(#quote-final)과 "Download record marked as quoted"(#record-quoted)가 꺼져 있음. 채우면(운임 1200) "Nothing blank. Total 9 000 kr ex VAT. The seller is not registered, so the file is marked as a specimen."이고 두 단추가 켜짐 → `sockel-quote-SK-20261223-AB12-Q1.html`(약 2.4 kB. 영어 "Quote SK-…-Q1"·"SPECIMEN: the seller is not registered yet, so this is not an offer." / 스웨덴어 "Offert SK-…-Q1"·"PROV: …", 줄 "Freight to your address 1 200 kr", 합계 9 000 kr · 2 250 kr · 11 250 kr, `<script`와 `src=` 없음, "____" 없음, 390 폭에서 가로 넘침 0)과 `sockel-order-SK-20261223-AB12-quoted.json`(`status` "quoted", `dates.quoted` 오늘 날짜. 이 파일을 다시 붙여 넣으면 단계가 "quoted: <날짜>", "approved: next"). `ref`를 고치지 않은 파일(보낸 적 없는 기록)은 "The record was never sent (no SK- reference) …"가 빈칸 목록 맨 앞에 나오고 단추가 꺼진 채로 있음.
+11. 1280·390 폭, 영어·스웨덴어: 첫 화면(탭 넷 각각), `/?sample`, `/?order`(담은 것 있음), 내부 화면에서 가로 넘침 0, 화면 오류 0. 테스트 83개(`npm test`).
+(25차 11항목, 26차 10항목, 27차 11항목, 28차 13항목, 29차 10항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
+
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음)
+- **판정: 반영 안 됨.** 떠 있는 커밋은 여전히 **6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC). 푸시한 커밋은 **590861a**, 고친 뒤 **f9d3420**. 07:02:01, 07:04:24, 07:06:30, 약 07:10:38, 약 07:13:36 UTC에 다섯 번 읽어 모두 같은 배포 id.
+- 원인: 배포 목록을 읽을 도구가 없어 이번에도 **확인하지 못함**(25차에 읽은 문구는 "Skipped due to account credit usage exceeded").
+- 그 사이에 사이트에서 바뀐 것(`git log --oneline 6b46ca5..590861a -- src index.html public`): 36c2df7(25차), dd45e7e(26차), 037e974·ac4c184(27차), 9e25014·1d626e5(28차), 1254366·9aef8a9·e908a1b(29차), 590861a(30차). 그 뒤 f9d3420(30차 고침). 모두 미배포.
+- 떠 있는 판(6b46ca5를 빌드, 테스트 60개)에서: 30차 목록 1 ~ 10 **없음**(`#for`와 탭 0개, 제목은 모두 "Sockel", 받는 시간 칸 없음, 접힌 묶음 없음, SV를 눌러도 `lang=en`이 남음, `?sample`은 첫 화면이 나옴, 기록 묶음 없음). 11은 **일부**(연 화면에서 넘침 0·오류 0, 테스트는 60개). 떠 있는 판의 쪽 높이: 첫 화면 1280 4,366 / 390 6,449, 주문 화면 390 4,081.
+- 참고로 **올린 커밋 590861a를 따로 빌드**하면(배포된 것이 아님) 테스트 83개, 11항목 **모두 있음**. 수치는 목록과 같음(`#for` 1280 en 2,924 / 388, sv 2,923 / 388, 390 en 2,840 / 525, sv 2,785 / 505. 받는 시간 칸 y 390 en 2,497, sv 2,447). SVG(약 3.6 kB)·DXF(약 3.5 kB)·주문서(약 7.2 kB)·견적서(en 2,366 B, sv 2,409 B)·quoted 기록을 실제로 받아 확인. 대비 4.5:1 미만인 글자와 라벨 없는 입력칸은 찾지 못함.
+- **검수가 찾은 결함**과 처리:
+  - 1. 고객용 견적서에 고객이 적은 날짜(개막일, 최종 수령일, 정확한 날)가 없음 → **고침**(견적서에 "Opening or date you need the pieces", "Latest day you can receive" 또는 "Delivery booked for exactly").
+  - 2. 지난 날짜(2020-01-01)로도 견적서가 나옴 → **고침**(오늘보다 앞이면 빈칸으로 침: "Ready date (not in the past)").
+  - 3. 스웨덴어 견적서의 표가 390에서 451 px라 금액이 가려짐 → **고침**(좁은 화면에서 머리줄을 줄바꿈: 표 366 px, 넘침 0).
+  - 4. 내부 화면의 단계 목록이 겹침("received: 2026-12-232. quoted". 29차부터 있던 것) → **고침**(항목 사이 22 px).
+  - 6. "Company or organisation / Private", "Deliver to us / We collect" 단추에 `aria-pressed`가 없음(전부터) → **고침**.
+  - 1 ~ 4·6은 **이 세션이 f9d3420을 빌드해 390 폭에서 직접 다시 봄**(따로 띄운 검수 아님): 지난 날짜에서 단추가 꺼짐, 스웨덴어 견적서에 두 날짜 줄, 표 366 / 366 px, 단계 항목의 좌우가 겹치지 않음, `aria-pressed` 넷, 테스트 83개, 화면 오류 0. 1280 폭과 영어 견적서는 다시 보지 않음.
+  - 5. 받는 시간이 새로고침하면 지워지고 주문 링크·주문서에 실리지 않음 → **두었음**(주소·연락처와 같은 성질이라 링크에는 싣지 않는다는 판단. 새로고침 뒤 유지는 31차 후보).
+  - 7. 두었음(31차 후보): 견본 요청을 마우스로 보냈을 때 초점 테두리가 보이지 않음 / 개인 고객의 견적서도 줄 단가가 부가세 제외(아래에 포함 합계는 있음) / 내부 화면의 견적 단추가 브라우저 기본 모양 / 언어를 바꾸면 주소의 `?order&`가 `?order=&`로 바뀜(동작은 같음).
+- 목록의 글과 화면이 다른 곳: 590861a에서는 없음. 다만 목록의 "전" 쪽 높이(4,941 / 4,855 / 3,868)는 30차 직전 판(e908a1b)을 이 세션이 잰 값이고, 떠 있는 판(24차)의 값이 아님.
+- 보지 않은 것: 배포 주소의 실제 화면, Netlify Forms의 실제 접수, Chromium 밖의 브라우저·실제 휴대전화·화면 낭독기, DXF를 CAD에서 여는 것, 인쇄·PDF, 초점 테두리의 스웨덴어 화면, 25 ~ 29차의 검수 목록.
+- 배포 주소를 직접 여는 것은 실패: `HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)`, `curl: (56) CONNECT tunnel failed, response 403`. 로그인 화면이 아니라 이 세션의 네트워크 설정이 막은 것. 떠 있는 커밋을 빌드해 확인함.
+- **YJ가 할 일**(25 ~ 29차와 같음): Netlify 팀의 Billing·Usage에서 크레딧 한도를 보고, https://app.netlify.com/projects/sockel-lab 의 Deploys에서 **Trigger deploy**. 한 번이면 25 ~ 30차가 함께 올라감. 저장소 연결도 Build & deploy → Continuous deployment에서 함께 확인. 세션은 셸에서 직접 올릴 수 없고 고칠 수 있는 버그가 아님.
+
+막힌 것(오류 문구)
+- **배포**: 위 "검수 결과".
+- 열람 실패(잠재 고객 리서치 11건): 권한 요청 시간 초과 7, robots.txt 2, 사이트 오류 2. 목록은 `docs/research/prospects-skane-shops-30.md`.
+- 열람 실패(벤치마크·판재 리서치): displaystore의 구매 조건·견적 쪽(권한 요청 무응답), kistamasservice(302, 따라가지 않음), Beijer(앞부분에 값 없음).
+- 리서치 담당이 규칙 밖으로 한 것: **잠재 고객 담당**이 검색 결과가 아니라 열어 본 쪽 안의 링크 9개를 열었고(2개만 열림: P-202·P-203의 출처), 실패한 사이트의 다른 주소(검색 결과의 URL)를 한 번 더 열었음. **벤치마크 담당**이 쪽 안의 링크 2개를 열려 함(둘 다 열리지 않음). 외부 연락은 둘 다 없음.
+- 찾지 못함: 가게가 진열 집기를 언제·어디서 사는지를 직접 말하는 자료, 스코네의 전시 설계 회사·독립 안경점, WBP 단가의 공개 쪽, 판재상의 도매 값, Just Plinths 값의 부가세 포함 여부, DisplayStore의 수량 단계.
+
+다음에 볼 것 (31차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25 ~ 30차의 검수 목록을 배포된 판에서 확인(새 양식 `sample`과 새 칸 `receivingHours`가 Netlify에 등록됐는지 포함). 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **건축·디자인 사무소 직원**(셋째 바퀴). 후보: ① 받는 시간이 새로고침 뒤에도 남게(저장은 하되 링크에는 싣지 않음) ② 구성기 390 폭 2,597 px(치수 바로가기와 세트 설명 줄이기) ③ 개인 고객의 견적서 줄 단가를 부가세 포함으로 ④ 내부 화면의 견적 칸 모양과 "?order=&" ⑤ 첫 화면의 접힌 묶음 셋("How ordering works", "Making, handover and buying", "What is settled")을 하나로 합칠지.
+- 자동 연계: 견적서 다음 단계: 고객이 승인하면(approved) 도면 승인 기록과 목공소 작업 지시가 같은 기록에서 나오게, 견적서의 수정판(Q2).
+- 잠재 고객: 대학·학생(스코네 밖 스웨덴 남부: Växjö, Kalmar, Halmstad의 디자인·건축 과정과 졸업전 날짜), 대표 경로 미확인 5곳의 확인.
+- 운영: OPS 5번(제작)의 남은 것, 이어서 6번.
+- decisions(15줄)에서 더 볼 것: "룬드대 소속 기관 판매 여부"와 "재직 중 부업 신고"를 한 줄로 합칠지.
+- 기록을 쓸 때: 글을 셸의 따옴표 없는 heredoc에 넣지 말 것(파일로 쓴 스크립트를 돌릴 것).
+
 ## 2026-12-23 00:52 UTC (29차)
 
 **사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready, 배포 id 6b29798e…. 00:54 UTC쯤 Netlify 도구로 읽음). 저장소 main은 1d626e5(28차)라 25 ~ 28차가 배포된 적이 없음. 29차 푸시의 결과는 아래 "검수 결과".
