@@ -796,10 +796,10 @@ export function Order() {
           <section className="done-block">
             <h2>{o.doneRequest}</h2>
             <ol className="done-lines">
-              {sent.items.map((it) => {
+              {sent.items.map((it, i) => {
                 const d = it.design
                 return (
-                  <li key={`${designToQuery(d)}|${it.mark ?? ''}`}>
+                  <li key={`${i}|${designToQuery(d)}`}>
                     {it.mark ? `[${it.mark}] ` : ''}
                     {it.qty} × {t.products[d.product].name}, {d.width} × {d.depth} × {d.height} mm, {d.thickness} mm,{' '}
                     {t.finishes[d.finish]}: {money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}{' '}
@@ -933,7 +933,7 @@ export function Order() {
             const product = productById(d.product)
             const finish = finishes.find((f) => f.id === d.finish)!
             return (
-              <article key={designToQuery(d)} className="order-item">
+              <article key={`${index}|${designToQuery(d)}`} className="order-item">
                 <a className="order-thumb" href={`?${designToQuery(d)}`} aria-label={t.products[product.id].name}>
                   <ProductIcon product={product} />
                 </a>

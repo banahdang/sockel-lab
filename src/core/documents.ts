@@ -2,7 +2,7 @@ import { currency, finishes } from '../config/pricing'
 import { zoneForAddress } from '../config/freight'
 import type { AccessId, EdgeId, InvoiceId, PackingId, PlacementId, SpeedId } from '../config/options'
 import { productById } from '../products'
-import type { OrderItem } from './cart'
+import { cleanMark, type OrderItem } from './cart'
 import { normalise, quote } from './quote'
 import { approveBy, neededBy, pauseWithin } from './schedule'
 import { orderRecordLines, orderWeightKg } from './sets'
@@ -493,6 +493,9 @@ export function readOrderRecord(text: string): OrderRecord | { error: string } {
   for (const l of r.lines) {
     if (!l || typeof l !== 'object') return { error: 'A line in the record is empty.' }
     if (![l.qty, l.unitExVatKr, l.lineExVatKr].every((n) => Number.isFinite(n))) return { error: `Line ${l.line}: quantity or price is not a number.` }
+    if (!Number.isInteger(l.qty) || l.qty < 1 || l.qty > 99) return { error: `Line ${l.line}: the quantity must be a whole number from 1 to 99.` }
+    // A mark is cleaned on the way in as well (session 31 verification): a hand-edited file cannot put a line break or markup into the job sheet.
+    l.mark = cleanMark(l.mark) || null
     if (l.unitExVatKr * l.qty !== l.lineExVatKr) return { error: `Line ${l.line}: unit price × quantity is not the line total.` }
   }
   const sum = r.lines.reduce((n, l) => n + l.lineExVatKr, 0)
@@ -557,7 +560,7 @@ body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px 
 h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
 .draft{border:2px solid #111;padding:6px 10px;margin:0 0 16px;font-weight:600}
 table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
-thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444}
+thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444;overflow-wrap:anywhere}
 .blank{display:inline-block;min-width:90px;border-bottom:1px solid #111;color:transparent}
 ul{padding-left:18px;margin:4px 0}@media print{body{margin:0}}
 </style></head><body>
@@ -776,7 +779,7 @@ body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px 
 h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
 .specimen{border:2px solid #111;padding:6px 10px;margin:0 0 16px;font-weight:600}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
-thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444}
+thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444;overflow-wrap:anywhere}
 .who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}@media (max-width:480px){body{padding:0 12px;font-size:13px}th,td{padding:5px 4px}th.n{white-space:normal}}@media print{body{margin:0}}
 </style></head><body>
 ${o.seller ? '' : `<p class="specimen">${l.specimen}</p>`}<h1>${l.title} ${esc(number)}</h1>

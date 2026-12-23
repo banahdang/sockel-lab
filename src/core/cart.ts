@@ -75,9 +75,10 @@ export function addToOrder(items: OrderItem[], design: Design, qty = 1): OrderIt
   const n = Math.min(99, Math.max(1, Math.round(qty) || 1))
   const key = designToQuery(design)
   // A marked line is one particular piece in the customer's plan: more of the same design go on an unmarked line.
-  const same = (i: OrderItem) => !i.mark && designToQuery(i.design) === key
-  if (items.some(same)) {
-    return items.map((i) => (same(i) ? { ...i, qty: Math.min(99, i.qty + n) } : i))
+  // Only the first such line grows: two unmarked lines of one design can exist once a mark was cleared.
+  const at = items.findIndex((i) => !i.mark && designToQuery(i.design) === key)
+  if (at >= 0) {
+    return items.map((i, index) => (index === at ? { ...i, qty: Math.min(99, i.qty + n) } : i))
   }
   return [...items, { design, qty: n }]
 }

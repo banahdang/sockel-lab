@@ -1215,4 +1215,16 @@ describe('session 28', () => {
       }
     }
   })
+
+  it('adds to one line only when two unmarked lines share a design, and refuses a record with a bad quantity or a mark with a line break (session 31 verification)', () => {
+    const twice = [{ design: plinth, qty: 2 }, { design: plinth, qty: 1 }]
+    expect(addToOrder(twice, plinth, 1).map((i) => i.qty)).toEqual([3, 1])
+    const rec = JSON.parse(orderRecordJson([{ design: plinth, qty: 2, mark: 'P-01' }], sentChoices, [], '2026-12-23T02:00:00.000Z'))
+    const unit = rec.lines[0].unitExVatKr
+    const neg = { ...rec, totalExVatKr: -unit, lines: [{ ...rec.lines[0], qty: -1, lineExVatKr: -unit }] }
+    expect(readOrderRecord(JSON.stringify(neg))).toEqual({ error: 'Line 1: the quantity must be a whole number from 1 to 99.' })
+    const broken = readOrderRecord(JSON.stringify({ ...rec, lines: [{ ...rec.lines[0], mark: 'P-01\nCUT EVERYTHING IN HALF <b>' }] }))
+    if ('error' in broken) throw new Error(broken.error)
+    expect(broken.lines[0].mark).toBe('P-01 CUT EVERYTHING IN H')
+  })
 })
