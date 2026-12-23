@@ -4,7 +4,7 @@ import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOp
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, jobSheetFromRecord, manualReasons, markApproved, markQuoted, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -132,8 +132,107 @@ function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { rec
         >
           Download customer quote{number ? ` ${number}` : ''}
         </button>{' '}
-        <button type="button" id="record-quoted" disabled={missing.length > 0} onClick={() => download(`sockel-order-${record.ref}-quoted${revision > 1 ? `-Q${revision}` : ''}.json`, `${JSON.stringify(markQuoted(record, today, revision), null, 2)}\n`, 'application/json')}>
+        <button type="button" id="record-quoted" disabled={missing.length > 0} onClick={() => download(`sockel-order-${record.ref}-quoted${revision > 1 ? `-Q${revision}` : ''}.json`, `${JSON.stringify(markQuoted(record, today, revision, answers), null, 2)}\n`, 'application/json')}>
           Download record marked as quoted
+        </button>
+      </p>
+    </div>
+  )
+}
+
+/**
+ * Session 32. After the approval: the workshop reports the pieces ready, the customer signs for
+ * them, the invoice draft comes from the same record. One step is shown at a time, the next one.
+ */
+function AfterApproval({ record }: { record: OrderRecord }) {
+  const today = new Date().toISOString().slice(0, 10)
+  const [day, setDay] = useState('')
+  const [customer, setCustomer] = useState('')
+  const [reference, setReference] = useState('')
+  const [invNo, setInvNo] = useState('')
+  const [lang, setLang] = useState<Lang>('en')
+  const save = (r: OrderRecord, tag: string) => download(`sockel-order-${r.ref}-${tag}.json`, `${JSON.stringify(r, null, 2)}\n`, 'application/json')
+  if (record.dates.invoiced)
+    return (
+      <p id="stage-done" role="status">
+        Invoiced {record.dates.invoiced.slice(0, 10)}
+        {record.invoiceNumber ? ` as ${record.invoiceNumber}` : ''}. The payment is followed in the accounting program.
+      </p>
+    )
+  if (!record.dates.handedOver) {
+    const stage = record.dates.ready ? 'handedOver' : 'ready'
+    const result = markStage(record, stage, day, today)
+    const ok = !('error' in result)
+    const items = recordItems(record)
+    const c = { customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'pdf', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '', ...record.choices, ref: record.ref } as OrderChoices
+    return (
+      <div className="stage-form" id={`stage-${stage}`}>
+        <h3>{stage === 'ready' ? 'Record that the workshop reports the pieces ready' : 'Record the handover'}</h3>
+        {stage === 'handedOver' && !('error' in items) && (
+          <p>
+            <button type="button" id="record-receipt" onClick={() => download(`sockel-handover-receipt-${record.ref}.html`, handoverReceiptHtml(items, c), 'text/html')}>
+              Download handover receipt {record.ref}
+            </button>
+          </p>
+        )}
+        <label>
+          {stage === 'ready' ? 'Day the workshop reported the pieces ready, in writing' : 'Day the customer or the carrier signed for the pieces'}
+          <input type="date" id="s-date" max={today} value={day} onChange={(e) => setDay(e.target.value)} />
+        </label>
+        <p className={ok ? 'muted small' : 'field-error'} id="stage-status" role="status">
+          {ok ? (stage === 'ready' ? 'Ready to record. Next: the handover receipt.' : 'Ready to record. Next: the invoice draft.') : result.error}
+        </p>
+        <p>
+          <button type="button" id="record-stage" disabled={!ok} onClick={() => ok && save(result, stage === 'ready' ? 'ready' : 'handed-over')}>
+            Download record marked as {stage === 'ready' ? 'ready' : 'handed over'}
+          </button>
+        </p>
+      </div>
+    )
+  }
+  const d = dictFor(lang)
+  const draft = invoiceDraftHtml(record, { customer, reference, invoiceNumber: invNo, vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
+  const invoiced = markInvoiced(record, day, invNo, today)
+  return (
+    <div className="stage-form" id="stage-invoice">
+      <h3>Handed over {record.dates.handedOver.slice(0, 10)}: invoice draft</h3>
+      <label>
+        Customer name and invoice address (from the quote)
+        <textarea rows={3} id="i-customer" value={customer} onChange={(e) => setCustomer(e.target.value)} />
+      </label>
+      <label>
+        Customer's reference or PO number (from the request, if any)
+        <input type="text" id="i-reference" value={reference} autoComplete="off" onChange={(e) => setReference(e.target.value)} />
+      </label>
+      <div className="choices" role="group" aria-label="Language of the invoice draft">
+        {(['en', 'sv'] as Lang[]).map((l) => (
+          <button key={l} type="button" className={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => setLang(l)}>
+            Draft in {l === 'en' ? 'English' : 'Swedish'}
+          </button>
+        ))}
+      </div>
+      <p className={typeof draft === 'string' ? 'muted small' : 'field-error'} id="invoice-status" role="status">
+        {typeof draft === 'string' ? `Ready. ${money(record.quote!.totalExVatKr)} ex VAT, as in quote ${record.approvedQuote ?? ''}.` : draft.error}
+      </p>
+      <p>
+        <button type="button" id="invoice-draft" disabled={typeof draft !== 'string'} onClick={() => typeof draft === 'string' && download(`sockel-invoice-draft-${record.ref}.html`, draft, 'text/html')}>
+          Download invoice draft {record.ref}
+        </button>
+      </p>
+      <label>
+        Invoice number given by the accounting program
+        <input type="text" id="i-number" value={invNo} autoComplete="off" onChange={(e) => setInvNo(e.target.value)} />
+      </label>
+      <label>
+        Invoice date
+        <input type="date" id="i-date" max={today} value={day} onChange={(e) => setDay(e.target.value)} />
+      </label>
+      <p className={'error' in invoiced ? 'field-error' : 'muted small'} id="invoiced-status" role="status">
+        {'error' in invoiced ? invoiced.error : 'Ready to record.'}
+      </p>
+      <p>
+        <button type="button" id="record-invoiced" disabled={'error' in invoiced} onClick={() => !('error' in invoiced) && save(invoiced, 'invoiced')}>
+          Download record marked as invoiced
         </button>
       </p>
     </div>
@@ -171,6 +270,7 @@ function ApprovalForm({ record }: { record: OrderRecord }) {
           </p>
         )}
         <p className="muted small">Made from this record, priced again with today's site and refused if a price differs. The delivery address is not in the record: take it from the request.</p>
+        <AfterApproval key={`${record.ref}-${record.status}`} record={record} />
       </div>
     )
   }
@@ -448,6 +548,8 @@ export function Order() {
   const { t, lang } = useLang()
   const o = t.order
   const [items, setItems] = useState<OrderItem[]>(() => linked ?? loadOrder())
+  // Session 32: the mark field is folded behind a button per line; lines whose field the customer opened (a line with a mark is always open).
+  const [markOpen, setMarkOpen] = useState<number[]>([])
   const [linkCopied, setLinkCopied] = useState(false)
   useEffect(() => {
     // Drop `items=` from the address so a reload keeps later edits instead of the link's list.
@@ -657,7 +759,10 @@ export function Order() {
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
-  const remove = (index: number) => setItems((list) => list.filter((_, i) => i !== index))
+  const remove = (index: number) => {
+    setItems((list) => list.filter((_, i) => i !== index))
+    setMarkOpen((list) => list.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i)))
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -956,13 +1061,36 @@ export function Order() {
                     <dt>{o.weight}</dt>
                     <dd>{o.weightEach(weightKg)}</dd>
                   </dl>
-                  <label className="line-mark">
-                    <span>
-                      {o.mark} <span className="opt">{o.optional}</span>
-                    </span>
-                    <input type="text" name={`mark-${index + 1}`} maxLength={MARK_MAX} value={item.mark ?? ''} placeholder={o.markExample} onChange={(e) => setItems((list) => setMark(list, index, e.target.value))} />
-                    {index === 0 && <span className="field-hint">{o.markHint}</span>}
-                  </label>
+                  {item.mark || markOpen.includes(index) ? (
+                    <label className="line-mark">
+                      <span>
+                        {o.mark} <span className="opt">{o.optional}</span>
+                      </span>
+                      <input
+                        type="text"
+                        name={`mark-${index + 1}`}
+                        maxLength={MARK_MAX}
+                        value={item.mark ?? ''}
+                        placeholder={o.markExample}
+                        autoFocus={markOpen.includes(index) && !item.mark}
+                        aria-describedby={markOpen.includes(index) ? `mark-hint-${index + 1}` : undefined}
+                        onFocus={() => setMarkOpen((list) => (list.includes(index) ? list : [...list, index]))}
+                        onChange={(e) => setItems((list) => setMark(list, index, e.target.value))}
+                      />
+                      {markOpen.includes(index) && (
+                        <span className="field-hint" id={`mark-hint-${index + 1}`}>
+                          {o.markHint}
+                        </span>
+                      )}
+                    </label>
+                  ) : (
+                    <p className="mark-add">
+                      <button type="button" className="linklike" id={`mark-add-${index + 1}`} onClick={() => setMarkOpen((list) => [...list, index])}>
+                        + {o.markAdd}
+                      </button>{' '}
+                      <span className="opt">({o.markAddHint})</span>
+                    </p>
+                  )}
                   <div className="order-actions">
                     <span className="qty">
                       <button type="button" onClick={() => setQty(index, item.qty - 1)} aria-label={o.fewer}>

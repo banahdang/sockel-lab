@@ -6,7 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { currentQuoteNumber, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1151,6 +1151,75 @@ describe('session 28', () => {
     const refused = jobSheetFromRecord(stale)
     expect(refused).toHaveProperty('error')
     expect((refused as { error: string }).error).toContain('price list changed')
+  })
+
+  it('takes an approved order to ready, handed over and invoiced, and drafts the invoice from the record (session 32)', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: plinth, qty: 3, mark: 'P-01' }], { ...sentChoices, handover: 'deliver' }, ['freight', 'load'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const a = { ...emptyQuoteAnswers(), customer: 'Konsthallen\nGatan 1', amounts: { freight: 1200 }, words: { load: 'Not tested.' }, readyDate: '2027-02-01', validUntil: '2027-01-15', paymentDays: 30, toleranceMm: 2 }
+    const quoted = markQuoted(rec, '2026-12-24', 1, a)
+    expect(quoted.quote).toEqual({ extras: [{ reason: 'freight', kr: 1200 }], totalExVatKr: rec.totalExVatKr + 1200, readyDate: '2027-02-01', paymentDays: 30, paymentText: '' })
+    // a revised quote without answers does not keep the old amounts
+    expect(markQuoted(quoted, '2026-12-25', 2).quote).toBeUndefined()
+    const approved = markApproved(quoted, '2026-12-28', `${rec.ref}-Q1`)
+    if ('error' in approved) throw new Error(approved.error)
+    const names = { product: (id: string) => id, finish: (id: string) => id }
+    const opts = { customer: 'Konsthallen\nGatan 1', reference: 'PO 77', vatRate: 0.25, seller: null, todayIso: '2027-02-04', lang: 'en' as const, names }
+    // order of the stages, and days that cannot be
+    expect(markStage(approved, 'handedOver', '2027-02-02')).toHaveProperty('error')
+    expect(invoiceDraftHtml(approved, opts)).toHaveProperty('error')
+    expect(markStage(approved, 'ready', '2026-12-27')).toHaveProperty('error')
+    expect(markStage(approved, 'ready', '2027-02-05', '2027-02-04')).toHaveProperty('error')
+    expect(markStage(approved, 'ready', '')).toHaveProperty('error')
+    const ready = markStage(approved, 'ready', '2027-02-01', '2027-02-04')
+    if ('error' in ready) throw new Error(ready.error)
+    expect(markStage(ready, 'ready', '2027-02-02')).toHaveProperty('error')
+    expect(markStage(ready, 'handedOver', '2027-01-31')).toHaveProperty('error')
+    const over = markStage(ready, 'handedOver', '2027-02-03', '2027-02-04')
+    if ('error' in over) throw new Error(over.error)
+    expect(recordProgress(over).next).toBe('invoiced')
+    expect(approved.dates.ready ?? null).toBeNull()
+    // the draft survives the record's round trip through a file and agrees with the quote
+    const back = readOrderRecord(JSON.stringify(over))
+    if ('error' in back) throw new Error(back.error)
+    const total = rec.totalExVatKr + 1200
+    const kr = (n: number) => `${n.toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+    const html = invoiceDraftHtml(back, opts)
+    if (typeof html !== 'string') throw new Error(html.error)
+    expect(html).toContain('DRAFT, not an invoice')
+    expect(html).toContain('SPECIMEN')
+    expect(html).toContain('Freight to your address')
+    expect(html).toContain(`<strong>${kr(total)}</strong>`)
+    expect(html).toContain(`<strong>${kr(total * 1.25)}</strong>`)
+    expect(html).toContain('Due: 2027-03-06')
+    expect(html).toContain('Delivered or collected: 2027-02-03')
+    expect(html).toContain(`Quote: ${rec.ref}-Q1`)
+    expect(html).toContain('Your reference: PO 77')
+    expect(html).toContain('Your mark: P-01')
+    expect(html).toContain('given by the accounting program')
+    expect(invoiceDraftHtml(back, { ...opts, lang: 'sv' })).toContain('Fakturautkast')
+    expect(invoiceDraftHtml(back, { ...opts, customer: ' ' })).toHaveProperty('error')
+    // amounts edited by hand, or a record quoted before the amounts were kept
+    expect(invoiceDraftHtml({ ...back, quote: { ...back.quote!, totalExVatKr: total - 1 } }, opts)).toHaveProperty('error')
+    const { quote: _q, ...old } = back
+    expect(invoiceDraftHtml(old as typeof back, opts)).toHaveProperty('error')
+    // invoiced needs the accounting program's number and a day from the handover on
+    expect(markInvoiced(back, '2027-02-04', ' ')).toHaveProperty('error')
+    expect(markInvoiced(back, '2027-02-02', '1001')).toHaveProperty('error')
+    expect(markInvoiced(ready, '2027-02-04', '1001')).toHaveProperty('error')
+    const inv = markInvoiced(back, '2027-02-04', ' 1001<b> ', '2027-02-04')
+    if ('error' in inv) throw new Error(inv.error)
+    expect(inv.invoiceNumber).toBe('1001b')
+    expect(inv.status).toBe('invoiced')
+    expect(recordProgress(inv).next).toBe('paid')
+  })
+
+  it('keeps , : + in a mark and still drops markup and separators (session 32)', () => {
+    expect(cleanMark('2:1')).toBe('2:1')
+    expect(cleanMark('A+B, Rum 3')).toBe('A+B, Rum 3')
+    expect(cleanMark('<b>*x~y&z;')).toBe('bxyz')
+    const items = orderFromLink(orderLinkQuery([{ design: plinth, qty: 1, mark: 'A+B, 2:1' }]))
+    expect(items?.[0].mark).toBe('A+B, 2:1')
   })
 
   it('shows a private buyer every amount including VAT, adding up exactly, and names the quote it replaces (session 31)', () => {

@@ -20,12 +20,12 @@ export interface OrderItem {
 
 export const MARK_MAX = 24
 
-/** A mark as it is stored: letters, digits, space and . _ / # - only, single spaces, at most 24 characters. */
+/** A mark as it is stored: letters, digits, space and . , : + _ / # - only (session 32 added , : +, so "2:1" or "A+B" is not silently shortened), single spaces, at most 24 characters. */
 export function cleanMark(raw: unknown): string {
   if (typeof raw !== 'string') return ''
   return raw
     .replace(/\s+/g, ' ')
-    .replace(/[^\p{L}\p{N} ._/#-]/gu, '')
+    .replace(/[^\p{L}\p{N} .,:+_/#-]/gu, '')
     .replace(/ +/g, ' ')
     .trim()
     .slice(0, MARK_MAX)

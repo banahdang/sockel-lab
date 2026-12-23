@@ -472,6 +472,13 @@ export interface OrderRecord {
   quoteRevision?: number
   /** Session 31. The quote number the customer accepted, set with `dates.approved`. */
   approvedQuote?: string
+  /**
+   * Session 32. What the quote in force said beyond the pieces, kept so the invoice draft comes
+   * from the record and nobody copies amounts from the quote by hand. No name or address.
+   */
+  quote?: { extras: { reason: ManualReason; kr: number }[]; totalExVatKr: number; readyDate: string; paymentDays: number | null; paymentText: string }
+  /** Session 32. The number the accounting program gave the invoice, set with `dates.invoiced`. */
+  invoiceNumber?: string
 }
 
 /**
@@ -809,8 +816,19 @@ ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.rea
 }
 
 /** The record after the quote went out (session 30): `dates.quoted` filled and the status moved on. The input is not changed. */
-export function markQuoted(r: OrderRecord, quotedIso: string, revision = 1): OrderRecord {
-  return { ...r, status: 'quoted', dates: { ...r.dates, quoted: quotedIso }, quoteRevision: revision }
+export function markQuoted(r: OrderRecord, quotedIso: string, revision = 1, a?: QuoteAnswers): OrderRecord {
+  const out: OrderRecord = { ...r, status: 'quoted', dates: { ...r.dates, quoted: quotedIso }, quoteRevision: revision }
+  // Session 32: the priced answers travel with the record (a revised quote replaces them).
+  if (a) {
+    out.quote = {
+      extras: r.openQuestions.filter((q) => pricedReasons.includes(q)).map((q) => ({ reason: q, kr: a.amounts[q] ?? 0 })),
+      totalExVatKr: quoteTotalExVat(r, a),
+      readyDate: a.readyDate,
+      paymentDays: r.choices.customer === 'private' ? null : a.paymentDays,
+      paymentText: r.choices.customer === 'private' ? a.paymentText.trim() : '',
+    }
+  } else delete out.quote
+  return out
 }
 
 /**
@@ -884,6 +902,159 @@ export function jobSheetFromRecord(r: OrderRecord): string | { error: string } {
   const c = { customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'pdf', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '', ...r.choices, ref: r.ref } as OrderChoices
   const sheet = workInstruction(items, c).replace('- DELIVERY POSTCODE not found in the address: ask for it before booking freight.', '- DELIVERY ADDRESS: not kept in the record. Take it from the received request before booking freight.')
   return `APPROVED ${r.dates.approved.slice(0, 10)}${r.approvedQuote ? ` (quote ${r.approvedQuote})` : ''}\n${sheet}`
+}
+
+/**
+ * Session 32. The stages after the approval: the workshop reports the pieces ready, the customer
+ * signs for them (delivery or collection). Each needs the stage before it, a day that is not
+ * before that stage and not in the future. Returns a reason instead of a record otherwise.
+ */
+export function markStage(r: OrderRecord, stage: 'ready' | 'handedOver', dayIso: string, todayIso?: string): OrderRecord | { error: string } {
+  const before = stage === 'ready' ? 'approved' : 'ready'
+  const words = { ready: 'ready', handedOver: 'handed over', approved: 'approved' }
+  if (!r.dates[before]) return { error: `Not ${words[before]} yet: an order is ${words[stage]} only after it is ${words[before]}.` }
+  if (r.dates[stage]) return { error: `Already ${words[stage]} on ${r.dates[stage]!.slice(0, 10)}.` }
+  if (!isIsoDay(dayIso)) return { error: 'The day is missing.' }
+  if (dayIso < r.dates[before]!.slice(0, 10)) return { error: `The day cannot be before the order was ${words[before]} (${r.dates[before]!.slice(0, 10)}).` }
+  if (todayIso !== undefined && dayIso > todayIso) return { error: 'The day cannot be in the future.' }
+  return { ...r, status: stage, dates: { ...r.dates, [stage]: dayIso } }
+}
+
+const addDays = (iso: string, n: number) => {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+const invoiceLabels = {
+  en: {
+    title: 'Invoice draft',
+    draft: 'DRAFT, not an invoice: enter these lines in the accounting program, which gives the invoice its number and sends it.',
+    specimen: 'SPECIMEN: the seller is not registered yet.',
+    number: 'Invoice number',
+    numberBlank: 'given by the accounting program',
+    date: 'Invoice date',
+    delivered: 'Delivered or collected',
+    due: 'Due',
+    dueBlank: 'as stated in the quote',
+    order: 'Order',
+    quote: 'Quote',
+    yourRef: 'Your reference',
+    how: 'Sent as',
+    customer: 'Customer',
+    seller: 'Seller',
+    cols: ['#', 'Description', 'Qty', 'Unit ex VAT', 'Line ex VAT'],
+    plywood: 'mm birch plywood BB/BB',
+    mark: 'Your mark',
+    totalEx: 'Total ex VAT',
+    vat: 'VAT',
+    totalInc: 'To pay, incl. VAT',
+    included: 'included',
+    pay: 'Payment',
+    payOrg: (n: number) => `${n} days net from the invoice date`,
+    check: 'Before it is sent: the seller\'s name, address, organisation and VAT number, and "Godkänd för F-skatt" come from the accounting program. The customer\'s name and address are typed here from the quote.',
+  },
+  sv: {
+    title: 'Fakturautkast',
+    draft: 'UTKAST, ingen faktura: för in raderna i bokföringsprogrammet, som ger fakturan dess nummer och skickar den.',
+    specimen: 'PROV: säljaren är inte registrerad än.',
+    number: 'Fakturanummer',
+    numberBlank: 'ges av bokföringsprogrammet',
+    date: 'Fakturadatum',
+    delivered: 'Levererat eller hämtat',
+    due: 'Förfallodag',
+    dueBlank: 'enligt offerten',
+    order: 'Beställning',
+    quote: 'Offert',
+    yourRef: 'Er referens',
+    how: 'Skickas som',
+    customer: 'Kund',
+    seller: 'Säljare',
+    cols: ['#', 'Beskrivning', 'Antal', 'À-pris exkl. moms', 'Rad exkl. moms'],
+    plywood: 'mm björkplywood BB/BB',
+    mark: 'Er märkning',
+    totalEx: 'Summa exkl. moms',
+    vat: 'Moms',
+    totalInc: 'Att betala, inkl. moms',
+    included: 'ingår',
+    pay: 'Betalning',
+    payOrg: (n: number) => `${n} dagar netto från fakturadatum`,
+    check: 'Innan den skickas: säljarens namn, adress, organisations- och momsnummer samt "Godkänd för F-skatt" kommer från bokföringsprogrammet. Kundens namn och adress skrivs in här från offerten.',
+  },
+}
+
+/**
+ * Session 32. The invoice draft from a handed-over record: the pieces as quoted, every priced
+ * answer of the quote in force, VAT and the due day, so the invoice is typed from one sheet and
+ * agrees with the quote the customer accepted. Refused before the handover (the quote says
+ * "invoice after delivery") and for a record quoted before session 32 (it holds no amounts).
+ * It is a draft: the number, the seller's registered details and the sending belong to the
+ * accounting program. Öre are kept so the lines add up to the total.
+ */
+export function invoiceDraftHtml(
+  r: OrderRecord,
+  o: { customer: string; reference?: string; invoiceNumber?: string; vatRate: number; seller: string | null; todayIso: string; lang: 'en' | 'sv'; names: { product: (id: string) => string; finish: (id: string) => string } },
+): string | { error: string } {
+  if (!r.dates.handedOver) return { error: 'Not handed over yet: the invoice follows the delivery or collection.' }
+  if (!r.quote) return { error: 'This record holds no quote amounts (it was quoted before they were kept in the record). Make the quote again, or type the invoice from the quote.' }
+  if (o.customer.trim() === '') return { error: 'Customer name and address are missing.' }
+  if (r.quote.totalExVatKr !== r.totalExVatKr + r.quote.extras.reduce((n, x) => n + x.kr, 0)) return { error: 'The quote amounts in the record do not add up to its total.' }
+  const l = invoiceLabels[o.lang]
+  const money = (n: number) => {
+    const v = Math.round(n * 100) / 100
+    return `${v.toLocaleString('sv-SE', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f/g, ' ')} kr`
+  }
+  const rows = r.lines
+    .map(
+      (x) =>
+        `<tr><td>${x.line}</td><td>${esc(o.names.product(x.product))} ${x.widthMm} × ${x.depthMm} × ${x.heightMm} mm<br><small>${x.thicknessMm} ${l.plywood}, ${esc(o.names.finish(x.finish))}${x.mark ? ` · ${l.mark}: ${esc(x.mark)}` : ''}</small></td><td class="n">${x.qty}</td><td class="n">${money(x.unitExVatKr)}</td><td class="n">${money(x.lineExVatKr)}</td></tr>`,
+    )
+    .join('')
+  const extras = r.quote.extras.map((x) => `<tr><td colspan="4">${esc(quoteLabels[o.lang].reasons[x.reason] ?? x.reason)}</td><td class="n">${x.kr === 0 ? l.included : money(x.kr)}</td></tr>`).join('')
+  const total = r.quote.totalExVatKr
+  const due = r.quote.paymentDays !== null ? addDays(o.todayIso, r.quote.paymentDays) : null
+  const head = [
+    `${l.number}: ${o.invoiceNumber?.trim() ? esc(o.invoiceNumber.trim()) : `<em>${l.numberBlank}</em>`}`,
+    `${l.date}: ${esc(o.todayIso)}`,
+    `${l.delivered}: ${esc(r.dates.handedOver.slice(0, 10))}`,
+    `${l.due}: ${due ?? `<em>${l.dueBlank}</em>`}`,
+    `${l.order}: ${esc(r.ref)}`,
+    ...(r.approvedQuote ? [`${l.quote}: ${esc(r.approvedQuote)}`] : []),
+    ...(o.reference?.trim() ? [`${l.yourRef}: ${esc(o.reference.trim())}`] : []),
+    ...(r.choices.invoice ? [`${l.how}: ${esc(String(r.choices.invoice))}`] : []),
+  ]
+  return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${l.title} ${esc(r.ref)}</title><style>
+body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}
+h1{font-size:20px;margin:0 0 4px}.specimen{border:2px solid #111;padding:6px 10px;margin:0 0 12px;font-weight:600}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
+.n{text-align:right;white-space:nowrap}small{color:#444;overflow-wrap:anywhere}.who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}
+@media (max-width:480px){body{padding:0 12px;font-size:13px}th,td{padding:5px 4px}th.n{white-space:normal}}@media print{body{margin:0}}
+</style></head><body>
+<p class="specimen">${l.draft}${o.seller ? '' : ` ${l.specimen}`}</p>
+<h1>${l.title} ${esc(r.ref)}</h1>
+<ul>${head.map((h) => `<li>${h}</li>`).join('')}</ul>
+<p class="who"><strong>${l.customer}</strong>\n${esc(o.customer.trim())}</p>
+${o.seller ? `<p><strong>${l.seller}</strong><br>${esc(o.seller)}</p>` : ''}
+<div class="scroll"><table><thead><tr><th>${l.cols[0]}</th><th>${l.cols[1]}</th><th class="n">${l.cols[2]}</th><th class="n">${l.cols[3]}</th><th class="n">${l.cols[4]}</th></tr></thead><tbody>${rows}
+${extras}
+<tr><td colspan="4"><strong>${l.totalEx}</strong></td><td class="n"><strong>${money(total)}</strong></td></tr>
+${o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${money(total * o.vatRate)}</td></tr><tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${money(total * (1 + o.vatRate))}</strong></td></tr>` : ''}
+</tbody></table></div>
+<p>${l.pay}: ${r.quote.paymentDays !== null ? l.payOrg(r.quote.paymentDays) : esc(r.quote.paymentText)}</p>
+<p><small>${l.check}</small></p>
+</body></html>\n`
+}
+
+/** The record after the invoice went out (session 32): the accounting program's number is kept with the day. */
+export function markInvoiced(r: OrderRecord, dayIso: string, invoiceNumber: string, todayIso?: string): OrderRecord | { error: string } {
+  if (!r.dates.handedOver) return { error: 'Not handed over yet: the invoice follows the delivery or collection.' }
+  if (r.dates.invoiced) return { error: `Already invoiced on ${r.dates.invoiced.slice(0, 10)}.` }
+  if (!isIsoDay(dayIso)) return { error: 'The invoice date is missing.' }
+  if (dayIso < r.dates.handedOver.slice(0, 10)) return { error: `The invoice cannot be dated before the handover (${r.dates.handedOver.slice(0, 10)}).` }
+  if (todayIso !== undefined && dayIso > todayIso) return { error: 'The invoice date cannot be in the future.' }
+  const number = invoiceNumber.trim().replace(/[^\p{L}\p{N} ._/#-]/gu, '').slice(0, 30)
+  if (number === '') return { error: 'The invoice number from the accounting program is missing.' }
+  return { ...r, status: 'invoiced', dates: { ...r.dates, invoiced: dayIso }, invoiceNumber: number }
 }
 
 /** Finishes a customer can ask a sample of (session 29): the ones the configurator offers. */

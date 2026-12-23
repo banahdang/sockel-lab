@@ -1881,3 +1881,67 @@ details.date-more summary::-webkit-details-marker {
     display: none;
   }
 }
+
+/* Session 32: the mark field folded behind a button per order line; internal desk buttons in the site's own shape. */
+.mark-add {
+  margin: 2px 0 12px;
+  font-size: 14px;
+}
+button.linklike {
+  background: none;
+  border: 0;
+  min-height: 40px;
+  padding: 6px 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.mark-add .opt {
+  opacity: 0.75;
+}
+.record-desk .quote-form button,
+.record-desk .stage-form button,
+.record-desk .record-view > p > button {
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  margin: 0 6px 6px 0;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.record-desk .quote-form .choices button.on,
+.record-desk .stage-form .choices button.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--card);
+}
+@media print {
+  .mark-add {
+    display: none;
+  }
+}
+
+.stage-form {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.18);
+}
+.stage-form label {
+  display: block;
+  margin: 8px 0;
+}
+.stage-form input,
+.stage-form textarea {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+.stage-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
