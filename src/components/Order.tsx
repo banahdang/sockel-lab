@@ -84,7 +84,7 @@ function RecordDesk() {
       {record && progress && (
         <div className="record-view" role="status">
           <p>
-            <strong>{record.ref}</strong> · {record.lines.reduce((n, l) => n + l.qty, 0)} pieces on {record.lines.length} {record.lines.length === 1 ? 'line' : 'lines'} · {money(record.totalExVatKr)} ex VAT ·{' '}
+            <strong>{record.ref}</strong> · {record.lines.reduce((n, l) => n + l.qty, 0)} pcs on {record.lines.length} {record.lines.length === 1 ? 'line' : 'lines'} · {money(record.totalExVatKr)} ex VAT ·{' '}
             {record.standardOrder ? 'standard choices only' : `open questions: ${record.openQuestions.join(', ')}`}
           </p>
           <ol className="record-stages">
