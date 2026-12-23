@@ -224,7 +224,7 @@ export function handoverReceiptHtml(items: OrderItem[], c: OrderChoices): string
     .map((it, i) => {
       const d = it.design
       const finish = finishes.find((f) => f.id === d.finish)!.label
-      return `<tr><td>${i + 1}</td><td>${it.qty}</td><td>${esc(productById(d.product).name)} ${d.width} × ${d.depth} × ${d.height} mm, ${d.thickness} mm, ${esc(finish)}</td><td class="box">☐</td><td class="remarks"></td></tr>`
+      return `<tr><td>${i + 1}</td><td>${it.qty}</td><td>${esc(productById(d.product).name)} ${d.width} × ${d.depth} × ${d.height} mm, ${d.thickness} mm, ${esc(finish)}${it.mark ? `<br>Märkning / Mark: ${esc(it.mark)}` : ''}</td><td class="box">☐</td><td class="remarks"></td></tr>`
     })
     .join('\n')
   const pieces = items.reduce((n, it) => n + it.qty, 0)
@@ -232,9 +232,11 @@ export function handoverReceiptHtml(items: OrderItem[], c: OrderChoices): string
 <html lang="sv">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sockel ${esc(c.ref)} – ${collect ? 'hämtkvitto' : 'leveranskvitto'}</title>
 <style>
-  body { font: 13px/1.45 system-ui, sans-serif; color: #111; max-width: 180mm; margin: 12mm auto; }
+  body { font: 13px/1.45 system-ui, sans-serif; color: #111; max-width: 180mm; margin: 12mm auto; padding: 0 12px; }
+  @media (max-width: 480px) { td.remarks { width: auto; } td.box { width: auto; } .sign { gap: 12px; } .blank { min-width: 30mm; } }
   h1 { font-size: 18px; margin: 0 0 2px; } h2 { font-size: 13px; margin: 18px 0 6px; }
   .en { color: #555; } table { width: 100%; border-collapse: collapse; }
   th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
@@ -507,6 +509,12 @@ export function readOrderRecord(text: string): OrderRecord | { error: string } {
   }
   const sum = r.lines.reduce((n, l) => n + l.lineExVatKr, 0)
   if (sum !== r.totalExVatKr) return { error: `The lines add up to ${sum} but the record says ${r.totalExVatKr}.` }
+  // Session 32 verification: a hand-edited `quote` that is not the shape `markQuoted` writes is refused here, not in the page.
+  if (r.quote !== undefined) {
+    const q = r.quote
+    const ok = q && typeof q === 'object' && Array.isArray(q.extras) && q.extras.every((x) => x && typeof x.reason === 'string' && Number.isFinite(x.kr) && x.kr >= 0) && Number.isFinite(q.totalExVatKr) && (q.paymentDays === null || (Number.isInteger(q.paymentDays) && q.paymentDays >= 0)) && typeof q.paymentText === 'string' && typeof q.readyDate === 'string'
+    if (!ok) return { error: 'The quote amounts in the record cannot be read.' }
+  }
   return r
 }
 
@@ -993,10 +1001,10 @@ const invoiceLabels = {
  */
 export function invoiceDraftHtml(
   r: OrderRecord,
-  o: { customer: string; reference?: string; invoiceNumber?: string; vatRate: number; seller: string | null; todayIso: string; lang: 'en' | 'sv'; names: { product: (id: string) => string; finish: (id: string) => string } },
+  o: { customer: string; reference?: string; invoiceNumber?: string; invoiceDate?: string; vatRate: number; seller: string | null; todayIso: string; lang: 'en' | 'sv'; names: { product: (id: string) => string; finish: (id: string) => string } },
 ): string | { error: string } {
   if (!r.dates.handedOver) return { error: 'Not handed over yet: the invoice follows the delivery or collection.' }
-  if (!r.quote) return { error: 'This record holds no quote amounts (it was quoted before they were kept in the record). Make the quote again, or type the invoice from the quote.' }
+  if (!r.quote) return { error: 'This record holds no quote amounts (it was quoted before they were kept in the record). Type the invoice from the quote that was sent.' }
   if (o.customer.trim() === '') return { error: 'Customer name and address are missing.' }
   if (r.quote.totalExVatKr !== r.totalExVatKr + r.quote.extras.reduce((n, x) => n + x.kr, 0)) return { error: 'The quote amounts in the record do not add up to its total.' }
   const l = invoiceLabels[o.lang]
@@ -1012,10 +1020,12 @@ export function invoiceDraftHtml(
     .join('')
   const extras = r.quote.extras.map((x) => `<tr><td colspan="4">${esc(quoteLabels[o.lang].reasons[x.reason] ?? x.reason)}</td><td class="n">${x.kr === 0 ? l.included : money(x.kr)}</td></tr>`).join('')
   const total = r.quote.totalExVatKr
-  const due = r.quote.paymentDays !== null ? addDays(o.todayIso, r.quote.paymentDays) : null
+  // The invoice date typed in the form, when it is a possible one; otherwise today.
+  const dated = o.invoiceDate && isIsoDay(o.invoiceDate) && o.invoiceDate >= r.dates.handedOver.slice(0, 10) && o.invoiceDate <= o.todayIso ? o.invoiceDate : o.todayIso
+  const due = r.quote.paymentDays !== null ? addDays(dated, r.quote.paymentDays) : null
   const head = [
     `${l.number}: ${o.invoiceNumber?.trim() ? esc(o.invoiceNumber.trim()) : `<em>${l.numberBlank}</em>`}`,
-    `${l.date}: ${esc(o.todayIso)}`,
+    `${l.date}: ${esc(dated)}`,
     `${l.delivered}: ${esc(r.dates.handedOver.slice(0, 10))}`,
     `${l.due}: ${due ?? `<em>${l.dueBlank}</em>`}`,
     `${l.order}: ${esc(r.ref)}`,
@@ -1027,7 +1037,7 @@ export function invoiceDraftHtml(
 body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}
 h1{font-size:20px;margin:0 0 4px}.specimen{border:2px solid #111;padding:6px 10px;margin:0 0 12px;font-weight:600}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
-.n{text-align:right;white-space:nowrap}small{color:#444;overflow-wrap:anywhere}.who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}
+.n{text-align:right;white-space:nowrap}small{color:#444;overflow-wrap:anywhere}.who{white-space:pre-line;overflow-wrap:anywhere}li{overflow-wrap:anywhere}ul{padding-left:18px;margin:4px 0}
 @media (max-width:480px){body{padding:0 12px;font-size:13px}th,td{padding:5px 4px}th.n{white-space:normal}}@media print{body{margin:0}}
 </style></head><body>
 <p class="specimen">${l.draft}${o.seller ? '' : ` ${l.specimen}`}</p>
@@ -1053,7 +1063,7 @@ export function markInvoiced(r: OrderRecord, dayIso: string, invoiceNumber: stri
   if (dayIso < r.dates.handedOver.slice(0, 10)) return { error: `The invoice cannot be dated before the handover (${r.dates.handedOver.slice(0, 10)}).` }
   if (todayIso !== undefined && dayIso > todayIso) return { error: 'The invoice date cannot be in the future.' }
   const number = invoiceNumber.trim().replace(/[^\p{L}\p{N} ._/#-]/gu, '').slice(0, 30)
-  if (number === '') return { error: 'The invoice number from the accounting program is missing.' }
+  if (!/[\p{L}\p{N}]/u.test(number)) return { error: 'The invoice number from the accounting program is missing.' }
   return { ...r, status: 'invoiced', dates: { ...r.dates, invoiced: dayIso }, invoiceNumber: number }
 }
 

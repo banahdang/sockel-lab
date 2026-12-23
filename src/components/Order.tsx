@@ -191,7 +191,7 @@ function AfterApproval({ record }: { record: OrderRecord }) {
     )
   }
   const d = dictFor(lang)
-  const draft = invoiceDraftHtml(record, { customer, reference, invoiceNumber: invNo, vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
+  const draft = invoiceDraftHtml(record, { customer, reference, invoiceNumber: invNo, invoiceDate: day, vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
   const invoiced = markInvoiced(record, day, invNo, today)
   return (
     <div className="stage-form" id="stage-invoice">
@@ -224,7 +224,7 @@ function AfterApproval({ record }: { record: OrderRecord }) {
         <input type="text" id="i-number" value={invNo} autoComplete="off" onChange={(e) => setInvNo(e.target.value)} />
       </label>
       <label>
-        Invoice date
+        Invoice date (the draft uses it; today when left empty)
         <input type="date" id="i-date" max={today} value={day} onChange={(e) => setDay(e.target.value)} />
       </label>
       <p className={'error' in invoiced ? 'field-error' : 'muted small'} id="invoiced-status" role="status">
@@ -1072,7 +1072,6 @@ export function Order() {
                         maxLength={MARK_MAX}
                         value={item.mark ?? ''}
                         placeholder={o.markExample}
-                        autoFocus={markOpen.includes(index) && !item.mark}
                         aria-describedby={markOpen.includes(index) ? `mark-hint-${index + 1}` : undefined}
                         onFocus={() => setMarkOpen((list) => (list.includes(index) ? list : [...list, index]))}
                         onChange={(e) => setItems((list) => setMark(list, index, e.target.value))}
@@ -1085,7 +1084,11 @@ export function Order() {
                     </label>
                   ) : (
                     <p className="mark-add">
-                      <button type="button" className="linklike" id={`mark-add-${index + 1}`} onClick={() => setMarkOpen((list) => [...list, index])}>
+                      <button type="button" className="linklike" id={`mark-add-${index + 1}`} onClick={() => {
+                          setMarkOpen((list) => [...list, index])
+                          // Focus once, on opening: `autoFocus` moved the focus again whenever a line was removed (session 32 verification).
+                          requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`input[name="mark-${index + 1}"]`)?.focus())
+                        }}>
                         + {o.markAdd}
                       </button>{' '}
                       <span className="opt">({o.markAddHint})</span>
