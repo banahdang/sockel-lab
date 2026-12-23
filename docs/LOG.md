@@ -34,23 +34,42 @@
 보지 못한 것: 배포 주소의 실제 화면, 청구서 초안·인도 확인서의 인쇄, 개인 고객 기록의 청구서 초안(테스트 없음: 기관 기록만 걸어 봄), 화면 낭독기로 접힌 표시 단추를 듣는 것, Chromium 밖의 브라우저, 스웨덴어 원어민 검토(새 글 포함), 리서치의 원문(모두 요약 열람), 25 ~ 31차의 검수 목록(배포가 안 됨).
 
 ### 검수 목록 (32차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`)
-1. `/?order&items=podium.300.300.900.18.raw.domino*2~podium.300.300.1100.18.raw.domino*1*Anna%20K~podium.300.300.900.18.raw.domino*1`: 줄 셋. 첫째·셋째 줄에는 입력칸이 없고 단추 "+ Add your own mark"("+ Lägg till egen märkning", id `mark-add-1`, `mark-add-3`)와 곁의 글 "(position number, room or name)"("(positionsnummer, rum eller namn)"). 둘째 줄에는 칸 `mark-2`(값 "Anna K")가 열려 있고 안내 글은 없음. 390: 단추 y 약 434 / 1,201, 폭 143(스웨덴어 168), 높이 40. 1280: y 약 442 / 1,040. 줄 높이 390에서 304 / 295 / 304, 1280에서 246 / 254 / 246.
+1. `/?order&items=podium.300.300.900.18.raw.domino*2~podium.300.300.1100.18.raw.domino*1*Anna%20K~podium.300.300.900.18.raw.domino*1`: 줄 셋. 첫째·셋째 줄에는 입력칸이 없고 단추 "+ Add your own mark"("+ Lägg till egen märkning", id `mark-add-1`, `mark-add-3`)와 곁의 글 "(position number, room or name)"("(positionsnummer, rum eller namn)"). 둘째 줄에는 칸 `mark-2`(값 "Anna K")가 열려 있고 안내 글은 없음. 390: 단추 y 약 434 / 1,201, 폭 143(스웨덴어 168), 높이 40. 1280: y 약 442 / 1,040. 사양 상자(`.order-spec`)의 높이 390에서 304 / 295 / 304, 1280에서 246 / 254 / 246(값까지 든 줄 전체는 388 / 379 / 388, 295 / 303 / 295: 검수가 잼).
 2. 같은 화면: `mark-add-1`을 누르면 칸 `mark-1`이 나오고 초점이 그 칸에 있음. 그 아래 안내 "A mark is your own position number, room or name for a line. … Up to 24 characters: letters, digits, spaces and . , : + _ / # -"("En märkning är ert eget positionsnummer, rum eller namn … Högst 24 tecken: …"). `2:1 A+B, <x>`를 치면 값이 `2:1 A+B,x`. 첫 줄의 "Remove"를 누르면 줄 둘이 남고 "Anna K"가 `mark-1`, 단추는 `mark-add-2`.
 3. 같은 화면: "Who is ordering?"에서 "Private"("Privatperson")을 누르면 그 아래 "… You pay by bank transfer against an invoice (bankgiro or account number on the invoice); card and Swish are not offered. The quote states when the payment is due."("… Du betalar med banköverföring mot faktura (bankgiro eller kontonummer på fakturan); kort och Swish erbjuds inte. I offerten står när betalningen förfaller."). "How you pay is stated in the quote"는 없음.
 4. `/#students`: 탭 "Degree show, or a small budget"의 목록이 여섯 줄. 다섯째 줄에 "You pay by bank transfer against an invoice: no card and no account are needed."("Du betalar med banköverföring mot faktura: inget kort och inget konto behövs."), 여섯째 줄 "Ordering as a class? Put everyone's pieces in one order …"("Beställer ni som klass? …"). 묶음 높이 390 약 791(스웨덴어 840), 1280 약 459.
 5. `/?order&internal&items=podium.400.400.900.18.birch.domino*2*P-01`: "Download order record (.json)"으로 받은 파일의 `ref`를 `SK-20261223-AB12`, `dates.received`를 `2026-12-23T08:00:00.000Z`로 고쳐 "Or paste the orderRecord field …"에 붙이고, 견적 칸을 채워(freight 1200, ready 2027-02-01, valid 2027-01-15, payment days 30, tolerance 2) "Download record marked as quoted" → 파일에 `"quote": {"extras":[{"reason":"freight","kr":1200}],"totalExVatKr":11400,"readyDate":"2027-02-01","paymentDays":30,"paymentText":""}`. 그 파일을 붙여 승인을 기록(31차 목록 7)해 받은 approved 파일을 붙이면: 작업 지시서 단추 아래에 "Record that the workshop reports the pieces ready", 칸 `#s-date`, 상태 글 "The day is missing.", 단추 "Download record marked as ready"(`#record-stage`, 꺼져 있음). 날짜를 오늘로 하면 "Ready to record. Next: the handover receipt."와 단추가 켜짐 → `sockel-order-SK-20261223-AB12-ready.json`(`status` "ready").
-6. 5의 ready 파일을 붙이면: "Record the handover", 단추 "Download handover receipt SK-20261223-AB12"(`#record-receipt`) → `sockel-handover-receipt-SK-20261223-AB12.html`(약 2.9 kB), 날짜를 적고 "Download record marked as handed over" → `…-handed-over.json`(`status` "handedOver").
+6. 5의 ready 파일을 붙이면: "Record the handover", 단추 "Download handover receipt SK-20261223-AB12"(`#record-receipt`) → `sockel-handover-receipt-SK-20261223-AB12.html`(약 3.2 kB, "Märkning / Mark: P-01"), 날짜를 적고 "Download record marked as handed over" → `…-handed-over.json`(`status` "handedOver").
 7. 6의 handed-over 파일을 붙이면: "Handed over <날짜>: invoice draft", 칸 `#i-customer`, `#i-reference`, 단추 "Draft in English / Draft in Swedish", 상태 글 "Customer name and address are missing."와 꺼진 단추 "Download invoice draft SK-20261223-AB12"(`#invoice-draft`). 고객 칸을 채우면 "Ready. 11 400 kr ex VAT, as in quote SK-20261223-AB12-Q1." → `sockel-invoice-draft-SK-20261223-AB12.html`(약 2.5 kB): 맨 위 "DRAFT, not an invoice: … SPECIMEN: the seller is not registered yet.", "Invoice number: given by the accounting program", "Due: <오늘 + 30일>", "Quote: SK-20261223-AB12-Q1", 줄 "Freight to your address 1 200 kr", "Total ex VAT 11 400 kr", "VAT 25 % 2 850 kr", "To pay, incl. VAT 14 250 kr", "Your mark: P-01". 스웨덴어로 받으면 제목 "Fakturautkast …". 390 폭으로 열어 가로 넘침 0.
 8. 같은 화면: `#i-number`에 "1001", `#i-date`에 오늘 → "Download record marked as invoiced"(`#record-invoiced`) → `…-invoiced.json`(`status` "invoiced", `invoiceNumber` "1001"). 그 파일을 붙이면 "Invoiced <날짜> as 1001. The payment is followed in the accounting program."이고 단계 목록의 끝이 "invoiced: <날짜>", "paid: next". handed-over 파일에서 `quote`를 지우고 붙이면 "This record holds no quote amounts …"와 꺼진 초안 단추.
-9. 내부 화면의 단추("Download record marked as …", "Download job sheet …" 등)가 테두리 1 px·둥근 모서리 4 px·높이 약 35 px(전에는 브라우저 기본 모양).
+9. 기록 화면("Open an order record")의 단추("Download record marked as …", "Download job sheet SK-…" 등)가 테두리 1 px·둥근 모서리 4 px·높이 약 35 px(전에는 브라우저 기본 모양).
 10. 1280·390 폭, 영어·스웨덴어: `/#students`, 위 1의 주문 화면(단추를 누르기 전과 후), 내부 화면에서 가로 넘침 0, 화면 오류 0. 테스트 90개(`npm test`).
 (25차 11항목, 26차 10항목, 27차 11항목, 28차 13항목, 29차 10항목, 30차 11항목, 31차 10항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
 
-### 검수 결과
-VERIFY_PLACEHOLDER
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음. 전문은 `docs/research/verify-32.md`)
+- **판정: 반영 안 됨.** 떠 있는 커밋은 여전히 **6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC). 푸시한 커밋은 **ecf9dde**(사이트 코드는 0d2fc9d), 고친 뒤 **0f4674a**. 19:13 ~ 19:20 UTC에 다섯 번 읽어 모두 같은 배포(셋째·넷째는 2분 간격을 지키지 못했고 다섯째는 get-project만 읽었다고 보고).
+- **원인을 이번에는 읽음**(`netlify-open-deployments`): 최근 배포 다섯 건이 모두 skipped, 문구는 **"Skipped due to account credit usage exceeded"**(ecf9dde 푸시분 포함). 저장소 연결은 살아 있고(푸시마다 배포가 생김) 크레딧 한도가 막고 있음.
+- 그 사이에 사이트에서 바뀐 것(`git log --oneline 6b46ca5..ecf9dde -- src index.html public`): 25 ~ 31차의 커밋들(36c2df7 … ab8de18)과 0d2fc9d(32차). 그 뒤 0f4674a(32차 고침). 모두 미배포.
+- 떠 있는 판(6b46ca5를 빌드, 테스트 60개)에서: 32차 목록 1 ~ 9 **없음**, 10 **일부**(넘침 0·오류 0, 테스트는 60개). 개인 고객의 지급 문구는 아직 "Card payment is being set up; until then we send a payment link."(뒤 세션들이 바꾼 글).
+- 참고로 **올린 커밋 ecf9dde를 따로 빌드**하면(배포된 것이 아님) 테스트 90개, 10항목 **모두 있음**, 1280·390 × 영어·스웨덴어에서 넘침 0·오류 0. 내려받기 파일이 실제로 받아지고 목록의 글이 들어 있음.
+- **목록의 글과 화면이 다른 곳**(목록이 부정확. 화면은 맞음): 1번의 줄 높이 304 / 295 / 304(390), 246 / 254 / 246(1280)은 사양 상자(`.order-spec`)의 높이이고, 값까지 든 줄 전체는 388 / 379 / 388, 295 / 303 / 295 / 9번의 4 px·35 px는 기록 화면("Open an order record")의 단추만이고, 그 위 작업 시트 쪽 단추는 6 px·39 px로 전과 같음.
+- **검수가 찾은 결함**(심각 없음)과 처리:
+  - 1(보통). 표시 칸을 연 뒤 줄을 "Remove"하면 초점이 다른 빈 표시 칸으로 튐 → **고침**(`autoFocus`를 빼고 단추를 누를 때 한 번만 초점).
+  - 2(보통). 청구서 초안이 `#i-date`를 보지 않고 오늘 날짜로 청구일·지급일을 적음 → **고침**(칸의 날짜가 인도일 ~ 오늘 사이면 그 날짜, 아니면 오늘. 칸의 글에 적음).
+  - 3(보통). 인도 확인서에 줄 표시가 없음 → **고침**("Märkning / Mark: …").
+  - 5·6(가벼움). 확인서에 viewport가 없고, 띄어쓰기 없는 긴 고객 칸이 390 폭의 초안을 43 px 넘김 → **고침**(viewport, 어디서든 줄바꿈).
+  - 7(가벼움). 손으로 고친 기록의 `"quote": {}`에 화면이 백지 → **고침**(기록을 읽을 때 거절: "The quote amounts in the record cannot be read.").
+  - 8(가벼움). 승인 뒤에는 할 수 없는 "Make the quote again" 안내 → **고침**("Type the invoice from the quote that was sent.").
+  - 10(가벼움). 청구서 번호 "..."이 통과 → **고침**(글자나 숫자가 하나는 있어야 함).
+  - 4(가벼움). **두었음**(33차 후보): 개인 고객의 초안이 줄 단가를 부가세 제외로 적고 지급일이 "as stated in the quote"(판단: 회계 프로그램에 넣는 꼴. 걸어 보고 테스트할 것).
+  - 9(가벼움). **두었음**: "오늘"이 UTC 날짜라 스웨덴 시각 00:00 ~ 01:00(여름 02:00)에는 그날 날짜가 "미래"로 거절됨(31차의 승인 기록도 같음).
+  - 고친 것은 **이 세션이 테스트(90개)와 자기 빌드로만 다시 봄**(390 폭: 줄을 지운 뒤 초점·줄 수, 확인서 3.2 kB, 초안 2.5 kB, 오류 0). 따로 띄운 둘째 검수는 하지 않음.
+- 보지 않은 것: 배포 주소의 실제 화면, 인쇄, 화면 낭독기, 다른 브라우저, `#record-file`로 파일 올리기, 25 ~ 31차의 검수 목록.
+- 배포 주소를 직접 여는 것은 실패: "403 Forbidden (agent proxy: no rule or network setting allows this host)". 로그인 화면이 아니라 이 세션의 네트워크 설정이 막은 것. 떠 있는 커밋을 빌드해 확인함.
+- **YJ가 할 일**(25 ~ 31차와 같음): Netlify 팀의 Billing·Usage에서 크레딧 한도를 풀고, https://app.netlify.com/projects/sockel-lab 의 Deploys에서 **Trigger deploy**. 한 번이면 25 ~ 32차가 함께 올라감. 세션은 셸에서 직접 올릴 수 없고 고칠 수 있는 버그가 아님.
 
 막힌 것(오류 문구)
-- **배포**: 시작할 때 떠 있는 커밋이 6b46ca5(24차). 위 "검수 결과".
+- **배포**: 시작할 때도 끝날 때도 떠 있는 커밋이 6b46ca5(24차). 최근 배포 다섯 건이 "Skipped due to account credit usage exceeded". 위 "검수 결과".
 - 열람 실패(리서치 11건): riksdagen.se의 법령 쪽 "SERVER_ERROR: There was an error while fetching.", varberg.se 같은 문구, arstadskonsthall.se "PROVENANCE_REQUIRED: The permission request for this URL was not answered in time. Do not retry.", skanekonst.se "ROBOTS_UNREACHABLE: …", galleriforss.se·gomagallery.se·en.oland.se "REDIRECT DETECTED … 302", osterlen.se·gallerihantverket.se·rentevent.se "failed at its site (client_error), and nothing of the page was retrieved." 주소와 전문은 `docs/research/prospects-south-galleries-benchmark-32.md`의 끝.
 - 리서치 담당이 스스로 적은 경계: 검색 결과가 아닌 쪽 안의 링크 하나(arstadskonsthall.se)를 열려 했음(권한 요청 무응답으로 내용은 받지 못함). 외부 연락과 개인 연락처 기록은 없음. "원문 열람"은 모두 도구의 요약이라 저장소에서는 "요약 열람"으로 적음.
 - 찾지 못함: 2027년 Konstrundan·외란드 행사의 공개 날짜, 옌셰핑 권역의 갤러리, 남부 갤러리가 받침을 사는 곳과 때를 직접 말하는 자료, 두 벤치마크의 맞춤품 취소 조건, 법령 원문의 문구(철회권 예외는 ARN 결정의 인용으로만 확인: 2 kap. 11 § 3).
