@@ -214,8 +214,8 @@ export function orderDrawingDxf(pieces: { design: Design; labels: DrawingLabels 
 /**
  * The piece as a 3D model (session 31): Wavefront OBJ, one named box per plywood panel, in
  * millimetres, Y up, the piece standing on Y = 0 and centred on X and Z as in the assembly.
- * OBJ is plain text that SketchUp, Rhino, Blender and most CAD viewers import; it carries no
- * unit, so the header says millimetres. Geometry only: no material, no load information.
+ * OBJ is a plain-text format that 3D and CAD programs commonly import (not opened in one here);
+ * it carries no unit, so the header says millimetres. Geometry only: no material, no load information.
  */
 export function designObj(input: Design, title: string): string {
   const d = normalise(input)
