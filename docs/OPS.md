@@ -85,6 +85,24 @@
   - 현재 최선(유지 + 보강): 첫 몇 건은 고객 포털 → 없으면 B2Brouter 무료(YJ 확인 뒤). 회계 프로그램을 고를 때는 **Peppol BIS Billing 3을 쪽에 명시한 곳**(지금까지는 Bokio만)을 기준선으로 삼고 다른 곳은 같은 문장을 확인한 뒤 견줌.
   - 고객 지급 조건의 문구: Naturvårdsverket의 공급자 안내가 "Våra betalningsvillkor är 30 dagar", "PDF-faktura inte är ett godkänt format"이라고 적음(한 기관의 문구). 사이트의 청구 방식 선택(19차)은 기관에게 Peppol·포털을, 작은 사업체·개인에게 PDF를 권하는 순서가 맞음. 견적서의 지급 조건 일수는 여전히 YJ 값(자리표시).
 
+- **(29차) 요금제와 무료 경로** (근거 `docs/research/ops-einvoice-plans-29.md`, 모두 요약 열람, 값은 SEK. 공개 자료 정리이며 세무·법률 자문 아님)
+
+| 선택지 | 월 값 | 건당 | 조건·제약 |
+| --- | --- | --- | --- |
+| 고객 포털: Malmö stad(InExchange) | 0 | 0 | 연 100건 무료(malmo.se) |
+| 고객 포털: Region Skåne(InExchange) | 0 | 0 | 연 12건 무료, 넘으면 InExchange 계약(skane.se) |
+| InExchange 무료 | 0(넘으면 Basic 199) | 0 | 2026-01-01부터 연 12건(support.inexchange.com 공지). 두 쪽은 열람 실패 |
+| B2Brouter Basic | 0(Professional 1,375/년 + 부가세) | 0 | 연 24건(보냄 + 받음 합산), 법정 보관 없음. Peppol 포함 여부는 가입 화면에서 확인 |
+| Spiris Bokföring & Fakturering | Starta 199부터(부가세 포함 여부 표시 없음, 12개월 약정) | 건당 요금 있음, **액수 미확인** | 공공기관 Peppol 발송 가능이라고 명시 |
+| Bokio | Premium 359(연납)부터, Basic 269 + Fakturering 89 | 보내기·받기 각 3 | PEPPOL BIS Billing 3, 접속점 Crediflow |
+| Fortnox | 새 묶음(2026-12-01부터) 368 + Access(사용량, 29부터) | 보내기 3, 받기 4,90 | Peppol 명시. 단품 Fakturering 99를 새 고객이 살 수 있는지 미확인 |
+
+  - 정정(8차 줄): Fortnox와 Spiris 온라인판도 Peppol 발송을 명시함.
+  - 법: lag (2018:1277), DIGG의 안내. 2027년에 공공 구매(B2G)에서 바뀌는 것은 열어 본 쪽에 없음. EU ViDA의 국경 간 의무는 2030-07-01(요약 열람).
+  - 잠재 문제: 사업자 미등록이면 발송 설정이 막힐 수 있음(Spiris는 부가세 번호를 요구). 포털의 무료는 그 고객에게만. 무료 경로를 쓰면 청구서 원본의 보관을 따로 해야 함.
+  - **현재 최선(29차 판단)**: 고객 포털 → InExchange 무료 또는 B2Brouter 무료 → 회계 프로그램. 전자청구서 때문에 프로그램을 먼저 사지 않음. 주문 화면은 이미 청구 방식(PDF 메일 / Peppol / 포털 / 우편)을 묻고 있음.
+  - 미확인: Spiris의 건당 값, 값들의 부가세 포함 여부, B2Brouter 무료의 Peppol, 개인사업자의 Peppol ID에 개인번호가 드러나는지.
+
 ## 4. 자재 반입
 - 선택지: (a) WBP에서 직접 수령해 목공소로 운반 (b) WBP가 목공소로 배송 (c) 목공소가 자기 거래처에서 구매 (d) WBP 재단 서비스 이용
 - 잠재 문제: 단가표는 운임 별도·말뫼 창고 인도, 나눠 사면 포장비, 반품 20 % 공제. 기준 포디움은 판 1장에 1개(사용률 62 %). 자투리 보관 장소.

@@ -4,7 +4,7 @@ import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOp
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { choicesFromLink, clearChoices, loadChoices, loadOrder, saveChoices, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { cutListCsv, handoverReceiptHtml, manualReasons, orderRecordJson, orderSheetHtml, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices } from '../core/documents'
+import { cutListCsv, handoverReceiptHtml, manualReasons, orderRecordJson, orderSheetHtml, quoteDraftHtml, quoteNumber, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -42,6 +42,78 @@ function download(name: string, text: string, type: string) {
   a.download = name
   a.click()
   URL.revokeObjectURL(url)
+}
+
+/**
+ * Internal (session 29): open an order record, the .json from this view or the `orderRecord`
+ * field of a received request, and see which stage it is at and make the quote draft from it.
+ * Nothing is uploaded: the file is read in this browser. English only.
+ */
+function RecordDesk() {
+  const [record, setRecord] = useState<OrderRecord | null>(null)
+  const [error, setError] = useState('')
+  const load = (text: string) => {
+    const r = readOrderRecord(text)
+    if ('error' in r) {
+      setRecord(null)
+      setError(r.error)
+    } else {
+      setRecord(r)
+      setError('')
+    }
+  }
+  const progress = record ? recordProgress(record) : null
+  const number = record ? quoteNumber(record.ref) : null
+  return (
+    <section className="internal record-desk">
+      <p className="internal-tag">Internal view · order record</p>
+      <h2>Open an order record</h2>
+      <label>
+        Record file (.json){' '}
+        <input type="file" accept=".json,application/json" id="record-file" onChange={(e) => e.target.files?.[0]?.text().then(load)} />
+      </label>
+      <label>
+        Or paste the orderRecord field of a received request
+        <textarea rows={3} id="record-paste" onChange={(e) => e.target.value.trim() !== '' && load(e.target.value)} />
+      </label>
+      {error !== '' && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
+      {record && progress && (
+        <div className="record-view" role="status">
+          <p>
+            <strong>{record.ref}</strong> · {record.lines.reduce((n, l) => n + l.qty, 0)} pieces on {record.lines.length} lines · {money(record.totalExVatKr)} ex VAT ·{' '}
+            {record.standardOrder ? 'standard choices only' : `open questions: ${record.openQuestions.join(', ')}`}
+          </p>
+          <ol className="record-stages">
+            {progress.stages.map((st) => (
+              <li key={st.id} className={st.date ? 'reached' : st.id === progress.next ? 'next' : ''}>
+                {st.id}: {st.date ? st.date.slice(0, 10) : st.id === progress.next ? 'next' : 'not yet'}
+              </li>
+            ))}
+          </ol>
+          <p>
+            <button
+              type="button"
+              id="quote-draft"
+              onClick={() =>
+                download(
+                  `sockel-quote-draft-${number ?? record.ref.replace(/[^A-Za-z0-9-]/g, '')}.html`,
+                  quoteDraftHtml(record, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: new Date().toISOString().slice(0, 10) }),
+                  'text/html',
+                )
+              }
+            >
+              Download quote draft{number ? ` ${number}` : ' (no number: record never sent)'}
+            </button>
+          </p>
+          <p className="muted small">The draft fills in what the record knows and leaves a blank for everything the workshop, the carrier or the seller sets.</p>
+        </div>
+      )}
+    </section>
+  )
 }
 
 function WorkSheet({ items, choices, reasons }: { items: OrderItem[]; choices: OrderChoices; reasons: ManualReason[] }) {
@@ -662,6 +734,10 @@ export function Order() {
           <a className="cta" href="/#pieces">
             {o.choose}
           </a>
+          <p className="small empty-sample">
+            <a href="?sample">{t.sample.orderLink}</a>
+          </p>
+          {internal && <RecordDesk />}
         </main>
       </div>
     )
@@ -844,6 +920,7 @@ export function Order() {
             </ul>
           </div>
           {internal && <WorkSheet items={items} choices={choicesFor('(not sent yet)')} reasons={reasonsFor(choicesFor(''))} />}
+          {internal && <RecordDesk />}
         </section>
 
         <form className="order-form" onSubmit={submit}>
@@ -1076,7 +1153,9 @@ export function Order() {
               {o.sample} <span className="opt">{o.optional}</span>
             </span>
           </label>
-          <p className="field-hint matched-hint">{o.sampleHint}</p>
+          <p className="field-hint matched-hint">
+            {o.sampleHint} <a href="?sample">{t.sample.orderLink}</a>
+          </p>
           </details>
 
           <label>

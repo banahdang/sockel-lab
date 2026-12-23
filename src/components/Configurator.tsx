@@ -4,7 +4,7 @@ import { costs, currency, finishes, joinery, sheet, thicknesses } from '../confi
 import { brand } from '../config/site'
 import { addToOrder, loadOrder, saveOrder } from '../core/cart'
 import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
-import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinOuter, setsFor, type DesignSet } from '../core/sets'
+import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinHeight, nestingMinOuter, setsFor, type DesignSet } from '../core/sets'
 import { useVatView } from '../core/vatview'
 import type { Design, Range } from '../core/types'
 import { specSheetHtml } from '../core/documents'
@@ -296,7 +296,7 @@ export function Configurator() {
                 <p className="muted small nest-hint">
                   {setsFor(design).some((s) => s.id === 'nest')
                     ? t.config.nestHint(NEST_CLEARANCE_MM)
-                    : t.config.nestUnavailable(nestingMinOuter(design.thickness))}
+                    : t.config.nestUnavailable(nestingMinOuter(design.thickness), nestingMinHeight(design.thickness, product.ranges.height.min))}
                 </p>
               )}
             </div>
@@ -332,6 +332,9 @@ export function Configurator() {
             ))}
           </div>
           {design.finish === 'raw' && <p className="muted small">{t.config.rawHint}</p>}
+          <p className="small sample-link">
+            <a href={`?sample=${design.finish}`}>{t.sample.configLink}</a>
+          </p>
         </section>
 
         <section className="price">

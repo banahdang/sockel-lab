@@ -1669,3 +1669,93 @@ section.folded details[open] {
     font-size: 13px;
   }
 }
+
+/* Session 29: finish sample request (?sample), gallery block, internal order record desk. */
+.sample-page,
+.sample-done {
+  max-width: 640px;
+}
+.sample-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  text-align: left;
+}
+.sample-form fieldset {
+  border: 1px solid var(--line, #d9d9d9);
+  padding: 12px 16px;
+  margin: 0;
+}
+.sample-form legend {
+  font-weight: 600;
+  padding: 0 6px;
+}
+.sample-form label {
+  display: grid;
+  gap: 6px;
+}
+.sample-form label.sample-finish {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.sample-finish i {
+  width: 22px;
+  height: 22px;
+  border: 1px solid #999;
+  flex: none;
+}
+.sample-finish input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.sample-form input:not([type='checkbox']),
+.sample-form textarea {
+  font: inherit;
+  padding: 10px 12px;
+  border: 1px solid #8a8a8a;
+  width: 100%;
+  box-sizing: border-box;
+}
+.sample-form .cta {
+  justify-self: start;
+}
+.field-error {
+  color: #a4120c;
+  margin: 4px 0 0;
+}
+.sample-done ul {
+  text-align: left;
+  display: inline-block;
+}
+.sample-link,
+.empty-sample {
+  margin-top: 10px;
+}
+.student-links a + a {
+  margin-left: 14px;
+}
+.record-desk label {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.record-desk textarea {
+  font: 12px/1.4 ui-monospace, monospace;
+  width: 100%;
+  box-sizing: border-box;
+}
+.record-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-left: 18px;
+}
+.record-stages .reached {
+  font-weight: 600;
+}
+.record-stages .next {
+  text-decoration: underline;
+}

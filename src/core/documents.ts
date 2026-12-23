@@ -437,3 +437,158 @@ export function orderRecordJson(items: OrderItem[], c: OrderChoices, reasons: Ma
     ) + '\n'
   )
 }
+
+/** What `orderRecordJson()` writes, as far as the later steps read it (session 29). */
+export interface OrderRecord {
+  schema: 'sockel-order/1'
+  ref: string
+  created: string
+  status: string
+  dates: Record<string, string | null>
+  lines: {
+    line: number
+    product: string
+    widthMm: number
+    depthMm: number
+    heightMm: number
+    thicknessMm: number
+    finish: string
+    qty: number
+    unitExVatKr: number
+    lineExVatKr: number
+  }[]
+  totalExVatKr: number
+  choices: Partial<OrderChoices>
+  openQuestions: ManualReason[]
+  standardOrder: boolean
+}
+
+/**
+ * Reads an order record back (session 29): the file from the internal view, or the
+ * `orderRecord` field of a received request pasted as text. Returns a reason instead of a
+ * record when the text is not one, and checks that the lines add up to the total so a
+ * hand-edited file cannot slip a wrong sum into a quote.
+ */
+export function readOrderRecord(text: string): OrderRecord | { error: string } {
+  let r: OrderRecord
+  try {
+    r = JSON.parse(text)
+  } catch {
+    return { error: 'Not JSON.' }
+  }
+  if (!r || r.schema !== 'sockel-order/1') return { error: 'Not a Sockel order record (schema sockel-order/1).' }
+  if (!Array.isArray(r.lines) || r.lines.length === 0) return { error: 'The record has no lines.' }
+  if (typeof r.ref !== 'string' || !r.dates || !Array.isArray(r.openQuestions)) return { error: 'The record is missing ref, dates or openQuestions.' }
+  for (const l of r.lines) {
+    if (![l.qty, l.unitExVatKr, l.lineExVatKr].every((n) => Number.isFinite(n))) return { error: `Line ${l.line}: quantity or price is not a number.` }
+    if (l.unitExVatKr * l.qty !== l.lineExVatKr) return { error: `Line ${l.line}: unit price × quantity is not the line total.` }
+  }
+  const sum = r.lines.reduce((n, l) => n + l.lineExVatKr, 0)
+  if (sum !== r.totalExVatKr) return { error: `The lines add up to ${sum} but the record says ${r.totalExVatKr}.` }
+  return r
+}
+
+/** The order's stages in the order they happen. A stage is reached when its date is filled in. */
+export const recordStages = ['received', 'quoted', 'approved', 'ready', 'handedOver', 'invoiced', 'paid'] as const
+
+/** Stages with their dates, and the first one not reached yet (null when all are). */
+export function recordProgress(r: OrderRecord): { stages: { id: string; date: string | null }[]; next: string | null } {
+  const stages = recordStages.map((id) => ({ id, date: r.dates[id] ?? null }))
+  return { stages, next: stages.find((s) => s.date === null)?.id ?? null }
+}
+
+/**
+ * Quote number (session 29): the order reference plus the revision, e.g. SK-20261223-AB12-Q1.
+ * No counter has to be stored anywhere, the quote is found from the order, and a revised
+ * quote (Q2) cannot be mistaken for the first. A draft record (not sent) has no quote number.
+ */
+export function quoteNumber(ref: string, revision = 1): string | null {
+  return /^SK-\d{8}-[A-Z0-9]{4}$/.test(ref) && Number.isInteger(revision) && revision >= 1 ? `${ref}-Q${revision}` : null
+}
+
+/** What each open question asks the person writing the quote to fill in. English only (internal). */
+const quoteBlank: Record<ManualReason, string> = {
+  freight: 'Freight to the delivery address (carrier quote)',
+  carryIn: 'Carrying in beyond the dock or street door (carrier quote)',
+  flatPack: 'Flat packing (workshop)',
+  edges: 'Rounded or chamfered edges (workshop)',
+  matched: 'Colour and grain matching: extra sheets × sheet price + workshop time',
+  load: 'Heaviest object: answer in words, no load figure until the load test',
+  sample: 'Finish sample and postage',
+  notes: 'The customer wrote notes: read them and answer',
+  tight: 'The date is tighter than the usual production time: confirm with the workshop',
+  pause: 'A production pause falls before the date: confirm with the workshop',
+  rush: 'Faster than usual: date and price from the workshop',
+  fixedDay: 'Delivery on an exact day (carrier quote)',
+}
+
+/**
+ * A quote draft filled from an order record (session 29), one self-contained HTML file.
+ * It is a DRAFT for the person who writes the quote: every figure the site knows is filled
+ * in, and everything that is the workshop's, the carrier's or YJ's to set is a visible blank,
+ * never a guess. `seller` is the one-line seller text or null while the business is unregistered.
+ */
+export function quoteDraftHtml(r: OrderRecord, o: { vatRate: number; seller: string | null; todayIso: string; revision?: number }): string {
+  const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+  const number = quoteNumber(r.ref, o.revision ?? 1)
+  const blank = '<span class="blank">__________</span>'
+  const rows = r.lines
+    .map(
+      (l) =>
+        `<tr><td>${l.line}</td><td>${esc(productById(l.product).name)} ${l.widthMm} × ${l.depthMm} × ${l.heightMm} mm<br><small>${l.thicknessMm} mm birch plywood BB/BB, ${esc(finishes.find((f) => f.id === l.finish)?.label ?? l.finish)}</small></td><td class="n">${l.qty}</td><td class="n">${kr(l.unitExVatKr)}</td><td class="n">${kr(l.lineExVatKr)}</td></tr>`,
+    )
+    .join('')
+  const open = r.openQuestions.map((q) => `<tr><td colspan="4">${esc(quoteBlank[q] ?? q)}</td><td class="n">${blank}</td></tr>`).join('')
+  const c = r.choices
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Quote draft ${esc(number ?? r.ref)}</title><style>
+body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
+.draft{border:2px solid #111;padding:6px 10px;margin:0 0 16px;font-weight:600}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
+thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444}
+.blank{display:inline-block;min-width:90px;border-bottom:1px solid #111;color:transparent}
+ul{padding-left:18px;margin:4px 0}@media print{body{margin:0}}
+</style></head><body>
+<p class="draft">DRAFT, not sent. Fill in every blank before this goes to the customer. Figures here come from the order record; blanks are the workshop's, the carrier's or the seller's to set.</p>
+<h1>Quote ${esc(number ?? '(no number: the record is a draft that was never sent)')}</h1>
+<p>Order ${esc(r.ref)} · request received ${esc((r.dates.received ?? '').slice(0, 10) || 'not yet')} · draft made ${esc(o.todayIso)}<br>
+Customer: ${c.customer === 'private' ? 'private person' : 'company or organisation'} (name and address are in the request, not in the record)<br>
+Seller: ${o.seller ? esc(o.seller) : blank + ' (not registered yet)'}</p>
+<h2>Pieces</h2>
+<table><thead><tr><th>#</th><th>Piece</th><th class="n">Qty</th><th class="n">Unit ex VAT</th><th class="n">Line ex VAT</th></tr></thead><tbody>${rows}
+<tr><td colspan="4"><strong>Pieces, ex VAT</strong></td><td class="n"><strong>${kr(r.totalExVatKr)}</strong></td></tr>
+${open}
+<tr><td colspan="4">Total ex VAT${r.openQuestions.length ? ' (pieces + the blanks above)' : ''}</td><td class="n">${r.openQuestions.length ? blank : kr(r.totalExVatKr)}</td></tr>
+<tr><td colspan="4">VAT ${Math.round(o.vatRate * 100)} %</td><td class="n">${r.openQuestions.length ? blank : kr(r.totalExVatKr * o.vatRate)}</td></tr>
+<tr><td colspan="4"><strong>Total incl. VAT</strong></td><td class="n"><strong>${r.openQuestions.length ? blank : kr(r.totalExVatKr * (1 + o.vatRate))}</strong></td></tr>
+</tbody></table>
+<h2>Handover and dates</h2>
+<ul>
+<li>${c.handover === 'collect' ? 'Collected by the customer near Malmö (no freight)' : 'Delivered'}${c.packing === 'flat' ? ', flat-packed' : ', assembled'}</li>
+<li>Opening or date needed: ${esc(c.deadline || 'none given')} · latest day to receive: ${esc(c.receiveBy || 'none given')}</li>
+<li>Ready date after approval: ${blank} (the workshop confirms)</li>
+<li>This quote is valid until: ${blank}</li>
+<li>Payment: ${c.customer === 'private' ? blank : `invoice after delivery, no advance payment, ${blank} days net`}</li>
+<li>Permitted deviation on outer sizes: ± ${blank} mm</li>
+${c.customer === 'private' ? `<li>Right of withdrawal: ${blank} (applies if every piece is an unchanged suggested size; see docs/OPS.md)</li>` : ''}
+</ul>
+<h2>To check before sending</h2>
+<ul><li>${r.standardOrder ? 'Standard choices only: no open questions in the record.' : `${r.openQuestions.length} open question(s): ${esc(r.openQuestions.join(', '))}.`}</li>
+<li>Prices in the record are indicative (calculated by the site). Compare with the workshop's price list.</li></ul>
+</body></html>\n`
+}
+
+/** Finishes a customer can ask a sample of (session 29): the ones the configurator offers. */
+export type SampleFinish = (typeof finishes)[number]['id']
+
+/**
+ * A sample-only request as plain text (session 29): what the customer gets as a copy and what
+ * the form posts. Price and postage are not on the site (sampleOption.priceKr is null), so the
+ * text says they come with the reply and nothing is owed before the customer agrees.
+ */
+export function sampleRequestText(ref: string, wanted: string[], l: { head: string; finishes: string; next: string }): string {
+  return [`${l.head} ${ref}`, '', `${l.finishes}:`, ...wanted.map((f) => `- ${f}`), '', l.next, ''].join('\n')
+}
+
+/** Reference for a sample-only request: SP-YYYYMMDD-XXXX, so it is never mistaken for an order (SK-). */
+export const sampleRef = (isoDate: string, random: string) => `SP-${isoDate.replace(/-/g, '')}-${random.toUpperCase().slice(0, 4)}`

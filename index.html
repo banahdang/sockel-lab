@@ -10,6 +10,17 @@
   <body>
     <div id="root"></div>
     <!-- Static copy of the order form so Netlify registers its fields; the real form is rendered by the app. -->
+    <form name="sample" data-netlify="true" netlify-honeypot="website" hidden>
+      <input name="website" />
+      <input name="name" />
+      <input name="organisation" />
+      <input name="email" />
+      <input name="postalAddress" />
+      <input name="notes" />
+      <input name="finishes" />
+      <input name="sampleRef" />
+      <input name="language" />
+    </form>
     <form name="order" data-netlify="true" netlify-honeypot="website" hidden>
       <input name="website" />
       <input name="customerType" />

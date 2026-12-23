@@ -83,6 +83,13 @@ export function setsFor(design: Design): DesignSet[] {
   ]
 }
 
+/** The lowest height the largest of a nesting set can have (session 29): each inner plinth is one thickness plus the clearance lower. */
+export function nestingMinHeight(thickness: number, smallest = 300): number {
+  const up10 = (n: number) => Math.ceil(n / 10) * 10
+  const step = thickness + NEST_CLEARANCE_MM
+  return up10(up10(smallest + step) + step)
+}
+
 export function addSetToOrder(items: OrderItem[], set: DesignSet): OrderItem[] {
   return set.designs.reduce((list, d) => addToOrder(list, d), items)
 }

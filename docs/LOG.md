@@ -2,6 +2,74 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-23 00:52 UTC (29차)
+
+**사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready, 배포 id 6b29798e…. 00:54 UTC쯤 Netlify 도구로 읽음). 저장소 main은 1d626e5(28차)라 25 ~ 28차가 배포된 적이 없음. 29차 푸시의 결과는 아래 "검수 결과".
+
+출발점: 28차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-22 19:45 UTC)과 저장소 data.json(19:45 UTC)이 같음: 복구할 것 없음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(75 → 80개). 메일 0통.
+
+평가(28차, 합계 21): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 5 / 인계 5. HEAD를 빌드해 `#designers`·접힌 내려받기·"Included" 줄을 다시 봄: 목록대로. 감점: 같은 파일의 근거 없는 글 일곱 곳, 재지 않은 주문 화면 390 길이(3,886 px), 포개지는 세트 안내의 틀린 이유. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(셋째 바퀴. 봄 전시에 조각 셋을 올릴 좌대를 찾음. 벽 색과 맞는지 먼저 보고 싶음. 첫 화면 → 포디움 400 × 400 × 1000 → 마감 고르기 → 주문 화면 → 빈 주문 화면. 1280·390, 영어·스웨덴어). 찾은 막힘과 고친 것:
+1. **색을 먼저 보려면 주문을 해야 함**: 견본은 주문 양식의 선택 칸 하나뿐이라, 아무것도 담지 않은 사람은 "Nothing here yet"만 보고 메일을 써야 함 → 견본만 요청하는 쪽 `?sample`(마감 다섯, 이름·메일·우편 주소). 구성기의 마감 단추 아래, 빈 주문 화면, 주문 양식의 견본 안내, 첫 화면에서 들어감.
+2. **첫 화면에 갤러리에게 하는 말이 없음**(학생·설계자 묶음만) → `#galleries` 묶음: 10 mm 단위와 값, 무마감을 벽 색으로 칠하기, 포개지는 셋, 페어의 설치일 배송.
+3. **근거 없는 글**: "built in a contracted workshop"(계약 없음), "Usually about 5 weeks"(만든 적 없음, 5주는 자리값), "Card payment is being set up; until then we send a payment link"(어느 문서에도 계획 없음) → 각각 "a joinery workshop", "Planned production time: about 5 weeks", "How you pay is stated in the quote".
+4. **서로 어긋난 글**: 첫 화면은 "철회권이 없다"고 단정하고 주문 화면은 "제안 치수 그대로면 견적이 밝힌다"(26차 판단) / 첫 화면은 청구 시점이 "견적에 적힘", 주문 화면은 "인도 뒤, 선금 없음"(23차 판단) / 한 곳은 결이 "부품의 길이를 따라", FAQ는 "옆면은 세로, 윗면은 앞뒤" / 스웨덴어 조건이 없는 칸 "Övrigt"를 가리킴(칸 이름은 "Meddelande") → 모두 뒤쪽에 맞춤.
+5. **포개지는 세트가 안 되는 이유를 틀리게 말함**: 500 × 500 × 300은 바닥 치수 조건을 채우는데도 세트가 없고 안내는 바닥 치수만 말함(실제 이유는 높이) → 안내에 최소 높이(18 mm에서 360 mm)를 넣고 계산 함수와 테스트로 묶음.
+6. 주문 화면 390 폭의 길이(28차가 재지 않음): **3,886 px**(영어, 포디움 1줄·수량 3), 스웨덴어 3,820. 1280은 2,902. 이번에는 줄이지 않음(다음 차례).
+사이트로 풀 수 없는 막힘: 견본의 값과 우편료(YJ의 값), 확정 값·운임·날짜·하중(전과 같음), 첫 화면 사진의 출처.
+
+바꾼 것
+- 사이트(가): 견본만 요청하는 쪽과 링크 넷, 첫 화면 갤러리 묶음, 글 일곱 곳, 포개지는 세트의 높이 안내. 첫 화면 390 폭 4,459 → 4,830 px(갤러리 묶음 371 px), 구성기 390 폭 2,596 → 2,623 px(견본 링크 한 줄).
+- 서비스·품목(나): 고를 수 있는 것 18 / 24, 품목 6종 그대로. 견본을 주문 없이 요청할 수 있음. 구성 둘 견주기는 만들지 않음(판단). PLAN 9절 29차.
+- 자동 연계(다): 주문 기록 읽기(`readOrderRecord`), 단계 보기(`recordProgress`), 견적 번호(`quoteNumber`: `SK-…-Q1`), 견적 초안(`quoteDraftHtml`), 내부 화면의 "Open an order record" 묶음. AUTOMATION 14절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 잠재 고객·광고(라): 180 → **196곳**(덴마크 16: 상업 갤러리 7, 가게·진열 4, 공공 전시장 4, 대학 1. 모두 보류). 코펜하겐 달력(3daysofdesign, Enter, CHART). 갤러리용 검색 쪽 시안(opus, `docs/outreach/gallery-page-29.md`). MARKETING 29차 절 둘.
+- 운영(마): OPS 3번, **전자청구서의 요금제와 무료 경로**(Malmö stad 포털 연 100건, Region Skåne·InExchange 연 12건, B2Brouter 연 24건, Spiris 199부터, Bokio Premium 359 + 건당 3, Fortnox 368 + Access + 건당 3). 공개 자료 정리이며 자문 아님.
+- 벤치마크: Made in Ply(영국: 견본 낱개 £5·팩 £20, 뒤의 주문에서 차감), Custom Creations(영국 추정: "Pin to compare").
+
+글을 고친 줄(`src/i18n.tsx`, 영어 / 스웨덴어 짝): 청구("Organisations are invoiced after delivery, with no advance payment…"), 제작("built in a joinery workshop", "made to order in a joinery workshop"), 철회권("Pieces made to your own measurements have no 14-day right of withdrawal. If every piece is one of the suggested sizes…"), 결("the grain runs vertically on the sides and front to back on the top"), 납기 둘("Planned production time…"), 결제("How you pay is stated in the quote."), 스웨덴어 "skriv det under Meddelande", 포개지는 세트 안내.
+
+내린 판단(DIRECTION 표에 8줄): 견본만 요청하는 길을 열고 값은 "답장에서", 값이 생기면 뒤의 주문에서 뺌 / 글 일곱 곳을 사실에 맞춤 / 갤러리용은 첫 화면의 한 묶음만, 온전한 쪽은 사진 뒤, noindex·구호는 그대로 / 견적 번호는 주문 번호 + -Q + 판 번호, 모르는 값은 빈칸 / 구성 둘 견주기는 만들지 않음 / 덴마크 16곳은 보류 / 전자청구서는 포털 → 무료 서비스 → 회계 프로그램 / decisions에서 견본 값을 빈칸 값에 합치고 사진의 출처를 올림(15줄 그대로).
+
+28차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(29차 작성)". 모두 유지.
+
+보낸 메일: 없음(견본 요청의 답장은 값이 없어 문안을 쓸 수 없음. 접수 알림은 Netlify 양식의 것).
+
+가정·자리값으로 남긴 것: 덴마크 16곳의 적합도와 구매 담당 역할(추정), CHART 2027 날짜(추정), 견본의 값(빈칸), 견적 초안의 모든 빈칸.
+
+보지 못한 것: 실제 Netlify가 새 양식 `sample`을 받는지(가짜 200으로만 봄. 배포가 돼야 양식이 등록됨), 견적 초안의 인쇄, 화면 낭독기, 1280·390 밖의 폭, 스웨덴어 원어민 검토(새 글 포함), 벤치마크 두 곳의 실제 화면(요약 열람), 덴마크 16곳의 자체 사이트 일부.
+
+### 검수 목록 (29차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`)
+1. `/?sample`: 제목 "See the finish before you order"("Se ytan innan du beställer"), 묶음 "Which finishes?"("Vilka ytbehandlingar?")에 체크 칸 다섯(Birch, clear oil / white stain / grey stain / black stain / unfinished (sanded)), 칸 "Name", "Gallery, company or school optional", "Email", "Postal address for the samples", "Anything else optional", 단추 "Request samples"("Be om ytprover"). 쪽 높이 1280에서 약 1,516 px, 390에서 약 1,388 px, 가로 넘침 0. 머리의 링크 "Back to the pieces"("Tillbaka till möblerna").
+2. `/?sample=white`: "Birch, white stain"만 체크된 채 열림.
+3. 같은 쪽에서 마감을 하나도 고르지 않고 보내면 "Tick at least one finish."("Kryssa i minst en ytbehandling.")가 나오고 POST가 나가지 않음. 고르고 보내면(접수 응답을 가짜로 돌려야 보임) POST 본문에 `form-name=sample`, `sampleRef=SP-YYYYMMDD-XXXX`, `finishes`(영어 이름을 `; `로 이음), `postalAddress`. 화면은 "Sample request sent"("Förfrågan om ytprov skickad"), "Your reference is SP-…", "You asked for:"와 고른 마감, 단추 "Download a copy of this request"("Ladda ner en kopia av förfrågan") → `sockel-SP-….txt`(안에 값 숫자 없음, "Price and postage: stated in our reply."), "Continue designing".
+4. `index.html`에 숨은 양식 `<form name="sample" data-netlify="true" …>`와 칸 `name`, `organisation`, `email`, `postalAddress`, `notes`, `finishes`, `sampleRef`, `language`.
+5. `/?p=podium&w=500&d=500&h=300&t=18&f=white`: 마감 단추 다섯 아래에 링크 "Not sure about the finish? Ask for a sample"("Osäker på ytan? Be om ett ytprov") → `?sample=white`. 1280: x 28. 390: x 20, y 약 1,823. 같은 화면의 세트 안내가 "A nesting set of three needs the largest plinth to be at least 420 × 420 mm and 360 mm high, and at most 900 mm wide and deep (larger plinths have an internal rib)."("… minst 420 × 420 mm och 360 mm högt, och högst 900 mm brett och djupt …").
+6. `/?order`(담은 것이 없을 때): "Choose a piece" 단추 아래에 링크 "Only want to see a finish first? Ask for a sample"("Vill du bara se en yta först? Be om ett ytprov") → `?sample`. 담은 것이 있을 때는 "More choices" 묶음의 견본 안내 끝에 같은 링크.
+7. `/#galleries`: 학생 묶음 다음, 설계자 묶음(`#designers`) 앞에 제목 "Plinths sized to the work"("Podier efter verket"), 한 문단("Set width, depth and height in 10 mm steps and see the price before you contact us. …"), 단추 "Design a plinth"("Rita ett podium") → `?p=podium&w=400&d=400&h=1000&t=18&f=raw`, 링크 "Three that nest"("Tre i varandra") → `?p=podium&w=500&d=500&h=900&t=18&f=raw`, 링크 "Ask for a finish sample first"("Be om ett ytprov först") → `?sample`. 1280: y 약 3,377, 높이 286(창 높이 800). 390: y 약 3,496, 높이 371, 폭 390.
+8. 글: 첫 화면·구성기·주문 화면 어디에도 "contracted"("anlitad"), "Card payment"("Kortbetalning"), "Usually about"("Vanligtvis cirka")가 없음. 구성기와 주문 화면에 "Planned production time"("Planerad produktionstid"). 첫 화면 "How an institution orders" 묶음의 Invoice 줄이 "… Organisations are invoiced after delivery, with no advance payment. The number of days is stated in the quote." 주문 화면에서 "Private"를 고르면 그 아래 글이 "… How you pay is stated in the quote."로 끝남. 스웨덴어 주문 화면의 조건 묶음(회사·기관)에 "skriv det under Meddelande".
+9. `/?order&internal&items=podium.400.400.1000.18.raw.domino*3`: 작업 지시 묶음 아래에 "Internal view · order record", 제목 "Open an order record", 파일 칸 "Record file (.json)"과 붙여 넣는 칸. 같은 화면의 "Download order record (.json)"으로 받은 파일을 그대로 넣으면 "… 3 pieces on 1 lines · 13 950 kr ex VAT · open questions: freight", 단계 일곱 줄(received: next …), 단추 "Download quote draft (no number: record never sent)". 그 파일의 `ref`를 `SK-20261223-AB12`로, `dates.received`를 날짜로 고쳐 넣으면 "received: 2026-12-23", "quoted: next", 단추 "Download quote draft SK-20261223-AB12-Q1" → `sockel-quote-draft-SK-20261223-AB12-Q1.html`(약 3 kB, "DRAFT, not sent", "Quote SK-20261223-AB12-Q1", 빈칸 `class="blank"` 9개, `<script`와 `src=` 없음, 가로 넘침 0). `{"schema":"x"}`를 붙여 넣으면 "Not a Sockel order record (schema sockel-order/1).". `totalExVatKr`를 고친 파일은 "The lines add up to …"로 거절. `/?order&internal`(담은 것 없음)에서도 같은 묶음이 보임. `?internal`이 없으면 보이지 않음.
+10. 1280·390 폭, 영어·스웨덴어: 첫 화면, 구성기, `/?sample`, 보낸 뒤 화면, `/?order`에서 가로 넘침 0, 화면 오류 0. 테스트 80개.
+(25차 11항목, 26차 10항목, 27차 11항목, 28차 13항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
+
+### 검수 결과
+(검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- **배포**: 시작할 때 떠 있는 커밋 6b46ca5. 결과는 "검수 결과".
+- 열람 실패(운영 리서치 2건, InExchange 쪽): 권한 요청이 시간 초과(`PROVENANCE_REQUIRED`), 다시 시도하지 않음.
+- 리서치 담당이 규칙 밖으로 한 것: **1건**(운영 리서치가 검색 결과가 아닌 redirect 주소 둘을 열려 함: 위의 실패한 두 건. 열리지 않았음). 덴마크·벤치마크 담당과 opus 담당은 없음(각자의 보고).
+- 찾지 못함: CHART 2027 날짜, 3daysofdesign 2027의 주최 쪽 날짜, 코펜하겐 "Gallery Weekend", Spiris의 전자청구서 건당 값, 값들의 부가세 포함 여부, B2Brouter 무료의 Peppol 포함 여부, 견본의 배송 기간(벤치마크).
+- 리서치의 열람은 모두 요약 응답(원문 전체를 직접 읽지 않음).
+
+다음에 볼 것 (30차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25 ~ 29차의 검수 목록을 배포된 판에서 확인(새 양식 `sample`이 Netlify에 등록됐는지 포함). 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(셋째 바퀴). 후보: ① 주문 화면 390 폭 3,886 px 줄이기(조건 묶음·외관 묶음을 접기, 청구 칸을 고른 방식에 맞춰 줄이기) ② 첫 화면 390 폭 4,830 px(묶음 셋을 한 줄 탭이나 접기로) ③ 견본 쪽에 "견본의 크기"를 적을지(값이 온 뒤) ④ 모든 화면의 제목이 "Sockel"인 것(탭·북마크에서 구분 안 됨).
+- 자동 연계: 견적 초안의 빈칸을 내부 화면에서 채워 고객용 견적서(스웨덴어·영어)로 내보내기, 그때 `dates.quoted`가 찬 새 기록 파일.
+- 잠재 고객: 스웨덴 남부로 돌아가 1차 후보 좁히기(2027 봄 일정이 공개된 스코네의 전시장·갤러리), 학교의 전시·작업장 담당 창구.
+- 운영: OPS 4번(판재상의 공개 값 재확인), 이어서 5번.
+- decisions(15줄)에서 더 볼 것: "B2Brouter 무료에 가입해 확인"을 "전자청구서 무료 경로 하나를 실제로 열어 보기(InExchange 또는 B2Brouter)"로 넓힐지.
+
 ## 2026-12-22 18:52 UTC (28차)
 
 **사이트에 반영 안 됨(시작할 때)**: 떠 있는 것은 여전히 24차의 **6b46ca5**(2026-12-21 19:10:29 UTC 배포, state ready, 배포 id 6b29798e…. 18:55 UTC쯤 Netlify 도구로 읽음). 저장소 main은 52f1ddd(27차)라 25·26·27차가 배포된 적이 없음. 28차 푸시의 결과는 아래 "검수 결과".

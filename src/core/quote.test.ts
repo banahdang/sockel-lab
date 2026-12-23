@@ -1,4 +1,4 @@
-import { addSetToOrder, handlingSummary, NEST_CLEARANCE_MM, nestingDesigns, nestingMinOuter, orderRecordLines, orderWeightKg, setsFor } from './sets'
+import { addSetToOrder, handlingSummary, NEST_CLEARANCE_MM, nestingDesigns, nestingMinHeight, nestingMinOuter, orderRecordLines, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
 import { products } from '../products'
 import { defaultDesign, lowestPriceExVat, normalise, objectPosition, quote } from './quote'
@@ -6,7 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cutListCsv, handoverReceiptHtml, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cutListCsv, handoverReceiptHtml, quoteDraftHtml, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -934,6 +934,84 @@ describe('session 28', () => {
   it('never offers a size finer than the step the copy states (10 mm)', () => {
     for (const p of products) for (const r of [p.ranges.width, p.ranges.depth, p.ranges.height]) expect(r.step).toBe(10)
     expect(normalise({ ...podium, width: 403 }).width).toBe(400)
+  })
+
+  // Session 29
+  const sentChoices: OrderChoices = {
+    ref: 'SK-20261223-AB12',
+    customer: 'organisation',
+    handover: 'deliver',
+    packing: 'flat',
+    invoice: 'email',
+    placement: 'unknown',
+    sample: false,
+    matched: false,
+    heaviestObjectKg: null,
+    deadline: '2027-04-20',
+    receiveBy: '',
+    notes: '',
+    address: 'Storgatan 1, 211 34 Malmö',
+  }
+  const plinth = defaultDesign('podium')
+
+  it('reads an order record back and refuses one whose sums were edited', () => {
+    const text = orderRecordJson([{ design: plinth, qty: 3 }], sentChoices, ['freight', 'flatPack'], '2026-12-23T02:00:00.000Z')
+    const r = readOrderRecord(text)
+    if ('error' in r) throw new Error(r.error)
+    expect(r.ref).toBe('SK-20261223-AB12')
+    expect(r.totalExVatKr).toBe(quote(plinth).priceExVat * 3)
+    expect(recordProgress(r)).toMatchObject({ next: 'quoted' })
+    expect(recordProgress(r).stages[0]).toEqual({ id: 'received', date: '2026-12-23T02:00:00.000Z' })
+    expect(readOrderRecord(text.replace(`"totalExVatKr": ${r.totalExVatKr}`, '"totalExVatKr": 1'))).toHaveProperty('error')
+    expect(readOrderRecord('hello')).toEqual({ error: 'Not JSON.' })
+    expect(readOrderRecord('{"schema":"other"}')).toHaveProperty('error')
+  })
+
+  it('numbers a quote from the order reference and gives a never-sent record no number', () => {
+    expect(quoteNumber('SK-20261223-AB12')).toBe('SK-20261223-AB12-Q1')
+    expect(quoteNumber('SK-20261223-AB12', 2)).toBe('SK-20261223-AB12-Q2')
+    expect(quoteNumber('(not sent yet)')).toBeNull()
+    expect(quoteNumber('SK-20261223-AB12', 0)).toBeNull()
+  })
+
+  it('drafts a quote with the known figures filled in and a blank for every open question', () => {
+    const open = readOrderRecord(orderRecordJson([{ design: plinth, qty: 3 }], sentChoices, ['freight', 'flatPack'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in open) throw new Error(open.error)
+    const html = quoteDraftHtml(open, { vatRate: 0.25, seller: null, todayIso: '2026-12-23' })
+    expect(html).toContain('Quote SK-20261223-AB12-Q1')
+    expect(html).toContain('DRAFT, not sent')
+    expect(html).toContain('Freight to the delivery address')
+    expect(html).toContain('Flat packing (workshop)')
+    expect(html).toContain('not registered yet')
+    // freight and flat packing are unknown, so no total may be printed
+    expect(html).not.toContain('Total incl. VAT</strong></td><td class="n"><strong>' + (quote(plinth).priceExVat * 3 * 1.25).toLocaleString('sv-SE'))
+    expect(html).not.toContain('<script')
+    expect(html).not.toContain('Storgatan')
+    const std = readOrderRecord(orderRecordJson([{ design: plinth, qty: 1 }], { ...sentChoices, handover: 'collect', packing: 'assembled' }, [], '2026-12-23T02:00:00.000Z'))
+    if ('error' in std) throw new Error(std.error)
+    const done = quoteDraftHtml(std, { vatRate: 0.25, seller: 'Sockel, 000000-0000, Gatan 1, 040-0, a@example.invalid', todayIso: '2026-12-23' })
+    const inc = Math.round(quote(plinth).priceExVat * 1.25).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')
+    expect(done).toContain(`<strong>${inc} kr</strong>`)
+    expect(done).toContain('Standard choices only')
+    expect(done).toContain('Collected by the customer')
+  })
+
+  it('states the lowest height a nesting set can start from, and that height really nests', () => {
+    for (const t of [18, 21, 24] as const) {
+      const h = nestingMinHeight(t)
+      const side = nestingMinOuter(t)
+      expect(nestingDesigns({ ...plinth, thickness: t, width: side, depth: side, height: h })).not.toBeNull()
+      expect(nestingDesigns({ ...plinth, thickness: t, width: side, depth: side, height: h - 10 })).toBeNull()
+    }
+    expect(nestingMinHeight(18)).toBe(360)
+  })
+
+  it('gives a sample request its own reference and a copy that promises no price', () => {
+    expect(sampleRef('2026-12-23', 'ab12xy')).toBe('SP-20261223-AB12')
+    const text = sampleRequestText('SP-20261223-AB12', ['Birch, white stain'], { head: 'Sample request', finishes: 'Finishes', next: 'Price in our reply.' })
+    expect(text).toContain('Sample request SP-20261223-AB12')
+    expect(text).toContain('- Birch, white stain')
+    expect(text).not.toMatch(/\d+ kr/)
   })
 })
 
