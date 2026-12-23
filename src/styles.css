@@ -1849,3 +1849,6 @@ details.order-downloads summary::-webkit-details-marker,
 details.date-more summary::-webkit-details-marker {
   display: none;
 }
+.record-stages li {
+  margin-left: 22px;
+}

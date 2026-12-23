@@ -614,7 +614,7 @@ export const emptyQuoteAnswers = (): QuoteAnswers => ({ amounts: {}, words: {}, 
 const isIsoDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d)
 
 /** Every blank still open, in the words of the internal view. An empty list means the quote can be made. */
-export function quoteMissing(r: OrderRecord, a: QuoteAnswers): string[] {
+export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string): string[] {
   const out: string[] = []
   if (quoteNumber(r.ref) === null) out.push('The record was never sent (no SK- reference), so it has no quote number')
   if (a.customer.trim() === '') out.push('Customer name and address')
@@ -624,8 +624,8 @@ export function quoteMissing(r: OrderRecord, a: QuoteAnswers): string[] {
       if (n === null || n === undefined || !Number.isFinite(n) || n < 0) out.push(quoteBlank[q] ?? q)
     } else if ((a.words[q] ?? '').trim() === '') out.push(quoteBlank[q] ?? q)
   }
-  if (!isIsoDay(a.readyDate)) out.push('Ready date')
-  if (!isIsoDay(a.validUntil)) out.push('Valid until')
+  if (!isIsoDay(a.readyDate) || (todayIso !== undefined && a.readyDate < todayIso)) out.push('Ready date (not in the past)')
+  if (!isIsoDay(a.validUntil) || (todayIso !== undefined && a.validUntil < todayIso)) out.push('Valid until (not in the past)')
   if (r.choices.customer === 'private') {
     if (a.paymentText.trim() === '') out.push('How the private buyer pays')
     if (a.withdrawal.trim() === '') out.push('Right of withdrawal')
@@ -663,6 +663,9 @@ const quoteLabels = {
     flat: 'flat-packed',
     hours: 'Someone receives the delivery',
     ready: 'Ready for delivery or collection',
+    needed: 'Opening or date you need the pieces',
+    latest: 'Latest day you can receive',
+    exact: 'Delivery booked for exactly',
     payOrg: (n: number) => `Payment: invoice after delivery, ${n} days net. No advance payment.`,
     pay: 'Payment',
     tolerance: (n: number) => `Permitted deviation on outer sizes: ± ${n} mm`,
@@ -694,6 +697,9 @@ const quoteLabels = {
     flat: 'platt emballerad',
     hours: 'Någon tar emot leveransen',
     ready: 'Klar för leverans eller hämtning',
+    needed: 'Öppning eller datum då ni behöver möblerna',
+    latest: 'Sista dag ni kan ta emot',
+    exact: 'Leverans bokad till exakt',
     payOrg: (n: number) => `Betalning: faktura efter leverans, ${n} dagar netto. Inget förskott.`,
     pay: 'Betalning',
     tolerance: (n: number) => `Tillåten avvikelse på yttermått: ± ${n} mm`,
@@ -716,7 +722,7 @@ export function quoteHtml(
   a: QuoteAnswers,
   o: { vatRate: number; seller: string | null; todayIso: string; lang: 'en' | 'sv'; revision?: number; names: { product: (id: string) => string; finish: (id: string) => string } },
 ): string | { missing: string[] } {
-  const missing = quoteMissing(r, a)
+  const missing = quoteMissing(r, a, o.todayIso)
   if (missing.length) return { missing }
   const l = quoteLabels[o.lang]
   const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
@@ -741,7 +747,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
 .specimen{border:2px solid #111;padding:6px 10px;margin:0 0 16px;font-weight:600}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
 thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444}
-.who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}@media print{body{margin:0}}
+.who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}@media (max-width:480px){body{padding:0 12px;font-size:13px}th,td{padding:5px 4px}th.n{white-space:normal}}@media print{body{margin:0}}
 </style></head><body>
 ${o.seller ? '' : `<p class="specimen">${l.specimen}</p>`}<h1>${l.title} ${esc(number)}</h1>
 <p>${l.order} ${esc(r.ref)} · ${l.date} ${esc(o.todayIso)} · ${l.validUntil} ${esc(a.validUntil)}</p>
@@ -758,6 +764,8 @@ ${vatRows}
 <ul>
 <li>${c.handover === 'collect' ? l.collected : l.delivered}, ${c.packing === 'flat' ? l.flat : l.assembled}</li>
 ${c.handover !== 'collect' && c.receivingHours ? `<li>${l.hours}: ${esc(c.receivingHours)}</li>` : ''}
+${c.deadline ? `<li>${l.needed}: ${esc(c.deadline)}</li>` : ''}
+${c.receiveBy ? `<li>${c.exactDay && c.handover !== 'collect' ? l.exact : l.latest}: ${esc(c.receiveBy)}</li>` : ''}
 <li>${l.ready}: ${esc(a.readyDate)}</li>
 <li>${c.customer === 'private' ? `${l.pay}: ${esc(a.paymentText.trim())}` : l.payOrg(a.paymentDays!)}</li>
 <li>${l.tolerance(a.toleranceMm!)}</li>

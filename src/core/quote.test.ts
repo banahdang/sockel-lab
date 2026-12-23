@@ -1025,6 +1025,11 @@ describe('session 28', () => {
     expect(html).toContain('Storgatan 1')
     expect(html).not.toContain('__________')
     expect(html).not.toContain('<script')
+    // a date already past is a blank, and the customer's own dates are printed back
+    expect(quoteMissing(open, { ...filled, readyDate: '2020-01-01', validUntil: '2020-01-02' }, '2026-12-23')).toHaveLength(2)
+    const dated = quoteHtml({ ...open, choices: { ...open.choices, deadline: '2027-03-01', receiveBy: '2027-02-20', exactDay: true } }, filled, { ...opts, lang: 'en' })
+    expect(dated).toContain('Opening or date you need the pieces: 2027-03-01')
+    expect(dated).toContain('Delivery booked for exactly: 2027-02-20')
     // freight at 0 kr reads "included", and a registered seller removes the specimen mark
     const en = quoteHtml(open, { ...filled, amounts: { freight: 0 } }, { ...opts, lang: 'en', seller: 'Sockel, 000000-0000, Gatan 1, 040-0, a@example.invalid' })
     if (typeof en !== 'string') throw new Error('expected a file')

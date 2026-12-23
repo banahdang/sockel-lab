@@ -55,9 +55,9 @@ function download(name: string, text: string, type: string) {
  * buttons are off and the open blanks are listed. No field has a default value.
  */
 function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { record: OrderRecord; answers: QuoteAnswers; set: (p: Partial<QuoteAnswers>) => void; num: (v: string) => number | null; quoteLang: Lang; setQuoteLang: (l: Lang) => void }) {
-  const missing = quoteMissing(record, answers)
-  const number = quoteNumber(record.ref)
   const today = new Date().toISOString().slice(0, 10)
+  const missing = quoteMissing(record, answers, today)
+  const number = quoteNumber(record.ref)
   const isPrivate = record.choices.customer === 'private'
   const d = dictFor(quoteLang)
   return (
@@ -1032,10 +1032,10 @@ export function Order() {
         <form className="order-form" onSubmit={submit}>
           <h2>{o.who}</h2>
           <div className="choices">
-            <button type="button" className={customer === 'organisation' ? 'on' : ''} onClick={() => setCustomer('organisation')}>
+            <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
               {o.organisation}
             </button>
-            <button type="button" className={customer === 'private' ? 'on' : ''} onClick={() => setCustomer('private')}>
+            <button type="button" className={customer === 'private' ? 'on' : ''} aria-pressed={customer === 'private'} onClick={() => setCustomer('private')}>
               {o.private}
             </button>
           </div>
@@ -1107,10 +1107,10 @@ export function Order() {
           </label>
           <h2>{o.handover}</h2>
           <div className="choices">
-            <button type="button" className={handover === 'deliver' ? 'on' : ''} onClick={() => setHandover('deliver')}>
+            <button type="button" className={handover === 'deliver' ? 'on' : ''} aria-pressed={handover === 'deliver'} onClick={() => setHandover('deliver')}>
               {o.deliver}
             </button>
-            <button type="button" className={handover === 'collect' ? 'on' : ''} onClick={() => setHandover('collect')}>
+            <button type="button" className={handover === 'collect' ? 'on' : ''} aria-pressed={handover === 'collect'} onClick={() => setHandover('collect')}>
               {o.collect}
             </button>
           </div>
