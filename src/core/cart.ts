@@ -269,3 +269,20 @@ export function clearChoices(): void {
     // nothing to clear
   }
 }
+
+/** Session 33 verification: which pieces get the cable opening is kept for this tab like the receiving hours, so a reload does not widen it to every piece. */
+const CABLE_PIECES_KEY = 'sockel.cablePieces'
+export function saveCablePieces(text: string): void {
+  try {
+    sessionStorage.setItem(CABLE_PIECES_KEY, text.slice(0, 80))
+  } catch {
+    /* storage unavailable: the field simply does not survive a reload */
+  }
+}
+export function loadCablePieces(): string {
+  try {
+    return (sessionStorage.getItem(CABLE_PIECES_KEY) ?? '').slice(0, 80)
+  } catch {
+    return ''
+  }
+}

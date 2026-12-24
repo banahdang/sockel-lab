@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
 import { cleanPieces, dueDate, markPaid, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
@@ -775,7 +775,8 @@ export function Order() {
   const [packing, setPacking] = useState<PackingId>(linkedChoices.packing)
   const [edges, setEdges] = useState<EdgeId>(linkedChoices.edges)
   const [cable, setCable] = useState<CableId>(linkedChoices.cable)
-  const [cablePieces, setCablePieces] = useState('')
+  const [cablePieces, setCablePieces] = useState(loadCablePieces)
+  useEffect(() => saveCablePieces(cablePieces), [cablePieces])
   const [feet, setFeet] = useState(linkedChoices.feet)
   const [access, setAccess] = useState<AccessId>(linkedChoices.access)
   const [address, setAddress] = useState('')
@@ -929,6 +930,7 @@ export function Order() {
       setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons })
       setItems([])
       clearChoices()
+      saveCablePieces('')
       setStatus('editing')
       window.scrollTo(0, 0)
     } catch {

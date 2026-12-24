@@ -523,6 +523,17 @@ export function readOrderRecord(text: string): OrderRecord | { error: string } {
   }
   const sum = r.lines.reduce((n, l) => n + l.lineExVatKr, 0)
   if (sum !== r.totalExVatKr) return { error: `The lines add up to ${sum} but the record says ${r.totalExVatKr}.` }
+  // Session 33 verification: every date is null or a real day (optionally with a time), stages do not run backwards, and
+  // the payment days are a sane number, so a hand-edited file cannot blank the page or close an order on "hello".
+  let before = ''
+  for (const stage of recordStages) {
+    const v = (r.dates as Record<string, unknown>)[stage]
+    if (v === null || v === undefined) continue
+    if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}($|T)/.test(v) || Number.isNaN(Date.parse(v)) || new Date(`${v.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) !== v.slice(0, 10)) return { error: `The date for "${stage}" in the record is not a day.` }
+    if (v.slice(0, 10) < before) return { error: `The date for "${stage}" is before the step ahead of it.` }
+    before = v.slice(0, 10)
+  }
+  if (r.quote && typeof r.quote === 'object' && r.quote.paymentDays !== null && Number.isFinite(r.quote.paymentDays) && (r.quote.paymentDays < 0 || r.quote.paymentDays > 365)) return { error: 'The payment days in the record must be from 0 to 365.' }
   // Session 32 verification: a hand-edited `quote` that is not the shape `markQuoted` writes is refused here, not in the page.
   if (r.quote !== undefined) {
     const q = r.quote

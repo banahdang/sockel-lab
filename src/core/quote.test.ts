@@ -1372,5 +1372,12 @@ describe('session 28', () => {
     expect([late.due, late.overdue, late.totalExVatKr]).toEqual(['2027-03-06', true, rec.totalExVatKr + 1200])
     expect(recordOverview([{ name: 'p.json', text: JSON.stringify(paid) }], '2027-12-31').rows[0]).toMatchObject({ next: null, due: null, overdue: false })
     expect(recordOverview([{ name: 'p.json', text: JSON.stringify(paid) }], '2027-12-31').waiting).toEqual({ closed: 1 })
+    // found by the verification: a hand-edited date or number is refused on reading instead of blanking the page
+    expect(readOrderRecord(JSON.stringify({ ...inv, dates: { ...inv.dates, invoiced: 'garbage' } }))).toEqual({ error: 'The date for "invoiced" in the record is not a day.' })
+    expect(readOrderRecord(JSON.stringify({ ...inv, dates: { ...inv.dates, invoiced: '2026-13-45' } }))).toHaveProperty('error')
+    expect(readOrderRecord(JSON.stringify({ ...paid, dates: { ...paid.dates, paid: 'hello' } }))).toHaveProperty('error')
+    expect(readOrderRecord(JSON.stringify({ ...paid, dates: { ...paid.dates, paid: '2020-01-01' } }))).toEqual({ error: 'The date for "paid" is before the step ahead of it.' })
+    expect(readOrderRecord(JSON.stringify({ ...inv, quote: { ...inv.quote!, paymentDays: 100000000 } }))).toEqual({ error: 'The payment days in the record must be from 0 to 365.' })
+    expect(recordOverview([{ name: 'bad.json', text: JSON.stringify({ ...inv, dates: { ...inv.dates, invoiced: 'garbage' } }) }, { name: 'ok.json', text: JSON.stringify(inv) }], '2027-03-10')).toMatchObject({ rows: [{ file: 'ok.json' }], refused: [{ file: 'bad.json' }] })
   })
 })

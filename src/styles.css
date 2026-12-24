@@ -1991,3 +1991,9 @@ button.linklike {
   color: #a11;
   font-weight: 600;
 }
+
+/* Session 33 verification: a long unbroken value (which pieces, a mark) wraps on the page after sending. */
+.done-block li,
+.done-lines li {
+  overflow-wrap: anywhere;
+}
