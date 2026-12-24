@@ -54,16 +54,31 @@
 (로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 클립보드는 Playwright의 권한 `clipboard-read`·`clipboard-write`. 내부 화면은 `&lang=sv`에서도 영어.)
 
 ### 검수 결과
-(검수 뒤에 채움)
+(따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음. 전문은 `docs/research/verify-36.md`)
+- **판정: 반영됨.** 떠 있는 commit_ref **21be5dd**(올린 커밋과 같음), state ready, 배포 2026-12-24 19:11:55 UTC. 첫 조회에는 이전 배포 c09825c였고 19:17:15 UTC의 조회에서 새 배포를 확인. 이번 세션의 사이트 배포 횟수: 1.
+- 떠 있는 커밋을 새 폴더에 빌드해(테스트 96개) 1280·390, 영어·스웨덴어로 본 검수 목록: **1 ~ 14 모두 있음**, 10 px를 넘는 수치 차이 없음, 화면 오류 0, 가로 넘침 0. 내려받기(DXF 둘, 주문서, 청구서 초안)와 클립보드(주문 링크, 청구서 줄)를 실제로 받아 확인. POST는 모두 로컬에서 가로챔(Netlify 접수 0건).
+- 배포 주소를 여는 것은 실패(한 번): "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry." 로그인 화면은 보지 못함. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **검수가 찾은 결함**(심각 없음. "묶어서" 지시에 따라 **37차의 사이트 푸시에 묶음**):
+  - 1(중간). 적은 `copyTo` 주소가 보낸 뒤 화면과 요청 사본(.txt)에 나오지 않음 → 37차: 두 곳과 주문 기록에 싣기.
+  - 2(낮음). 구성기 360 ~ 390 폭에서 치수 글이 왼쪽 끝에 붙고, 360·375에서는 "CAD (DXF)"가 둘째 줄로.
+  - 3(낮음). 반입 설명의 "loading dock or the street door"가 단추 "To the street door"와 어긋남(36차는 두기로 판단: 37차가 다시 봄).
+  - 4(낮음). 주문서는 "Total incl. VAT"인데 화면은 "… before freight". 보낸 뒤 화면에도 운임 전이라는 말이 없음.
+  - 5(낮음). 스웨덴어 호칭이 섞임(주문 화면 ni/era, 보낸 뒤 화면 du/din).
+  - 6(낮음). 띠의 "오늘 승인된다면"의 오늘은 견적 전이라 여전히 닿을 수 없는 날(조건문이지만 예로 든 날이 오늘).
+  - 7(낮음). 40줄 한도를 넘으면 나누기 단추가 설명 없이 없음. 나눈 것을 되돌리는 단추도 없음.
+  - 8(낮음). 표시 안내의 줄바꿈이 어색함(1280, 390 sv). 390에서 입력 예시 글이 잘림.
+  - 9(낮음). 390에서 링크 복사 단추가 둘(묶음과 양식 위). 나눈 뒤 화면이 약 1,000 px 길어짐.
+- 보지 않은 것(검수): 배포 주소의 실제 화면, 실제 접수·메일, 인쇄, 화면 낭독기, 다른 브라우저와 실제 휴대폰, DXF를 CAD에서 열기, 스웨덴어 원어민 검토, 개인 고객의 전체 흐름.
 
 막힌 것(오류 문구)
+- 배포 주소 열람 실패(검수의 한 번): "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."
 - 리서치 열람 실패(잠재 고객·벤치마크 11건): gallerinord.se·destinationsundsvall.se·gallerik.se·garvaregarden.com·konstkalendern.se(둘)·vaxjo.se "ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.", nassjo.se의 행사 쪽·stocubo.de의 주문 절차 쪽 "failed at its site (client_error), and nothing of the page was retrieved.", galleristrombom.se·gallerinaturnara.se "REDIRECT DETECTED ... Status: 302 Found". 주소는 `docs/research/prospects-galleries-north-benchmark-36.md`의 끝.
 - 리서치 열람 실패(운영 2건): riksbank.se/sv/rss/nyheter와 kleer.se의 FAQ "Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved.". `docs/research/accounting-import-rate-36.md`의 끝.
 - 찾지 못함: 2027-01-01부터의 Riksbank 기준금리(공식 발표), Sundsvall·Gävle의 갤러리, P-22·P-45의 좌대 보유 여부, 세 프로그램에서 Peppol XML을 판매 청구서로 가져오는 기능, Fortnox 고객 가져오기의 열 이름.
 
 다음에 볼 것 (37차)
 - **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
-- 사이트, 먼저 고칠 것: 36차 검수가 찾은 결함(위 검수 결과에 적음), 비평 7위(케이블 대상 가구와 가장 무거운 전시물을 링크의 `c=`에 싣기. "."과 "~"를 부호화), 8위(주문에서 "View in 3D"로 고치면 그 줄을 바꿔 끼우기: "Change size or finish" / "Update the order").
+- 사이트, 먼저 고칠 것: 36차 검수의 결함 1 ~ 9(먼저 1: `copyTo`를 보낸 뒤 화면·사본·주문 기록에), 비평 7위(케이블 대상 가구와 가장 무거운 전시물을 링크의 `c=`에 싣기. "."과 "~"를 부호화), 8위(주문에서 "View in 3D"로 고치면 그 줄을 바꿔 끼우기: "Change size or finish" / "Update the order").
 - 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(넷째 바퀴). 걸을 때 opus 비평. 후보: ⓪ 390 폭의 주문 화면이 36차에 약 600 px 길어짐: 링크 묶음을 휴대폰에서는 한 줄로 접을지 ① 학생 탭 여섯 줄·개인 고지 일곱 문단(34차부터) ② 휴대폰에서 줄의 값을 이름 줄로, 주문 줄의 단추 접기 ③ 합계 아래의 넓이·무게 줄 접기 ④ 첫 화면의 접힌 묶음 셋을 하나로, 머리글(35차부터 미룸).
 - 자동 연계: `copyTo`를 주문 기록(`sockel-order/1`)에 싣고 견적서를 만들 때 "함께 보낼 곳"으로 보이기(이번에는 접수 양식의 칸뿐), 개인 견적의 지급 일수(YJ의 값 뒤).
 - 서비스: Stocubo에서 본 것(케이블 구멍의 위치를 고르기: 목공소 답 뒤), 견본과 본 주문의 납기를 나눠 적기(견본 값이 온 뒤).
