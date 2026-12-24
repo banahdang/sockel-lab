@@ -2,6 +2,71 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-24 00:52 UTC (33차)
+
+출발점: 32차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 첫 `git push origin main`은 "Updates were rejected … its remote counterpart" 안내로 거절, fetch·ff 뒤 다시 하니 "Everything up-to-date"). 프로젝트 문서의 갱신 시각은 저장소 data.json(12-23 19:30 UTC)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC. 00:53 UTC에 읽음): 저장소 main(ebeb9ab)보다 여덟 세션 뒤처져 있음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(90 → 92개). 메일 0통.
+
+평가(32차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. HEAD(ebeb9ab)를 빌드해 구성기·주문 화면을 1280·390에서 다시 봄: 접힌 줄 표시 단추, 개인 고객의 지급 문장(코드에서 확인), 오류 0. 감점: 검수 목록의 수치 둘이 또 틀림, 고친 뒤의 확인을 스스로만 함, invoiced에서 "회계 프로그램에서 본다"로 끝나 paid 칸이 없었음, 운영(마)을 건너뜀. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(넷째 바퀴. 3월 개막 전시에 포디움 400 × 400 × 1000 넷과 500 × 500 × 800 둘, 지자체 청구(Peppol·참조 코드), 하역장 배송, 바닥이 고르지 않은 오래된 건물, 둘에는 조명·태블릿용 전원, 전시장의 좌대는 보통 흰 칠. 첫 화면 → 구성기 → 주문 화면 → 보낸 뒤 화면. 1280·390, 영어·스웨덴어). 캡처 여섯 장을 opus 비평에 줌(`docs/research/critique-33.md`). 찾은 막힘과 고친 것:
+1. **전원 케이블을 적을 곳이 Notes뿐**(비평 1위) → "More choices"에 **Cable opening**: None / Notch at the floor / Notch at the floor and hole in the top, 고르면 "Which pieces get the opening?" 칸. 1280: 단추 y 약 2,472, 폭 125. 390: y 약 3,820, 폭 113.
+2. **고르지 않은 바닥**(3위) → 체크 **Adjustable feet for an uneven floor**.
+3. **흰 칠이 되는가를 구성기에서 알 수 없음**(2위. "White stain"이 불투명인지 모름, "무마감을 사서 칠하라"는 첫 화면에만) → 마감 단추 아래 한 문장(`#finish-note`, 1280 y 약 1,579, 390 y 약 1,858).
+4. **보내면 사야 하는가**(8위) → 보내기 단추 위 `#not-binding`(390: 350 × 81).
+5. **별도를 골라도 포함 합계가 큰 글씨**(7위의 절반) → 큰 줄이 보는 방식을 따름.
+사이트로 풀 수 없는 막힘: 운임의 값이나 범위(운송 견적 전), "3월에 맞는가"의 확정(목공소 납기), 선택 사양의 값(목공소), 판매자 정보. 비평의 4위(줄마다 다른 선택 사양)·5위(청구 방식 단추와 Peppol 칸)·6위(날짜 띠)는 판단으로 두었거나 다음 세션 후보.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 5. 두 선택은 주문 링크(`c=cable.top~feet.1`), 새로고침 뒤, 보낸 뒤 화면("Your choices", "The quote will answer"), 접수 양식(`cableOpening`, `adjustableFeet`), 인쇄 요약에 실림.
+- 서비스·품목(나): 고를 수 있는 것 21 / 27 → **23 / 29**(케이블 구멍, 조절 발). 불투명 칠은 팔지 않는다고 적음. 품목 6종 그대로. PLAN 9절 33차.
+- 자동 연계(다): 기록이 **paid**까지(지급 기한과 기한 넘김 표시), **기록 여럿의 단계별 표**, 케이블·발이 작업 지시서·인도 확인서·견적의 빈칸에 실림. 목공소 질문지 20번. AUTOMATION 18절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 잠재 고객·광고(라): 240 → **255곳**(전시를 설계·제작하는 회사 15: 스웨덴 11, 덴마크 4. 요약 열람 또는 검색 결과만, 적합도·담당은 추정). 자체 목공방이 있는 곳은 견줄 상대로 적음. MARKETING 33차 절.
+- 운영(마): OPS 6번(납품)의 남은 것: 직접 수령의 인도·위험, 수리품 회수의 비용(köplagen·konsumentköplagen, 법문은 요약 열람, 자문 아님).
+- 벤치마크: podierochmontrar.se(60 mm 케이블 구멍 178 SEK, 조절 발 402 SEK), galeriesockel.de(구성기의 숨김 케이블 배선). 둘 다 쪽만 읽음. BENCHMARK 33차 절.
+
+내린 판단(DIRECTION 표에 10줄): 케이블 구멍을 선택지로, 치수는 사이트의 도면값 / 주문 전체에 하나의 선택 + "어느 가구" 칸(줄마다 다른 사양은 두지 않음) / 조절 발은 체크 하나, 범위는 적지 않음 / 불투명 칠은 팔지 않고 그렇게 적음 / "보내도 사야 하는 것은 아니다" / 합계의 큰 줄은 보는 방식을 따름 / 입금은 날짜만, 독촉은 회계 프로그램 / 여러 주문의 표는 저장하지 않음 / 자체 목공방이 있는 제작사는 적합도 낮게 / 직접 수령은 예약한 시간·서명한 때가 인도, 구조 결함의 회수 운임은 우리가, 하자 통지 기한은 법의 기본값(decisions의 "숨은 하자 통지 기한"을 닫음).
+
+32차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(33차 작성)". 모두 유지, 하나 이어 씀(기록의 단계: paid).
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: 케이블 홈 약 60 × 30 mm·구멍 약 60 mm(사이트의 도면값. 60 mm는 벤치마크의 지름과 같음, 홈의 크기는 근거 없는 세션의 값: 질문지 20번으로 물음), 조절 발의 방법과 범위(목공소), 새 15곳의 적합도와 구매 담당 역할(추정), "설계 중심 회사는 가구를 밖에서 산다"(추정), 수령·회수 규칙(세션의 판단이지 YJ가 정한 값이 아님).
+
+보지 못한 것: 배포 주소의 실제 화면, 인쇄, 화면 낭독기로 새 단추·체크를 듣는 것, Chromium 밖의 브라우저, 스웨덴어 원어민 검토(새 글 포함: "kabelöppning", "urtag", "ställbara fötter"), 리서치의 원문(모두 요약 열람), 개인 고객 기록의 청구서 초안(32차에서 넘어옴, 이번에도 걸어 보지 않음), 접수 양식의 새 칸이 Netlify에 등록되는지(배포가 안 됨), 25 ~ 32차의 검수 목록.
+
+### 검수 목록 (33차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`)
+1. `/?p=podium&w=400&d=400&h=1000&t=18&f=birch`: 마감 단추 아래 `#finish-note` "Oil and stains let the grain show through. For a solid painted colour, such as exhibition white, choose unfinished and paint it yourselves: painting is not offered."("Olja och bets låter ådringen synas. Vill du ha en täckande målad färg, till exempel utställningsvitt, välj obehandlad och måla själv: målning erbjuds inte."). 1280: y 약 1,579(스웨덴어 1,544), 390: 약 1,858(1,840). `f=raw`이면 이 글 대신 전부터 있던 "Unfinished: sanded, …".
+2. `/?order&items=podium.400.400.1000.18.birch.domino*4~podium.500.500.800.18.birch.domino*2*Lamp`: 접힌 묶음의 제목이 "More choices: packing, edges, cable opening, feet, load, matching, sample"("Fler val: paketering, kanter, kabelöppning, fötter, last, matchning, prov"). 390 폭에서는 접혀 있으니 눌러 폄.
+3. 그 안: 제목 "Cable opening"("Kabelöppning")과 단추 셋 `#cable-none` "None (standard)", `#cable-base` "Notch at the floor", `#cable-top` "Notch at the floor and hole in the top"("Ingen (standard)", "Urtag vid golvet", "Urtag vid golvet och hål i toppen"). 1280: y 약 2,472, 폭 125, 높이 68(스웨덴어 52). 390: y 약 3,820, 폭 113. 아래 `#cable-note` "Standard: no opening. …". `#cable-top`을 누르면 글이 "The notch at the floor edge (about 60 × 30 mm, one side) and a round hole about 60 mm through the top, in the middle: a plug passes through. …"로 바뀌고 칸 `#cable-pieces` "Which pieces get the opening?"("Vilka möbler ska ha öppningen?")가 나옴(None일 때는 없음).
+4. 같은 묶음: 체크 `#feet` "Adjustable feet for an uneven floor"("Ställbara fötter för ojämnt golv")와 안내 "Four screw feet under each piece, …". `#cable-top`과 `#feet`를 고르면 묶음 제목 곁의 글이 "2 changed from standard"("2 ändrat från standard").
+5. 4의 상태에서 새로고침: `#cable-top`의 `aria-pressed`가 true, `#feet`가 체크된 채, 묶음이 열려 있음(390도). `/?order&items=podium.400.400.1000.18.birch.domino*4&c=cable.base~feet.1`을 열면 `#cable-base`가 눌려 있고 `#feet`가 체크됨.
+6. 보내기 단추 바로 위 `#not-binding` "Sending the request does not bind you to buy. You get a written quote first and accept it only if it suits you."("Att skicka förfrågan förbinder dig inte att köpa. Du får först en skriftlig offert och accepterar den bara om den passar."). 1280: 388 × 61(스웨덴어 81), 390: 350 × 81.
+7. 합계 표(`table.order-total`): "Show prices"가 "excl. VAT"이면 첫 줄 "Subtotal, excl. VAT"의 `tr`에 class `sum`(큰 글씨)이고 "Total, incl. VAT" 줄에는 없음. "incl. VAT"를 누르면 반대.
+8. 3·4를 고르고 `#cable-pieces`에 "Lamp", 칸(organisation, invoiceTo, name, email, deliveryAddress)을 채워 보내면(로컬 빌드에서는 POST를 가로채 200으로 답하게 함): "Your choices"에 "Cable opening: notch at the floor and hole in the top, Lamp (price in the quote)"("Kabelöppning: urtag vid golvet och hål i toppen, Lamp (pris i offerten)")와 "Adjustable feet (price in the quote)"("Ställbara fötter (pris i offerten)"), "The quote will answer"에 "The price of the cable opening"("Priset för kabelöppningen")과 "The price of adjustable feet, and whether they suit your pieces".
+9. `/?order&internal&items=podium.400.400.900.18.birch.domino*2*P-01`: 고객 화면에서 `#cable-top`과 `#feet`를 고른 뒤 내부 화면의 "Download job sheet (.txt)" → 파일에 "CABLE OPENING in EVERY piece: notch about 60 mm wide and 30 mm high at the floor edge, middle of one side (the back), AND a round hole about 60 mm through the top"와 "ADJUSTABLE FEET: four screw feet per piece".
+10. 같은 주소의 "Open an order record"에 invoiced 기록을 붙이면(32차 목록 5 ~ 8의 순서로 만든 파일. 날짜는 오늘 이전): `#stage-done` "Invoiced <날짜> as 1001. Due <날짜>."(기한이 지났으면 굵게 "Due <날짜>: overdue. Send a reminder from the accounting program."), 제목 "Record the payment", 칸 `#p-date`, 상태 `#paid-status` "The payment date is missing."와 꺼진 단추 `#record-paid` "Download record marked as paid"(229 × 34). 청구일보다 앞선 날 → "The payment cannot be dated before the invoice (<날짜>).". 오늘 → "Ready to record. The amount stays in the accounting program." → `sockel-order-<ref>-paid.json`(`status` "paid", `dates.paid`). 그 파일을 붙이면 "Paid <날짜> (invoice 1001). This order is closed: keep the file with the year's accounts.", 단계 목록의 끝이 "paid: <날짜>".
+11. 같은 화면 아래 `#record-overview` "Overview of several order records", 칸 `#overview-files`(여러 파일). 파일이 없을 때 "Choose the latest file of each order. …". 기록 다섯(같은 주문의 quoted·approved 둘 포함)과 기록이 아닌 JSON 하나를 올리면 `#overview-count` "4 orders · waiting for: ready 1, handedOver 1, paid 1 · closed 1" 꼴, 표의 머리 "Order / Last step / Waits for / kr ex VAT / Due", 같은 주문은 한 줄(더 나아간 쪽), 아래 "<파일 이름>: Not a Sockel order record (schema sockel-order/1).". 기한을 넘긴 줄은 "… overdue"(붉은 글씨).
+12. 1280·390 폭, 영어·스웨덴어: 구성기, 위 2의 주문 화면(묶음을 편 채 390 폭의 쪽 높이 약 4,995), 보낸 뒤 화면, 내부 화면에서 가로 넘침 0, 화면 오류 0. 테스트 92개(`npm test`).
+(25차 11항목, 26차 10항목, 27차 11항목, 28차 13항목, 29차 10항목, 30차 11항목, 31차 10항목, 32차 10항목은 배포된 판에서 확인된 적이 없음: 배포가 풀리면 함께 봄.)
+
+### 검수 결과 (따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음. 전문은 `docs/research/verify-33.md`)
+(33차 검수 중: 결과는 다음 커밋) [VERIFY]
+
+막힌 것(오류 문구)
+- **배포**: 시작할 때 떠 있는 커밋이 6b46ca5(24차). 위 "검수 결과".
+- 열람 실패(리서치 10건): hangmen.se·independentdekor.se·snickeribyrån.se "ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.", hedeatelje.se·byggochkonsult.se·skr.se의 ALOS 05 본문 "failed at its site (client_error), and nothing of the page was retrieved.", kistone.se·utställningsformgivning.se "REDIRECT DETECTED … Status: 302 Found", hallakonsument.se 두 쪽 "failed at its site (client_error) … The URL redirects to https://www.konsumentverket.se/…". 주소와 전문은 `docs/research/prospects-builders-benchmark-pickup-33.md`의 끝.
+- 리서치 담당이 스스로 적은 경계: kistone.se를 도구의 안내대로 한 번 더 불렀음(다시 302). 열람 결과에 섞여 나온 개인 이름·메일·휴대전화는 적지 않음. 외부 연락 없음. 이 세션이 덧붙인 조치: P-255의 연락 경로에서 전화번호를 빼고 대표 메일만, P-252는 연락 양식만 적음.
+- 찾지 못함: 전시 제작사가 좌대를 어디서 언제 사는지 직접 말하는 자료, 케이블 구멍의 위치를 정해 둔 판매자, 수령 확인서의 공공 지침, 작은 제작자의 수령 시간대 관행, 사업자 간 반송 운임의 명문 규정.
+
+다음에 볼 것 (34차)
+- **먼저**: 떠 있는 커밋. 바뀌었으면 25 ~ 33차의 검수 목록을 배포된 판에서 확인(새 양식 칸 `cableOpening`, `adjustableFeet`, `receivingHours`와 양식 `sample`이 Netlify에 등록됐는지 포함). 그대로면 보고 맨 위에 다시.
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(넷째 바퀴). 후보: ① 청구 방식을 단추로 보이고 Peppol을 고르면 Peppol ID·조직번호를 묻기(비평 5위. 먼저 걸어 볼 것) ② "3월에 맞는가"를 한 줄의 날짜 띠로(6위) ③ 390 폭의 반입 범위 세 단추(68 px, 네 줄) ④ 학생 탭 여섯 줄(32차에서 넘어옴) ⑤ 개인 고객 고지 일곱 문단(같음) ⑥ 첫 화면의 접힌 묶음 셋(30차에서 넘어옴).
+- 서비스: 케이블 구멍의 위치를 그림으로(치수 도면 SVG에 홈·구멍을 그리기), 조절 발의 범위(목공소 답 뒤).
+- 자동 연계: 개인 고객 기록의 청구서 초안을 걸어 보고 테스트(32차 결함 4), "오늘"을 스웨덴 날짜로(결함 9), 독촉 문안 견본, 청구서 초안을 회계 프로그램이 읽는 꼴로.
+- 잠재 고객: 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부, 스웨덴 남부의 1차 후보 한 표(둘 다 32차에서 넘어옴: 이번에 전시 제작사를 먼저 함).
+- 운영: OPS 7번의 남은 것(자체 정적 시험 값 후보의 근거).
+- 기록을 쓸 때: 글은 파일로 쓴 스크립트로 넣을 것(이번에 스크립트가 중간에 멈춰 목록이 두 번 붙을 뻔함: 붙이는 단계는 다시 돌려도 되게 쓸 것). 시각은 `date -u`. 작업 폴더가 옛 커밋에 머물러 있으니 시작할 때 fetch·ff부터. `grep … | rev`처럼 긴 줄을 뒤집는 명령이 2분 제한에 걸린 일이 있음.
+
 ## 2026-12-23 18:52 UTC (32차)
 
 출발점: 31차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 fetch·ff 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-23 13:30 UTC)은 저장소 data.json(13:30 UTC)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC. 18:53 UTC에 읽음): 저장소 main(55d480f)보다 일곱 세션 뒤처져 있음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 보지 않음). `npm ci`·테스트·빌드 통과(88 → 90개). 메일 0통.
