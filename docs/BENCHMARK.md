@@ -479,6 +479,11 @@
 | TOSIZE (네덜란드, opmaatzagen.nl) | 3D 구성기에 외곽 치수, 값이 바로 나옴(부가세 기준은 쪽에 없음) | 바로 주문. EU 사업자는 VAT 번호를 넣으면 0 % | 가구 3 ~ 6주, 예약 배송 | 사업자 청구서 14일 / 외상 30일(서로 다른 쪽, 현행 미확인). Peppol·PO 언급 없음 | **청구 방식을 화면에서 고르게 하고 Peppol·참조 코드를 먼저 묻는 것은 두 곳 모두 없음**: 공공·기관 구매자에게는 우리 쪽이 앞섬(34차에 단추와 안내로 바꿈) |
 - 열지 않은 것: Premier의 "Design your plinths" 빌더(검색 결과에 없는 주소), TOSIZE의 구성기 화면. 참고로 본 just-plinths.co.uk(값 없이 견적)·ljbwoodworks.co.uk(값 목록, VAT 표시 없음)는 표에 넣지 않음.
 
+## 36차: Stocubo, Cubit (근거 `docs/research/prospects-galleries-north-benchmark-36.md` C절. 둘 다 독일의 모듈 선반, 리서치 담당의 요약 열람. Stocubo의 주문 절차 쪽은 열람 실패)
+- 둘 다 임의 치수가 아니라 정해진 모듈을 쌓는 선반: 좌대의 값·구성기와 바로 견줄 수 없음. 읽을 것은 선택 사양과 글.
+- 쓸 것(후보, 이번에 구현하지 않음): ① 케이블 구멍의 **위치**를 고르기(없음 / 위·아래 / 좌·우): Sockel은 "바닥의 홈 / 홈 + 윗판 구멍"까지. 위치는 목공소 답(질문지 20번) 뒤 ② 견본·부속은 바로, 본 주문은 몇 주라고 납기를 **나눠** 적기: 견본 값(YJ의 값)이 온 뒤 ③ 조립 설명서·3D 파일을 품목 쪽에 두기: Sockel은 OBJ·DXF·SVG를 구성기에서 냄(36차에 DXF를 화면 위로).
+- 이번에 구현한 것은 벤치마크가 아니라 비평에서 옴(`docs/design/critique-36.md`).
+
 ## 35차: Luminati Display, Plinths and Stuff (근거 `docs/research/prospects-students-north-benchmark-35.md` B절. 둘 다 영국, 리서치 담당의 요약 열람. Plinths and Stuff의 문의·첫 쪽은 검색 결과가 아니라 쪽 안의 링크로 열었다고 담당이 적음)
 | | Luminati Display | Plinths and Stuff |
 | --- | --- | --- |

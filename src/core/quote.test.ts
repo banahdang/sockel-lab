@@ -7,11 +7,11 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
-import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
-import { cleanMark, setMark, addToOrder, choicesFromLink, choicesToLink, defaultLinkChoices, orderFromLink, orderLinkQuery, orderToLink } from './cart'
+import { canSplitLine, splitLine, LINK_MAX_LINES, cleanMark, setMark, addToOrder, choicesFromLink, choicesToLink, defaultLinkChoices, orderFromLink, orderLinkQuery, orderToLink } from './cart'
 import { pauseWithin, readyFrom } from './schedule'
 import { brand, sellerLine } from '../config/site'
 
@@ -1181,6 +1181,16 @@ describe('session 28', () => {
     expect(dueDate(inv)).toBeNull()
     const sv = invoiceDraftHtml(over, { customer: 'A. Student', vatRate: 0.25, seller: null, todayIso: '2027-02-04', lang: 'sv', names })
     expect(sv).toContain('Att betala, inkl. moms')
+    // session 36: the amount to pay is stated once (the table ends at VAT), and the rows paste into an accounting program
+    expect(html.split(kr(rec.totalExVatKr * 1.25)).length - 1).toBe(1)
+    const rows = invoiceRowsTsv(over, { vatRate: 0.25, lang: 'en', names })
+    if (typeof rows !== 'string') throw new Error(rows.error)
+    const first = rows.split('\n')[0].split('\t')
+    expect(first).toHaveLength(4)
+    expect(first[1]).toBe(String(over.lines[0].qty))
+    expect(first[2]).toBe(String(over.lines[0].unitExVatKr).replace('.', ','))
+    expect(first[3]).toBe('25')
+    expect(rows.split('\n').filter(Boolean).length).toBe(over.lines.length + over.quote!.extras.filter((x) => x.kr !== 0).length)
   })
 
   it('keeps the invoice block for the tab and refuses text that is only spaces (session 35)', () => {
@@ -1452,5 +1462,20 @@ describe('session 28', () => {
     expect(readOrderRecord(JSON.stringify({ ...paid, dates: { ...paid.dates, paid: '2020-01-01' } }))).toEqual({ error: 'The date for "paid" is before the step ahead of it.' })
     expect(readOrderRecord(JSON.stringify({ ...inv, quote: { ...inv.quote!, paymentDays: 100000000 } }))).toEqual({ error: 'The payment days in the record must be from 0 to 365.' })
     expect(recordOverview([{ name: 'bad.json', text: JSON.stringify({ ...inv, dates: { ...inv.dates, invoiced: 'garbage' } }) }, { name: 'ok.json', text: JSON.stringify(inv) }], '2027-03-10')).toMatchObject({ rows: [{ file: 'ok.json' }], refused: [{ file: 'bad.json' }] })
+  })
+
+  it('splits a line into single pieces so each can carry its own mark (session 36)', () => {
+    const podium = defaultDesign('podium')
+    const list = [{ design: podium, qty: 3, mark: 'M-01' }, { design: podium, qty: 1 }]
+    const out = splitLine(list, 0)
+    expect(out.map((i) => [i.qty, i.mark])).toEqual([[1, 'M-01'], [1, undefined], [1, undefined], [1, undefined]])
+    expect(splitLine(list, 1)).toBe(list)
+    expect(canSplitLine(list, 1)).toBe(false)
+    // never past what an order link carries
+    const full = Array.from({ length: LINK_MAX_LINES - 2 }, () => ({ design: podium, qty: 1 }))
+    expect(canSplitLine([...full, { design: podium, qty: 2 }], LINK_MAX_LINES - 2)).toBe(true)
+    expect(canSplitLine([...full, { design: podium, qty: 3 }], LINK_MAX_LINES - 2)).toBe(false)
+    const round = orderFromLink(`items=${orderToLink(setMark(setMark(out, 1, 'M-02'), 2, 'M-03'))}`)!
+    expect(round.map((i) => i.mark)).toEqual(['M-01', 'M-02', 'M-03', undefined])
   })
 })

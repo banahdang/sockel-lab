@@ -103,6 +103,16 @@
   - **현재 최선(29차 판단)**: 고객 포털 → InExchange 무료 또는 B2Brouter 무료 → 회계 프로그램. 전자청구서 때문에 프로그램을 먼저 사지 않음. 주문 화면은 이미 청구 방식(PDF 메일 / Peppol / 포털 / 우편)을 묻고 있음.
   - 미확인: Spiris의 건당 값, 값들의 부가세 포함 여부, B2Brouter 무료의 Peppol, 개인사업자의 Peppol ID에 개인번호가 드러나는지.
 
+### 36차: 회계 프로그램에 청구서를 넣는 길 (공개 자료 정리이며 세무·법률 자문이 아님. 근거 `docs/research/accounting-import-rate-36.md`, 지원 쪽의 요약 열람)
+- **파일로 고객 청구서를 가져오는 기본 기능은 Fortnox·Spiris(옛 Visma eEkonomi)·Bokio 어디에서도 확인되지 않음.** 가져오기가 확인된 것은 고객·상품 등록부와 회계 전표뿐. Bokio는 밖에서 만든 청구서를 수입 전표의 증빙으로만 올릴 수 있다고 적음.
+- 예외는 유료 외부 앱(Imexta: Fortnox·Spiris, eXupp: Fortnox)이 CSV·Excel로 청구서를 만드는 것. 월 고정비가 더 붙음.
+- API는 Fortnox, Spiris, Bokio, Billecta에서 확인(Bokio는 새 청구서가 `draft`로 생김). 요금(리서치가 읽은 값, 부가세 포함 여부는 Fortnox 외 미확인): Bokio Premium 359 kr/월부터, Fortnox는 요금제 + Integration 209 kr/월, Spiris는 Starta 199 + 119 kr/월 또는 Skala 549 kr/월. Spiris의 연동 요금과 Bokio Basic의 API 가능 여부는 공식 쪽끼리 다르게 적힘: **미확인**.
+- SIE 4I는 전표만 넣으므로 청구서 옮기기에 맞지 않음(사양 설명에서 도출한 판단).
+- Spiris 고객 CSV의 필수 열: `CustomerNumber, Name, InvoicePostalCode, InvoiceCity, InvoiceCountryCode`. Spiris·Bokio의 고객 가져오기에 Peppol ID 열은 보이지 않음.
+- 현재 최선(판단): 연 몇 건 규모에서는 **프로그램에서 직접 청구서를 만들고 사이트의 초안에서 줄을 복사**(36차: 내부 화면의 "Copy the rows for the accounting program"). 파일 내보내기는 만들지 않음. 프로그램 선택은 여전히 열려 있음(20·29차의 비교).
+- 미확인: 세 프로그램에서 Peppol BIS Billing 3 / Svefaktura XML을 판매 청구서로 가져오는 기능, Fortnox 고객 가져오기의 열 이름, Billecta·Kleer의 가져오기와 값.
+- **기준금리(Riksbank referensränta)**: 최신 공식 값 2,00 %(2026-07-01 ~ 12-31, riksbank.se의 발표). **2027-01-01부터의 값은 미확인**(12-24 현재 공식 발표를 찾지 못함. 한 매체는 새해 전 마지막 영업일에 발표된다고 씀: 공식 값이 아니라 쓰지 않음).
+
 ## 4. 자재 반입
 - 선택지: (a) WBP에서 직접 수령해 목공소로 운반 (b) WBP가 목공소로 배송 (c) 목공소가 자기 거래처에서 구매 (d) WBP 재단 서비스 이용
 - 잠재 문제: 단가표는 운임 별도·말뫼 창고 인도, 나눠 사면 포장비, 반품 20 % 공제. 기준 포디움은 판 1장에 1개(사용률 62 %). 자투리 보관 장소.
@@ -321,6 +331,7 @@
 - 미확인: 번호 없는 덴마크 기관 판매의 처리, 박물관들의 부가세 등록 여부, NemHandel/EAN 요건, 자가 배송 증빙.
 
 ## 다음 차례
+- 36차 뒤(3번, 회계 프로그램의 청구서 가져오기를 함): 2027년 기준금리(1월 초에 다시), 7번의 남은 것(보험 문항), 프로그램 하나를 고를 때의 기준(Peppol 발송·API의 draft·값).
 - 35차 뒤: 2027년 기준금리(Riksbank, 1월 초), OPS 3번(회계 프로그램)에서 청구서 가져오기 꼴.
 한 세션에 한 항목(19차부터). 아래 순서.
 - (20차에 한 것: 3번 회계 프로그램의 Peppol 발송. 남은 것: Fortnox·Spiris의 Peppol 명시 여부와 요금제별 값.)

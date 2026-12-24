@@ -84,6 +84,27 @@ export function addToOrder(items: OrderItem[], design: Design, qty = 1): OrderIt
   return [...items, { design, qty: n }]
 }
 
+/** An order link reads at most this many lines (`orderFromLink`), so the order page does not let a split pass it. */
+export const LINK_MAX_LINES = 40
+
+/** Whether line `index` can be split into single pieces without the order passing what a link carries. */
+export function canSplitLine(items: OrderItem[], index: number): boolean {
+  const it = items[index]
+  return !!it && it.qty > 1 && items.length + it.qty - 1 <= LINK_MAX_LINES
+}
+
+/**
+ * Session 36: one line of N becomes N lines of one, so each piece can carry its own mark (a
+ * designer's furniture schedule numbers three podiums M-01, M-02, M-03). An existing mark stays
+ * on the first piece only. Returns the list unchanged when the split would pass the link limit.
+ */
+export function splitLine(items: OrderItem[], index: number): OrderItem[] {
+  if (!canSplitLine(items, index)) return items
+  const it = items[index]
+  const singles: OrderItem[] = Array.from({ length: it.qty }, (_, n) => (n === 0 ? { ...it, qty: 1 } : { design: it.design, qty: 1 }))
+  return [...items.slice(0, index), ...singles, ...items.slice(index + 1)]
+}
+
 /**
  * The whole order as one link (session 23), so the person who designs the pieces can hand the
  * order to the person who places it without retyping or e-mailing a list. One item is
@@ -101,7 +122,7 @@ export function orderFromLink(search: string): OrderItem[] | null {
   const raw = new URLSearchParams(search).get('items')
   if (!raw) return null
   const out: OrderItem[] = []
-  for (const part of raw.split('~').slice(0, 40)) {
+  for (const part of raw.split('~').slice(0, LINK_MAX_LINES)) {
     const [spec, qty, mark] = part.split('*')
     const f = spec.split('.')
     if (f.length !== 7 || f.slice(1, 5).some((n) => !Number.isFinite(Number(n)))) continue

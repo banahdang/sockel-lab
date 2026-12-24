@@ -3,8 +3,8 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { blankOnly, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { blankOnly, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -235,6 +235,7 @@ function AfterApproval({ record }: { record: OrderRecord }) {
       </div>
     )
   }
+  const [rowsCopied, setRowsCopied] = useState(false)
   const d = dictFor(lang)
   const draft = invoiceDraftHtml(record, { customer, reference, invoiceNumber: invNo, invoiceDate: day, vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
   const invoiced = markInvoiced(record, day, invNo, today)
@@ -262,7 +263,28 @@ function AfterApproval({ record }: { record: OrderRecord }) {
       <p>
         <button type="button" id="invoice-draft" disabled={typeof draft !== 'string'} onClick={() => typeof draft === 'string' && download(`sockel-invoice-draft-${record.ref}.html`, draft, 'text/html')}>
           Download invoice draft {record.ref}
+        </button>{' '}
+        <button
+          type="button"
+          id="invoice-rows"
+          disabled={typeof draft !== 'string'}
+          onClick={async () => {
+            const rows = invoiceRowsTsv(record, { vatRate: costs.vatRate, lang, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
+            if (typeof rows !== 'string') return
+            try {
+              await navigator.clipboard.writeText(rows)
+              setRowsCopied(true)
+              setTimeout(() => setRowsCopied(false), 1800)
+            } catch {
+              download(`sockel-invoice-rows-${record.ref}.tsv`, rows, 'text/tab-separated-values')
+            }
+          }}
+        >
+          {rowsCopied ? 'Rows copied' : 'Copy the rows for the accounting program'}
         </button>
+      </p>
+      <p className="muted small" id="invoice-rows-note">
+        Tab-separated: description, quantity, unit price ex VAT, VAT %. Paste into the invoice rows of the accounting program or a spreadsheet. The programs looked at (Fortnox, Spiris, Bokio) do not import customer invoices from a file in their basic plans, so the invoice itself is made there.
       </p>
       <label>
         Invoice number given by the accounting program
@@ -726,6 +748,8 @@ export function Order() {
           [s.vat(costs.vatRate * 100), money(sub * costs.vatRate)],
           [s.total, money(sub * (1 + costs.vatRate))],
         ]
+    totals.push(lc.handover === 'collect' ? s.collect : s.freight)
+    totals.push([s.lead[0], s.lead[1](brand.leadTimeWeeks)])
     totals.push([s.weight, s.weightValue(Math.round(orderWeightKg(list)))])
     const columns: [string, string, string, string] = [
       s.columns[0],
@@ -897,6 +921,14 @@ export function Order() {
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
+  /** Session 36: one line of N becomes N lines of one, each with its mark field open. */
+  const split = (index: number) => {
+    const n = items[index]?.qty ?? 1
+    if (!canSplitLine(items, index)) return
+    setItems((list) => splitLine(list, index))
+    setMarkOpen((list) => [...list.filter((i) => i !== index).map((i) => (i > index ? i + n - 1 : i)), ...Array.from({ length: n }, (_, k) => index + k)])
+    requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`input[name="mark-${index + 1}"]`)?.focus())
+  }
   const remove = (index: number) => {
     setItems((list) => list.filter((_, i) => i !== index))
     setMarkOpen((list) => list.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i)))
@@ -1169,7 +1201,7 @@ export function Order() {
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
-          {linked && <p className="muted small link-loaded" role="status">{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}</p>}
+          {linked && <p className="muted small link-loaded" role="status">{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null
@@ -1220,11 +1252,11 @@ export function Order() {
                         maxLength={MARK_MAX}
                         value={item.mark ?? ''}
                         placeholder={o.markExample}
-                        aria-describedby={markOpen.includes(index) ? `mark-hint-${index + 1}` : undefined}
+                        aria-describedby={markOpen.includes(index) ? `mark-hint-${Math.min(...markOpen) + 1}` : undefined}
                         onFocus={() => setMarkOpen((list) => (list.includes(index) ? list : [...list, index]))}
                         onChange={(e) => setItems((list) => setMark(list, index, e.target.value))}
                       />
-                      {markOpen.includes(index) && (
+                      {markOpen.includes(index) && Math.min(...markOpen) === index && (
                         <span className="field-hint" id={`mark-hint-${index + 1}`}>
                           {o.markHint}
                         </span>
@@ -1240,6 +1272,13 @@ export function Order() {
                         + {o.markAdd}
                       </button>{' '}
                       <span className="opt">({o.markAddHint})</span>
+                    </p>
+                  )}
+                  {item.qty > 1 && canSplitLine(items, index) && (
+                    <p className="mark-add split-line no-print">
+                      <button type="button" className="linklike" id={`split-${index + 1}`} onClick={() => split(index)}>
+                        {o.splitLine}
+                      </button>
                     </p>
                   )}
                   <div className="order-actions">
@@ -1280,7 +1319,7 @@ export function Order() {
           <table className="order-total">
             <tbody>
               <tr className={!exempt && !showInc ? 'sum' : ''}>
-                <td>{o.subtotal}</td>
+                <td>{!exempt && !showInc && handover === 'deliver' ? o.subtotalBeforeFreight : o.subtotal}</td>
                 <td className="num">{money(subtotal)}</td>
               </tr>
               {!exempt && (
@@ -1300,7 +1339,7 @@ export function Order() {
               </tr>
             </tbody>
           </table>
-          <p className="ready-strip" id="ready-strip">{o.readyStrip(longDate(readyIfToday), handover === 'collect')}</p>
+          <p className="ready-strip" id="ready-strip">{o.readyStrip(longDate(readyIfToday), handover === 'collect', longDate(isoDate(today)), brand.leadTimeWeeks, speed === 'rush')}</p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           {handling && (
             <p className="muted small weight-line handling-line">
@@ -1344,26 +1383,30 @@ export function Order() {
               {feet && <li>{o.doneChoice.feet}</li>}
             </ul>
           </div>
+          <div className="handoff no-print" id="handoff">
+            <h3>{o.handoffTitle}</h3>
+            <p>{o.handoffText}</p>
+            <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
+              {linkCopied ? o.orderLinkCopied : o.orderLink}
+            </button>
+            <p className="muted small">{o.orderLinkHint}</p>
+          </div>
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
+          </button>
+          <button type="button" className="secondary no-print all-drawings all-drawings-dxf" id="order-dxf" onClick={() => allDrawingsDxf(items)}>
+            {o.allDrawingsDxf}
           </button>
           <details className="order-downloads no-print">
             <summary>{o.downloadsTitle}</summary>
           <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(items)}>
             {o.allDrawings}
           </button>
-          <button type="button" className="secondary no-print all-drawings all-drawings-dxf" onClick={() => allDrawingsDxf(items)}>
-            {o.allDrawingsDxf}
-          </button>
-          <button type="button" className="secondary no-print order-link" onClick={copyOrderLink} aria-live="polite">
-            {linkCopied ? o.orderLinkCopied : o.orderLink}
-          </button>
           <button type="button" className="secondary no-print order-sheet" onClick={() => orderSheet(items, showInc, customer === 'private')}>
             {o.sheet.button}
           </button>
           <p className="muted small no-print">{o.sheet.hint}</p>
           <p className="muted small no-print drawings-hint">{o.drawingsHint}</p>
-          <p className="muted small no-print">{o.orderLinkHint}</p>
           </details>
           <details className="terms no-print">
             <summary>{o.termsTitle}</summary>
@@ -1387,7 +1430,12 @@ export function Order() {
         </section>
 
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
-          <h2>{o.who}</h2>
+          <p className="not-buyer no-print">
+            <button type="button" className="linklike" id="not-buyer" onClick={copyOrderLink}>
+              {linkCopied ? o.orderLinkCopied : o.notBuyer}
+            </button>
+          </p>
+          <h2 id="order-form-top">{o.who}</h2>
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
               {o.organisation}
@@ -1471,6 +1519,13 @@ export function Order() {
             {o.phone} <span className="opt">{o.optional}</span>
             <input name="phone" type="tel" autoComplete="tel" />
           </label>
+          <label>
+            {o.copyTo} <span className="opt">{o.optional}</span>
+            <input name="copyTo" type="email" id="copy-to" autoComplete="off" aria-describedby="copy-to-hint" />
+            <span className="field-hint" id="copy-to-hint">
+              {o.copyToHint}
+            </span>
+          </label>
           <h2>{o.handover}</h2>
           <div className="choices">
             <button type="button" className={handover === 'deliver' ? 'on' : ''} aria-pressed={handover === 'deliver'} onClick={() => setHandover('deliver')}>
@@ -1551,7 +1606,6 @@ export function Order() {
           <p className={tight ? 'warn' : 'muted small'}>
             {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
           </p>
-          <p className="muted small ready-date">{o.readyStrip(longDate(readyIfToday), handover === 'collect')}</p>
           <h3 className="sub-choice">{o.speed}</h3>
           <div className="choices" role="group" aria-label={o.speed}>
             {speedOptions.map((sp) => (
@@ -1678,7 +1732,7 @@ export function Order() {
           <div className="not-binding" id="not-binding">
             <p>{o.notBinding}</p>
             <ol id="next-steps">
-              {o.nextSteps.map((step) => (
+              {o.nextSteps(handover === 'collect').map((step) => (
                 <li key={step}>{step}</li>
               ))}
             </ol>

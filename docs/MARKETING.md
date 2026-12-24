@@ -243,6 +243,29 @@
 - 판단은 22차 그대로: 가게에는 값이 맞기 어려움(받침 한 개 1,950 kr). 스코네 밖은 팔레트 운임이 더해져 더 그렇다. 15곳 가운데 적합도 5는 셋(P-256, P-257, P-263)뿐이고 이들도 운송 견적 뒤.
 - 광고 경로: 새로 정한 것 없음(가게용 검색 쪽 시안은 30차). 대표 메일이 없는 곳 여덟은 접촉 대상에서 뺌.
 
+## 36차 추가: 상업 갤러리, 스톡홀름·예테보리·남부 밖 / 스코네 1차 후보 한 표 (근거 `docs/research/prospects-galleries-north-benchmark-36.md` A·B절과 `docs/prospects.csv` P-286 ~ P-300, 모두 요약 열람)
+- 새 15곳: Norrköping, Linköping, Karlstad, Örebro, Luleå, Visby, Umeå, Uppsala(둘), Falun, Västerås(둘), Uttersberg, Östersund, Eskilstuna. 적합도 5(추정)는 Galleri Sander(P-286: 유리·조각·오브제, 2027-01-13에 다시 엶). 대표 경로 미확인 셋(P-289, P-298, P-299). Sundsvall·Gävle는 한 곳도 넣지 못함(열람 실패).
+- 어디서 찾는가: 지역 관광 안내의 갤러리 목록, 갤러리 자체 쪽. konstkalendern.se는 열리지 않음. 무엇을 사는가: 유리·도자·조각을 올리는 좌대와 낮은 받침(추정). 언제: 전시 교체 사이(곳마다 다름, 공개 일정은 일부만).
+- 판단: 운송 견적 전에는 접촉 후보로 올리지 않음(DIRECTION 표).
+- 좌대 보유(35차에서 넘어온 물음): P-17 Växjö Konsthall **있음**(시민 참여전 안내 "Vi tillhandahåller ett urval av podier". 졸업·학교전에도 쓰이는지는 미확인), P-22 Kalmar **미확인**, P-45 Nässjö **미확인**(대표 경로 utstallning@nassjo.se를 찾아 목록을 고침). 읽을 것: 졸업전을 여는 공공 전시장은 좌대를 갖고 있을 수 있어 학교가 살 이유가 줄어듦 → 학교보다 **전시장의 낡은 좌대 교체**가 제안의 자리(추정).
+
+### 스코네 1차 접촉 후보 (세 번 미룬 표. `docs/prospects.csv`에서 스코네·미접촉·적합도 5, 또는 4이면서 "1차"로 적힌 곳. 접촉은 목공소 답과 운송 견적 뒤: 판단. 적합도는 추정)
+| 세그먼트 | 적합도 | id | 기관 | 도시 | 공개 연락 경로 | 다음 행동 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 공공 전시장 | 5 | P-01 | Malmö Konsthall | Malmö | info.konsthall@malmo.se | S-01 가상 건의 모델 기관 유형. 실제 접촉 전 목공소 견적 확보 |
+| 공공 전시장 | 5 | P-05 | Form/Design Center | Malmö | form@formdesigncenter.com | 1차 파일럿 후보. 2027년 1월 개막 3건은 납기상 늦음: 4월 이후 전시를 겨냥 |
+| 공공 전시장 | 5 | P-21 | Dunkers Kulturhus | Helsingborg | kontaktcenter@helsingborg.se (시 대표 창구) | 2차 파일럿 후보. 같은 건물의 Helsingborgs konsthall(P-50)과 한 번에 접촉할지 판단 |
+| 공공 전시장 | 4 | P-08 | Lunds konsthall | Lund | lundskonsthall@lund.se | 1차 파일럿 후보 |
+| 공공 전시장 | 4 | P-09 | Kulturen i Lund | Lund | info@kulturen.com | 1차 파일럿 후보. 2027 일정은 공개 쪽으로 확인 불가(세 번) → YJ가 직접 보거나 접촉 때 물음. 본관 개조 기간의 전시 공간 확인 |
+| 공공 전시장 | 4 | P-18 | Regionmuseet Kristianstad / Kristianstads konsthall | Kristianstad | info@regionmuseet.se | 1차 파일럿 후보. 5월 개막 Minnesvärt와 5월 2일 뒤 쿤스트할 다음 전시가 납기상 가능(가구 수요 미확인): 접촉은 1월 말~2월 첫 주 |
+| 공공 전시장 | 4 | P-38 | Tomelilla konsthall | Tomelilla | konsthallen@tomelilla.se | 1차 파일럿 후보(스코네 직접 배송 범위). 2027 4~9월 일정은 접촉 때 물음 |
+| 대학·학생 | 5 | P-147 | Östra Grevie folkhögskola (konst & design) | Vellinge(전시는 Malmö) | info@ostragreviefolkhogskola.com / 040-55 62 00 | 말뫼 전시 장소와 2027 날짜 확인. 학교 비품 구매 여부 확인 |
+| 상업 갤러리 | 5 | P-226 | Galleri AM | Ängelholm | hello@galleriam.se | 1차 후보. 3월 6일 뒤의 전시를 겨냥해 1월 중 소개 자료 준비 |
+| 상업 갤러리 | 5 | P-228 | Brösarps Konsthall | Brösarp | 0414-736 80 | 3~4월에 여름전의 받침 조달 방식 확인 |
+
+- 접근 시점(추정): 공공 전시장은 5 ~ 6월 개막을 겨냥해 1월 말 ~ 2월, Galleri AM은 3월 6일 뒤의 전시를 겨냥해 1월, Östra Grevie는 봄전 전의 2 ~ 3월, Brösarp는 여름전 전의 3 ~ 4월.
+- 스코네의 가게·사무소 가운데 적합도 5는 없음(4는 P-64, P-198 ~ P-200, P-202 등): 가게에는 값이 맞지 않는다는 22차의 판단 그대로 2차로 둠.
+
 ## 35차 추가: 대학·학생, 스웨덴 남부 밖 (근거 `docs/research/prospects-students-north-benchmark-35.md` A절과 `docs/prospects.csv` P-271 ~ P-285, 모두 요약 열람)
 - 어디서 찾는가: 예비 미술학교(konstskola)와 folkhögskola의 미술·도예 과정이 해마다 봄전을 엶. 15곳: Stockholm 2, Göteborg 2, Gävle 2, Luleå 2, Örebro, Leksand, Årjäng, Tidaholm, Skövde, Linköping 근처, Eskilstuna.
 - 무엇을 사는가(추정): 도예·조각의 받침. 학교가 좌대를 이미 갖고 있거나 전시장(konsthall)의 것을 쓸 수 있음: 15곳 모두 미확인.

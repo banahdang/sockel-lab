@@ -523,6 +523,9 @@ export function Configurator() {
           <button type="button" className="readout-drawing" onClick={() => downloadDrawing('svg')} aria-label={t.config.drawing}>
             {t.config.drawingShort}
           </button>
+          <button type="button" className="readout-drawing readout-dxf" onClick={() => downloadDrawing('dxf')} aria-label={t.config.drawingDxf}>
+            {t.config.drawingDxfShort}
+          </button>
         </p>
         <p className="hint">{t.config.hint}</p>
       </main>

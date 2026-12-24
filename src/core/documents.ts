@@ -1079,12 +1079,32 @@ ${o.seller ? `<p><strong>${l.seller}</strong><br>${esc(o.seller)}</p>` : ''}
 <div class="scroll"><table><thead><tr><th>${l.cols[0]}</th><th>${l.cols[1]}</th><th class="n">${l.cols[2]}</th><th class="n">${l.cols[3]}</th><th class="n">${l.cols[4]}</th></tr></thead><tbody>${rows}
 ${extras}
 <tr><td colspan="4"><strong>${l.totalEx}</strong></td><td class="n"><strong>${money(total)}</strong></td></tr>
-${o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${money(total * o.vatRate)}</td></tr><tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${money(total * (1 + o.vatRate))}</strong></td></tr>` : ''}
+${o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${money(total * o.vatRate)}</td></tr>${priv ? '' : `<tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${money(total * (1 + o.vatRate))}</strong></td></tr>`}` : ''}
 </tbody></table></div>
 ${priv && o.vatRate > 0 ? `<p id="to-pay"><strong>${l.toPay}: ${money(total * (1 + o.vatRate))}</strong></p>` : ''}
 <p>${l.pay}: ${r.quote.paymentDays !== null ? l.payOrg(r.quote.paymentDays) : esc(r.quote.paymentText)}</p>
 <p><small>${l.check}</small></p>
 </body></html>\n`
+}
+
+/**
+ * Session 36: the invoice rows as tab-separated text, to paste into the row grid of an accounting
+ * program or a spreadsheet. None of Fortnox, Spiris and Bokio imports customer invoices from a
+ * file in its basic plan (docs/OPS.md section 3, session 36), so the least retyping is: make the
+ * invoice in the program and paste the rows. Columns: description, quantity, unit price ex VAT,
+ * VAT per cent. Numbers are plain (no thousands separator, decimal comma) as Swedish programs read them.
+ */
+export function invoiceRowsTsv(r: OrderRecord, o: { vatRate: number; lang: 'en' | 'sv'; names: { product: (id: string) => string; finish: (id: string) => string } }): string | { error: string } {
+  if (!r.quote) return { error: 'This record holds no quote amounts.' }
+  const l = invoiceLabels[o.lang]
+  const clean = (t: string) => t.replace(/[\t\r\n]+/g, ' ').trim()
+  const num = (n: number) => String(Math.round(n * 100) / 100).replace('.', ',')
+  const vat = num(o.vatRate * 100)
+  const rows = r.lines.map((x) =>
+    [clean(`${o.names.product(x.product)} ${x.widthMm} × ${x.depthMm} × ${x.heightMm} mm, ${x.thicknessMm} ${l.plywood}, ${o.names.finish(x.finish)}${x.mark ? `, ${l.mark}: ${x.mark}` : ''}`), String(x.qty), num(x.unitExVatKr), vat].join('\t'),
+  )
+  const extras = r.quote.extras.filter((x) => x.kr !== 0).map((x) => [clean(quoteLabels[o.lang].reasons[x.reason] ?? x.reason), '1', num(x.kr), vat].join('\t'))
+  return [...rows, ...extras].join('\n') + '\n'
 }
 
 /** Which pieces an order-wide extra applies to, as the customer typed it: one line, no markup, 80 characters. */

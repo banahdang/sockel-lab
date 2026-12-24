@@ -2,6 +2,75 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-24 18:52 UTC (36차)
+
+출발점: 35차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-24 13:25 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 c09825c**(state ready, 배포 2026-12-24 13:10:23 UTC. Netlify에서 읽음): 저장소 main(c50a966)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(95 → 96개). 메일 0통.
+
+평가(35차, 합계 21): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 5 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(넷째 바퀴. 말뫼의 작은 전시 설계 사무소, 책상의 1280 폭과 가끔 휴대폰. 시립 전시장의 전시를 그리는 중: 전시 테이블 1800 × 900 × 750 하나와 포디움 400 × 400 × 1000 셋, 가구마다 자기 가구표의 번호 M-01 ~ M-03, CAD에 얹을 DXF, **주문은 자기가 아니라 고객(전시장)이 함**. 알고 싶은 것: 예산에 적을 값(부가세 별도)과 언제 되는지. 첫 화면의 설계자 탭 → 구성기 → 주문 화면. 1280·390, 영어·스웨덴어. **opus 비평**: 캡처 6장과 코드, 순위 8개. 전문은 `docs/design/critique-36.md`). 찾은 막힘과 고친 것:
+1. **포디움 셋에 번호 셋을 줄 수 없음**(비평 1위, 막힘): 한 줄에 수량 3, 표시는 하나 → 수량이 2 이상인 줄에 "Give each piece its own number"(`#split-N`): 낱개 줄 N개로 나뉘고 표시 칸이 열림. 링크가 싣는 40줄을 넘는 나눔은 단추가 없음.
+2. **주문 링크가 접힌 묶음 안에 있어 "누가 주문하나?"에 답이 없음**(2위) → 합계 아래의 묶음 `#handoff` "Is someone else placing the order?"와 양식 맨 위의 "Not the buyer? Copy the link to this order instead"(`#not-buyer`).
+3. **DXF가 접힌 묶음 안에만 있어 CAD 파일이 없는 것처럼 보임**(3위) → 구성기 3D 화면 위 "CAD (DXF)"(`.readout-dxf`), 주문 화면의 인쇄 단추 옆 "All drawings for CAD (DXF)"(`#order-dxf`).
+4. **고객이 보내고 나면 설계자가 견적·도면을 받지 못함**(4위) → 전화 아래 "Also send the quote and drawings to"(`#copy-to`, 선택. 접수 양식의 `copyTo`).
+5. **"Approve today"는 아무도 닿을 수 없는 날짜**(5위. 요청·견적·도면이 먼저) → 조건문으로: "About 5 weeks from approved drawings. If the drawings are approved on 〈오늘〉, the pieces are ready about 〈날짜〉. Delivery time is added. The quote confirms the date."
+6. **예산에 낼 주문서에 운임과 제작 기간이 없음**(6위) → 주문서의 합계에 두 줄.
+7. 링크가 싣지 않는 것의 안내가 틀림(7위: 케이블 대상 가구와 가장 무거운 전시물도 빠짐) → 안내 글만 바로잡음. 링크에 싣는 것은 37차.
+하지 않은 것(판단): 주문에서 치수를 고치면 새 줄이 생기는 것(8위: 줄을 바꿔 끼우기), 휴대폰에서 줄의 값을 이름 줄로 올리기. 사이트로 풀 수 없는 막힘(그대로): 견적이 오기까지의 시간(YJ의 값), 운임의 값, 납기의 확정.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 7. **35차 검수의 결함 일곱을 닫음**: 수령이면 세 단계의 첫 줄이 "… with the dates and the collection week"(결함 1), 사업자 보기의 굵은 줄이 "Subtotal, excl. VAT, before freight"(2), 개인 고객 초안의 낼 금액은 한 번(3. 표는 VAT 줄에서 끝남), 날짜 묶음 아래의 같은 문장을 뺌(4), "Faster if possible"이면 띠가 날짜 대신 "the quote states the date and the price"(5. 더 이른 날짜를 넣었을 때는 그대로: 아래의 경고가 답함), 보낸 뒤 화면 "Unloaded at the street door (standard)"(6), 1280 폭의 띠는 합계 표와 같은 420 px(7). 결함 8(새로고침 뒤 이름·메일·주소가 남지 않음)은 두기로 판단. 주문 화면은 길어짐: 이 고객의 주문 A는 1280 폭 3,596 → **3,736 px**, 35차의 주문(받침 넷·큐브 둘)은 390 폭 4,296 → **4,913 px**(링크 묶음 236, 나누기 단추 둘, 함께 받을 주소 칸, 양식 위의 한 줄, 띠 + 39, DXF 단추. 받아들이되 37차에 접을 후보로 넘김).
+- 자동 연계(다): 청구서 초안을 회계 프로그램이 읽는 파일로 내는 것은 **만들지 않기로 닫음**(리서치: Fortnox·Spiris·Bokio의 기본 기능에 고객 청구서의 파일 가져오기가 없음. SIE 4는 전표만). 대신 내부 화면에 "Copy the rows for the accounting program"(`#invoice-rows`): 줄을 탭으로 나눈 글(설명·수량·단가·VAT %)로 복사. AUTOMATION 21절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 서비스·품목(나): 고를 수 있는 것 23 → **25 / 31**(줄을 낱개로 나누어 번호 주기, 견적·도면을 함께 받을 사람). 품목 6종 그대로. PLAN 9절 36차.
+- 잠재 고객·광고(라): 285 → **300곳**(스톡홀름·예테보리·남부 밖의 상업·사설 갤러리 15. 요약 열람, 적합도·담당은 추정). P-17 Växjö Konsthall은 좌대를 갖고 있음(시민 참여전 안내의 문장), P-45 Nässjö의 대표 경로를 찾음, P-22는 미확인. **스코네 1차 후보 한 표**(세 번 미룬 일)를 MARKETING 36차 절에 둠: 10곳.
+- 운영(마): OPS 3번에 회계 프로그램의 청구서 가져오기(없음)와 API·요금. 기준금리는 2026-07-01 ~ 12-31의 2,00 %가 최신 공식 값, **2027 값은 미확인**(공식 발표를 찾지 못함).
+- 벤치마크: Stocubo, Cubit(둘 다 독일의 모듈 선반, 요약 열람). BENCHMARK 36차 절.
+
+내린 판단(DIRECTION 표에 10줄): 수량 줄을 낱개로 나누는 단추, 한도 40줄 / 주문 링크는 합계 아래의 묶음으로, DXF는 묶음 밖으로 / 견적을 함께 받을 주소는 주문자가 적고 링크에는 싣지 않음, 승인은 주문자만 / 날짜 띠는 조건문, 급행이면 날짜 없이 / 굵은 줄의 이름, 개인 초안의 표 / 보낸 뒤 화면의 "street door", 고르는 자리의 설명은 그대로 / 청구서 파일 내보내기는 만들지 않고 줄 복사 / 새로고침 뒤 연락처를 남기지 않음 / 비평 7·8위는 37차 / 새 갤러리 15곳은 운송 견적 전에는 접촉 후보로 올리지 않음.
+
+35차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(36차 작성)". 유지 여섯, 수정 둘(띠의 글, 굵은 줄), 다시 미룸 하나(청구 묶음 접기와 첫 화면 머리글).
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: 새 문안 전부(세션의 글. 스웨덴어는 opus의 제안을 다듬음, 원어민 검토 없음), "함께 받을 주소로 견적을 보낸다"는 약속(접수 양식에 칸만 생김. 실제로 보내는 것은 관리자의 일: AUTOMATION 21절), 새 15곳의 적합도와 구매 담당(추정).
+
+보지 못한 것: 배포 주소의 실제 화면, 인쇄, 화면 낭독기, Chromium 밖의 브라우저, 스웨덴어 원어민 검토, 리서치의 원문(모두 요약 열람), 고친 뒤의 화면에 대한 둘째 비평. 리서치 담당이 galleristrombom.se를 세 번 요청해 "다시 시도는 한 번"을 한 번 넘겼다고 스스로 적음(외부 연락·개인 연락처 없음, 그 곳은 목록에 넣지 않음).
+
+### 검수 목록 (36차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`. 수치는 마지막 CSS 뒤의 빌드에서 Chromium으로 잰 것. 주문 화면의 주소 A = `/?order&items=table.1800.900.750.18.raw.domino*1~podium.400.400.1000.18.raw.domino*3`)
+1. A, 둘째 줄(포디움, 수량 3) 아래 단추 `#split-2` "Give each piece its own number"("Ge varje möbel ett eget nummer"). 1280: 약 212 × 40, y 약 800. 390: y 약 907. 첫 줄(수량 1)에는 `#split-1`이 없음. 누르면 줄이 4개가 되고 `input[name=mark-2]`, `mark-3`, `mark-4`가 열리며 초점이 `mark-2`에. 표시 안내 글은 한 번만 보임.
+2. A: 표시를 여는 글이 "+ Add your own number or mark"("+ Lägg till eget nummer eller egen märkning").
+3. A, 합계·무게 줄 아래 묶음 `#handoff`: 제목 "Is someone else placing the order?"("Är det någon annan som beställer?"), 글 "Send them the link. It carries the pieces, your marks and the choices. They fill in the invoice details and send the request.", 단추 "Copy link to this order"("Kopiera länk till beställningen"). 1280: 687 × 약 195, y 약 1,356. 390: 350 × 약 236. 1번처럼 나누고 M-01 ~ M-03을 적은 뒤 누르면 단추가 "Link copied", 클립보드의 주소가 `…podium.400.400.1000.18.raw.domino*1*M-01~…*1*M-02~…*1*M-03`. 그 아래 안내 글은 "Not in the link: contact details, address, receiving hours, notes, the heaviest object, and which pieces get a cable opening."
+4. A: 인쇄 단추 옆 `#order-dxf` "All drawings for CAD (DXF)"("Alla ritningar för CAD (DXF)"), 약 217 × 39. 누르면 `sockel-drawings.dxf`가 받아지고 안에 "SECTION"과 적은 표시(M-02)가 있음. 접는 묶음의 제목은 "More files: order sheet and drawings (SVG)"("Fler filer: beställningsblad och ritningar (SVG)")이고 그 안에 링크 단추·DXF 단추는 없음.
+5. A, 양식 맨 위(`Who is ordering?` 위) `#not-buyer` "Not the buyer? Copy the link to this order instead"("Är du inte beställaren? Kopiera länken till beställningen i stället"). 1280: y 약 122. 누르면 "Link copied".
+6. A, 전화 칸 아래 `#copy-to`: 이름 "Also send the quote and drawings to" + optional("Skicka även offert och ritningar till"), 안내 "For example the architect or designer who drew the pieces. Only the person ordering can approve.". 1280: 388 × 41. 390: 350 × 41. 적고 보내면 POST에 `copyTo=…`.
+7. A, 처음 상태(사업자, 배송): 굵은 줄이 "Subtotal, excl. VAT, before freight 19 950 kr"("Delsumma, exkl. moms, före frakt"). "We collect near Malmö (no freight)"를 누르면 "Subtotal, excl. VAT".
+8. A: 띠 `#ready-strip`이 "About 5 weeks from approved drawings. If the drawings are approved on 〈오늘〉, the pieces are ready about 〈오늘 + 5주〉. Delivery time is added. The quote confirms the date."("Cirka 5 veckor från godkända ritningar. Om ritningarna godkänns den 〈오늘〉 är möblerna klara omkring den 〈날짜〉. Leveranstiden tillkommer. Offerten bekräftar datumet."). 1280: 420 × 약 96, 합계 표(420)와 왼쪽 선이 같음. 390: 350 × 약 116. 수령이면 "… ready to collect about 〈날짜〉. The quote confirms the date."(Delivery time 문장 없음). "Faster if possible"을 누르면 "Faster production asked for: the quote states the date and the price. The usual time is about 5 weeks from approved drawings.". "Approve today"라는 글은 없음. 날짜 묶음 아래에 같은 문장(`.ready-date`)이 없음.
+9. A, 수령을 고르면 `#next-steps`의 첫 줄이 "We send a written quote with the dates and the collection week."("Vi skickar en skriftlig offert med datum och hämtningsvecka."). 배송이면 "… with freight and dates.".
+10. A를 배송·"To the street door (standard)"로 보낸 뒤 화면: "Unloaded at the street door (standard)"("Lossas vid porten (standard)"). 보낸 뒤 화면에 "loading dock"·"lastkaj"이 없음.
+11. A, "More files" 묶음의 "Download order sheet" → `sockel-order-sheet.html`의 합계에 "Freight / not included, stated in the quote"("Frakt / ingår inte, anges i offerten")와 "Production time / about 5 weeks from approved drawings"("Produktionstid / cirka 5 veckor från godkända ritningar"). 수령을 고른 뒤에는 "Collection near Malmö / no freight".
+12. 구성기 `/?p=table&w=1800&d=900&h=750&t=18&f=raw`: 치수 글 옆에 "Drawing (SVG)"(120 × 29)와 `.readout-dxf` "CAD (DXF)"(90 × 29). 1280: y 약 24. 390: y 약 348. 누르면 `sockel-table-1800x900x750.dxf`.
+13. `/?order&internal&items=podium.300.300.1100.18.raw.domino*1`의 `#record-paste`에 `docs/research/fixtures-35/SK-20261101-PRIV.json`을 붙이고 `#i-customer`에 이름·주소를 적으면: `#invoice-rows` "Copy the rows for the accounting program"을 누를 때 클립보드에 `Podium 300 × 300 × 1100 mm, 18 mm birch plywood BB/BB, Birch, unfinished (sanded)⇥2⇥4550⇥25`(⇥ = 탭)와 줄바꿈, 단추가 "Rows copied". `#invoice-draft`의 파일에는 "11 375 kr"이 한 번뿐이고 "Total incl. VAT" 줄이 없음("To pay, incl. VAT: 11 375 kr"은 있음).
+14. 1280·390 폭, 영어·스웨덴어: 첫 화면, 구성기, A, 보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 테스트 96개(`npm test`).
+(로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 클립보드는 Playwright의 권한 `clipboard-read`·`clipboard-write`. 내부 화면은 `&lang=sv`에서도 영어.)
+
+### 검수 결과
+(검수 뒤에 채움)
+
+막힌 것(오류 문구)
+- 리서치 열람 실패(잠재 고객·벤치마크 11건): gallerinord.se·destinationsundsvall.se·gallerik.se·garvaregarden.com·konstkalendern.se(둘)·vaxjo.se "ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.", nassjo.se의 행사 쪽·stocubo.de의 주문 절차 쪽 "failed at its site (client_error), and nothing of the page was retrieved.", galleristrombom.se·gallerinaturnara.se "REDIRECT DETECTED ... Status: 302 Found". 주소는 `docs/research/prospects-galleries-north-benchmark-36.md`의 끝.
+- 리서치 열람 실패(운영 2건): riksbank.se/sv/rss/nyheter와 kleer.se의 FAQ "Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved.". `docs/research/accounting-import-rate-36.md`의 끝.
+- 찾지 못함: 2027-01-01부터의 Riksbank 기준금리(공식 발표), Sundsvall·Gävle의 갤러리, P-22·P-45의 좌대 보유 여부, 세 프로그램에서 Peppol XML을 판매 청구서로 가져오는 기능, Fortnox 고객 가져오기의 열 이름.
+
+다음에 볼 것 (37차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
+- 사이트, 먼저 고칠 것: 36차 검수가 찾은 결함(위 검수 결과에 적음), 비평 7위(케이블 대상 가구와 가장 무거운 전시물을 링크의 `c=`에 싣기. "."과 "~"를 부호화), 8위(주문에서 "View in 3D"로 고치면 그 줄을 바꿔 끼우기: "Change size or finish" / "Update the order").
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(넷째 바퀴). 걸을 때 opus 비평. 후보: ⓪ 390 폭의 주문 화면이 36차에 약 600 px 길어짐: 링크 묶음을 휴대폰에서는 한 줄로 접을지 ① 학생 탭 여섯 줄·개인 고지 일곱 문단(34차부터) ② 휴대폰에서 줄의 값을 이름 줄로, 주문 줄의 단추 접기 ③ 합계 아래의 넓이·무게 줄 접기 ④ 첫 화면의 접힌 묶음 셋을 하나로, 머리글(35차부터 미룸).
+- 자동 연계: `copyTo`를 주문 기록(`sockel-order/1`)에 싣고 견적서를 만들 때 "함께 보낼 곳"으로 보이기(이번에는 접수 양식의 칸뿐), 개인 견적의 지급 일수(YJ의 값 뒤).
+- 서비스: Stocubo에서 본 것(케이블 구멍의 위치를 고르기: 목공소 답 뒤), 견본과 본 주문의 납기를 나눠 적기(견본 값이 온 뒤).
+- 잠재 고객: 다음 세그먼트는 가게·진열 또는 미술·디자인·건축의 덴마크(보류로). 1차 후보 표의 곳마다 2027 봄 전시 날짜를 한 번 더(1월 말 접촉 전).
+- 운영: 2027년 기준금리(새해 전 마지막 영업일에 발표된다는 보도: 1월 초에 다시), OPS 7번의 남은 것.
+- 기록을 쓸 때: 검수용 스크립트는 주문 화면 A 하나로 1 ~ 11, 구성기 12, 내부 화면 13. 시각은 `date -u`(vitest가 적는 시각은 다른 시간대).
+
 ## 2026-12-24 12:52 UTC (35차)
 
 출발점: 34차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 분리된 HEAD라 첫 `git push origin main`은 "Updates were rejected … its remote counterpart" 안내로 거절, fetch·checkout·ff 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-24 07:29 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 0dc768b**(state ready, 배포 2026-12-24 07:21:13 UTC. 12:53 UTC에 Netlify에서 읽음): 저장소 main(e001a26)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(93 → 95개). 메일 0통.
