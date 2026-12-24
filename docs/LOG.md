@@ -52,7 +52,20 @@
 (로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 내부 화면은 `&lang=sv`에서도 영어.)
 
 ### 검수 결과
-VERIFY_PLACEHOLDER
+(따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음. 전문은 `docs/research/verify-35.md`)
+- **판정: 반영됨.** 떠 있는 commit_ref **c09825c**(올린 커밋과 같음), state ready, 배포 2026-12-24 13:10:23 UTC. Netlify를 한 번 읽어 일치(13:10:37 UTC). 이번 세션의 사이트 배포 횟수: 1.
+- 떠 있는 커밋을 새 폴더에 빌드해(테스트 95개) 1280·390, 영어·스웨덴어로 본 검수 목록: **1 ~ 13 모두 있음**, 10 px를 넘는 수치 차이 없음, 화면 오류 0, 가로 넘침 0. 내려받기 파일(독촉 .txt 둘, 개인 고객 초안)이 실제로 받아지고 목록의 글이 들어 있음. 390 폭의 주문 화면 캡처를 직접 봄: 잘림·겹침 없음.
+- 배포 주소를 여는 것은 실패(한 번): "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry." 로그인 화면은 보지 못함. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **검수가 찾은 결함**(심각 없음. "묶어서" 지시에 따라 **36차의 사이트 푸시에 묶음**):
+  - 1(중간). 직접 수령을 골라도 세 단계의 첫 줄이 "… a written quote with freight and dates"로 남아 "no freight / 0 kr"와 어긋남 → 36차: 수령이면 "with the collection week".
+  - 2(중간). 기본 보기(사업자, 부가세 별도)에서는 굵은 줄이 "Subtotal, excl. VAT"이고 "before freight" 줄은 보통 글씨: 굵은 값이 최종 금액으로 읽히는 문제가 절반만 풀림 → 36차: 굵은 줄의 이름에도 "before freight".
+  - 3(낮음). 개인 고객 초안에 낼 금액이 두 번(표의 합계 줄과 `#to-pay`).
+  - 4(낮음). 띠와 같은 문장이 날짜 묶음 아래에 한 번 더.
+  - 5(낮음). 더 이른 날짜를 넣거나 "Faster if possible"을 골라도 띠의 날짜는 그대로(아래의 경고만 뜸).
+  - 6(낮음). 단추에서 뺀 "loading dock"("lastkaj")이 아래 설명과 보낸 뒤 화면에는 남음(설명에 남긴 것은 판단, 보낸 뒤 화면은 36차가 맞춤).
+  - 7(외관). 1280 폭에서 합계 표(420 px, 오른쪽)와 띠(687 px)의 왼쪽 선이 어긋남.
+  - 8(전부터). 새로고침하면 청구 칸은 남지만 이름·메일·배송 주소는 남지 않음.
+- 보지 않은 것(검수): 배포 주소의 실제 화면, Netlify의 실제 양식 접수, 인쇄, 화면 낭독기·키보드만으로, 다른 브라우저, 실제 휴대폰, 600 ~ 900 px 폭.
 
 막힌 것(오류 문구)
 - 리서치 열람 실패(잠재 고객·벤치마크 7건): orebrokonstskola.se 두 쪽 "ROBOTS_UNREACHABLE ... This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.", vastsverige.com·gnesta.se·vk.se "Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved.", luminati.co.uk의 배송·반품 쪽과 약관 쪽 "PROVENANCE_REQUIRED ... The permission request for this URL was not answered in time. Do not retry.". 주소는 `docs/research/prospects-students-north-benchmark-35.md`의 끝.
@@ -61,6 +74,7 @@ VERIFY_PLACEHOLDER
 
 다음에 볼 것 (36차)
 - **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
+- 사이트, 먼저 고칠 것(35차 검수의 결함 1 ~ 7): 수령일 때 세 단계의 첫 줄, 굵은 줄의 이름에 "before freight", 개인 초안의 겹친 금액, 띠와 겹치는 문장, 띠의 날짜가 급행·이른 날짜를 따르게(또는 그때는 띠를 경고로), 보낸 뒤 화면의 "loading dock", 1280 폭의 띠 너비.
 - 사이트: 가상 고객은 **건축·디자인 사무소 직원**(넷째 바퀴). 걸을 때 opus 비평. 후보: ① 주문 줄의 "Drawing (SVG)"·"Add your own mark"·무게를 휴대폰에서 "Details"로 접기(35차 비평) ② 합계 아래의 놓이는 넓이·가장 무거운 가구 줄 접기 ③ 첫 화면의 접힌 묶음 셋을 하나로, 머리글을 가게까지(비평 8위) ④ 청구 묶음을 "주문자와 같은 메일"로 줄이기(6위. 이번에 하지 않음: 다시 판단) ⑤ 학생 탭 여섯 줄·개인 고지 일곱 문단(34차부터).
 - 자동 연계: 청구서 초안을 회계 프로그램이 읽는 꼴로(두 번 넘어옴: 36차의 첫 일), 개인 견적의 지급 일수를 숫자로 받을지.
 - 잠재 고객: 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부, 스웨덴 남부의 1차 후보 한 표(둘 다 32차부터 넘어옴. **세 번 미룸**).
