@@ -48,12 +48,29 @@ export const speedOptions = [
   { id: 'rush', price: 'quote' as OptionPrice, priceKr: null as number | null },
 ] as const
 
+/**
+ * A cable opening (session 33): for a lamp, a tablet or a screen on a piece. 'base' is a notch at
+ * the floor edge of one side so the cable gets in while the piece stands flat; 'top' adds a round
+ * hole through the top. The sizes are the site's own drawing values (60 mm takes a Schuko plug);
+ * the price is the workshop's, so it is stated in the quote until a value is put in `priceKr`.
+ */
+export const cableOptions = [
+  { id: 'none', price: 'included' as OptionPrice, priceKr: null as number | null },
+  { id: 'base', price: 'quote' as OptionPrice, priceKr: null as number | null },
+  { id: 'top', price: 'quote' as OptionPrice, priceKr: null as number | null },
+] as const
+export const cableSizes = { notchWidthMm: 60, notchHeightMm: 30, holeDiameterMm: 60 }
+
+/** Adjustable feet for an uneven floor (session 33). Hardware and fitting are the workshop's to price. */
+export const feetOption = { price: 'quote' as OptionPrice, priceKr: null as number | null }
+
 export const invoiceOptions = ['email', 'peppol', 'portal', 'post'] as const
 export const placementOptions = ['unknown', 'surface', 'points'] as const
 
 /** A finish sample before the order. Price and postage are placeholders until YJ sets them. */
 export const sampleOption = { price: 'quote' as OptionPrice, priceKr: null as number | null }
 
+export type CableId = (typeof cableOptions)[number]['id']
 export type SpeedId = (typeof speedOptions)[number]['id']
 export type AccessId = (typeof accessOptions)[number]['id']
 export type EdgeId = (typeof edgeOptions)[number]['id']

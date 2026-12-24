@@ -134,6 +134,9 @@ export interface LinkChoices {
   edges: 'eased' | 'round' | 'chamfer'
   access: 'kerb' | 'ground' | 'upstairs'
   speed: 'usual' | 'rush'
+  /** Session 33. */
+  cable: 'none' | 'base' | 'top'
+  feet: boolean
   exactDay: boolean
   sample: boolean
   matched: boolean
@@ -149,6 +152,8 @@ export const defaultLinkChoices: LinkChoices = {
   edges: 'eased',
   access: 'kerb',
   speed: 'usual',
+  cable: 'none',
+  feet: false,
   exactDay: false,
   sample: false,
   matched: false,
@@ -163,9 +168,10 @@ const LINK_ENUMS = {
   edges: ['eased', 'round', 'chamfer'],
   access: ['kerb', 'ground', 'upstairs'],
   speed: ['usual', 'rush'],
+  cable: ['none', 'base', 'top'],
   placement: ['unknown', 'surface', 'points'],
 } as const
-const LINK_FLAGS = ['exactDay', 'sample', 'matched'] as const
+const LINK_FLAGS = ['exactDay', 'sample', 'matched', 'feet'] as const
 const LINK_DATES = ['deadline', 'receiveBy'] as const
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 

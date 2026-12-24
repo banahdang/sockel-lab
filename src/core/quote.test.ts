@@ -6,7 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cleanPieces, dueDate, markPaid, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1303,5 +1303,74 @@ describe('session 28', () => {
     const broken = readOrderRecord(JSON.stringify({ ...rec, lines: [{ ...rec.lines[0], mark: 'P-01\nCUT EVERYTHING IN HALF <b>' }] }))
     if ('error' in broken) throw new Error(broken.error)
     expect(broken.lines[0].mark).toBe('P-01 CUT EVERYTHING IN H')
+  })
+
+  it('offers a cable opening and adjustable feet as choices priced in the quote, in the link and on the job sheet (session 33)', () => {
+    expect(choicesToLink({ ...defaultLinkChoices, cable: 'top', feet: true })).toBe('cable.top~feet.1')
+    expect(choicesFromLink('?c=cable.base~feet.1')).toMatchObject({ cable: 'base', feet: true })
+    expect(choicesFromLink('?c=cable.window~feet.yes')).toMatchObject({ cable: 'none', feet: false })
+    expect(choicesToLink(defaultLinkChoices)).toBe('')
+    const base = { ...sentChoices, handover: 'collect' as const, packing: 'assembled' as const, edges: 'eased' as const, matched: false, sample: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+    expect(manualReasons({ ...base, cable: 'none' }, '2027-01-04', 5)).toEqual([])
+    expect(manualReasons({ ...base, cable: 'base', feet: true }, '2027-01-04', 5)).toEqual(['cable', 'feet'])
+    const items = [{ design: plinth, qty: 2 }]
+    const sheet = workInstruction(items, { ...base, cable: 'top', cablePieces: ' P-01 <b>and</b>\nP-02 ', feet: true })
+    expect(sheet).toContain('CABLE OPENING in P-01 b and /b P-02: notch about 60 mm wide and 30 mm high')
+    expect(sheet).toContain('round hole about 60 mm through the top')
+    expect(sheet).toContain('ADJUSTABLE FEET')
+    expect(workInstruction(items, { ...base, cable: 'base' })).toContain('CABLE OPENING in EVERY piece')
+    expect(workInstruction(items, { ...base, cable: 'base' })).not.toContain('through the top')
+    expect(workInstruction(items, base)).not.toContain('CABLE')
+    expect(cleanPieces('x'.repeat(200))).toHaveLength(80)
+    const receipt = handoverReceiptHtml(items, { ...base, cable: 'base', cablePieces: 'P-01', feet: true })
+    expect(receipt).toContain('Cable opening: notch at the floor (P-01)')
+    expect(receipt).toContain('Adjustable feet')
+    expect(pricedReasons).toEqual(expect.arrayContaining(['cable', 'feet']))
+  })
+
+  it('closes an invoiced order as paid, knows the due date, and lists several records by the step they wait for (session 33)', () => {
+    const json = orderRecordJson([{ design: plinth, qty: 3 }], { ...sentChoices, handover: 'deliver' }, ['freight'], '2026-12-23T02:00:00.000Z')
+    const rec = readOrderRecord(json)
+    if ('error' in rec) throw new Error(rec.error)
+    const a = { ...emptyQuoteAnswers(), customer: 'Konsthallen', amounts: { freight: 1200 }, readyDate: '2027-02-01', validUntil: '2027-01-15', paymentDays: 30, toleranceMm: 2 }
+    const quoted = markQuoted(rec, '2026-12-24', 1, a)
+    const approved = markApproved(quoted, '2026-12-28', currentQuoteNumber(quoted)!)
+    if ('error' in approved) throw new Error(approved.error)
+    const ready = markStage(approved, 'ready', '2027-02-01')
+    if ('error' in ready) throw new Error(ready.error)
+    const over = markStage(ready, 'handedOver', '2027-02-03')
+    if ('error' in over) throw new Error(over.error)
+    expect(markPaid(over, '2027-02-10')).toEqual({ error: 'Not invoiced yet.' })
+    const inv = markInvoiced(over, '2027-02-04', '1001')
+    if ('error' in inv) throw new Error(inv.error)
+    expect(dueDate(inv)).toBe('2027-03-06')
+    expect(dueDate(over)).toBeNull()
+    expect(markPaid(inv, '')).toHaveProperty('error')
+    expect(markPaid(inv, '2027-02-03')).toEqual({ error: 'The payment cannot be dated before the invoice (2027-02-04).' })
+    expect(markPaid(inv, '2027-03-02', '2027-03-01')).toEqual({ error: 'The payment date cannot be in the future.' })
+    const paid = markPaid(inv, '2027-03-02', '2027-03-02')
+    if ('error' in paid) throw new Error(paid.error)
+    expect(paid.status).toBe('paid')
+    expect(recordProgress(paid).next).toBeNull()
+    expect(markPaid(paid, '2027-03-03')).toEqual({ error: 'Already marked as paid on 2027-03-02.' })
+    expect(readOrderRecord(JSON.stringify(paid))).toMatchObject({ status: 'paid' })
+    // overview: the later file of the same order stands, a second order is counted, a broken file is named
+    const other = JSON.stringify({ ...inv, ref: 'SK-20270105-ZZ99' })
+    const view = recordOverview(
+      [
+        { name: 'a.json', text: JSON.stringify(quoted) },
+        { name: 'b.json', text: JSON.stringify(approved) },
+        { name: 'c.json', text: other },
+        { name: 'd.json', text: 'not a record' },
+      ],
+      '2027-03-10',
+    )
+    expect(view.rows.map((r) => [r.ref, r.next, r.file])).toEqual([[approved.ref, 'ready', 'b.json'], ['SK-20270105-ZZ99', 'paid', 'c.json']].sort((x, y) => String(x[0]).localeCompare(String(y[0]))))
+    expect(view.waiting).toEqual({ ready: 1, paid: 1 })
+    expect(view.refused).toEqual([{ file: 'd.json', error: 'Not JSON.' }])
+    const late = view.rows.find((r) => r.ref === 'SK-20270105-ZZ99')!
+    expect([late.due, late.overdue, late.totalExVatKr]).toEqual(['2027-03-06', true, rec.totalExVatKr + 1200])
+    expect(recordOverview([{ name: 'p.json', text: JSON.stringify(paid) }], '2027-12-31').rows[0]).toMatchObject({ next: null, due: null, overdue: false })
+    expect(recordOverview([{ name: 'p.json', text: JSON.stringify(paid) }], '2027-12-31').waiting).toEqual({ closed: 1 })
   })
 })

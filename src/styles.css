@@ -1945,3 +1945,49 @@ button.linklike {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Session 33: the line above the send button, the payment step and the overview of several records. */
+.not-binding {
+  margin: 18px 0 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--ink);
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.record-desk #paid-form button {
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: #fff;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.record-desk #paid-form button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.overview-scroll {
+  overflow-x: auto;
+}
+.overview-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.overview-table th,
+.overview-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.overview-table .num {
+  text-align: right;
+}
+.overview-table .overdue td,
+.overview-table .overdue th {
+  color: #a11;
+  font-weight: 600;
+}

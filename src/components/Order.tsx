@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
-import { accessOptions, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
+import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { cleanPieces, dueDate, markPaid, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -152,13 +152,40 @@ function AfterApproval({ record }: { record: OrderRecord }) {
   const [invNo, setInvNo] = useState('')
   const [lang, setLang] = useState<Lang>('en')
   const save = (r: OrderRecord, tag: string) => download(`sockel-order-${r.ref}-${tag}.json`, `${JSON.stringify(r, null, 2)}\n`, 'application/json')
-  if (record.dates.invoiced)
+  if (record.dates.paid)
     return (
       <p id="stage-done" role="status">
-        Invoiced {record.dates.invoiced.slice(0, 10)}
-        {record.invoiceNumber ? ` as ${record.invoiceNumber}` : ''}. The payment is followed in the accounting program.
+        Paid {record.dates.paid.slice(0, 10)}
+        {record.invoiceNumber ? ` (invoice ${record.invoiceNumber})` : ''}. This order is closed: keep the file with the year's accounts.
       </p>
     )
+  if (record.dates.invoiced) {
+    const due = dueDate(record)
+    const paid = markPaid(record, day, today)
+    const okPaid = !('error' in paid)
+    return (
+      <div id="paid-form">
+        <p id="stage-done" role="status">
+          Invoiced {record.dates.invoiced.slice(0, 10)}
+          {record.invoiceNumber ? ` as ${record.invoiceNumber}` : ''}.{' '}
+          {due === null ? 'The due date is as stated in the quote.' : due < today ? <strong id="overdue">Due {due}: overdue. Send a reminder from the accounting program.</strong> : `Due ${due}.`}
+        </p>
+        <h3>Record the payment</h3>
+        <label>
+          Day the money arrived (from the bank or the accounting program)
+          <input type="date" id="p-date" min={record.dates.invoiced.slice(0, 10)} max={today} value={day} onChange={(e) => setDay(e.target.value)} />
+        </label>
+        <p className={okPaid ? 'muted small' : 'field-error'} id="paid-status" role="status">
+          {okPaid ? 'Ready to record. The amount stays in the accounting program.' : paid.error}
+        </p>
+        <p>
+          <button type="button" id="record-paid" disabled={!okPaid} onClick={() => okPaid && save(paid, 'paid')}>
+            Download record marked as paid
+          </button>
+        </p>
+      </div>
+    )
+  }
   if (!record.dates.handedOver) {
     const stage = record.dates.ready ? 'handedOver' : 'ready'
     const result = markStage(record, stage, day, today)
@@ -296,6 +323,79 @@ function ApprovalForm({ record }: { record: OrderRecord }) {
         </button>
       </p>
     </div>
+  )
+}
+
+/**
+ * Session 33. Several record files at once: which order waits for what. Nothing is stored;
+ * the files stay where the seller keeps them (docs/AUTOMATION.md section 10).
+ */
+function RecordOverview() {
+  const [files, setFiles] = useState<{ name: string; text: string }[]>([])
+  const today = new Date().toISOString().slice(0, 10)
+  const view = recordOverview(files, today)
+  const waits = recordStages.map((s) => [s, view.waiting[s] ?? 0] as const).filter(([, n]) => n > 0)
+  return (
+    <section className="internal record-desk" id="record-overview">
+      <p className="internal-tag">Internal view · all orders</p>
+      <h2>Overview of several order records</h2>
+      <label>
+        Record files (.json), as many as you like{' '}
+        <input
+          type="file"
+          multiple
+          accept=".json,application/json"
+          id="overview-files"
+          onChange={(e) => Promise.all(Array.from(e.target.files ?? []).map(async (f) => ({ name: f.name, text: await f.text() }))).then(setFiles)}
+        />
+      </label>
+      {files.length === 0 ? (
+        <p className="muted small">Choose the latest file of each order. Each row shows the step the order waits for; an invoice past its due date is marked. Nothing is uploaded or stored.</p>
+      ) : (
+        <div role="status">
+          <p id="overview-count">
+            {view.rows.length} {view.rows.length === 1 ? 'order' : 'orders'}
+            {waits.length > 0 && ` · waiting for: ${waits.map(([s, n]) => `${s} ${n}`).join(', ')}`}
+            {view.waiting.closed ? ` · closed ${view.waiting.closed}` : ''}
+          </p>
+          {view.rows.length > 0 && (
+            <div className="overview-scroll">
+              <table className="overview-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Last step</th>
+                    <th scope="col">Waits for</th>
+                    <th scope="col" className="num">
+                      kr ex VAT
+                    </th>
+                    <th scope="col">Due</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {view.rows.map((r) => (
+                    <tr key={r.ref} className={r.overdue ? 'overdue' : ''}>
+                      <th scope="row">{r.ref}</th>
+                      <td>
+                        {r.lastStage} {r.lastDate}
+                      </td>
+                      <td>{r.next ?? 'closed'}</td>
+                      <td className="num">{money(r.totalExVatKr)}</td>
+                      <td>{r.due === null ? '' : r.overdue ? `${r.due} overdue` : r.due}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {view.refused.map((x) => (
+            <p key={x.file} className="field-error" role="alert">
+              {x.file}: {x.error}
+            </p>
+          ))}
+        </div>
+      )}
+    </section>
   )
 }
 
@@ -666,7 +766,7 @@ export function Order() {
   const [customer, setCustomer] = useState<CustomerType>('organisation')
   // Session 25: the optional choices fold away on a narrow screen (the form was 2 850 px long at 390).
   const [moreOpen, setMoreOpen] = useState(
-    () => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.packing !== 'assembled' || linkedChoices.edges !== 'eased' || linkedChoices.matched || linkedChoices.sample,
+    () => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.packing !== 'assembled' || linkedChoices.edges !== 'eased' || linkedChoices.matched || linkedChoices.sample || linkedChoices.cable !== 'none' || linkedChoices.feet,
   )
   const [handover, setHandover] = useState<'deliver' | 'collect'>(linkedChoices.handover)
   const [deadline, setDeadline] = useState(linkedChoices.deadline)
@@ -674,6 +774,9 @@ export function Order() {
   const [matched, setMatched] = useState(linkedChoices.matched)
   const [packing, setPacking] = useState<PackingId>(linkedChoices.packing)
   const [edges, setEdges] = useState<EdgeId>(linkedChoices.edges)
+  const [cable, setCable] = useState<CableId>(linkedChoices.cable)
+  const [cablePieces, setCablePieces] = useState('')
+  const [feet, setFeet] = useState(linkedChoices.feet)
   const [access, setAccess] = useState<AccessId>(linkedChoices.access)
   const [address, setAddress] = useState('')
   const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
@@ -688,11 +791,11 @@ export function Order() {
   const [dateMoreOpen, setDateMoreOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.receiveBy !== '' || !!linkedChoices.exactDay)
   /** What an order link carries besides the pieces: the choices as they stand now. */
   function linkChoices(): LinkChoices {
-    return { handover, packing, edges, access, speed, exactDay: handover === 'deliver' && exactDay, sample, matched, placement, deadline, receiveBy }
+    return { handover, packing, edges, cable, feet, access, speed, exactDay: handover === 'deliver' && exactDay, sample, matched, placement, deadline, receiveBy }
   }
   // Kept for this tab, so a reload or a trip to the 3D view does not reset what was chosen.
-  useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, access, speed, exactDay, sample, matched, placement, deadline, receiveBy])
-  const changedCount = [packing !== 'assembled', edges !== 'eased', Number(heaviest) > 0, matched, sample].filter(Boolean).length
+  useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, cable, feet, access, speed, exactDay, sample, matched, placement, deadline, receiveBy])
+  const changedCount = [packing !== 'assembled', edges !== 'eased', cable !== 'none', feet, Number(heaviest) > 0, matched, sample].filter(Boolean).length
   const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
   const [notes, setNotes] = useState('')
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
@@ -741,6 +844,9 @@ export function Order() {
     handover,
     packing,
     edges,
+    cable,
+    cablePieces: cable === 'none' ? '' : cleanPieces(cablePieces),
+    feet,
     access,
     speed,
     exactDay: handover === 'deliver' && exactDay,
@@ -794,6 +900,8 @@ export function Order() {
     body.set('receivingHours', handover === 'deliver' && receivingHours.trim() !== '' ? receivingHours.trim() : 'not given')
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
+    body.set('cableOpening', cable === 'none' ? 'none (standard)' : `${cable === 'top' ? 'notch at the floor and hole in the top' : 'notch at the floor'}, ${cleanPieces(cablePieces) || 'every piece'}, price in the quote`)
+    body.set('adjustableFeet', feet ? 'requested, price in the quote' : 'no (standard)')
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
     body.set('placement', placement)
     body.set('sample', sample ? 'requested, price in the quote' : 'no')
@@ -866,6 +974,8 @@ export function Order() {
                 ...(c.handover === 'deliver' ? [o.doneAccess[c.access ?? 'kerb']] : []),
                 o.doneChoice.packing[c.packing],
                 o.doneChoice.edges[c.edges ?? 'eased'],
+                ...(c.cable && c.cable !== 'none' ? [o.doneChoice.cable(c.cable, c.cablePieces ?? '')] : []),
+                ...(c.feet ? [o.doneChoice.feet] : []),
                 ...(c.matched ? [o.doneChoice.matched] : []),
                 ...(c.sample ? [o.doneChoice.sample] : []),
                 ...(c.deadline !== '' ? [o.doneChoice.opening(longDate(c.deadline))] : []),
@@ -927,6 +1037,8 @@ export function Order() {
               <li>{o.doneChoice.packing[sent.choices.packing]}</li>
               {sent.choices.handover === 'deliver' && <li>{o.doneAccess[sent.choices.access ?? 'kerb']}</li>}
               <li>{o.doneChoice.edges[sent.choices.edges ?? 'eased']}</li>
+              {sent.choices.cable && sent.choices.cable !== 'none' && <li>{o.doneChoice.cable(sent.choices.cable, sent.choices.cablePieces ?? '')}</li>}
+              {sent.choices.feet && <li>{o.doneChoice.feet}</li>}
               {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
               {sent.choices.sample && <li>{o.doneChoice.sample}</li>}
               {sent.choices.deadline !== '' && <li>{o.doneChoice.opening(longDate(sent.choices.deadline))}</li>}
@@ -974,6 +1086,8 @@ export function Order() {
                 handover: sent.choices.handover,
                 packing: sent.choices.packing,
                 edges: sent.choices.edges ?? 'eased',
+                cable: sent.choices.cable ?? 'none',
+                feet: !!sent.choices.feet,
                 access: sent.choices.access ?? 'kerb',
                 speed: sent.choices.speed ?? 'usual',
                 exactDay: !!sent.choices.exactDay,
@@ -1009,6 +1123,7 @@ export function Order() {
             <a href="?sample">{t.sample.orderLink}</a>
           </p>
           {internal && <RecordDesk />}
+          {internal && <RecordOverview />}
         </main>
       </div>
     )
@@ -1131,7 +1246,7 @@ export function Order() {
           )}
           <table className="order-total">
             <tbody>
-              <tr>
+              <tr className={!exempt && !showInc ? 'sum' : ''}>
                 <td>{o.subtotal}</td>
                 <td className="num">{money(subtotal)}</td>
               </tr>
@@ -1141,7 +1256,7 @@ export function Order() {
                   <td className="num">{money(vat)}</td>
                 </tr>
               )}
-              <tr className="sum">
+              <tr className={exempt || showInc ? 'sum' : ''}>
                 <td>{exempt ? o.totalExempt : o.total}</td>
                 <td className="num">{money(exempt ? subtotal : subtotal + vat)}</td>
               </tr>
@@ -1187,6 +1302,8 @@ export function Order() {
                 <li key={line}>{line}</li>
               ))}
               {matched && <li>{o.printMatched}</li>}
+              {cable !== 'none' && <li>{o.doneChoice.cable(cable, cleanPieces(cablePieces))}</li>}
+              {feet && <li>{o.doneChoice.feet}</li>}
             </ul>
           </div>
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
@@ -1228,6 +1345,7 @@ export function Order() {
           </div>
           {internal && <WorkSheet items={items} choices={choicesFor('(not sent yet)')} reasons={reasonsFor(choicesFor(''))} />}
           {internal && <RecordDesk />}
+          {internal && <RecordOverview />}
         </section>
 
         <form className="order-form" onSubmit={submit}>
@@ -1427,6 +1545,32 @@ export function Order() {
             ))}
           </div>
           <p className="muted small">{o.edgeNote[edges]}</p>
+
+          <h3 className="sub-choice" id="cable-title">{o.cable}</h3>
+          <div className="choices" role="group" aria-labelledby="cable-title">
+            {cableOptions.map((c) => (
+              <button key={c.id} type="button" id={`cable-${c.id}`} className={cable === c.id ? 'on' : ''} aria-pressed={cable === c.id} onClick={() => setCable(c.id)}>
+                {o.cableOpts[c.id]}
+              </button>
+            ))}
+          </div>
+          <p className="muted small" id="cable-note">{o.cableNote[cable](cableSizes.notchWidthMm, cableSizes.notchHeightMm, cableSizes.holeDiameterMm)}</p>
+          {cable !== 'none' && (
+            <label>
+              {o.cablePieces} <span className="opt">{o.optional}</span>
+              <input type="text" id="cable-pieces" name="cablePieces" maxLength={80} autoComplete="off" value={cablePieces} onChange={(e) => setCablePieces(e.target.value)} />
+              <span className="field-hint">{o.cablePiecesHint}</span>
+            </label>
+          )}
+
+          <label className="check">
+            <input type="checkbox" id="feet" checked={feet} onChange={(e) => setFeet(e.target.checked)} />
+            <span>
+              {o.feet} <span className="opt">{o.optional}</span>
+            </span>
+          </label>
+          <p className="field-hint matched-hint">{o.feetHint}</p>
+
           <label>
             {o.heaviestObject} <span className="opt">{o.optional}</span>
             <input
@@ -1484,6 +1628,7 @@ export function Order() {
               {o.failed}
             </p>
           )}
+          <p className="not-binding" id="not-binding">{o.notBinding}</p>
           <button className="primary" disabled={status === 'sending'}>
             {status === 'sending' ? o.sending : o.send}
           </button>

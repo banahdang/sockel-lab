@@ -331,7 +331,7 @@ export function Configurator() {
               </button>
             ))}
           </div>
-          {design.finish === 'raw' && <p className="muted small">{t.config.rawHint}</p>}
+          {design.finish === 'raw' ? <p className="muted small">{t.config.rawHint}</p> : <p className="muted small" id="finish-note">{t.config.finishNote}</p>}
           <p className="small sample-link">
             <a href={`?sample=${design.finish}`}>{t.sample.configLink}</a>
           </p>

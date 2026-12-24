@@ -1,6 +1,7 @@
 import { currency, finishes } from '../config/pricing'
 import { zoneForAddress } from '../config/freight'
-import type { AccessId, EdgeId, InvoiceId, PackingId, PlacementId, SpeedId } from '../config/options'
+import { cableSizes } from '../config/options'
+import type { AccessId, CableId, EdgeId, InvoiceId, PackingId, PlacementId, SpeedId } from '../config/options'
 import { productById } from '../products'
 import { cleanMark, type OrderItem } from './cart'
 import { normalise, quote } from './quote'
@@ -22,6 +23,12 @@ export interface OrderChoices {
   edges?: EdgeId
   /** Session 23. Absent means delivery to the dock or street door. Ignored for collection. */
   access?: AccessId
+  /** Session 33. Absent means no cable opening. */
+  cable?: CableId
+  /** Session 33. Which pieces get the opening, as typed. '' or absent means every piece. */
+  cablePieces?: string
+  /** Session 33. Adjustable feet under every piece. */
+  feet?: boolean
   /** Session 24. Absent means the usual production time. */
   speed?: SpeedId
   /** Session 24. True when the delivery has to arrive on exactly `receiveBy` (a fair's build-up day). Ignored for collection. */
@@ -42,7 +49,7 @@ export interface OrderChoices {
   notes: string
 }
 
-export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay'
+export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet'
 
 /**
  * Why this order cannot be confirmed from the standing price list alone. Each reason is one
@@ -62,6 +69,8 @@ export function manualReasons(
   if (c.packing === 'flat') reasons.push('flatPack')
   if (c.edges && c.edges !== 'eased') reasons.push('edges')
   if (c.matched) reasons.push('matched')
+  if (c.cable && c.cable !== 'none') reasons.push('cable')
+  if (c.feet) reasons.push('feet')
   if (c.heaviestObjectKg !== null && c.heaviestObjectKg > 0) reasons.push('load')
   if (c.sample) reasons.push('sample')
   if (c.notes.trim() !== '') reasons.push('notes')
@@ -134,6 +143,11 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
         ? '- EDGES: all outer edges CHAMFERED about 2 mm at 45 degrees, then sanded.'
         : '- Edges eased by hand sanding only (standard).',
   )
+  if (c.cable && c.cable !== 'none') {
+    const which = cleanPieces(c.cablePieces) || 'EVERY piece'
+    out.push(`- CABLE OPENING in ${which}: notch about ${cableSizes.notchWidthMm} mm wide and ${cableSizes.notchHeightMm} mm high at the floor edge, middle of one side (the back)${c.cable === 'top' ? `, AND a round hole about ${cableSizes.holeDiameterMm} mm through the top, in the middle unless the notes say otherwise` : ''}. Edges of the opening sanded and finished like the piece.`)
+  }
+  if (c.feet) out.push('- ADJUSTABLE FEET: four screw feet per piece, fitted inside the base so the piece can be levelled on an uneven floor. Feet type and height range as agreed with the seller.')
   if (c.heaviestObjectKg) {
     const how = c.placement === 'surface' ? 'spread over the top' : c.placement === 'points' ? 'standing on a few points' : 'contact not stated'
     out.push(`- Heaviest object the customer plans: ${c.heaviestObjectKg} kg, ${how}. No load figure has been promised.`)
@@ -260,7 +274,7 @@ ${rows}
 <h2>Utförande <span class="en">/ As ordered</span></h2>
 <ul>
 <li>${c.packing === 'flat' ? 'Platt paketerat, skruvförband / Flat-packed, screw joints' : 'Monterat och inplastat, ett kolli per del / Assembled and wrapped, one parcel per piece'}</li>
-<li>${edges}</li>
+<li>${edges}</li>${c.cable && c.cable !== 'none' ? `\n<li>${c.cable === 'top' ? 'Kabelöppning: urtag vid golvet och hål i toppen / Cable opening: notch at the floor and hole in the top' : 'Kabelöppning: urtag vid golvet / Cable opening: notch at the floor'}${cleanPieces(c.cablePieces) ? ` (${esc(cleanPieces(c.cablePieces))})` : ''}</li>` : ''}${c.feet ? '\n<li>Ställbara fötter / Adjustable feet</li>' : ''}
 <li>${c.matched ? 'Färg och ådring matchade inom varje del / Colour and grain matched within each piece' : 'Björkplywood BB/BB enligt sortering: lagningar och färgskillnader förekommer / Birch plywood BB/BB as graded: plugs and colour variation occur'}</li>
 </ul>
 <h2>Vid överlämnandet <span class="en">/ At handover</span></h2>
@@ -543,6 +557,8 @@ const quoteBlank: Record<ManualReason, string> = {
   flatPack: 'Flat packing (workshop)',
   edges: 'Rounded or chamfered edges (workshop)',
   matched: 'Colour and grain matching: extra sheets × sheet price + workshop time',
+  cable: 'Cable opening: price per piece (workshop)',
+  feet: 'Adjustable feet: hardware and fitting per piece (workshop)',
   load: 'Heaviest object: answer in words, no load figure until the load test',
   sample: 'Finish sample and postage',
   notes: 'The customer wrote notes: read them and answer',
@@ -609,7 +625,7 @@ ${c.customer === 'private' ? `<li>Right of withdrawal: ${blank} (applies if ever
 }
 
 /** Open questions answered with a price (0 kr means "no charge") and those answered in words (session 30). */
-export const pricedReasons: ManualReason[] = ['freight', 'carryIn', 'flatPack', 'edges', 'matched', 'sample', 'rush', 'fixedDay']
+export const pricedReasons: ManualReason[] = ['freight', 'carryIn', 'flatPack', 'edges', 'matched', 'cable', 'feet', 'sample', 'rush', 'fixedDay']
 export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause']
 
 /**
@@ -703,7 +719,7 @@ const quoteLabels = {
     withdrawal: 'Right of withdrawal',
     answers: 'Answers to your request',
     accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
-    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date' } as Record<ManualReason, string>,
+    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date' } as Record<ManualReason, string>,
   },
   sv: {
     title: 'Offert',
@@ -742,7 +758,7 @@ const quoteLabels = {
     withdrawal: 'Ångerrätt',
     answers: 'Svar på er förfrågan',
     accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
-    reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum' } as Record<ManualReason, string>,
+    reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum' } as Record<ManualReason, string>,
   },
 }
 
@@ -1053,6 +1069,57 @@ ${o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %
 <p>${l.pay}: ${r.quote.paymentDays !== null ? l.payOrg(r.quote.paymentDays) : esc(r.quote.paymentText)}</p>
 <p><small>${l.check}</small></p>
 </body></html>\n`
+}
+
+/** Which pieces an order-wide extra applies to, as the customer typed it: one line, no markup, 80 characters. */
+export const cleanPieces = (s: string | null | undefined) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
+
+/** The day an invoiced record falls due: invoice day plus the quote's payment days. null when the quote set no number of days. */
+export function dueDate(r: OrderRecord): string | null {
+  if (!r.dates.invoiced || !r.quote || r.quote.paymentDays === null) return null
+  const d = new Date(`${r.dates.invoiced.slice(0, 10)}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + r.quote.paymentDays)
+  return d.toISOString().slice(0, 10)
+}
+
+/** The record after the money arrived (session 33): the last stage. The amount stays in the accounting program. */
+export function markPaid(r: OrderRecord, dayIso: string, todayIso?: string): OrderRecord | { error: string } {
+  if (!r.dates.invoiced) return { error: 'Not invoiced yet.' }
+  if (r.dates.paid) return { error: `Already marked as paid on ${r.dates.paid.slice(0, 10)}.` }
+  if (!isIsoDay(dayIso)) return { error: 'The payment date is missing.' }
+  if (dayIso < r.dates.invoiced.slice(0, 10)) return { error: `The payment cannot be dated before the invoice (${r.dates.invoiced.slice(0, 10)}).` }
+  if (todayIso !== undefined && dayIso > todayIso) return { error: 'The payment date cannot be in the future.' }
+  return { ...r, status: 'paid', dates: { ...r.dates, paid: dayIso } }
+}
+
+/**
+ * Several records at a glance (session 33): one row per order with the stage it waits for, and a
+ * count per stage. Texts that are not records are listed with the reason, never dropped silently.
+ * Two files of the same order: the one that has come furthest stands.
+ */
+export function recordOverview(texts: { name: string; text: string }[], todayIso: string) {
+  const rows: { ref: string; file: string; next: string | null; lastStage: string; lastDate: string; totalExVatKr: number; due: string | null; overdue: boolean }[] = []
+  const refused: { file: string; error: string }[] = []
+  for (const t of texts) {
+    const r = readOrderRecord(t.text)
+    if ('error' in r) {
+      refused.push({ file: t.name, error: r.error })
+      continue
+    }
+    const p = recordProgress(r)
+    const reached = p.stages.filter((s) => s.date !== null)
+    const last = reached[reached.length - 1]
+    const due = r.dates.paid ? null : dueDate(r)
+    const row = { ref: r.ref, file: t.name, next: p.next, lastStage: last?.id ?? 'draft', lastDate: last?.date?.slice(0, 10) ?? '', totalExVatKr: r.quote?.totalExVatKr ?? r.totalExVatKr, due, overdue: due !== null && due < todayIso }
+    const same = rows.findIndex((x) => x.ref === r.ref)
+    const rank = (n: string | null) => (n === null ? recordStages.length : recordStages.indexOf(n as (typeof recordStages)[number]))
+    if (same < 0) rows.push(row)
+    else if (rank(row.next) > rank(rows[same].next)) rows[same] = row
+  }
+  rows.sort((a, b) => a.ref.localeCompare(b.ref))
+  const waiting: Record<string, number> = {}
+  for (const row of rows) waiting[row.next ?? 'closed'] = (waiting[row.next ?? 'closed'] ?? 0) + 1
+  return { rows, refused, waiting }
 }
 
 /** The record after the invoice went out (session 32): the accounting program's number is kept with the day. */
