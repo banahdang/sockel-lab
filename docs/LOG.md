@@ -70,6 +70,13 @@
 - 배포 주소를 직접 여는 것은 실패: "Not fetched: https://sockel-lab.netlify.app failed at its site (client_error), and nothing of the page was retrieved." 로그인 화면 자체는 보지 못함. 떠 있는 커밋을 빌드해 확인함.
 - **YJ가 할 일**(25 ~ 32차와 같음): Netlify 팀의 Billing·Usage에서 크레딧 한도를 풀고, https://app.netlify.com/projects/sockel-lab 의 Deploys에서 **Trigger deploy**. 한 번이면 25 ~ 33차가 함께 올라감. 세션은 셸에서 직접 올릴 수 없고 고칠 수 있는 버그가 아님.
 
+### 보고 뒤 YJ의 지시와 한 것 (12-24 02:20 UTC)
+- YJ: Netlify 요금제를 올림(Personal). 사소한 업데이트는 묶어서 올릴 것, 지금은 24차에 머문 사이트에 33차까지를 실제로 반영할 것.
+- 한 것: 지시를 `docs/DIRECTION.md`의 "배포는 묶어서"에 적고, 그 커밋 하나(**4f953d9**)를 올려 배포를 한 번 일으킴.
+- **결과: 반영됨.** Netlify의 currentDeploy가 6b2c814c…로 바뀜: commit_ref **4f953d9**, state ready, 배포 2026-12-24 02:20:07 UTC(02:22 UTC에 읽음). 4f953d9의 사이트 코드는 ab2b37f(33차의 고친 판)와 같음(`git diff ab2b37f 4f953d9 -- src index.html public`이 비어 있음). 25 ~ 33차가 함께 올라감.
+- 확인한 것과 아닌 것: 떠 있는 커밋이 저장소 main의 사이트 코드와 같다는 것은 Netlify에서 읽음. 화면 내용은 33차 검수가 f8a3349를 따로 빌드해 12항목을 봤고, 그 뒤의 고침(ab2b37f)은 세션이 스스로만 봄. **배포 주소의 실제 화면은 팀 로그인 뒤라 세션이 열어 보지 못함**: 25 ~ 32차의 검수 목록과 새 양식 칸(`cableOpening`, `cablePieces`, `adjustableFeet`, `receivingHours`, 양식 `sample`)의 Netlify 등록은 34차가 봄.
+- 이번 세션의 배포 횟수: 1(이 커밋). 그 앞의 푸시 넷은 크레딧 한도로 건너뛰어졌음.
+
 막힌 것(오류 문구)
 - **배포**: 시작할 때 떠 있는 커밋이 6b46ca5(24차). 위 "검수 결과".
 - 열람 실패(리서치 10건): hangmen.se·independentdekor.se·snickeribyrån.se "ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.", hedeatelje.se·byggochkonsult.se·skr.se의 ALOS 05 본문 "failed at its site (client_error), and nothing of the page was retrieved.", kistone.se·utställningsformgivning.se "REDIRECT DETECTED … Status: 302 Found", hallakonsument.se 두 쪽 "failed at its site (client_error) … The URL redirects to https://www.konsumentverket.se/…". 주소와 전문은 `docs/research/prospects-builders-benchmark-pickup-33.md`의 끝.
