@@ -6,6 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
+import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
 import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
@@ -1151,6 +1152,46 @@ describe('session 28', () => {
     const refused = jobSheetFromRecord(stale)
     expect(refused).toHaveProperty('error')
     expect((refused as { error: string }).error).toContain('price list changed')
+  })
+
+  it('drafts the invoice of a private buyer without an invoice method and with the amount to pay (session 35)', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: plinth, qty: 1 }], { ...sentChoices, customer: 'private', handover: 'collect', invoice: 'peppol' }, [], '2026-12-23T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const a = { ...emptyQuoteAnswers(), customer: 'A. Student\nGatan 2', readyDate: '2027-02-01', validUntil: '2027-01-15', toleranceMm: 2, paymentText: 'Bank transfer within 10 days of the invoice.', withdrawal: 'No right of withdrawal: made to your measurements.' }
+    expect(quoteMissing(rec, a)).toEqual([])
+    const quoted = markQuoted(rec, '2026-12-24', 1, a)
+    expect(quoted.quote?.paymentDays).toBeNull()
+    const approved = markApproved(quoted, '2026-12-28', `${rec.ref}-Q1`)
+    if ('error' in approved) throw new Error(approved.error)
+    const ready = markStage(approved, 'ready', '2027-02-01', '2027-02-04')
+    if ('error' in ready) throw new Error(ready.error)
+    const over = markStage(ready, 'handedOver', '2027-02-03', '2027-02-04')
+    if ('error' in over) throw new Error(over.error)
+    const names = { product: (id: string) => id, finish: (id: string) => id }
+    const html = invoiceDraftHtml(over, { customer: 'A. Student\nGatan 2', vatRate: 0.25, seller: null, todayIso: '2027-02-04', lang: 'en', names })
+    if (typeof html !== 'string') throw new Error(html.error)
+    const kr = (n: number) => `${n.toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+    expect(html).not.toContain('Sent as')
+    expect(html).not.toContain('peppol')
+    expect(html).toContain(`To pay, incl. VAT: ${kr(rec.totalExVatKr * 1.25)}`)
+    expect(html).toContain('Bank transfer within 10 days of the invoice.')
+    // no number of days in a private quote: the record has no due date, so it is never listed as overdue
+    const inv = markInvoiced(over, '2027-02-04', '1002', '2027-02-04')
+    if ('error' in inv) throw new Error(inv.error)
+    expect(dueDate(inv)).toBeNull()
+    const sv = invoiceDraftHtml(over, { customer: 'A. Student', vatRate: 0.25, seller: null, todayIso: '2027-02-04', lang: 'sv', names })
+    expect(sv).toContain('Att betala, inkl. moms')
+  })
+
+  it('keeps the invoice block for the tab and refuses text that is only spaces (session 35)', () => {
+    expect(blankOnly('   ')).toBe(true)
+    expect(blankOnly('')).toBe(false)
+    expect(blankOnly(' a ')).toBe(false)
+    const d = { ...emptyInvoiceDraft(), method: 'peppol' as const, orgNumber: '556000-0000', to: { ...emptyInvoiceDraft().to, peppol: '0007:5560000000', email: 'invoices@example.org' } }
+    expect(parseInvoiceDraft(JSON.stringify(d))).toEqual(d)
+    expect(parseInvoiceDraft('{"method":"fax","to":{"email":7},"orgNumber":null}')).toEqual(emptyInvoiceDraft())
+    expect(parseInvoiceDraft('not json')).toEqual(emptyInvoiceDraft())
+    expect(parseInvoiceDraft(null).method).toBe('email')
   })
 
   it('takes an approved order to ready, handed over and invoiced, and drafts the invoice from the record (session 32)', () => {

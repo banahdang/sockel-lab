@@ -2,6 +2,71 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-24 12:52 UTC (35차)
+
+출발점: 34차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 분리된 HEAD라 첫 `git push origin main`은 "Updates were rejected … its remote counterpart" 안내로 거절, fetch·checkout·ff 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-24 07:29 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 0dc768b**(state ready, 배포 2026-12-24 07:21:13 UTC. 12:53 UTC에 Netlify에서 읽음): 저장소 main(e001a26)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(93 → 95개). 메일 0통.
+
+평가(34차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 5 / 인계 4. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(넷째 바퀴. 도자기·선물 가게의 개인사업자, 휴대폰으로 봄. 진열창에 놓을 받침 600 × 300 × 150 넷과 큐브 400 둘, 무마감. 알고 싶은 것: 운임까지 얼마인지, 언제 오는지, 직접 가져갈 수 있는지, 보낸 뒤 무슨 일이 생기는지. 첫 화면 → 가게 탭 → 구성기 → 주문 화면 → 보낸 뒤 화면. 1280·390, 영어·스웨덴어. **opus 비평을 다시 띄움**: 캡처 8장, 순위 8개). 찾은 막힘과 고친 것:
+1. **보낸 뒤 무슨 일이 생기는지 모름**(비평 1위): 단추 위에 "사야 하는 것은 아니다"뿐 → 세 단계(`#next-steps`).
+2. **직접 수령이 어디인지·무료인지가 고르는 자리에 없음**(2위) → 단추 "We collect near Malmö (no freight)".
+3. **굵은 합계가 최종 금액으로 읽힘**(3위): 운임 안내는 아래의 작은 회색 글 → 합계 표 안의 줄 `#freight-row`, 배송이면 합계의 이름이 "Total incl. VAT, before freight".
+4. **"ready"를 "도착"으로 읽고, 그 문장이 화면 끝에 묻힘**(4위, 33차 비평 6위) → 합계 아래의 띠 `#ready-strip`.
+5. **반입 범위 단추가 390 폭에서 네 줄, 짐 내리는 곳(loading dock)이라는 말**(5위) → 세로로 쌓고 "To the street door (standard)".
+6. "Deadline"이라는 제목이 가게에 맞지 않음(7위) → "When do you need it?" / "När behöver ni möblerna?".
+하지 않은 것(판단): 청구 묶음을 "같은 메일로"로 접기(6위), 첫 화면의 머리글(8위), 주문 줄의 도면·표시 단추 접기, 첫 화면의 접힌 묶음 셋을 하나로. 사이트로 풀 수 없는 막힘(그대로): 운임의 값, 납기의 확정, 선택 사양의 값, 판매자 정보, 답하는 시간.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 6. 34차 검수의 결함 넷: 공백만인 필수 칸을 막음(결함 1), 청구 방식별로 적은 글을 기억하고 Private에 다녀와도 남음(3), 새로고침 뒤에도 청구 방식·글이 남음(4, 탭에 저장하고 보낸 뒤 지움), 390 폭의 독촉 안내는 단추 아래 한 문단·카드의 금액 줄은 왼쪽(5). Peppol 안내 글을 출처에 맞춰 고침("10자리, 붙임표 없이", "GLN은 0088: + 13자리"). 390 폭의 주문 화면은 4,067 → **4,296 px**로 길어짐(세 단계와 띠. 받아들임).
+- 자동 연계(다): 개인 고객 기록의 청구서 초안을 걸어 봄(세 번 미룬 일): "Sent as" 줄을 빼고 "To pay, incl. VAT" 줄을 넣음. AUTOMATION 20절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 서비스·품목(나): 새 선택지·품목 없음(23 / 29, 6종). PLAN 9절 35차.
+- 잠재 고객·광고(라): 270 → **285곳**(스웨덴 남부 밖의 대학·학생 15: 예비 미술학교와 folkhögskola. 요약 열람, 적합도·담당은 추정, 좌대 보유 여부 미확인). MARKETING 35차 절.
+- 운영(마): OPS에 Peppol ID의 꼴(34차의 미확인을 닫음: 맞음)과 자체 정적 시험의 값 후보(성적서에서 읽은 값, 규격 원문 아님). 기준금리 2027 값은 찾지 못함.
+- 벤치마크: Luminati Display, Plinths and Stuff(둘 다 영국, 요약 열람). BENCHMARK 35차 절.
+
+내린 판단(DIRECTION 표에 9줄): 운임은 합계 표의 한 줄 / 날짜는 합계 아래의 띠 / 보내기 위의 세 단계, 답하는 시간은 적지 않음 / 반입 범위의 첫 선택지 이름과 세로 쌓기 / 청구 칸은 탭에만 저장, 공백만은 막음 / Peppol ID의 꼴은 계속 검사하지 않음 / 개인의 초안에는 청구 방식 줄 없음, 기한 없음은 둠 / 비평 6·8위는 이번에 하지 않음 / 남부 밖의 학교는 운송 견적 전에는 접촉 후보로 올리지 않음.
+
+34차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(35차 작성)". 모두 유지, 하나 보강(Peppol 안내의 글).
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: 세 단계의 글과 띠의 글(세션의 문안. 스웨덴어는 opus의 제안을 고쳐 씀, 원어민 검토 없음), "Collection near Malmö 0 kr"(직접 수령에 운임이 없다는 11차의 조건에서. 수령 장소의 주소는 여전히 YJ의 값), 새 15곳의 적합도와 구매 담당(추정), 자체 시험의 2,000 N(성적서에서 읽은 값이지 규격 원문이 아님).
+
+보지 못한 것: 배포 주소의 실제 화면, 인쇄, 화면 낭독기, Chromium 밖의 브라우저, 스웨덴어 원어민 검토, 리서치의 원문(모두 요약 열람), 고친 뒤의 화면에 대한 둘째 비평(검수 에이전트만 봄). 리서치 담당 하나가 검색 결과가 아닌 쪽 안의 링크 넷을 열었다고 스스로 적음(gbgkonstskola.se 둘, plinthsandstuff.com 둘. 외부 연락·개인 연락처 없음. P-272의 전시 날짜와 벤치마크 B-2의 문의 항목이 그 쪽에서 옴).
+
+### 검수 목록 (35차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`. 수치는 마지막 CSS를 고친 뒤의 빌드에서 Chromium으로 잰 것. 주문 화면의 주소 A = `/?order&items=riser.600.300.150.18.raw.domino*4~cube.400.400.400.18.raw.domino*2`)
+1. A, 처음 상태(배송): 합계 표의 줄 `#total-row` "Total incl. VAT, before freight 18 750 kr"("Totalt inkl. moms, före frakt"), 그 아래 줄 `#freight-row` "Freight / in the quote"("Frakt / i offerten"). 1280: 420 × 30, y 약 1,008. 390: 350 × 30, y 약 1,169. 옛 문단 `.freight-line`("Freight: separate line on the quote")은 없음.
+2. A: 합계 표 바로 아래 띠 `#ready-strip` "Approve today: ready about 〈날짜〉, then the carrier's delivery time. The quote confirms the date."("Godkänn i dag: klart omkring 〈날짜〉, sedan transportörens leveranstid. Offerten bekräftar datumet."). 날짜는 보는 날 + 5주(12-24에 보면 28 January 2027). 1280: 687 × 57, y 약 1,055. 390: 350 × 77, y 약 1,216.
+3. A, "Delivery or collection" 아래 둘째 단추가 "We collect near Malmö (no freight)"("Vi hämtar nära Malmö (ingen frakt)"). 누르면 `#total-row`가 "Total, incl. VAT", `#freight-row`가 "Collection near Malmö / 0 kr"("Hämtning nära Malmö / 0 kr"), 띠가 "Approve today: ready to collect about 〈날짜〉. The quote confirms the date.".
+4. A, 배송 상태: "How far should the carrier bring the pieces?" 아래 `#access-choices`의 단추 셋 "To the street door (standard)", "Carried indoors, ground floor", "Carried indoors, stairs or lift"("Till porten (standard)", "Inburet, markplan", "Inburet, trappa eller hiss"). 390 폭: 세로로 셋, 각 350 × 36. 1280 폭: 가로로 셋.
+5. A: 날짜 묶음의 제목이 "When do you need it?"("När behöver ni möblerna?"). "Deadline"이라는 제목은 없음.
+6. A, 보내기 단추 바로 위 `#not-binding`: "Sending the request does not bind you to buy. What happens next:"와 번호 목록 `#next-steps` 세 줄 "We send a written quote with freight and dates." / "You approve the quote and the drawings, or say no at no cost." / "We build, hand over and then send the invoice."("Det här händer sedan:" / "Vi skickar en skriftlig offert med frakt och datum." / "Ni godkänner offert och ritningar, eller tackar nej utan kostnad." / "Vi bygger, lämnar över och skickar sedan fakturan."). 390: 350 × 188.
+7. A: `#invoice-peppol`을 누르면 안내 `#invoice-hint`가 "Swedish Peppol IDs are usually 0007: followed by the 10-digit organisation number, without the hyphen. Some buyers use a GLN instead, written 0088: followed by 13 digits. Your finance office knows which. The organisation number above is then required."("Svenska Peppol-ID är oftast 0007: följt av organisationsnumret med 10 siffror, utan bindestreck. Vissa köpare använder i stället GLN, …").
+8. A: organisation에 글을 적고 email 칸에 `faktura@example.org`, `#invoice-peppol`을 눌러 `0007:5560000000`과 조직번호 `556000-0000`을 적은 뒤 → `#invoice-email`을 누르면 칸에 `faktura@example.org`가 그대로, 다시 `#invoice-peppol`이면 `0007:5560000000`. "Private"를 눌렀다가 "Company or organisation"으로 돌아와도 방식(Peppol)·ID·조직번호·단체 이름이 남음. **새로고침 뒤에도** 넷이 남음.
+9. A, Peppol 상태에서 name·email·deliveryAddress를 채우고 `#invoice-to`에 빈칸만 넣어 보내면: 보내지지 않고(POST 없음) 그 칸의 안내가 "Write something other than spaces here."("Skriv något annat än mellanslag här."). `#org-number`에 빈칸만 넣어도 같음. 둘을 바로 적으면 보내지고 POST에 `invoiceMethod=peppol`, `invoiceTo=0007:5560000000`, `orgNumber=556000-0000`. 보낸 뒤에는 탭의 `sessionStorage`에 `sockel-order-invoice-v1`이 없음.
+10. `/?order&internal&items=podium.300.300.1100.18.raw.domino*1`의 `#record-paste`에 `docs/research/fixtures-34/SK-20261001-OVER.json`을 붙이면: 390 폭에서 `#reminder-en`(235 × 34)과 `#reminder-sv`(244 × 34)가 위아래로 놓이고 안내 글 `.reminder-note`가 그 아래 한 문단(350 × 56). 1280 폭: 단추 둘이 한 줄, 안내는 그 아래 줄(687 × 38).
+11. 같은 화면의 `#overview-files`에 fixtures-34의 `SK-20261001-OVER.json`, `SK-20261002-PAID.json`, `SK-20261003-HAND.json`, `SK-20261220-SOON.json`을 올리면 390 폭의 카드에서 "kr ex VAT: …" 줄이 다른 줄처럼 왼쪽 정렬(1280 폭의 표에서는 오른쪽).
+12. 같은 화면의 `#record-paste`에 `docs/research/fixtures-35/SK-20261101-PRIV.json`(개인, 직접 수령, handedOver)을 붙이면 "Handed over 2026-12-12: invoice draft". `#stage-invoice`의 고객 칸(textarea)에 이름·주소를 적으면 `#invoice-status` "Ready. 9 100 kr ex VAT, as in quote SK-20261101-PRIV-Q1.". `#invoice-draft`를 누르면 `sockel-invoice-draft-SK-20261101-PRIV.html`: "To pay, incl. VAT: 11 375 kr"가 있고 "Sent as"는 없음. 그 파일을 390 폭으로 열어 가로 넘침 0.
+13. 1280·390 폭, 영어·스웨덴어: 첫 화면, 구성기(`/?p=riser&w=600&d=300&h=150&t=18&f=raw`), A, 보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 390 폭의 A는 약 4,296 px. 테스트 95개(`npm test`).
+(로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 내부 화면은 `&lang=sv`에서도 영어.)
+
+### 검수 결과
+VERIFY_PLACEHOLDER
+
+막힌 것(오류 문구)
+- 리서치 열람 실패(잠재 고객·벤치마크 7건): orebrokonstskola.se 두 쪽 "ROBOTS_UNREACHABLE ... This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.", vastsverige.com·gnesta.se·vk.se "Not fetched: ... failed at its site (client_error), and nothing of the page was retrieved.", luminati.co.uk의 배송·반품 쪽과 약관 쪽 "PROVENANCE_REQUIRED ... The permission request for this URL was not answered in time. Do not retry.". 주소는 `docs/research/prospects-students-north-benchmark-35.md`의 끝.
+- 리서치 열람 실패(운영): docs.peppol.eu의 코드 목록 두 쪽 "Not fetched: ... failed at its site (client_error)", statskontoret.se·digg.se·sfti.se(둘) "ROBOTS_UNREACHABLE", ambientedirect.com "REDIRECT DETECTED ... Status: 302 Found". 주소는 `docs/research/peppol-loadtest-rate-35.md`의 끝.
+- 찾지 못함: 2027-01-01부터의 Riksbank 기준금리(공식 발표), Malmö stad의 Peppol ID, RISE의 가구 시험 서비스와 값, 새 학교 15곳의 2027 봄전 날짜와 좌대 보유 여부, 세 곳의 대표 경로, 벤치마크 두 곳의 맞춤품 취소 조건.
+
+다음에 볼 것 (36차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
+- 사이트: 가상 고객은 **건축·디자인 사무소 직원**(넷째 바퀴). 걸을 때 opus 비평. 후보: ① 주문 줄의 "Drawing (SVG)"·"Add your own mark"·무게를 휴대폰에서 "Details"로 접기(35차 비평) ② 합계 아래의 놓이는 넓이·가장 무거운 가구 줄 접기 ③ 첫 화면의 접힌 묶음 셋을 하나로, 머리글을 가게까지(비평 8위) ④ 청구 묶음을 "주문자와 같은 메일"로 줄이기(6위. 이번에 하지 않음: 다시 판단) ⑤ 학생 탭 여섯 줄·개인 고지 일곱 문단(34차부터).
+- 자동 연계: 청구서 초안을 회계 프로그램이 읽는 꼴로(두 번 넘어옴: 36차의 첫 일), 개인 견적의 지급 일수를 숫자로 받을지.
+- 잠재 고객: 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부, 스웨덴 남부의 1차 후보 한 표(둘 다 32차부터 넘어옴. **세 번 미룸**).
+- 운영: 2027년 기준금리(1월 초), OPS 3번.
+- 기록을 쓸 때: 검수용 스크립트의 틀은 이번 검수 목록의 순서와 같음(주문 화면 A 하나로 1 ~ 9). 내부 화면의 검수에는 `docs/research/fixtures-34/`와 `fixtures-35/`의 기록 파일. 시각은 `date -u`.
+
 ## 2026-12-24 06:52 UTC (34차)
 
 출발점: 33차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 첫 `git push origin main`은 "Updates were rejected … its remote counterpart" 안내로 거절, fetch·ff 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-24 02:25 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 4f953d9**(state ready, 배포 2026-12-24 02:20:07 UTC. 06:53 UTC에 Netlify에서 읽음): 저장소 main(18ec2d6)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원격에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(92 → 93개). 메일 0통.

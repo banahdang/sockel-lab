@@ -1,0 +1,137 @@
+{
+  "schema": "sockel-order/1",
+  "ref": "SK-20261101-PRIV",
+  "created": "2026-11-01T09:00:00.000Z",
+  "status": "handedOver",
+  "dates": {
+    "received": "2026-11-01T09:00:00.000Z",
+    "opening": null,
+    "receiveBy": null,
+    "quoted": "2026-11-03",
+    "approved": "2026-11-05",
+    "ready": "2026-12-10",
+    "handedOver": "2026-12-12",
+    "invoiced": null,
+    "paid": null
+  },
+  "priceBasis": "indicative",
+  "lines": [
+    {
+      "line": 1,
+      "mark": null,
+      "product": "podium",
+      "widthMm": 300,
+      "depthMm": 300,
+      "heightMm": 1100,
+      "thicknessMm": 18,
+      "finish": "raw",
+      "joinery": "domino",
+      "qty": 2,
+      "unitExVatKr": 4550,
+      "lineExVatKr": 9100,
+      "unitWeightKg": 16
+    }
+  ],
+  "totalExVatKr": 9100,
+  "choices": {
+    "customer": "private",
+    "handover": "collect",
+    "packing": "assembled",
+    "edges": "eased",
+    "cable": "none",
+    "cablePieces": "",
+    "feet": false,
+    "access": "kerb",
+    "speed": "usual",
+    "exactDay": false,
+    "receivingHours": "",
+    "invoice": "peppol",
+    "placement": "unknown",
+    "sample": false,
+    "matched": false,
+    "heaviestObjectKg": null,
+    "deadline": "",
+    "receiveBy": "",
+    "notes": ""
+  },
+  "carrierZone": null,
+  "openQuestions": [],
+  "standardOrder": true,
+  "workshop": {
+    "pieces": 2,
+    "panels": 10,
+    "weightKg": 32,
+    "sheets": [
+      {
+        "thicknessMm": 18,
+        "areaM2": 2.620992,
+        "sheetsByArea": 1,
+        "sheetsNested": 1,
+        "yield": 0.83871744,
+        "sheetCost": 1131,
+        "sheetsPieceMatched": 1
+      }
+    ],
+    "parts": [
+      {
+        "piece": "Podium 300 x 300 x 1100",
+        "name": "Top",
+        "lengthMm": 300,
+        "widthMm": 300,
+        "thicknessMm": 18,
+        "qty": 2
+      },
+      {
+        "piece": "Podium 300 x 300 x 1100",
+        "name": "Front",
+        "lengthMm": 1082,
+        "widthMm": 300,
+        "thicknessMm": 18,
+        "qty": 2
+      },
+      {
+        "piece": "Podium 300 x 300 x 1100",
+        "name": "Back",
+        "lengthMm": 1082,
+        "widthMm": 300,
+        "thicknessMm": 18,
+        "qty": 2
+      },
+      {
+        "piece": "Podium 300 x 300 x 1100",
+        "name": "Left side",
+        "lengthMm": 1082,
+        "widthMm": 264,
+        "thicknessMm": 18,
+        "qty": 2
+      },
+      {
+        "piece": "Podium 300 x 300 x 1100",
+        "name": "Right side",
+        "lengthMm": 1082,
+        "widthMm": 264,
+        "thicknessMm": 18,
+        "qty": 2
+      }
+    ],
+    "parcels": [
+      {
+        "piece": "Podium 300 x 300 x 1100",
+        "widthMm": 300,
+        "depthMm": 300,
+        "heightMm": 1100,
+        "weightKg": 16.04047104,
+        "qty": 2
+      }
+    ]
+  },
+  "quoteRevision": 1,
+  "quote": {
+    "extras": [],
+    "totalExVatKr": 9100,
+    "readyDate": "2026-12-10",
+    "paymentDays": null,
+    "paymentText": "Bank transfer within 10 days of the invoice."
+  },
+  "approvedQuote": "SK-20261101-PRIV-Q1"
+}

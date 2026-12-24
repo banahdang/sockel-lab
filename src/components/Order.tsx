@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { blankOnly, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
 import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
@@ -185,7 +185,7 @@ function AfterApproval({ record }: { record: OrderRecord }) {
                 Reminder text ({l === 'en' ? 'English' : 'Swedish'}, .txt)
               </button>
             ))}{' '}
-            <span className="muted small">A first reminder without a fee: a reminder fee (at most 60 kr) may be charged only if it was agreed when the order was made, and the quote does not agree one.</span>
+            <span className="muted small reminder-note">A first reminder without a fee: a reminder fee (at most 60 kr) may be charged only if it was agreed when the order was made, and the quote does not agree one.</span>
           </p>
         )}
         <h3>Record the payment</h3>
@@ -802,7 +802,18 @@ export function Order() {
   const [address, setAddress] = useState('')
   const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
   const [exactDay, setExactDay] = useState(linkedChoices.exactDay)
-  const [invoice, setInvoice] = useState<InvoiceId>('email')
+  // Session 35: the invoice block is kept for the tab (method, the text per method, organisation, number, reference).
+  const [invoiceDraft, setInvoiceDraft] = useState(loadInvoiceDraft)
+  useEffect(() => saveInvoiceDraft(invoiceDraft), [invoiceDraft])
+  const invoice: InvoiceId = invoiceDraft.method
+  const setInvoice = (method: InvoiceId) => setInvoiceDraft((d) => ({ ...d, method }))
+  const setInvoiceTo = (text: string) => setInvoiceDraft((d) => ({ ...d, to: { ...d.to, [d.method]: text } }))
+  /** A required field holding only spaces passes the browser's check: mark it invalid (session 34 verification, defect 1). */
+  const guardBlank = (el: EventTarget | null) => {
+    if (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && ['text', 'email', 'tel'].includes(el.type))) {
+      el.setCustomValidity(el.required && blankOnly(el.value) ? o.blankOnly : '')
+    }
+  }
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
   const [sample, setSample] = useState(linkedChoices.sample)
   const [heaviest, setHeaviest] = useState('')
@@ -1278,13 +1289,18 @@ export function Order() {
                   <td className="num">{money(vat)}</td>
                 </tr>
               )}
-              <tr className={exempt || showInc ? 'sum' : ''}>
-                <td>{exempt ? o.totalExempt : o.total}</td>
+              <tr className={exempt || showInc ? 'sum' : ''} id="total-row">
+                <td>{exempt ? o.totalExempt : handover === 'deliver' ? o.totalBeforeFreight : o.total}</td>
                 <td className="num">{money(exempt ? subtotal : subtotal + vat)}</td>
+              </tr>
+              {/* Session 35: freight is a row of the sum, so the total above is not read as the final amount. */}
+              <tr id="freight-row" className="freight-row">
+                <td>{handover === 'deliver' ? o.freightRow : o.collectRow}</td>
+                <td className="num">{handover === 'deliver' ? o.freightRowValue : money(0)}</td>
               </tr>
             </tbody>
           </table>
-          <p className="muted small freight-line">{handover === 'deliver' ? o.freightDeliver : o.freightCollect}</p>
+          <p className="ready-strip" id="ready-strip">{o.readyStrip(longDate(readyIfToday), handover === 'collect')}</p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           {handling && (
             <p className="muted small weight-line handling-line">
@@ -1370,7 +1386,7 @@ export function Order() {
           {internal && <RecordOverview />}
         </section>
 
-        <form className="order-form" onSubmit={submit}>
+        <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
           <h2>{o.who}</h2>
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
@@ -1406,15 +1422,15 @@ export function Order() {
             <>
               <label>
                 {o.organisation}
-                <input name="organisation" required autoComplete="organization" />
+                <input name="organisation" required autoComplete="organization" value={invoiceDraft.organisation} onChange={(e) => setInvoiceDraft((d) => ({ ...d, organisation: e.target.value }))} />
               </label>
               <label>
                 {o.orgNumber} {invoice !== 'peppol' && <span className="opt">{o.optional}</span>}
-                <input name="orgNumber" id="org-number" required={invoice === 'peppol'} />
+                <input name="orgNumber" id="org-number" required={invoice === 'peppol'} value={invoiceDraft.orgNumber} onChange={(e) => setInvoiceDraft((d) => ({ ...d, orgNumber: e.target.value }))} />
               </label>
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
-                <input name="reference" />
+                <input name="reference" value={invoiceDraft.reference} onChange={(e) => setInvoiceDraft((d) => ({ ...d, reference: e.target.value }))} />
                 <span className="field-hint">{o.referenceHint}</span>
               </label>
               <div className="invoice-how" role="group" aria-labelledby="invoice-how-title">
@@ -1432,9 +1448,9 @@ export function Order() {
               <label>
                 {o.invoiceToBy[invoice]}
                 {invoice === 'peppol' || invoice === 'email' ? (
-                  <input name="invoiceTo" id="invoice-to" key={invoice} required type={invoice === 'email' ? 'email' : 'text'} autoComplete={invoice === 'email' ? 'email' : 'off'} placeholder={invoice === 'peppol' ? '0007:5560000000' : undefined} />
+                  <input name="invoiceTo" id="invoice-to" key={invoice} required type={invoice === 'email' ? 'email' : 'text'} autoComplete={invoice === 'email' ? 'email' : 'off'} placeholder={invoice === 'peppol' ? '0007:5560000000' : undefined} value={invoiceDraft.to[invoice]} onChange={(e) => setInvoiceTo(e.target.value)} />
                 ) : (
-                  <textarea name="invoiceTo" id="invoice-to" key={invoice} rows={2} required />
+                  <textarea name="invoiceTo" id="invoice-to" key={invoice} rows={2} required value={invoiceDraft.to[invoice]} onChange={(e) => setInvoiceTo(e.target.value)} />
                 )}
                 <span className="field-hint" id="invoice-hint">
                   {o.invoiceHint[invoice]}
@@ -1461,7 +1477,7 @@ export function Order() {
               {o.deliver}
             </button>
             <button type="button" className={handover === 'collect' ? 'on' : ''} aria-pressed={handover === 'collect'} onClick={() => setHandover('collect')}>
-              {o.collect}
+              {o.collectBtn}
             </button>
           </div>
           <p className="muted small">{handover === 'deliver' ? o.deliverNote : o.collectNote}</p>
@@ -1477,7 +1493,7 @@ export function Order() {
           {handover === 'deliver' && (
             <>
               <h3 className="sub-choice">{o.access}</h3>
-              <div className="choices" role="group" aria-label={o.access}>
+              <div className="choices choices-stack" id="access-choices" role="group" aria-label={o.access}>
                 {accessOptions.map((a) => (
                   <button key={a.id} type="button" className={access === a.id ? 'on' : ''} aria-pressed={access === a.id} onClick={() => setAccess(a.id)}>
                     {o.accessOpts[a.id]}
@@ -1535,7 +1551,7 @@ export function Order() {
           <p className={tight ? 'warn' : 'muted small'}>
             {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
           </p>
-          <p className="muted small ready-date">{o.readyIfToday(longDate(readyIfToday))}</p>
+          <p className="muted small ready-date">{o.readyStrip(longDate(readyIfToday), handover === 'collect')}</p>
           <h3 className="sub-choice">{o.speed}</h3>
           <div className="choices" role="group" aria-label={o.speed}>
             {speedOptions.map((sp) => (
@@ -1659,8 +1675,15 @@ export function Order() {
               {o.failed}
             </p>
           )}
-          <p className="not-binding" id="not-binding">{o.notBinding}</p>
-          <button className="primary" disabled={status === 'sending'}>
+          <div className="not-binding" id="not-binding">
+            <p>{o.notBinding}</p>
+            <ol id="next-steps">
+              {o.nextSteps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+          <button className="primary" disabled={status === 'sending'} onClick={(e) => Array.from(e.currentTarget.form?.elements ?? []).forEach(guardBlank)}>
             {status === 'sending' ? o.sending : o.send}
           </button>
           <p className="muted small">

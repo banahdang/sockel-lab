@@ -2055,3 +2055,44 @@ button.linklike {
 .invoice-how {
   margin-top: 14px;
 }
+
+/* Session 35: freight as a row of the sum, the date strip under it, the steps above the send button, carry-in choices stacked on a phone; two phone fixes from the session 34 verification. */
+.order-total .freight-row td {
+  color: var(--muted, #666);
+  font-size: 14px;
+}
+.ready-strip {
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.not-binding p {
+  margin: 0;
+}
+.not-binding ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.record-desk #reminder .reminder-note {
+  display: block;
+  margin-top: 8px;
+}
+@media (max-width: 600px) {
+  .choices.choices-stack {
+    flex-direction: column;
+  }
+  .choices.choices-stack button {
+    width: 100%;
+    text-align: left;
+  }
+  .overview-table td.num {
+    text-align: left;
+  }
+  .record-desk #reminder button {
+    margin-bottom: 6px;
+  }
+}

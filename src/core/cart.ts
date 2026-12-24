@@ -265,6 +265,7 @@ export function clearChoices(): void {
   try {
     window.sessionStorage.removeItem(HOURS_KEY)
     window.sessionStorage.removeItem(CHOICES_KEY)
+    window.sessionStorage.removeItem(INVOICE_KEY)
   } catch {
     // nothing to clear
   }
@@ -286,3 +287,57 @@ export function loadCablePieces(): string {
     return ''
   }
 }
+
+/**
+ * Session 35 (found by the session 34 verification): the invoice method, what was typed for each
+ * method and the organisation's name, number and reference are kept for this tab. Before, a
+ * reload fell back to "PDF by email", and switching method or looking at "Private" wiped the
+ * typed address. Kept in the tab only, never in an order link, and removed once the request is sent.
+ */
+const INVOICE_KEY = 'sockel-order-invoice-v1'
+export const invoiceMethods = ['email', 'peppol', 'portal', 'post'] as const
+export type InvoiceMethod = (typeof invoiceMethods)[number]
+export interface InvoiceDraft {
+  method: InvoiceMethod
+  to: Record<InvoiceMethod, string>
+  organisation: string
+  orgNumber: string
+  reference: string
+}
+export const emptyInvoiceDraft = (): InvoiceDraft => ({ method: 'email', to: { email: '', peppol: '', portal: '', post: '' }, organisation: '', orgNumber: '', reference: '' })
+
+/** Reads a stored draft; anything missing or of the wrong type falls back to the empty value. */
+export function parseInvoiceDraft(raw: string | null): InvoiceDraft {
+  const out = emptyInvoiceDraft()
+  if (!raw) return out
+  try {
+    const v = JSON.parse(raw) as Partial<InvoiceDraft> | null
+    if (!v || typeof v !== 'object') return out
+    if (invoiceMethods.includes(v.method as InvoiceMethod)) out.method = v.method as InvoiceMethod
+    const text = (x: unknown, max: number) => (typeof x === 'string' ? x.slice(0, max) : '')
+    for (const m of invoiceMethods) out.to[m] = text(v.to?.[m], 300)
+    out.organisation = text(v.organisation, 200)
+    out.orgNumber = text(v.orgNumber, 40)
+    out.reference = text(v.reference, 120)
+  } catch {
+    // unreadable: start empty
+  }
+  return out
+}
+export function saveInvoiceDraft(d: InvoiceDraft): void {
+  try {
+    window.sessionStorage.setItem(INVOICE_KEY, JSON.stringify(d))
+  } catch {
+    // Without storage the draft still holds for this page view.
+  }
+}
+export function loadInvoiceDraft(): InvoiceDraft {
+  try {
+    return parseInvoiceDraft(window.sessionStorage.getItem(INVOICE_KEY))
+  } catch {
+    return emptyInvoiceDraft()
+  }
+}
+
+/** True when a required text is only spaces: the browser's own "required" check lets that through. */
+export const blankOnly = (value: string): boolean => value !== '' && value.trim() === ''

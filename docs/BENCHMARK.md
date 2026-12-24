@@ -479,6 +479,17 @@
 | TOSIZE (네덜란드, opmaatzagen.nl) | 3D 구성기에 외곽 치수, 값이 바로 나옴(부가세 기준은 쪽에 없음) | 바로 주문. EU 사업자는 VAT 번호를 넣으면 0 % | 가구 3 ~ 6주, 예약 배송 | 사업자 청구서 14일 / 외상 30일(서로 다른 쪽, 현행 미확인). Peppol·PO 언급 없음 | **청구 방식을 화면에서 고르게 하고 Peppol·참조 코드를 먼저 묻는 것은 두 곳 모두 없음**: 공공·기관 구매자에게는 우리 쪽이 앞섬(34차에 단추와 안내로 바꿈) |
 - 열지 않은 것: Premier의 "Design your plinths" 빌더(검색 결과에 없는 주소), TOSIZE의 구성기 화면. 참고로 본 just-plinths.co.uk(값 없이 견적)·ljbwoodworks.co.uk(값 목록, VAT 표시 없음)는 표에 넣지 않음.
 
+## 35차: Luminati Display, Plinths and Stuff (근거 `docs/research/prospects-students-north-benchmark-35.md` B절. 둘 다 영국, 리서치 담당의 요약 열람. Plinths and Stuff의 문의·첫 쪽은 검색 결과가 아니라 쪽 안의 링크로 열었다고 담당이 적음)
+| | Luminati Display | Plinths and Stuff |
+| --- | --- | --- |
+| 구성기 | 없음(기성 규격 + 맞춤 문의) | 있음(모양 셋, 치수, 수량) |
+| 값 표시 | "From £31.27 £26.06 Ex VAT"처럼 두 수(포함·별도 병기로 보임, 추정) | 구성기에 "Live estimate ex VAT", 첫 화면 "From £89" |
+| 주문 | 기성품은 장바구니, 맞춤은 문의 | 견적 요청만. "Submitting a brief does not place an order.", "Fixed price within 24 hours" |
+| 선택 | 소재·색, 납작 포장, 설치 | 칠(RAL·Pantone), 인쇄, 조명, 케이블 구멍, 급행 "48-72 hours", 배송/수령/미정, 대여 |
+| 운임·납기 | 일부 품목 £125 초과 무료 배송. 납기 미확인 | 미확인 |
+| 맞춤품 취소 | 미확인(약관 쪽 열람 실패) | 미확인 |
+- 쓴 것: "보내도 주문이 아니다" 옆에 그다음에 일어나는 일을 적기(→ 35차의 세 단계). 쓰지 않은 것: 답하는 시간 약속(YJ의 값이 없음), 두 수 병기(전환 단추가 이미 있음), 배송 "미정" 선택지(견적이 두 값을 다 주면 되므로 다음에 검토).
+
 ## 후보 목록 (다음 차례는 위에서부터)
 1. podierochmontrar.se — 메뉴·규격표·하중·맞춤 주문 흐름 (같은 시장의 직접 경쟁자)
 2. madeinply.co.uk — 첫 화면 구성, 사진 쓰는 법, 신뢰 요소 배치

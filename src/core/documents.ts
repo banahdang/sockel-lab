@@ -976,6 +976,7 @@ const invoiceLabels = {
     quote: 'Quote',
     yourRef: 'Your reference',
     how: 'Sent as',
+    toPay: 'To pay, incl. VAT',
     customer: 'Customer',
     seller: 'Seller',
     cols: ['#', 'Description', 'Qty', 'Unit ex VAT', 'Line ex VAT'],
@@ -1003,6 +1004,7 @@ const invoiceLabels = {
     quote: 'Offert',
     yourRef: 'Er referens',
     how: 'Skickas som',
+    toPay: 'Att betala, inkl. moms',
     customer: 'Kund',
     seller: 'Säljare',
     cols: ['#', 'Beskrivning', 'Antal', 'À-pris exkl. moms', 'Rad exkl. moms'],
@@ -1035,6 +1037,7 @@ export function invoiceDraftHtml(
   if (o.customer.trim() === '') return { error: 'Customer name and address are missing.' }
   if (r.quote.totalExVatKr !== r.totalExVatKr + r.quote.extras.reduce((n, x) => n + x.kr, 0)) return { error: 'The quote amounts in the record do not add up to its total.' }
   const l = invoiceLabels[o.lang]
+  const priv = r.choices.customer === 'private'
   const money = (n: number) => {
     const v = Math.round(n * 100) / 100
     return `${v.toLocaleString('sv-SE', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f/g, ' ')} kr`
@@ -1058,7 +1061,8 @@ export function invoiceDraftHtml(
     `${l.order}: ${esc(r.ref)}`,
     ...(r.approvedQuote ? [`${l.quote}: ${esc(r.approvedQuote)}`] : []),
     ...(o.reference?.trim() ? [`${l.yourRef}: ${esc(o.reference.trim())}`] : []),
-    ...(r.choices.invoice ? [`${l.how}: ${esc(String(r.choices.invoice))}`] : []),
+    // A private buyer is never asked for an invoice method: the record's value is only the form's default (session 35).
+    ...(r.choices.invoice && !priv ? [`${l.how}: ${esc(String(r.choices.invoice))}`] : []),
   ]
   return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${l.title} ${esc(r.ref)}</title><style>
 body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}
@@ -1077,6 +1081,7 @@ ${extras}
 <tr><td colspan="4"><strong>${l.totalEx}</strong></td><td class="n"><strong>${money(total)}</strong></td></tr>
 ${o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${money(total * o.vatRate)}</td></tr><tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${money(total * (1 + o.vatRate))}</strong></td></tr>` : ''}
 </tbody></table></div>
+${priv && o.vatRate > 0 ? `<p id="to-pay"><strong>${l.toPay}: ${money(total * (1 + o.vatRate))}</strong></p>` : ''}
 <p>${l.pay}: ${r.quote.paymentDays !== null ? l.payOrg(r.quote.paymentDays) : esc(r.quote.paymentText)}</p>
 <p><small>${l.check}</small></p>
 </body></html>\n`
