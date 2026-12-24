@@ -6,7 +6,7 @@ import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from '
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
-import { cleanPieces, dueDate, markPaid, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1326,6 +1326,38 @@ describe('session 28', () => {
     expect(receipt).toContain('Cable opening: notch at the floor (P-01)')
     expect(receipt).toContain('Adjustable feet')
     expect(pricedReasons).toEqual(expect.arrayContaining(['cable', 'feet']))
+  })
+
+  it('dates today in Sweden and writes a first reminder only for an overdue invoice, without a fee (session 34)', () => {
+    expect(todayInSweden(new Date('2026-12-23T23:30:00Z'))).toBe('2026-12-24')
+    expect(todayInSweden(new Date('2027-06-30T21:59:00Z'))).toBe('2027-06-30')
+    expect(todayInSweden(new Date('2027-06-30T22:01:00Z'))).toBe('2027-07-01')
+    const rec = readOrderRecord(orderRecordJson([{ design: plinth, qty: 3 }], { ...sentChoices, handover: 'deliver' }, ['freight'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const a = { ...emptyQuoteAnswers(), customer: 'Konsthallen', amounts: { freight: 1200 }, readyDate: '2027-02-01', validUntil: '2027-01-15', paymentDays: 30, toleranceMm: 2 }
+    const quoted = markQuoted(rec, '2026-12-24', 1, a)
+    const approved = markApproved(quoted, '2026-12-28', currentQuoteNumber(quoted)!)
+    if ('error' in approved) throw new Error(approved.error)
+    const ready = markStage(approved, 'ready', '2027-02-01')
+    if ('error' in ready) throw new Error(ready.error)
+    const over = markStage(ready, 'handedOver', '2027-02-03')
+    if ('error' in over) throw new Error(over.error)
+    expect(reminderText(over, 'en', '2027-04-01')).toEqual({ error: 'Not invoiced yet.' })
+    const inv = markInvoiced(over, '2027-02-04', '1001')
+    if ('error' in inv) throw new Error(inv.error)
+    expect(reminderText(inv, 'en', '2027-03-06')).toEqual({ error: 'Not overdue: due 2027-03-06.' })
+    const en = reminderText(inv, 'en', '2027-03-10')
+    const sv = reminderText(inv, 'sv', '2027-03-10')
+    if (typeof en !== 'string' || typeof sv !== 'string') throw new Error('no reminder')
+    expect(en).toContain(`Payment reminder: invoice 1001, order ${inv.ref}`)
+    expect(en).toContain('Invoice 1001 dated 2027-02-04 fell due on 2027-03-06.')
+    expect(en).toContain('No reminder fee is charged')
+    expect(en).not.toMatch(/\d+ kr|%/)
+    expect(sv).toContain('Fakturan 1001 daterad 2027-02-04 förföll till betalning 2027-03-06.')
+    expect(sv).toContain('Ingen påminnelseavgift')
+    const paid = markPaid(inv, '2027-03-12')
+    if ('error' in paid) throw new Error(paid.error)
+    expect(reminderText(paid, 'en', '2027-03-20')).toEqual({ error: 'Already paid.' })
   })
 
   it('closes an invoiced order as paid, knows the due date, and lists several records by the step they wait for (session 33)', () => {

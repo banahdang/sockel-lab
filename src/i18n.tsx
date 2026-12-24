@@ -455,6 +455,12 @@ const en = {
       portal: 'Name of the portal, and your invoice address',
       post: 'Invoice postal address',
     } as Record<string, string>,
+    invoiceHint: {
+      email: 'A PDF invoice goes to this address after delivery. A shared address such as invoices@ or accounts@ works best.',
+      peppol: 'Swedish Peppol IDs are usually 0007: followed by the organisation number; a GLN has 13 digits. Your finance office knows it. The organisation number above is then required.',
+      portal: 'Write which portal it is and whether we must be registered as a supplier before the order. Add the postal invoice address too.',
+      post: 'A paper invoice is posted here after delivery. Add a reference person or cost centre in the reference field above if your office needs one.',
+    } as Record<string, string>,
     packing: 'Assembled or flat-packed',
     packingOpts: { assembled: 'Assembled', flat: 'Flat-packed' } as Record<string, string>,
     packingNote: {
@@ -496,7 +502,7 @@ const en = {
     terms: (org: boolean, paymentDays: number | null, toleranceMm: number | null, validDays: number | null): string[] => [
       org
         ? `Payment: invoice after delivery, no advance payment. ${paymentDays ? `${paymentDays} days net.` : 'The number of days is stated in the quote.'}`
-        : 'Payment: the quote states how and when you pay. Nothing is charged before you approve it.',
+        : 'Payment: by bank transfer against an invoice (bankgiro or account number on the invoice); card and Swish are not offered. The quote states when it is due. Nothing is charged before you approve it.',
       `Sizes: built to the outer sizes you entered, in millimetres. ${toleranceMm ? `Permitted deviation ±${toleranceMm} mm.` : 'The permitted deviation (tolerance) is stated in the quote; it is not agreed with the workshop yet.'}`,
       `Price: the prices on this page are indicative. ${validDays ? `The quote holds its price for ${validDays} days.` : 'The quote states its price and how long it holds.'}`,
       'Changes: until you approve the drawings you can change sizes, finish and quantities. The price is recalculated and there is no change fee.',
@@ -1086,6 +1092,12 @@ const sv: Dict = {
       portal: 'Portalens namn och er fakturaadress',
       post: 'Fakturaadress (post)',
     },
+    invoiceHint: {
+      email: 'En PDF-faktura skickas till adressen efter leverans. En gemensam adress som faktura@ eller ekonomi@ fungerar bäst.',
+      peppol: 'Svenska Peppol-ID är oftast 0007: följt av organisationsnumret; ett GLN har 13 siffror. Er ekonomiavdelning vet. Organisationsnumret ovan är då obligatoriskt.',
+      portal: 'Skriv vilken portal det gäller och om vi måste vara registrerade som leverantör före beställningen. Ange också fakturaadressen.',
+      post: 'En pappersfaktura skickas hit efter leverans. Ange referensperson eller kostnadsställe i referensfältet ovan om er ekonomiavdelning kräver det.',
+    },
     packing: 'Monterat eller platt paket',
     packingOpts: { assembled: 'Monterat', flat: 'Platt paket' },
     packingNote: {
@@ -1127,7 +1139,7 @@ const sv: Dict = {
     terms: (org, paymentDays, toleranceMm, validDays) => [
       org
         ? `Betalning: faktura efter leverans, inget förskott. ${paymentDays ? `${paymentDays} dagar netto.` : 'Antalet dagar anges i offerten.'}`
-        : 'Betalning: offerten anger hur och när du betalar. Inget debiteras innan du har godkänt den.',
+        : 'Betalning: banköverföring mot faktura (bankgiro eller kontonummer står på fakturan); kort och Swish erbjuds inte. Offerten anger när den förfaller. Inget debiteras innan du har godkänt den.',
       `Mått: byggs efter de yttermått du angav, i millimeter. ${toleranceMm ? `Tillåten avvikelse ±${toleranceMm} mm.` : 'Tillåten avvikelse (tolerans) anges i offerten; den är inte avtalad med snickeriet än.'}`,
       `Pris: priserna på den här sidan är ungefärliga. ${validDays ? `Offertens pris gäller i ${validDays} dagar.` : 'Offerten anger sitt pris och hur länge det gäller.'}`,
       'Ändringar: tills du har godkänt ritningarna kan du ändra mått, ytbehandling och antal. Priset räknas om och det finns ingen ändringsavgift.',

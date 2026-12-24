@@ -1093,6 +1093,60 @@ export function dueDate(r: OrderRecord): string | null {
   return d.toISOString().slice(0, 10)
 }
 
+/** Today's date where the seller is (session 34): Sweden, not UTC, so a record made at 00:30 Swedish time is not dated yesterday. */
+export function todayInSweden(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Stockholm', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now)
+  const get = (t: string) => parts.find((x) => x.type === t)?.value ?? ''
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
+
+/**
+ * A first payment reminder for an invoiced record past its due date (session 34). Plain text to
+ * paste into a mail or the accounting program. It adds no fee and no interest figure: a reminder
+ * fee may be charged only when it was agreed at the latest when the debt arose, and the quote
+ * does not agree one (docs/OPS.md, section 2, session 34).
+ */
+export function reminderText(r: OrderRecord, lang: 'en' | 'sv', todayIso: string): string | { error: string } {
+  if (!r.dates.invoiced) return { error: 'Not invoiced yet.' }
+  if (r.dates.paid) return { error: 'Already paid.' }
+  const due = dueDate(r)
+  if (due === null) return { error: 'The quote set no number of payment days, so the record has no due date.' }
+  if (due >= todayIso) return { error: `Not overdue: due ${due}.` }
+  const inv = r.invoiceNumber ?? ''
+  const day = r.dates.invoiced.slice(0, 10)
+  const lines =
+    lang === 'sv'
+      ? [
+          `Betalningspåminnelse: faktura ${inv}, order ${r.ref}`,
+          '',
+          'Hej,',
+          '',
+          `Fakturan ${inv} daterad ${day} förföll till betalning ${due}. Vi har inte kunnat se någon betalning per ${todayIso}.`,
+          'Betala till det bankgiro eller konto som står på fakturan och ange fakturanumret.',
+          'Om betalningen redan är gjord kan du bortse från denna påminnelse. Saknar du fakturan skickar vi den igen.',
+          '',
+          'Ingen påminnelseavgift tas ut för denna påminnelse.',
+          '',
+          'Vänliga hälsningar',
+          'Sockel',
+        ]
+      : [
+          `Payment reminder: invoice ${inv}, order ${r.ref}`,
+          '',
+          'Hello,',
+          '',
+          `Invoice ${inv} dated ${day} fell due on ${due}. We have not been able to see a payment as of ${todayIso}.`,
+          'Please pay to the bankgiro or account stated on the invoice and quote the invoice number.',
+          'If you have already paid, please disregard this reminder. If the invoice is missing, we will send it again.',
+          '',
+          'No reminder fee is charged for this reminder.',
+          '',
+          'Kind regards',
+          'Sockel',
+        ]
+  return `${lines.join('\n')}\n`
+}
+
 /** The record after the money arrived (session 33): the last stage. The amount stays in the accounting program. */
 export function markPaid(r: OrderRecord, dayIso: string, todayIso?: string): OrderRecord | { error: string } {
   if (!r.dates.invoiced) return { error: 'Not invoiced yet.' }

@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-24 06:52 UTC (34차)
+
+출발점: 33차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 첫 `git push origin main`은 "Updates were rejected … its remote counterpart" 안내로 거절, fetch·ff 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-24 02:25 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 4f953d9**(state ready, 배포 2026-12-24 02:20:07 UTC. 06:53 UTC에 Netlify에서 읽음): 저장소 main(18ec2d6)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원격에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(92 → 93개). 메일 0통.
+
+먼저 한 것(33차가 넘긴 일): **25 ~ 32차의 검수 목록 86항목을 떠 있는 커밋 4f953d9에서 확인**. 따로 띄운 검수 에이전트(sonnet)가 그 커밋을 새 폴더에 빌드해 1280·390, 영어·스웨덴어로 봄: **있음 73 / 뒤 세션이 바꿈 13 / 없음 0 / 보지 않음 0**, 넘침 0, 화면 오류 0, 결함 없음(`docs/research/verify-backlog-34.md`). 가벼운 관찰 둘: 개인 고객의 Terms가 "the quote states how and when you pay"라 같은 화면의 은행 이체 문장과 어긋남(→ 이번에 고침), date 칸 안의 일부 Tab 정지점에 테두리가 없음(브라우저 기본 동작으로 보임, 두었음). 접수 양식은 Netlify 도구로 읽음: `order`(칸 41개, `cableOpening`·`cablePieces`·`adjustableFeet`·`receivingHours` 포함)와 `sample`(칸 9개)이 등록돼 있고 접수는 0건. 배포 주소를 여는 것은 실패: "curl: (56) CONNECT tunnel failed, response 403 / HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)". 로그인 화면도 보지 못함.
+
+평가(33차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 떠 있는 커밋(33차의 사이트 코드)을 빌드해 주문 화면·내부 화면을 다시 봄: 케이블 단추 셋, 조절 발, `#not-binding`, paid 칸, 여러 기록의 표 있음, 오류 0. 감점: 검수 목록의 수치·주소가 세 세션째 틀림(390 폭 y, 9번의 주소), 고친 뒤의 확인을 스스로만 함, 새로 채운 조건 없음, 개인 고객의 Terms가 32차의 지급 문장과 어긋난 채 남음. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(넷째 바퀴. 직원 둘의 작은 주식회사, 조각전을 위해 포디움 300 × 300 × 1100 셋과 400 × 400 × 900 둘, 무마감. 회계는 외부 사무소가 보고 청구서는 PDF 메일이나 Peppol로 받음. 첫 화면 → 갤러리 탭 → 구성기 → 주문 화면 → 보낸 뒤 화면. 1280·390, 영어·스웨덴어. 이번에는 opus 비평을 띄우지 않고 33차 비평의 남은 항목(5위)을 그대로 씀). 찾은 막힘과 고친 것:
+1. **청구 방식이 드롭다운 안에 숨어 있고 무엇을 적어야 하는지 모름**(33차 비평 5위): "E-invoice (Peppol)"을 골라도 두 줄짜리 빈 칸뿐, Peppol ID의 꼴과 조직번호가 필요한지 알 수 없어 회계 사무소에 묻거나 메일로 물어야 함 → **단추 넷**(`#invoice-email`, `#invoice-peppol`, `#invoice-portal`, `#invoice-post`)과 방식마다 다른 칸·안내(`#invoice-hint`). Peppol이면 한 줄 칸(자리표시 `0007:5560000000`), 조직번호가 필수.
+2. **개인으로 바꾸면 Terms의 지급 줄이 위의 문장과 어긋남**(백로그 검수의 관찰) → 은행 이체·카드와 Swish 없음·기한은 견적에서로 맞춤.
+사이트로 풀 수 없는 막힘(그대로): 운임의 값, 납기의 확정, 선택 사양의 값, 판매자 정보. 후보로 남긴 것: 날짜 띠(33차 비평 6위), 390 폭의 반입 범위 단추, 학생 탭 여섯 줄, 개인 고지 일곱 문단, 첫 화면의 접힌 묶음 셋.
+
+바꾼 것
+- 사이트(가): 위 1·2. 접수 양식의 칸 이름은 그대로(`invoiceMethod`, `invoiceTo`, `orgNumber`)라 Netlify 양식은 바뀌지 않음.
+- 자동 연계(다): 내부 화면의 "오늘"을 스웨덴 날짜로(`todayInSweden`, 32차 결함 9), 기한을 넘긴 invoiced 기록에 **독촉 문안 단추 둘**(영어·스웨덴어 .txt, 수수료·이자 숫자 없음), 여러 기록의 표를 600 px 이하에서 **카드**로(33차 검수 결함 7). AUTOMATION 19절. 조건 5 / 12, 개입 측정값 26회 그대로.
+- 서비스·품목(나): 새 선택지 없음(23 / 29, 6종). 케이블 구멍을 도면에 그리는 것은 판단으로 닫음. PLAN 9절 34차.
+- 잠재 고객·광고(라): 255 → **270곳**(스코네 밖의 가게·진열 15: 예테보리 4, 스톡홀름 5, 우메오 2, 웁살라·칼스타드·린셰핑·외레브로 1씩. 요약 열람, 적합도·담당은 추정, 관광 안내 기준이 많아 영업 여부 미확인). MARKETING 34차 절.
+- 운영(마): OPS 2번에 늦게 내는 청구서와 독촉(수수료 60 kr은 사전 합의, 이자 = 기준금리 + 8 %p, 450 kr, 공공 30일, 소비자. 요약 열람, 자문 아님).
+- 벤치마크: Premier Woodshop(영국), TOSIZE(네덜란드). 둘 다 쪽만 읽음. BENCHMARK 34차 절.
+
+내린 판단(DIRECTION 표에 6줄): 청구 방식은 단추 넷, Peppol이면 조직번호 필수, ID의 꼴은 검사하지 않음 / 첫 독촉은 수수료·이자 없이, 보내는 것은 사람 / 내부의 "오늘"은 스웨덴 날짜 / 케이블 구멍은 도면에 그리지 않음 / 스코네 밖의 가게는 운송 견적 전에는 접촉 후보로 올리지 않음 / 배포 주소를 여는 시도는 세션마다 검수에서 한 번만.
+
+33차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(34차 작성)". 모두 유지, 하나 닫음(케이블을 도면에: 하지 않음).
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: "스웨덴 Peppol ID는 보통 0007: + 조직번호"(Peppol의 스웨덴 조직번호 식별 체계가 0007이라는 일반 지식에서 쓴 안내. 이번 세션에 출처를 열어 확인하지 않음: **미확인**으로 두고 다음 세션이 SFTI·Peppol 쪽에서 확인), 자리표시 0007:5560000000은 꼴의 예이지 실제 번호가 아님, 새 15곳의 적합도와 구매 담당(추정), 독촉 문안의 글(세션의 문안이지 YJ가 정한 것이 아님).
+
+보지 못한 것: 배포 주소의 실제 화면, 인쇄, 화면 낭독기로 새 단추를 듣는 것, Chromium 밖의 브라우저, 스웨덴어 원어민 검토(새 글: "Er ekonomiavdelning vet", "Betalningspåminnelse" 문안 포함), 리서치의 원문(모두 요약 열람), 개인 고객 기록의 청구서 초안(32차부터 넘어옴: 이번에도 걸어 보지 않음), opus 비평(이번에는 띄우지 않음).
+
+### 검수 목록 (34차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`. 수치는 푸시 직전의 빌드에서 Chromium으로 잰 것)
+1. `/?order&items=podium.300.300.1100.18.raw.domino*3~podium.400.400.900.18.raw.domino*2`: "Company or organisation"이 눌린 상태에서 제목 "How do you want the invoice?"("Hur vill ni ha fakturan?") 아래 단추 넷 `#invoice-email` "PDF by email", `#invoice-peppol` "E-invoice (Peppol)", `#invoice-portal` "Supplier portal", `#invoice-post` "Paper by post"("PDF via e-post", "E-faktura (Peppol)", "Leverantörsportal", "Papper per post"). 두 줄에 둘씩. 1280: 각 191 × 36, `#invoice-email`의 y 약 540. 390: 각 172 × 36, y 약 2,095. 처음에는 `#invoice-email`의 `aria-pressed`가 true. 드롭다운(select)은 없음.
+2. 같은 화면, 처음 상태: 칸 `#invoice-to`가 한 줄 input(type email), 이름표 "Email address for invoices", 안내 `#invoice-hint` "A PDF invoice goes to this address after delivery. A shared address such as invoices@ or accounts@ works best."("En PDF-faktura skickas till adressen efter leverans. …").
+3. `#invoice-peppol`을 누르면: 이름표 "Peppol ID or GLN"("Peppol-ID eller GLN"), `#invoice-to`가 한 줄 input(type text, placeholder `0007:5560000000`), 안내 "Swedish Peppol IDs are usually 0007: followed by the organisation number; a GLN has 13 digits. Your finance office knows it. The organisation number above is then required."("Svenska Peppol-ID är oftast 0007: följt av organisationsnumret; …"). 위의 "Organisation number" 칸(`#org-number`)에서 "optional" 글이 사라지고 `required`가 됨. 조직번호 없이 나머지를 채워 보내면 브라우저가 그 칸에서 막음(POST 없음).
+4. `#invoice-portal`이나 `#invoice-post`를 누르면 `#invoice-to`가 두 줄 textarea, `#org-number`는 다시 optional. 안내는 "Write which portal it is and whether we must be registered as a supplier before the order. …" / "A paper invoice is posted here after delivery. …".
+5. Peppol로 조직번호 `556000-0000`, ID `0007:5560000000`을 넣고 organisation·name·email·deliveryAddress를 채워 보내면(로컬 빌드에서는 POST를 가로채 200으로 답하게 함): POST에 `invoiceMethod=peppol`, `invoiceTo=0007:5560000000`, `orgNumber=556000-0000`. 보낸 뒤 화면에서 넘침 0.
+6. `/?order&items=podium.300.300.1100.18.raw.domino*1`에서 "Private"("Privatperson")를 누르면: 청구 방식 단추가 없고, 접힌 "Terms: payment, tolerances, price, changes" 안의 첫 줄이 "Payment: by bank transfer against an invoice (bankgiro or account number on the invoice); card and Swish are not offered. The quote states when it is due. Nothing is charged before you approve it."("Betalning: banköverföring mot faktura (bankgiro eller kontonummer står på fakturan); kort och Swish erbjuds inte. …"). 옛 글 "the quote states how and when you pay"는 없음.
+7. `/?order&internal&items=podium.300.300.1100.18.raw.domino*1`의 "Open an order record" 칸 `#record-paste`에 `docs/research/fixtures-34/SK-20261001-OVER.json`의 내용을 붙이면(기한 2026-12-04를 넘긴 invoiced 기록): `#overdue` "Due 2026-12-04: overdue. Send a reminder from the accounting program." 아래 `#reminder` 안에 단추 `#reminder-en` "Reminder text (English, .txt)"(235 × 34)와 `#reminder-sv` "Reminder text (Swedish, .txt)"(244 × 34), 곁에 "A first reminder without a fee: a reminder fee (at most 60 kr) may be charged only if it was agreed when the order was made, and the quote does not agree one.". 누르면 `sockel-reminder-SK-20261001-OVER-en.txt`(첫 줄 "Payment reminder: invoice 1001, order SK-20261001-OVER", 본문에 "Invoice 1001 dated 2026-11-04 fell due on 2026-12-04."와 "No reminder fee is charged for this reminder.")와 `…-sv.txt`(첫 줄 "Betalningspåminnelse: faktura 1001, order SK-20261001-OVER", "Ingen påminnelseavgift tas ut"). 파일에 "kr"·"%"가 든 금액·이율은 없음.
+8. 같은 칸에 `SK-20261220-SOON.json`(기한 2027-01-19)을 붙이면: "Invoiced 2026-12-20 as 1001. Due 2027-01-19.", 독촉 단추 없음. `SK-20261002-PAID.json`이면 "Paid 2026-11-20 (invoice 1001). This order is closed: …", 독촉 단추 없음.
+9. 같은 화면 아래 `#overview-files`에 fixtures-34의 `SK-20261001-OVER.json`, `SK-20261002-PAID.json`, `SK-20261003-HAND.json`, `SK-20261220-SOON.json`, `SK-20261001-OVER-quoted.json`을 올리면: `#overview-count` "4 orders · waiting for: invoiced 1, paid 2 · closed 1". **390 폭**: 표의 머리 줄이 보이지 않고 주문마다 테두리 있는 카드, 줄마다 "Last step: …", "Waits for: …", "kr ex VAT: 18 300 kr", "Due: 2026-12-04 overdue"(붉은 글씨), 표의 폭 350, `.overview-scroll`의 가로 넘침 0. **1280 폭**: 전과 같은 표(머리 "Order / Last step / Waits for / kr ex VAT / Due").
+10. 1280·390 폭, 영어·스웨덴어: 첫 화면, 위 1의 주문 화면, 보낸 뒤 화면, 내부 화면(영어뿐)에서 가로 넘침 0, 화면 오류 0. 테스트 93개(`npm test`).
+(내부 화면은 `&lang=sv`에서도 영어. 9의 "오늘"은 스웨덴 날짜라 기한 비교가 검수하는 날에 따라 달라짐: 2027-01-19 뒤에 보면 SOON도 overdue.)
+
+### 검수 결과
+(푸시 뒤 따로 띄운 검수 에이전트의 결과를 여기에 적음)
+
+막힌 것(오류 문구)
+- 배포 주소 열람(백로그 검수의 한 번): "curl: (56) CONNECT tunnel failed, response 403" / "HTTP/1.1 403 Forbidden (agent proxy: no rule or network setting allows this host)".
+- 리서치 열람 실패 1건: konsumenternasbankochfinansbyra.se의 비용 안내 쪽 "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry." 주소는 `docs/research/prospects-shops-benchmark-reminder-34.md`의 끝.
+- 찾지 못함: 2027-01-01부터의 Riksbank 기준금리, 벤치마크 두 곳의 구성기 화면(검색 결과에 없는 주소라 열지 않음)과 PO·전자청구서 안내, 새 가게 15곳의 현재 영업 여부와 여덟 곳의 대표 메일.
+
+다음에 볼 것 (35차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(아래 검수 결과). 다르면 보고 맨 위에.
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(넷째 바퀴). 후보: ① "오늘 승인하면 약 …"을 한 줄의 날짜 띠로(33차 비평 6위) ② 390 폭의 반입 범위 세 단추(68 px, 네 줄) ③ 학생 탭 여섯 줄 ④ 개인 고객 고지 일곱 문단 ⑤ 첫 화면의 접힌 묶음 셋. 걸을 때 opus 비평을 다시 띄울 것(이번에 건너뜀).
+- 확인: "스웨덴 Peppol ID = 0007: + 조직번호"의 출처(SFTI·Peppol의 공개 쪽). 틀리면 안내와 자리표시를 고침.
+- 자동 연계: 개인 고객 기록의 청구서 초안을 걸어 보고 테스트(32차부터 넘어옴. 세 번 미룸: 35차가 첫 일로), 청구서 초안을 회계 프로그램이 읽는 꼴로, 둘째 독촉(450 kr·이자)의 문안은 YJ가 수수료 조항을 정한 뒤.
+- 잠재 고객: 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부, 스웨덴 남부의 1차 후보 한 표(둘 다 32차부터 넘어옴).
+- 운영: OPS 7번의 남은 것(자체 정적 시험 값 후보의 근거). 2027년 기준금리(1월 초).
+- 기록을 쓸 때: 검수 목록의 수치는 **마지막 CSS를 고친 뒤 다시 잰 값**으로(이번에 여백 14 px을 더한 뒤 다시 잼). 내부 화면의 검수에는 `docs/research/fixtures-34/`의 기록 파일을 쓰면 됨. 시각은 `date -u`.
+
 ## 2026-12-24 00:52 UTC (33차)
 
 출발점: 32차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 1d626e5에 머물러 있어 첫 `git push origin main`은 "Updates were rejected … its remote counterpart" 안내로 거절, fetch·ff 뒤 다시 하니 "Everything up-to-date"). 프로젝트 문서의 갱신 시각은 저장소 data.json(12-23 19:30 UTC)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 6b46ca5**(24차, state ready, 배포 2026-12-21 19:10:29 UTC. 00:53 UTC에 읽음): 저장소 main(ebeb9ab)보다 여덟 세션 뒤처져 있음. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(90 → 92개). 메일 0통.

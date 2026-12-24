@@ -472,6 +472,13 @@
 5. 보낸 뒤 화면의 "Your choices"·"The quote will answer"에 두 선택이 실림.
 6. 내부: 기록이 **paid**까지(지급 기한과 기한 넘김 표시). 7. 내부: 기록 파일 여럿을 한 번에 여는 **단계별 표**.
 
+## 34차: Premier Woodshop, TOSIZE (근거 `docs/research/prospects-shops-benchmark-reminder-34.md` B절. 둘 다 리서치 담당이 쪽을 요약 열람, 구성기 화면 자체는 열지 않음)
+| 곳 | 치수·값 | 주문 | 선택 사양·납기 | 청구·지급 | Sockel에 쓸 것 |
+| --- | --- | --- | --- | --- | --- |
+| Premier Woodshop (영국, shop.premier-woodshop.com) | 표준 44 치수는 바로 주문, 그 밖은 견적. 값은 "ex VAT"와 "inc VAT"를 나란히. 2개부터 10 %, 6개부터 15 % | 표준은 결제, 비표준은 전화·메일·양식 | 흰색·검정, RAL 지정색, 바퀴는 견적. MDF, 하중 100 kg 표기. "usually in 10 working days", 연말 휴무 공지 | PO 번호·전자청구서 언급 없음 | 부가세 별도·포함을 나란히(우리는 보기 전환이 있음: 그대로). 수량 할인은 30차 판단대로 두지 않음 |
+| TOSIZE (네덜란드, opmaatzagen.nl) | 3D 구성기에 외곽 치수, 값이 바로 나옴(부가세 기준은 쪽에 없음) | 바로 주문. EU 사업자는 VAT 번호를 넣으면 0 % | 가구 3 ~ 6주, 예약 배송 | 사업자 청구서 14일 / 외상 30일(서로 다른 쪽, 현행 미확인). Peppol·PO 언급 없음 | **청구 방식을 화면에서 고르게 하고 Peppol·참조 코드를 먼저 묻는 것은 두 곳 모두 없음**: 공공·기관 구매자에게는 우리 쪽이 앞섬(34차에 단추와 안내로 바꿈) |
+- 열지 않은 것: Premier의 "Design your plinths" 빌더(검색 결과에 없는 주소), TOSIZE의 구성기 화면. 참고로 본 just-plinths.co.uk(값 없이 견적)·ljbwoodworks.co.uk(값 목록, VAT 표시 없음)는 표에 넣지 않음.
+
 ## 후보 목록 (다음 차례는 위에서부터)
 1. podierochmontrar.se — 메뉴·규격표·하중·맞춤 주문 흐름 (같은 시장의 직접 경쟁자)
 2. madeinply.co.uk — 첫 화면 구성, 사진 쓰는 법, 신뢰 요소 배치

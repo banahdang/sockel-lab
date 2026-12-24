@@ -1,0 +1,139 @@
+{
+  "schema": "sockel-order/1",
+  "ref": "SK-20261003-HAND",
+  "created": "2026-10-01T02:00:00.000Z",
+  "status": "handedOver",
+  "dates": {
+    "received": "2026-10-01T02:00:00.000Z",
+    "opening": "2027-04-20",
+    "receiveBy": null,
+    "quoted": "2026-10-02",
+    "approved": "2026-10-05",
+    "ready": "2026-11-01",
+    "handedOver": "2026-11-03",
+    "invoiced": null,
+    "paid": null
+  },
+  "priceBasis": "indicative",
+  "lines": [
+    {
+      "line": 1,
+      "mark": null,
+      "product": "podium",
+      "widthMm": 500,
+      "depthMm": 500,
+      "heightMm": 900,
+      "thicknessMm": 18,
+      "finish": "birch",
+      "joinery": "domino",
+      "qty": 3,
+      "unitExVatKr": 5700,
+      "lineExVatKr": 17100,
+      "unitWeightKg": 23.9
+    }
+  ],
+  "totalExVatKr": 17100,
+  "choices": {
+    "customer": "organisation",
+    "handover": "deliver",
+    "packing": "flat",
+    "invoice": "email",
+    "placement": "unknown",
+    "sample": false,
+    "matched": false,
+    "heaviestObjectKg": null,
+    "deadline": "2027-04-20",
+    "receiveBy": "",
+    "notes": ""
+  },
+  "carrierZone": {
+    "postcode": "211 34",
+    "zone": 2
+  },
+  "openQuestions": [
+    "freight"
+  ],
+  "standardOrder": false,
+  "workshop": {
+    "pieces": 3,
+    "panels": 15,
+    "weightKg": 72,
+    "sheets": [
+      {
+        "thicknessMm": 18,
+        "areaM2": 5.851488,
+        "sheetsByArea": 3,
+        "sheetsNested": 3,
+        "yield": 0.62415872,
+        "sheetCost": 3393,
+        "sheetsPieceMatched": 3
+      }
+    ],
+    "parts": [
+      {
+        "piece": "Podium 500 x 500 x 900",
+        "name": "Top",
+        "lengthMm": 500,
+        "widthMm": 500,
+        "thicknessMm": 18,
+        "qty": 3
+      },
+      {
+        "piece": "Podium 500 x 500 x 900",
+        "name": "Front",
+        "lengthMm": 882,
+        "widthMm": 500,
+        "thicknessMm": 18,
+        "qty": 3
+      },
+      {
+        "piece": "Podium 500 x 500 x 900",
+        "name": "Back",
+        "lengthMm": 882,
+        "widthMm": 500,
+        "thicknessMm": 18,
+        "qty": 3
+      },
+      {
+        "piece": "Podium 500 x 500 x 900",
+        "name": "Left side",
+        "lengthMm": 882,
+        "widthMm": 464,
+        "thicknessMm": 18,
+        "qty": 3
+      },
+      {
+        "piece": "Podium 500 x 500 x 900",
+        "name": "Right side",
+        "lengthMm": 882,
+        "widthMm": 464,
+        "thicknessMm": 18,
+        "qty": 3
+      }
+    ],
+    "parcels": [
+      {
+        "piece": "Podium 500 x 500 x 900",
+        "widthMm": 500,
+        "depthMm": 500,
+        "heightMm": 900,
+        "weightKg": 23.874071040000004,
+        "qty": 3
+      }
+    ]
+  },
+  "quoteRevision": 1,
+  "quote": {
+    "extras": [
+      {
+        "reason": "freight",
+        "kr": 1200
+      }
+    ],
+    "totalExVatKr": 18300,
+    "readyDate": "2026-11-01",
+    "paymentDays": 30,
+    "paymentText": ""
+  },
+  "approvedQuote": "SK-20261003-HAND-Q1"
+}

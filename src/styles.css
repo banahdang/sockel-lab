@@ -1997,3 +1997,61 @@ button.linklike {
 .done-lines li {
   overflow-wrap: anywhere;
 }
+
+/* Session 34: invoice method as buttons with a hint per method; reminder buttons; the overview of several records as cards on a phone. */
+.invoice-how .group-title {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.invoice-how .choices {
+  flex-wrap: wrap;
+}
+.record-desk #reminder button {
+  margin-right: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .overview-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .overview-table,
+  .overview-table tbody,
+  .overview-table tr,
+  .overview-table th,
+  .overview-table td {
+    display: block;
+  }
+  .overview-table tr {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+  }
+  .overview-table th,
+  .overview-table td {
+    border-bottom: 0;
+    padding: 2px 0;
+    white-space: normal;
+    text-align: left;
+  }
+  .overview-table td::before {
+    content: attr(data-label) ': ';
+    color: var(--muted, #666);
+    font-weight: 400;
+  }
+}
+.invoice-how .choices button {
+  flex: 1 1 40%;
+}
+.invoice-how {
+  margin-top: 14px;
+}

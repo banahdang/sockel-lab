@@ -4,7 +4,7 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { cleanPieces, dueDate, markPaid, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -55,7 +55,7 @@ function download(name: string, text: string, type: string) {
  * buttons are off and the open blanks are listed. No field has a default value.
  */
 function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { record: OrderRecord; answers: QuoteAnswers; set: (p: Partial<QuoteAnswers>) => void; num: (v: string) => number | null; quoteLang: Lang; setQuoteLang: (l: Lang) => void }) {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayInSweden()
   const missing = quoteMissing(record, answers, today)
   const revision = nextQuoteRevision(record) ?? 1
   const number = quoteNumber(record.ref, revision)
@@ -145,7 +145,7 @@ function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { rec
  * them, the invoice draft comes from the same record. One step is shown at a time, the next one.
  */
 function AfterApproval({ record }: { record: OrderRecord }) {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayInSweden()
   const [day, setDay] = useState('')
   const [customer, setCustomer] = useState('')
   const [reference, setReference] = useState('')
@@ -170,6 +170,24 @@ function AfterApproval({ record }: { record: OrderRecord }) {
           {record.invoiceNumber ? ` as ${record.invoiceNumber}` : ''}.{' '}
           {due === null ? 'The due date is as stated in the quote.' : due < today ? <strong id="overdue">Due {due}: overdue. Send a reminder from the accounting program.</strong> : `Due ${due}.`}
         </p>
+        {due !== null && due < today && (
+          <p id="reminder">
+            {(['en', 'sv'] as const).map((l) => (
+              <button
+                type="button"
+                key={l}
+                id={`reminder-${l}`}
+                onClick={() => {
+                  const t = reminderText(record, l, today)
+                  if (typeof t === 'string') download(`sockel-reminder-${record.ref}-${l}.txt`, t, 'text/plain')
+                }}
+              >
+                Reminder text ({l === 'en' ? 'English' : 'Swedish'}, .txt)
+              </button>
+            ))}{' '}
+            <span className="muted small">A first reminder without a fee: a reminder fee (at most 60 kr) may be charged only if it was agreed when the order was made, and the quote does not agree one.</span>
+          </p>
+        )}
         <h3>Record the payment</h3>
         <label>
           Day the money arrived (from the bank or the accounting program)
@@ -271,7 +289,7 @@ function AfterApproval({ record }: { record: OrderRecord }) {
  * they accepted), then the workshop's job sheet and cutting list come from the same record.
  */
 function ApprovalForm({ record }: { record: OrderRecord }) {
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayInSweden()
   const [day, setDay] = useState('')
   const [accepted, setAccepted] = useState('')
   const inForce = currentQuoteNumber(record)
@@ -332,7 +350,7 @@ function ApprovalForm({ record }: { record: OrderRecord }) {
  */
 function RecordOverview() {
   const [files, setFiles] = useState<{ name: string; text: string }[]>([])
-  const today = new Date().toISOString().slice(0, 10)
+  const today = todayInSweden()
   const view = recordOverview(files, today)
   const waits = recordStages.map((s) => [s, view.waiting[s] ?? 0] as const).filter(([, n]) => n > 0)
   return (
@@ -376,12 +394,14 @@ function RecordOverview() {
                   {view.rows.map((r) => (
                     <tr key={r.ref} className={r.overdue ? 'overdue' : ''}>
                       <th scope="row">{r.ref}</th>
-                      <td>
+                      <td data-label="Last step">
                         {r.lastStage} {r.lastDate}
                       </td>
-                      <td>{r.next ?? 'closed'}</td>
-                      <td className="num">{money(r.totalExVatKr)}</td>
-                      <td>{r.due === null ? '' : r.overdue ? `${r.due} overdue` : r.due}</td>
+                      <td data-label="Waits for">{r.next ?? 'closed'}</td>
+                      <td className="num" data-label="kr ex VAT">
+                        {money(r.totalExVatKr)}
+                      </td>
+                      <td data-label="Due">{r.due === null ? '–' : r.overdue ? `${r.due} overdue` : r.due}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -456,7 +476,7 @@ function RecordDesk() {
               onClick={() =>
                 download(
                   `sockel-quote-draft-${number ?? record.ref.replace(/[^A-Za-z0-9-]/g, '')}.html`,
-                  quoteDraftHtml(record, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: new Date().toISOString().slice(0, 10) }),
+                  quoteDraftHtml(record, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: todayInSweden() }),
                   'text/html',
                 )
               }
@@ -1389,27 +1409,36 @@ export function Order() {
                 <input name="organisation" required autoComplete="organization" />
               </label>
               <label>
-                {o.orgNumber} <span className="opt">{o.optional}</span>
-                <input name="orgNumber" />
+                {o.orgNumber} {invoice !== 'peppol' && <span className="opt">{o.optional}</span>}
+                <input name="orgNumber" id="org-number" required={invoice === 'peppol'} />
               </label>
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
                 <input name="reference" />
                 <span className="field-hint">{o.referenceHint}</span>
               </label>
-              <label>
-                {o.invoiceHow}
-                <select value={invoice} onChange={(e) => setInvoice(e.target.value as InvoiceId)}>
+              <div className="invoice-how" role="group" aria-labelledby="invoice-how-title">
+                <p className="group-title" id="invoice-how-title">
+                  {o.invoiceHow}
+                </p>
+                <div className="choices choices-4">
                   {invoiceOptions.map((id) => (
-                    <option key={id} value={id}>
+                    <button type="button" key={id} id={`invoice-${id}`} className={invoice === id ? 'on' : ''} aria-pressed={invoice === id} onClick={() => setInvoice(id)}>
                       {o.invoiceOpts[id]}
-                    </option>
+                    </button>
                   ))}
-                </select>
-              </label>
+                </div>
+              </div>
               <label>
                 {o.invoiceToBy[invoice]}
-                <textarea name="invoiceTo" rows={2} required />
+                {invoice === 'peppol' || invoice === 'email' ? (
+                  <input name="invoiceTo" id="invoice-to" key={invoice} required type={invoice === 'email' ? 'email' : 'text'} autoComplete={invoice === 'email' ? 'email' : 'off'} placeholder={invoice === 'peppol' ? '0007:5560000000' : undefined} />
+                ) : (
+                  <textarea name="invoiceTo" id="invoice-to" key={invoice} rows={2} required />
+                )}
+                <span className="field-hint" id="invoice-hint">
+                  {o.invoiceHint[invoice]}
+                </span>
               </label>
             </>
           )}
