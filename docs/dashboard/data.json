@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-25 01:15 UTC",
+  "updated": "2026-12-25 01:29 UTC",
   "now": {
     "phase": "0단계: 사실 확보 (시뮬레이션 운영 중)",
-    "headline": "검수 중(37차의 사이트 커밋을 방금 올림. 시작 때 떠 있던 것은 21be5dd). 37차: 졸업 전시를 앞둔 대학생으로 걸어 봄(넷째 바퀴, opus 비평). 학생 탭에서 들어오면 주문 화면이 \"Private\"로 열리고 새로고침·주문 링크에도 남음. 개인 고지는 세 줄 + 접힌 전문, 동의 칸과 낼 금액 한 줄이 보내기 단추 바로 위. 같이 주문할 때의 안내 한 줄, 언제 내는지 한 문장. 390 폭의 개인 주문 화면 5,090 → 4,460 px. 36차 검수의 결함 넷을 닫음(함께 받을 주소가 보낸 뒤 화면·사본에 나옴)",
+    "headline": "사이트에 반영됨: 떠 있는 커밋 d34f502(12-25 01:15 UTC 배포, state ready) = 37차가 올린 커밋. 37차: 졸업 전시를 앞둔 대학생으로 걸어 봄(넷째 바퀴, opus 비평). 학생 탭에서 들어오면 주문 화면이 \"Private\"로 열리고 새로고침·주문 링크에도 남음. 개인 고지는 세 줄 + 접힌 전문, 동의 칸과 낼 금액 한 줄이 보내기 단추 바로 위. 같이 주문할 때의 안내 한 줄, 언제 내는지 한 문장. 390 폭의 개인 주문 화면 5,090 → 4,460 px. 36차 검수의 결함 넷을 닫음(함께 받을 주소가 보낸 뒤 화면·사본에 나옴)",
     "direction": "YJ 지시(12-20): 서비스가 웹사이트에서 끝나게 하고, 목공소와 자동으로 연계하고, 관리자 개입을 줄임. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지(docs/DIRECTION.md). 가상 주문 S-01·S-02는 더 잇지 않고 사례로만 씀. 12-21 추가 지시: 판단은 세션이 스스로 내리고, 보고마다 사이트 링크 https://sockel-lab.netlify.app 를 함께 줌."
   },
   "kpis": [
     {
       "label": "사이트에 떠 있는 판",
-      "value": "검수 중 · 21be5dd",
-      "note": "37차 시작 때 떠 있는 커밋은 21be5dd(12-24 19:11 UTC 배포, state ready) = 36차의 사이트 커밋. 37차의 사이트 커밋은 방금 올림: 검수 결과는 다음 커밋에 적음"
+      "value": "반영됨 · d34f502",
+      "note": "12-25 01:29 UTC에 검수 에이전트가 Netlify에서 읽음: 떠 있는 커밋 d34f502(12-25 01:15 UTC 배포, state ready) = 37차가 올린 커밋. 그 커밋을 따로 빌드해 37차 검수 목록 12항목 모두 있음(1280·390, 영어·스웨덴어, 오류 0, 넘침 0, 수치 차이 10 px 이하). 배포 주소의 실제 화면은 이 환경에서 열리지 않음(권한 요청 무응답). 검수가 찾은 결함 열하나(이 세션이 만든 것 하나: 주소에 buyer=private가 남아 단체로 바꾼 뒤 새로고침하면 개인으로 돌아감. 질문할 창구가 사이트에 없다는 지적 하나)는 38차의 푸시에 묶음. 이번 세션의 배포 1회"
     },
     {
       "label": "메일 없이 끝나는 주문의 조건",
@@ -118,7 +118,7 @@
     {
       "name": "복사본 배포",
       "status": "진행",
-      "now": "37차 시작 때 떠 있는 커밋은 21be5dd(12-24 19:11 UTC 배포, state ready) = 36차의 사이트 커밋. 37차의 사이트 커밋은 방금 올림: 검수 결과는 다음 커밋에 적음",
+      "now": "12-25 01:29 UTC에 검수 에이전트가 Netlify에서 읽음: 떠 있는 커밋 d34f502(12-25 01:15 UTC 배포, state ready) = 37차가 올린 커밋. 그 커밋을 따로 빌드해 37차 검수 목록 12항목 모두 있음(1280·390, 영어·스웨덴어, 오류 0, 넘침 0, 수치 차이 10 px 이하). 배포 주소의 실제 화면은 이 환경에서 열리지 않음(권한 요청 무응답). 검수가 찾은 결함 열하나(이 세션이 만든 것 하나: 주소에 buyer=private가 남아 단체로 바꾼 뒤 새로고침하면 개인으로 돌아감. 질문할 창구가 사이트에 없다는 지적 하나)는 38차의 푸시에 묶음. 이번 세션의 배포 1회",
       "next": "38차: 떠 있는 커밋이 37차의 사이트 커밋과 같은지부터. 사이트 코드의 푸시는 한 세션에 한 번"
     }
   ],
@@ -137,7 +137,7 @@
     "책임보험 견적 2곳 받기(공개 가격 없음. 물을 항목 12개는 OPS 7번, 핵심은 외주 제작 제품의 보장 여부) 27차: 물을 것 7개를 더함(13 ~ 19: 자체 시험이 \"통상의 시험\"인지, 포름알데히드 제외, 2027-01-01 새 법, 목공소와의 분담 합의, 계약상 책임, 발생/청구 기준, 보관 문서). 첫 납품 전에 가입(세션 판단). 업무는 \"외주 목공소가 만든 전시가구를 자기 이름으로 판매, 벤치 포함\"으로 신고"
   ],
   "blocked": [
-    "37차: 리서치 열람 실패 3건: tredjenatur.dk \"REDIRECT DETECTED\", thirdnaturearchitects.com \"PROVENANCE_REQUIRED … not answered in time. Do not retry.\"(검색 결과가 아닌 이동 주소를 리서치 담당이 한 번 요청했다고 스스로 적음. 외부 연락·개인 연락처 없음), riksdagen.se의 법 쪽 \"REDIRECT DETECTED … 302\"(본문은 data.riksdagen.se에서 읽음). 찾지 못함: 2027-01-01부터의 Riksbank 기준금리(공식 발표), 벤치마크 두 곳의 결제 화면과 주문 상태 쪽, 덴마크 15곳의 영업 여부",
+    "37차: 리서치 열람 실패 3건: tredjenatur.dk \"REDIRECT DETECTED\", thirdnaturearchitects.com \"PROVENANCE_REQUIRED … not answered in time. Do not retry.\"(검색 결과가 아닌 이동 주소를 리서치 담당이 한 번 요청했다고 스스로 적음. 외부 연락·개인 연락처 없음), riksdagen.se의 법 쪽 \"REDIRECT DETECTED … 302\"(본문은 data.riksdagen.se에서 읽음). 찾지 못함: 2027-01-01부터의 Riksbank 기준금리(공식 발표), 벤치마크 두 곳의 결제 화면과 주문 상태 쪽, 덴마크 15곳의 영업 여부. 배포 주소 열람 실패(검수의 한 번) \"PROVENANCE_REQUIRED … not answered in time. Do not retry.\"",
     "36차: 리서치 열람 실패 13건: gallerinord.se·destinationsundsvall.se·gallerik.se·garvaregarden.com·konstkalendern.se(둘)·vaxjo.se \"ROBOTS_UNREACHABLE\", nassjo.se·stocubo.de·riksbank.se의 RSS·kleer.se \"failed at its site (client_error)\", galleristrombom.se·gallerinaturnara.se \"REDIRECT DETECTED … 302\". 리서치 담당이 한 주소를 세 번 요청했다고 스스로 적음(외부 연락·개인 연락처 없음). 찾지 못함: 2027-01-01부터의 Riksbank 기준금리, Sundsvall·Gävle의 갤러리, P-22·P-45의 좌대 보유 여부. 배포 주소 열람 실패(검수의 한 번) \"PROVENANCE_REQUIRED … not answered in time. Do not retry.\"",
     "35차: 배포 주소 열람 실패(검수의 한 번) \"PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry.\" 리서치 열람 실패 14건: orebrokonstskola.se·statskontoret.se·digg.se·sfti.se \"ROBOTS_UNREACHABLE\", docs.peppol.eu·vastsverige.com·gnesta.se·vk.se \"failed at its site (client_error)\", luminati.co.uk의 약관 둘 \"PROVENANCE_REQUIRED\", ambientedirect.com \"REDIRECT DETECTED … 302\". 리서치 담당이 검색 결과가 아닌 쪽 안의 링크 넷을 열었다고 스스로 적음(외부 연락·개인 연락처 없음). 찾지 못함: 2027-01-01부터의 Riksbank 기준금리, Malmö stad의 Peppol ID, RISE의 가구 시험 값, 새 학교 15곳의 2027 봄전 날짜와 좌대 보유 여부",
     "34차: 배포 주소 열람 실패(검수의 한 번) \"curl: (56) CONNECT tunnel failed, response 403 … agent proxy: no rule or network setting allows this host\". 리서치 열람 실패 1건: konsumenternasbankochfinansbyra.se \"PROVENANCE_REQUIRED … not answered in time\". 찾지 못함: 2027-01-01부터의 Riksbank 기준금리, 벤치마크 두 곳의 구성기 화면과 PO·전자청구서 안내, 새 가게 15곳의 영업 여부와 여덟 곳의 대표 메일"

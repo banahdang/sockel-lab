@@ -52,16 +52,33 @@
 (로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 클립보드는 Playwright의 권한 `clipboard-read`·`clipboard-write`. 검수용 스크립트는 A 하나로 2 ~ 12, 첫 화면 1.)
 
 ### 검수 결과
-(검수 뒤에 적음)
+(따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음. 전문은 `docs/research/verify-37.md`)
+- **판정: 반영됨.** 떠 있는 commit_ref **d34f502**(올린 커밋과 같음), state ready, 배포 2026-12-25 01:15:48 UTC. 첫 조회에는 이전 배포 21be5dd였고 2분 뒤의 조회에서 새 배포를 확인. 이번 세션의 사이트 배포 횟수: 1.
+- 떠 있는 커밋을 새 폴더에 빌드해(테스트 98개) 1280·390, 영어·스웨덴어로 본 검수 목록: **1 ~ 12 모두 있음**, 10 px를 넘는 수치 차이 없음, 화면 오류 0(THREE/WebGL 경고만), 가로 넘침 0. 클립보드(주문 링크)와 요청 사본(.txt)을 실제로 받아 확인. POST는 모두 로컬에서 가로챔.
+- 배포 주소를 여는 것은 실패(한 번): "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry." 로그인 화면은 보지 못함. 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **검수가 찾은 결함**(휴대폰의 개인 구매자로 봄. **38차의 사이트 푸시에 묶음**):
+  - 1(심각으로 적힘). 사이트에 질문할 창구(메일·전화·양식)가 없고 판매자 정보는 "견적에"만 → 38차가 판단: 값(메일 주소)은 `site.ts`의 seller 자리에 YJ의 값이 와야 나옴. 그때까지는 주문 화면의 Notes가 유일한 창구라는 것을 바닥글에 적을지.
+  - 2(중간, 이 세션이 만든 것). 주소에 `buyer=private`가 남아 "Company"로 바꾸고 새로고침하면 다시 Private → 단추를 누를 때 주소의 `buyer`를 지움.
+  - 3(중간). 지급 일수, 견적까지 걸리는 시간, 수령 장소가 없음(YJ의 값: 기존 목록에 있음).
+  - 4(중간). 배송이면 운임의 범위도 모른 채 보냄(운송 견적 뒤).
+  - 5(중간). 철회 예외의 기준인 "sizes suggested on the site"가 어느 치수인지 알 수 없음 → 주문 줄에 "제안 치수 그대로"를 표시.
+  - 6(중간). 스웨덴어 개인 화면에 du/ni가 섞임(36차부터. 이번의 금액 줄·수령 글이 ni) → 개인에게는 du로.
+  - 7(중간). 띠의 "오늘 승인하면 1월 29일쯤"에 연말 휴업이 반영되지 않음 → 휴업 달력이 걸리면 한 줄.
+  - 8(낮음). 단가 5 313 kr × 2인데 줄 합 10 625 kr(반올림).
+  - 9(낮음). 개인에게도 "Contact name", "Deliver to us / We collect".
+  - 10(낮음). 사본(.txt)의 고지에 "Prices on this page".
+  - 11(낮음). "Terms" 묶음의 지급 문장에 "받은 뒤에 낸다"가 없음.
+- 보지 않은 것(검수): 배포 주소의 실제 화면, 실제 접수·메일, 인쇄, SVG·DXF·OBJ·주문서 내려받기(이번에 바뀌지 않음), 화면 낭독기, 다른 브라우저와 실제 휴대폰, 법률 문구, 스웨덴어 원어민 검토.
 
 막힌 것(오류 문구)
+- 배포 주소 열람 실패(검수의 한 번): "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."
 - 리서치 열람 실패 3건: tredjenatur.dk/en/profile "REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically.", thirdnaturearchitects.com/approach "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry.", riksdagen.se의 SFS 2005:59 쪽 "REDIRECT DETECTED … Status: 302 Found"(법 본문은 data.riksdagen.se에서 읽음). 주소는 `docs/research/prospects-denmark-shops-consumer-37.md`의 끝.
 - 찾지 못함: 2027-01-01부터의 Riksbank 기준금리(공식 발표), 벤치마크 두 곳의 결제 화면·주문 상태 쪽·치수 입력 뒤의 즉시가, 구속력 없는 요청만을 다루는 Konsumentverket 안내, 덴마크 15곳의 영업 여부와 좌대 보유.
 - 연결되지 않은 것(이 일에 쓰지 않음): Unsplash 커넥터 "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)".
 
 다음에 볼 것 (38차)
 - **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
-- 사이트, 먼저 고칠 것: 37차 검수가 찾은 결함(위), 36차 검수의 남은 것(2·5·6·7·8), 36차 비평 7위(케이블 대상 가구와 가장 무거운 전시물을 링크의 `c=`에), 8위(주문에서 "View in 3D"로 고치면 그 줄을 바꿔 끼우기), 37차 비평 7위(개인의 양식 순서: 누구 → 수령/배송 → 날짜 → 선택 → 연락처).
+- 사이트, 먼저 고칠 것: 37차 검수의 결함 1 ~ 11(먼저 2: 주소의 `buyer`를 지우기, 6: 개인 화면의 스웨덴어를 du로, 5: 제안 치수 표시), 36차 검수의 남은 것(2·5·6·7·8), 36차 비평 7위(케이블 대상 가구와 가장 무거운 전시물을 링크의 `c=`에), 8위(주문에서 "View in 3D"로 고치면 그 줄을 바꿔 끼우기), 37차 비평 7위(개인의 양식 순서: 누구 → 수령/배송 → 날짜 → 선택 → 연락처).
 - 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(다섯째 바퀴). 걸을 때 opus 비평. 후보: ① 첫 화면의 접힌 묶음 셋을 하나로, 머리글(35차부터 미룸) ② 합계 아래의 넓이·무게 줄 접기 ③ 휴대폰에서 줄의 값을 이름 줄로.
 - 자동 연계: 개인 견적서에 AUTOMATION 22절의 넷(판매자 정보, 철회권 여부, 합의한 인도 날짜, 지급 조건)이 빠지면 만들지 않게 `quoteMissing`에 더하기. 제안 치수 그대로인 주문을 기록에서 알아보기(철회권 예외가 아닐 수 있음).
 - 서비스: 견본과 본 주문의 납기를 나눠 적기(견본 값이 온 뒤), 케이블 구멍의 위치(목공소 답 뒤).
