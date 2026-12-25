@@ -43,6 +43,10 @@ export interface OrderChoices {
   matched: boolean
   /** null when the customer gave none. */
   heaviestObjectKg: number | null
+  /** Session 39. Which piece the heaviest object stands on, as typed. '' or absent when not given. */
+  heaviestOn?: string
+  /** Session 39. Where the pieces end up and the narrowest way in, as typed. '' or absent when not given. Ignored for collection. */
+  accessDetails?: string
   /** YYYY-MM-DD or ''. */
   deadline: string
   receiveBy: string
@@ -57,6 +61,9 @@ export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load'
  * order uses only standard choices: once the standing terms with the workshop are agreed
  * (docs/AUTOMATION.md), such an order needs no quote round at all.
  */
+/** Approval days up to this day are too close for a quote round: a week from today. */
+export const approvalSoonLimit = (todayIso: string): string => new Date(Date.parse(`${todayIso}T00:00:00Z`) + 7 * 86400000).toISOString().slice(0, 10)
+
 export function manualReasons(
   c: OrderChoices,
   todayIso: string,
@@ -76,7 +83,8 @@ export function manualReasons(
   if (c.notes.trim() !== '') reasons.push('notes')
   const needed = neededBy(c.deadline, c.receiveBy)
   // Session 38: for a delivery the day counted back from is the day the pieces leave the workshop, so the same day is already too late.
-  if (needed !== '' && (c.handover === 'deliver' ? approveBy(needed, leadTimeWeeks) <= todayIso : approveBy(needed, leadTimeWeeks) < todayIso)) reasons.push('tight')
+  // Session 39 (session 38 verification, defect 3): an approval day within a week is tight as well, because the quote and the drawings have to arrive first.
+  if (needed !== '' && approveBy(needed, leadTimeWeeks) <= approvalSoonLimit(todayIso)) reasons.push('tight')
   if (needed !== '' && pauseWithin(todayIso, needed, pauses)) reasons.push('pause')
   if (c.speed === 'rush') reasons.push('rush')
   if (c.handover === 'deliver' && c.exactDay && c.receiveBy !== '') reasons.push('fixedDay')
@@ -135,6 +143,9 @@ export function cutListCsv(items: OrderItem[]): string {
   return ['piece,part,length_mm,width_mm,thickness_mm,qty,face_grain', ...rows].join('\n') + '\n'
 }
 
+/** Free text from the form on one line, so it cannot break the layout of a plain-text sheet. */
+const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim().slice(0, 300)
+
 /**
  * The job sheet the workshop gets: what to make, from what, how it is packed and handed over,
  * and which dates the customer gave. No prices: the workshop is paid by its own price list.
@@ -187,11 +198,13 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
     const how = c.placement === 'surface' ? 'spread over the top' : c.placement === 'points' ? 'standing on a few points' : 'contact not stated'
     out.push(`- Heaviest object the customer plans: ${c.heaviestObjectKg} kg, ${how}. No load figure has been promised.`)
   }
+  if (c.heaviestOn) out.push(`- Heavy objects stand on (customer's words): ${oneLine(c.heaviestOn)}`)
   out.push('- If more sheets are needed than listed, say so before cutting.')
   out.push('')
   out.push('HANDOVER')
   out.push(c.handover === 'collect' ? '- Customer collects at the workshop at a booked time.' : '- Carrier collects from the workshop; delivery to the customer.')
   if (c.handover === 'deliver' && c.receivingHours) out.push(`- RECEIVING HOURS given by the customer: ${c.receivingHours}. Put them on the freight booking.`)
+  if (c.handover === 'deliver' && c.accessDetails) out.push(`- WAY IN as described by the customer: ${oneLine(c.accessDetails)}. Pass it to the carrier with the booking.`)
   if (c.handover === 'deliver' && c.access && c.access !== 'kerb')
     out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
   if (c.handover === 'deliver') {
@@ -753,6 +766,7 @@ const quoteLabels = {
     included: 'included',
     terms: 'Delivery and terms',
     delivered: 'Delivered to the address in your request',
+    risk: 'Delivery terms: delivered free to that address (fritt levererat). We arrange the transport, and the risk for the pieces passes to you when they have arrived there.',
     collected: 'Collected near Malmö at a booked time, no freight',
     assembled: 'assembled',
     flat: 'flat-packed',
@@ -792,6 +806,7 @@ const quoteLabels = {
     included: 'ingår',
     terms: 'Leverans och villkor',
     delivered: 'Levereras till adressen i er förfrågan',
+    risk: 'Leveransvillkor: fritt levererat till den adressen. Vi ordnar transporten, och risken för möblerna går över när de har kommit fram dit.',
     collected: 'Hämtas nära Malmö på bokad tid, ingen frakt',
     assembled: 'monterad',
     flat: 'platt emballerad',
@@ -874,6 +889,7 @@ ${sumRows}
 <h2>${l.terms}</h2>
 <ul>
 <li>${c.handover === 'collect' ? l.collected : l.delivered}, ${c.packing === 'flat' ? l.flat : l.assembled}</li>
+${c.handover !== 'collect' ? `<li id="delivery-terms">${l.risk}</li>` : ''}
 ${c.handover !== 'collect' && c.receivingHours ? `<li>${l.hours}: ${esc(c.receivingHours)}</li>` : ''}
 ${c.deadline ? `<li>${l.needed}: ${esc(c.deadline)}</li>` : ''}
 ${c.receiveBy ? `<li>${c.exactDay && c.handover !== 'collect' ? l.exact : l.latest}: ${esc(c.receiveBy)}</li>` : ''}

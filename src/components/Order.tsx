@@ -4,10 +4,10 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
-import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
+import { approveBy, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { loadBuyer, saveBuyer, useVatView } from '../core/vatview'
@@ -786,6 +786,16 @@ export function Order() {
           }),
           totals,
           sections: [
+            // Session 39 (session 38 verification, defect 8): whoever approves sees for whom and for when.
+            {
+              title: s.request,
+              lines: [
+                ...(!isPrivate && invoiceDraft.organisation.trim() ? [s.requestOrg(invoiceDraft.organisation.trim())] : []),
+                ...(!isPrivate && invoiceDraft.reference.trim() ? [s.requestRef(invoiceDraft.reference.trim())] : []),
+                ...(lc.deadline !== '' ? [o.doneChoice.opening(longDate(lc.deadline))] : []),
+                ...(lc.receiveBy !== '' ? [(lc.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(lc.receiveBy))] : []),
+              ],
+            },
             { title: s.terms, lines: o.terms(!isPrivate, brand.paymentDays, brand.toleranceMm, brand.quoteValidDays) },
             { title: o.consumerTitle, lines: isPrivate ? o.consumer : [] },
             { title: s.seller, lines: [sellerLine() ?? o.sellerPending] },
@@ -821,7 +831,8 @@ export function Order() {
   }, [customer])
   // Session 25: the optional choices fold away on a narrow screen (the form was 2 850 px long at 390).
   const [moreOpen, setMoreOpen] = useState(
-    () => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.packing !== 'assembled' || linkedChoices.edges !== 'eased' || linkedChoices.matched || linkedChoices.sample || linkedChoices.cable !== 'none' || linkedChoices.feet,
+    // Session 39: folded at every width (at 1280 the open block alone was about 865 px); open only when something in it is already chosen.
+    () => typeof window === 'undefined' || loadOrderDraft().heaviest !== '' || loadOrderDraft().heaviestOn !== '' || linkedChoices.placement !== 'unknown' || linkedChoices.packing !== 'assembled' || linkedChoices.edges !== 'eased' || linkedChoices.matched || linkedChoices.sample || linkedChoices.cable !== 'none' || linkedChoices.feet,
   )
   const [handover, setHandover] = useState<'deliver' | 'collect'>(linkedChoices.handover)
   const [deadline, setDeadline] = useState(linkedChoices.deadline)
@@ -900,8 +911,13 @@ export function Order() {
     new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' })
   const needed = neededBy(deadline, receiveBy)
   const tight = needed !== '' && (handover === 'deliver' ? needed <= isoDate(earliest) : needed < isoDate(earliest))
+  /** Session 39 (session 38 verification, defect 3): the day works on paper, but the approval day is within a week and the quote has to come first. */
+  const approvalSoon = needed !== '' && !tight && approveBy(needed, brand.leadTimeWeeks) <= approvalSoonLimit(isoDate(today))
   /** Session 38: a delivery with an opening date but no latest receiving day is counted to the day the pieces leave the workshop. */
   const openingOnly = handover === 'deliver' && deadline !== '' && receiveBy === ''
+  /** Session 39: an exact delivery day without its date was sent as "no" without a word. Now the date is required while the box is ticked. */
+  const exactNeedsDate = handover === 'deliver' && exactDay && receiveBy === ''
+  const exactOnDayOff = handover === 'deliver' && exactDay && receiveBy !== '' && ([0, 6].includes(new Date(`${receiveBy}T00:00:00Z`).getUTCDay()) || swedishNonWorkingDays(Number(receiveBy.slice(0, 4))).includes(receiveBy))
   const receiveAfterOpening = deadline !== '' && receiveBy !== '' && receiveBy > deadline
   const installDays = deadline !== '' && receiveBy !== '' ? workingDaysBetween(receiveBy, deadline) : 0
   const dateLocale = lang === 'sv' ? 'sv-SE' : 'en-GB'
@@ -911,6 +927,8 @@ export function Order() {
   const readyIfToday = readyFrom(isoDate(today), brand.leadTimeWeeks)
   const approval = needed !== '' && !tight ? approveBy(needed, brand.leadTimeWeeks) : ''
   const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
+  /** Session 39 (session 38 verification, defect 4): the consumer notice says incl. VAT, so the amount a private buyer agrees to is incl. VAT whatever the price view. */
+  const sendInc = !exempt && (customer === 'private' || showInc)
   const shown = (exVat: number) => money(showInc ? exVat * (1 + costs.vatRate) : exVat)
   /** A unit price incl. VAT can end in .50: show the öre then, so unit × quantity equals the line (session 37 verification, defect 8). */
   const shownUnit = (exVat: number) => {
@@ -937,6 +955,9 @@ export function Order() {
     sample,
     matched,
     heaviestObjectKg: Number(heaviest) > 0 ? Number(heaviest) : null,
+    heaviestOn: Number(heaviest) > 0 ? draft.heaviestOn.trim() : '',
+    // Only while the field is on screen: a text typed for carry-in is not sent once the standard street-door delivery is chosen again.
+    accessDetails: handover === 'deliver' && access !== 'kerb' ? draft.accessDetails.trim() : '',
     deadline,
     receiveBy,
     notes,
@@ -1073,7 +1094,9 @@ export function Order() {
                 ...(c.receiveBy !== '' ? [(c.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(c.receiveBy))] : []),
                 ...(c.speed === 'rush' ? [o.doneRush] : []),
                 ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
+                ...(c.heaviestOn ? [o.doneChoice.heaviestOn(c.heaviestOn)] : []),
                 ...(c.receivingHours ? [o.doneChoice.receivingHours(c.receivingHours)] : []),
+                ...(c.accessDetails ? [o.doneChoice.accessDetails(c.accessDetails)] : []),
                 ...(sent.copyTo ? [o.doneCopyTo(sent.copyTo)] : []),
               ],
             },
@@ -1138,7 +1161,9 @@ export function Order() {
               {sent.choices.receiveBy !== '' && <li>{(sent.choices.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(sent.choices.receiveBy))}</li>}
               {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
+              {sent.choices.heaviestOn && <li id="done-heaviest-on">{o.doneChoice.heaviestOn(sent.choices.heaviestOn)}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
+              {sent.choices.accessDetails && <li id="done-access-details">{o.doneChoice.accessDetails(sent.choices.accessDetails)}</li>}
               {sent.copyTo && <li id="done-copy-to">{o.doneCopyTo(sent.copyTo)}</li>}
             </ul>
             <h2>{o.doneOpen}</h2>
@@ -1330,7 +1355,7 @@ export function Order() {
                         +
                       </button>
                     </span>
-                    <a href={`?${designToQuery(d)}`}>{o.view}</a>
+                    <a href={`?${designToQuery(d)}&line=${index + 1}`}>{o.view}</a>
                     <button type="button" className="link" onClick={() => drawing(d)}>
                       {o.drawing}
                     </button>
@@ -1413,7 +1438,7 @@ export function Order() {
           <div className="print-only print-look">
             <h3>{o.printHandover}</h3>
             <ul>
-              {(handover === 'deliver' ? o.printDeliver : o.printCollect).map((line) => (
+              {(handover === 'deliver' ? o.printDeliver : o.printCollect(packing === 'flat')).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
@@ -1438,14 +1463,14 @@ export function Order() {
               </button>
             </details>
           ) : (
-            <div className="handoff no-print" id="handoff">
-              <h3>{o.handoffTitle}</h3>
+            <details className="handoff handoff-together no-print" id="handoff">
+              <summary>{o.handoffTitle}</summary>
               <p>{o.handoffText}</p>
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
               <p className="muted small">{o.orderLinkHint}</p>
-            </div>
+            </details>
           )}
           {/* Session 38: the sheet a manager approves from comes first; the SVG drawings fold away. */}
           <button type="button" className="secondary no-print order-sheet" id="order-sheet" onClick={() => orderSheet(items, showInc, customer === 'private')}>
@@ -1503,9 +1528,8 @@ export function Order() {
               {o.private}
             </button>
           </div>
-          <p className="muted small">
-            {customer === 'organisation' ? o.orgNote : o.privateNote}
-          </p>
+          {/* Session 39: the organisation's line repeated the three steps above the send button, so only the private buyer's payment sentence is left. */}
+          {customer === 'private' && <p className="muted small">{o.privateNote}</p>}
           {customer === 'private' && (
             <div className="consumer-note">
               <h3>{o.consumerTitle}</h3>
@@ -1608,7 +1632,7 @@ export function Order() {
               {o.collectBtn}
             </button>
           </div>
-          <p className="muted small">{handover === 'deliver' ? o.deliverNote : o.collectNote}</p>
+          <p className="muted small">{handover === 'deliver' ? o.deliverNote : o.collectNote(packing === 'flat')}</p>
           {handover === 'deliver' && (
             <label>
               {o.delivery}
@@ -1656,15 +1680,18 @@ export function Order() {
               onChange={(e) => setDeadline(e.target.value)}
             />
           </label>
-          <details className="date-more" open={dateMoreOpen || openingOnly} onToggle={(e) => setDateMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
+          <details className="date-more" open={dateMoreOpen || openingOnly || exactNeedsDate} onToggle={(e) => setDateMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
             <summary>{o.dateMore}</summary>
           <label>
             {o.receiveByField} <span className="opt">{o.optional}</span>
             <input
               name="receiveBy"
+              id="receive-by"
               type="date"
               min={isoDate(today)}
               value={receiveBy}
+              required={exactNeedsDate}
+              aria-describedby={exactNeedsDate ? 'exact-day-hint' : undefined}
               onChange={(e) => setReceiveBy(e.target.value)}
             />
             <span className="field-hint">{o.receiveByHint}</span>
@@ -1677,7 +1704,8 @@ export function Order() {
                   {o.exactDay} <span className="opt">{o.optional}</span>
                 </span>
               </label>
-              <p className="field-hint matched-hint">{exactDay && receiveBy === '' ? o.exactDayNeedsDate : o.exactDayHint}</p>
+              <p className={exactNeedsDate ? 'warn' : 'field-hint matched-hint'} id="exact-day-hint">{exactNeedsDate ? o.exactDayNeedsDate : o.exactDayHint}</p>
+              {exactOnDayOff && <p className="warn" id="exact-day-off">{o.exactDayOff}</p>}
             </>
           )}
           </details>
@@ -1698,8 +1726,9 @@ export function Order() {
           <p className="muted small">{o.speedNote[speed]}</p>
           {pause && <p className="warn pause-note">{o.pauseNote(longDate(pause.from), longDate(pause.to))}</p>}
           {approval && (
-            <p className="muted small" id="approve-by">
+            <p className={approvalSoon ? 'warn' : 'muted small'} id="approve-by">
               {o.approveBy(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), brand.leadTimeWeeks, handover === 'deliver')}
+              {approvalSoon && ` ${o.approvalSoon}`}
             </p>
           )}
 
@@ -1826,7 +1855,7 @@ export function Order() {
             </ol>
           </div>
           <p className="send-total" id="send-total">
-            {o.sendTotal(money(exempt ? subtotal : showInc ? subtotal + vat : subtotal), exempt ? 'none' : showInc ? 'inc' : 'ex', handover === 'collect')}
+            {o.sendTotal(money(exempt ? subtotal : sendInc ? subtotal + vat : subtotal), exempt ? 'none' : sendInc ? 'inc' : 'ex', handover === 'collect')}
           </p>
           {customer === 'private' && (
             <label className="check consumer-ack">

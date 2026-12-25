@@ -192,7 +192,7 @@ export function Landing() {
           <h3>{t.landing.galleryTitle}</h3>
           <p className="designer-text">{t.landing.galleryText}</p>
           <p className="student-links">
-            <a className="cta" href="?p=podium&w=400&d=400&h=1000&t=18&f=raw">
+            <a className="cta" href="?p=podium&w=400&d=400&h=1000&t=18&f=birch">
               {t.landing.galleryCta}
             </a>{' '}
             <a href={`?${STUDENT_NEST}`}>{t.landing.galleryNest}</a> <a href="?sample">{t.landing.gallerySample}</a>

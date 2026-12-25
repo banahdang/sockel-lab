@@ -2,7 +2,7 @@ import { readyFrom } from '../core/schedule'
 import { useEffect, useMemo, useState } from 'react'
 import { costs, currency, finishes, joinery, sheet, thicknesses } from '../config/pricing'
 import { brand } from '../config/site'
-import { addToOrder, loadOrder, saveOrder } from '../core/cart'
+import { addToOrder, loadOrder, replaceLine, saveOrder } from '../core/cart'
 import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
 import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinHeight, nestingMinOuter, setsFor, type DesignSet } from '../core/sets'
 import { useVatView } from '../core/vatview'
@@ -106,6 +106,11 @@ const exempt = brand.vatMode === 'exempt'
 export function Configurator() {
   const { t, lang } = useLang()
   const [design, setDesign] = useState<Design>(() => designFromQuery(window.location.search))
+  /** Session 39: `&line=N` (from "Change in 3D" on the order page) names the order line this view changes. Null when absent or when the order has no such line. */
+  const [editLine] = useState<number | null>(() => {
+    const n = Number(new URLSearchParams(window.location.search).get('line'))
+    return Number.isInteger(n) && n >= 1 && n <= loadOrder().length ? n - 1 : null
+  })
   const [copied, setCopied] = useState(false)
   const [figure, setFigure] = useState<FigureId | null>('man')
   const product = productById(design.product)
@@ -118,18 +123,24 @@ export function Configurator() {
   const finish = finishes.find((f) => f.id === design.finish)!
 
   useEffect(() => {
-    window.history.replaceState(null, '', `?${designToQuery(design)}${internal ? '&internal' : ''}`)
+    window.history.replaceState(null, '', `?${designToQuery(design)}${editLine !== null ? `&line=${editLine + 1}` : ''}${internal ? '&internal' : ''}`)
     document.title = `${t.products[product.id].name} | ${brand.name}`
   }, [design, product.id, t])
 
   const update = (patch: Partial<Design>) => setDesign((d) => normalise({ ...d, ...patch }))
 
   // Session 27: how many of this design to add (a shop wants six of the same, not six clicks).
-  const [qty, setQty] = useState(1)
+  const [qty, setQty] = useState(() => (editLine !== null ? (loadOrder()[editLine]?.qty ?? 1) : 1))
   const setQtySafe = (n: number) => setQty(Math.min(99, Math.max(1, Math.round(n) || 1)))
 
   const addAndReview = () => {
     saveOrder(addToOrder(loadOrder(), design, qty))
+    window.location.assign('?order')
+  }
+  /** Session 39: opened from a line of the order, the main button changes that line instead of adding a second one. */
+  const updateAndReview = () => {
+    if (editLine === null) return
+    saveOrder(replaceLine(loadOrder(), editLine, design, qty))
     window.location.assign('?order')
   }
 
@@ -398,9 +409,20 @@ export function Configurator() {
               </span>
             )}
           </div>
-          <button className="primary" onClick={addAndReview}>
-            {qty > 1 ? t.config.addMany(qty) : t.config.add}
-          </button>
+          {editLine !== null ? (
+            <>
+              <button className="primary" id="update-line" onClick={updateAndReview}>
+                {t.config.updateLine(editLine + 1)}
+              </button>
+              <button className="secondary" id="add-instead" onClick={addAndReview}>
+                {t.config.addInstead}
+              </button>
+            </>
+          ) : (
+            <button className="primary" onClick={addAndReview}>
+              {qty > 1 ? t.config.addMany(qty) : t.config.add}
+            </button>
+          )}
           <details className="downloads">
             <summary>{t.config.downloads}</summary>
             <button className="secondary" onClick={() => downloadDrawing('svg')}>
@@ -500,8 +522,8 @@ export function Configurator() {
           <strong>{shown(q.priceExVat)}</strong>
           <small>{exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}</small>
         </span>
-        <button className="primary" onClick={addAndReview}>
-          {qty > 1 ? t.config.addMany(qty) : t.config.add}
+        <button className="primary" onClick={editLine !== null ? updateAndReview : addAndReview}>
+          {editLine !== null ? t.config.updateLine(editLine + 1) : qty > 1 ? t.config.addMany(qty) : t.config.add}
         </button>
       </div>
 

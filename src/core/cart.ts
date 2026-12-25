@@ -84,6 +84,18 @@ export function addToOrder(items: OrderItem[], design: Design, qty = 1): OrderIt
   return [...items, { design, qty: n }]
 }
 
+/**
+ * Session 39: a line opened from the order ("Change in 3D") is changed in place. Until now the
+ * configurator could only add, so correcting a size left the old line next to the new one and
+ * the order went out with both unless the customer noticed. The line keeps its mark and position.
+ * Returns the list unchanged when the line does not exist.
+ */
+export function replaceLine(items: OrderItem[], index: number, design: Design, qty: number): OrderItem[] {
+  if (!Number.isInteger(index) || index < 0 || index >= items.length) return items
+  const n = Math.min(99, Math.max(1, Math.round(qty) || 1))
+  return items.map((it, i) => (i === index ? withMark({ design, qty: n }, it.mark ?? '') : it))
+}
+
 /** An order link reads at most this many lines (`orderFromLink`), so the order page does not let a split pass it. */
 export const LINK_MAX_LINES = 40
 

@@ -7,7 +7,7 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
-import { cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1540,7 +1540,9 @@ describe('session 38: extras named under the totals, Peppol ID from the organisa
   })
   it('treats a delivery needed exactly one production time from today as tight, a collection not', () => {
     const base = { ref: 'SK-20270104-AAAA', customer: 'organisation', handover: 'collect', packing: 'assembled', invoice: 'email', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '2027-02-08', receiveBy: '', notes: '' } as unknown as Parameters<typeof manualReasons>[0]
-    expect(manualReasons(base, '2027-01-04', 5)).toEqual([])
+    // Session 39: an approval day within a week of today is tight for a collection too (the quote has to come first).
+    expect(manualReasons(base, '2027-01-04', 5)).toEqual(['tight'])
+    expect(manualReasons({ ...base, deadline: '2027-02-16' }, '2027-01-04', 5)).toEqual([])
     expect(manualReasons({ ...base, handover: 'deliver' }, '2027-01-04', 5)).toEqual(['freight', 'tight'])
   })
   it('makes no quote for a private buyer while the seller details are missing', async () => {
@@ -1562,5 +1564,75 @@ describe('session 38 verification: every field the order form posts is registere
     for (const m of code.matchAll(/<(?:input|textarea|select)[^>]*\sname="([A-Za-z]+)"/g)) posted.add(m[1])
     const missing = [...posted].filter((n) => !order.includes(`name="${n}"`))
     expect(missing).toEqual([])
+  })
+})
+
+describe('session 39: the way in and the heavy piece reach the record and the job sheet, approval within a week', () => {
+  const base: OrderChoices = { ref: 'SK-20270104-AAAA', customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'email', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: 80, deadline: '', receiveBy: '', notes: '' }
+  const items = [{ design: defaultDesign('podium'), qty: 2 }]
+  it('carries both answers in the order record and reads them back', () => {
+    const json = orderRecordJson(items, { ...base, heaviestOn: 'A1', accessDetails: 'Hall 2, door 800' }, [], '2027-01-04T10:00:00Z')
+    const r = readOrderRecord(json)
+    if ('error' in r) throw new Error(r.error)
+    expect(r.choices.heaviestOn).toBe('A1')
+    expect(r.choices.accessDetails).toBe('Hall 2, door 800')
+  })
+  it('prints them on the job sheet on one line each, and leaves the way in out for a collection', () => {
+    const sheet = workInstruction(items, { ...base, heaviestOn: 'A1\nand A2', accessDetails: 'Hall 2,\ndoor 800' })
+    expect(sheet).toContain("- Heavy objects stand on (customer's words): A1 and A2")
+    expect(sheet).toContain('- WAY IN as described by the customer: Hall 2, door 800. Pass it to the carrier with the booking.')
+    expect(workInstruction(items, { ...base, handover: 'collect', accessDetails: 'Hall 2' })).not.toContain('WAY IN')
+    expect(workInstruction(items, base)).not.toContain('WAY IN')
+  })
+  it('counts an approval day up to a week from today as too close for a quote round', () => {
+    expect(approvalSoonLimit('2027-01-04')).toBe('2027-01-11')
+    expect(approvalSoonLimit('2026-12-28')).toBe('2027-01-04')
+    // five weeks back from 15 February is 11 January: on the limit, so tight; a day later is not
+    expect(manualReasons({ ...base, heaviestObjectKg: null, handover: 'collect', deadline: '2027-02-15' }, '2027-01-04', 5)).toEqual(['tight'])
+    expect(manualReasons({ ...base, heaviestObjectKg: null, handover: 'collect', deadline: '2027-02-16' }, '2027-01-04', 5)).toEqual([])
+  })
+  it('states the delivery terms on a delivered quote and not on a collected one', async () => {
+    const { quoteHtml, emptyQuoteAnswers } = await import('./documents')
+    const r = readOrderRecord(orderRecordJson(items, { ...base, heaviestObjectKg: null }, ['freight'], '2027-01-04T10:00:00Z'))
+    if ('error' in r) throw new Error(r.error)
+    const a = { ...emptyQuoteAnswers(), customer: 'Galleri X, Malmö', amounts: { freight: 900 }, readyDate: '2027-03-01', validUntil: '2027-02-01', paymentDays: 30, toleranceMm: 2 }
+    const names = { product: (id: string) => id, finish: (id: string) => id }
+    for (const [lang, word] of [['en', 'delivered free to that address'], ['sv', 'fritt levererat till den adressen']] as const) {
+      const out = quoteHtml(r, a, { vatRate: 0.25, seller: null, todayIso: '2027-01-04', lang, names } as unknown as Parameters<typeof quoteHtml>[2])
+      if (typeof out !== 'string') throw new Error(JSON.stringify(out))
+      expect(out).toContain(word)
+    }
+    const rc = readOrderRecord(orderRecordJson(items, { ...base, heaviestObjectKg: null, handover: 'collect' }, [], '2027-01-04T10:00:00Z'))
+    if ('error' in rc) throw new Error(rc.error)
+    const outC = quoteHtml(rc, { ...a, amounts: {} }, { vatRate: 0.25, seller: null, todayIso: '2027-01-04', lang: 'en', names } as unknown as Parameters<typeof quoteHtml>[2])
+    if (typeof outC !== 'string') throw new Error(JSON.stringify(outC))
+    expect(outC).not.toContain('delivery-terms')
+  })
+  it('changes an order line in place and keeps its mark, quantity limit and position', async () => {
+    const { replaceLine } = await import('./cart')
+    const a = defaultDesign('podium')
+    const b = { ...a, height: 1100 }
+    const list = [{ design: a, qty: 2, mark: 'P-01' }, { design: defaultDesign('bench'), qty: 1 }]
+    const out = replaceLine(list, 0, b, 3)
+    expect(out).toHaveLength(2)
+    expect(out[0]).toEqual({ design: b, qty: 3, mark: 'P-01' })
+    expect(out[1]).toBe(list[1])
+    expect(replaceLine(list, 1, b, 500)[1]).toEqual({ design: b, qty: 99 })
+    expect(replaceLine(list, 2, b, 1)).toBe(list)
+    expect(replaceLine(list, -1, b, 1)).toBe(list)
+  })
+  it('says labelled parts, not assembled, when a flat-packed order is collected', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      expect(o.collectNote(true)).not.toMatch(/assembled|monterade/)
+      expect(o.collectNote(false)).toMatch(/assembled|monterade/)
+      expect(o.printCollect(true)[1]).not.toMatch(/assembled|monterade/)
+    }
+  })
+  it('keeps "du" out of the Swedish texts an organisation reads after sending', async () => {
+    const { dictFor } = await import('../i18n')
+    const o = dictFor('sv').order
+    for (const text of [o.doneBefore, o.doneRequest, o.doneChoices, o.doneAfter, ...o.doneNext, o.notBuyer, o.orderLinkLoaded, o.sheet.hint, ...o.sheet.notes, ...Object.values(o.reasons)]) expect(text).not.toMatch(/\b(du|din|ditt|dina|dig)\b/i)
   })
 })

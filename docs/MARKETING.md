@@ -288,7 +288,17 @@
 - 사이트에 필요한 것: 학생 탭은 그대로 둠. 운송 견적 전에는 접촉 후보로 올리지 않음(판단).
 - 대표 경로 미확인 셋: Leksands folkhögskola, Örebro konstskola, Dômen konstskola.
 
+## 39차 추가: 스코네의 상업·사설 갤러리 (근거 `docs/research/prospects-skane-galleries-benchmark-39.md` A·B절. 요약 열람, 적합도와 구매 담당은 추정)
+- 더한 14곳(P-331 ~ P-344): Österlen(Tomelilla·Kivik·Löderup·Gärsnäs) 6, Malmö 2, Lund 2, Ystad 1, Helsingborg 1, Kristianstad 권역 2. 대표 경로를 확인한 곳은 6(그중 하나는 2015년의 전화), 여덟은 휴대전화나 개인 이름의 주소뿐이라 "대표 경로 미확인".
+- 어디서 찾는가: osterlen.se의 갤러리 쪽, ÖSKG의 Konstkartan(2025), konstindex.se의 전시 달력, 지역 신문의 전시 기사. skanekonst.se와 konstkalendern.se는 열리지 않음.
+- 무엇을 사는가(추정): 유리·도자를 다루는 곳(Galleri Cozmo, Andersson på Kivik, Galleri1)은 낮은 받침과 좌대, 이동형 갤러리(CG Gallery)는 가볍고 옮기기 쉬운 좌대.
+- 언제 사는가: Österlen의 여름 갤러리는 6 ~ 8월에 여니 접촉은 4 ~ 5월(납기 5주 기준). 부활절 주간의 Konstrundan(2027년 날짜는 ÖSKG의 공지에서 확인할 것: 미확인). 말뫼의 갤러리는 1 ~ 3월 개막이 공개된 곳이 있음(Thomas Wallner 2027-01-09·02-20, CG Gallery 02-13 ~ 03-14: konstindex.se).
+- 1차 후보에 더할 곳: **Galleri Thomas Wallner**(Malmö, 조각 전시 이력, 대표 메일 있음), **Galleri Nordica**(Ystad). Galleri1·Cozmo는 대표 경로를 찾은 뒤.
+- 기존 행: P-54 Gustus는 주소만, P-57 Galleri Fågel은 문의 쪽 주소만, P-55 Loyal은 그대로(메일 난독화). 셋 다 메일 미확인.
+- 광고: 새로 검토한 경로 없음(집행하지 않음).
+
 ## 다음 차례
+- 39차 뒤(스코네의 상업·사설 갤러리 14곳): 2027년 Konstrundan의 날짜, Galleri1·Cozmo의 대표 경로, 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜(넘어옴), 다음 세그먼트는 대학·학생(덴마크) 또는 가게·진열(스코네의 박물관 숍), 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴: 40차에 하거나 닫음).
 - 38차 뒤(스코네의 시립·협회 전시장 15곳): 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜, 상업 갤러리의 대표 경로 미확인 메우기, 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴).
 - 37차 뒤(덴마크의 가게·사무소 15곳을 보류로 넣음): 스코네 1차 후보 10곳의 2027 봄 전시 날짜를 1월 말 접촉 전에 한 번 더, 스코네의 대표 경로 미확인 메우기, 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴).
 - 35차 뒤: 가게용 첫 화면 머리글과 검색 쪽 시안(비평 8위와 함께), 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부와 스웨덴 남부의 1차 후보 한 표(32차부터 넘어옴).

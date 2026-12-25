@@ -256,6 +256,8 @@ const en = {
     measure: 'Outer sizes of the finished piece, in 10 mm steps. Measure the place it will stand in, and the doors and lift on the way.',
     downloads: 'Drawings and specification sheet',
     add: 'Add to order',
+    updateLine: (line: number) => `Save the change to line ${line}`,
+    addInstead: 'Add as a new line instead',
     addMany: (n: number) => `Add ${n} to order`,
     qty: 'Quantity',
     qtyLess: 'One fewer',
@@ -352,7 +354,7 @@ const en = {
     fewer: 'One fewer',
     more: 'One more',
     qty: 'Quantity',
-    view: 'View in 3D',
+    view: 'Change in 3D',
     remove: 'Remove',
     subtotal: 'Subtotal, excl. VAT',
     subtotalBeforeFreight: 'Subtotal, excl. VAT, before freight',
@@ -368,7 +370,6 @@ const en = {
     who: 'Who is ordering?',
     organisation: 'Company or organisation',
     private: 'Private',
-    orgNote: 'We check the order and send drawings for approval. Invoicing follows the terms in the quote.',
     privateNote:
       'You pay after you have received the pieces: we send an invoice then, and you pay it by bank transfer (bankgiro or account number on the invoice). Card and Swish are not offered. The quote states how many days you have to pay.',
     optional: 'optional',
@@ -407,9 +408,9 @@ const en = {
     deliver: 'Delivery',
     collect: 'We collect',
     deliverNote:
-      'Freight is a separate line on the quote, at the carrier\'s price for your address. You see the total before you approve anything.',
-    collectNote:
-      'No freight line. You collect near Malmö at a time we book together; the quote gives the place and the week. Pieces are handed over assembled and wrapped, and we check them together when you collect.',
+      'Freight is a separate line on the quote, at the carrier\'s price for your address.',
+    collectNote: (flat: boolean) =>
+      `No freight line. You collect near Malmö at a time we book together; the quote gives the place and the week. Pieces are handed over ${flat ? 'as labelled parts, wrapped' : 'assembled and wrapped'}, and we check them together when you collect.`,
     freightDeliver: 'Freight: separate line on the quote',
     freightCollect: 'Collection near Malmö: no freight',
     freightRow: 'Freight',
@@ -421,11 +422,11 @@ const en = {
       rush
         ? `Faster production asked for: the quote states the date and the price. The usual time is about ${weeks} weeks from approved drawings.`
         : `About ${weeks} weeks from the day you approve the drawings${collect ? '' : ', plus delivery'}. Not before ${date}, even if you could approve today (${today}). First comes the quote with the drawings.`,
-    nextSteps: (collect: boolean) => [collect ? 'We send a written quote with the dates and the collection week.' : 'We send a written quote with freight and dates.', 'You approve the quote and the drawings, or say no at no cost.', 'We build, hand over and then send the invoice.'],
+    nextSteps: (collect: boolean) => [collect ? 'We send a written quote with the dates and the collection week.' : 'We send a written quote with freight and dates.', 'You approve the quote and the drawings by replying to the quote, or say no at no cost.', 'We build, hand over and then send the invoice.'],
     blankOnly: 'Write something other than spaces here.',
     referenceHint: 'If your organisation requires a reference code on invoices, enter it here. It is copied to the quote and the invoice.',
     referenceHintPeppol: 'Public buyers usually need a reference code on the invoice (often a code for a person or unit). Add it here if you have it. It is copied to the quote and the invoice.',
-    publicHint: 'Municipality, region or state authority? Choose E-invoice (Peppol): a PDF is normally not accepted.',
+    publicHint: 'Public sector: choose E-invoice (Peppol). A PDF is normally not accepted.',
     peppolUse: (id: string) => `Use ${id} (check with your finance office if you use a GLN)`,
     arrivalTitle: 'When the delivery arrives',
     arrival: [
@@ -441,7 +442,7 @@ const en = {
     accessDetails: 'Where should the pieces end up, and what is the narrowest way in?',
     accessDetailsHint: (base: string, height: number) => `Room and floor, narrowest door, lift size, steps.${base ? ` Your largest piece is ${base} mm, ${height} mm high.` : ''}`,
     contactPrivate: 'Your name',
-    questions: 'A question before you send? Write it under Notes and send the request: the quote answers it, and a request does not bind you. There is no e-mail address or phone number for questions yet: they come with the seller\'s details in the quote.',
+    questions: 'Questions? Write them under Notes: the quote answers them. There is no e-mail address or phone number for questions yet: the seller\'s contact details come with the quote.',
     printDates: 'Dates given in this request',
     printOpening: (date: string) => `Exhibition opening or date needed: ${date}`,
     printReceiveBy: (date: string) => `Latest day you can receive the pieces: ${date}`,
@@ -451,9 +452,9 @@ const en = {
       'Delivery to your address. Freight is a separate line on the quote, at the carrier\'s price.',
       'This summary does not include freight.',
     ],
-    printCollect: [
+    printCollect: (flat: boolean) => [
       'Collection near Malmö at a booked time. No freight line.',
-      'Pieces are handed over assembled and wrapped. We check them together and both sign a handover receipt.',
+      `Pieces are handed over ${flat ? 'as labelled parts, wrapped' : 'assembled and wrapped'}. We check them together and both sign a handover receipt.`,
     ],
     printLook: 'Appearance, unless the quote says otherwise',
     printLookLines: [
@@ -468,7 +469,7 @@ const en = {
     downloadsTitle: 'More files: drawings as SVG',
     dateMore: 'Latest delivery day, or delivery on an exact day',
     receivingHours: 'When is someone there to receive the delivery?',
-    receivingHoursHint: 'For example your opening hours, or "weekdays 10–18, not Mondays". We give it to the carrier when the delivery is booked. Add a name and phone number if someone other than you receives it.',
+    receivingHoursHint: 'For example "weekdays 10–18, not Mondays". It goes to the carrier with the booking. Add a name and phone number if someone else receives it.',
     receiveByHint: 'If you need time to install before the opening, give the last day that still works. We use it to check the timing and to plan if anything runs late. It is not a confirmed date: the quote confirms the dates.',
     receiveAfterOpening: 'This day is after the opening date. Please check the two dates.',
     installDays: (days: number) =>
@@ -487,7 +488,7 @@ const en = {
     sending: 'Sending…',
     send: 'Send order request',
     notBinding: 'Sending the request does not bind you to buy. What happens next:',
-    privacy: 'We use these details only to handle this order. Nothing is built before you approve the drawings.',
+    privacy: 'We use these details only to handle this order.',
     doneEyebrow: 'Order received',
     doneHeading: 'Thank you.',
     doneBefore: 'Your reference is',
@@ -529,13 +530,15 @@ const en = {
       upstairs: 'Carrying in is an extra service from the carrier. Its price is a separate line in the quote, and you can still say no then.',
     } as Record<string, string>,
     doneAccess: { kerb: 'Unloaded at the street door (standard)', ground: 'Carried indoors, ground floor (price in the quote)', upstairs: 'Carried indoors, stairs or lift (price in the quote)' } as Record<string, string>,
-    zoneAsk: 'Include the five-digit postcode. The site then shows the carrier zone, and freight can be quoted without another question.',
+    zoneAsk: 'Include the five-digit postcode: freight is quoted from it.',
     zoneMissing: 'No Swedish postcode found yet (five digits, for example 411 05). Outside Sweden: send the request anyway, the quote answers whether we can deliver.',
     zoneFound: (postcode: string, zone: number) =>
       `Postcode ${postcode}: carrier zone ${zone} of 12, counted from Malmö in zone 2. The freight price for this zone is a separate line in the quote.`,
     exactDay: 'The delivery must arrive on exactly that day',
     exactDayHint: 'For example the build-up day of a fair, when the venue takes deliveries on one day only. A booked delivery day is an extra service from the carrier; its price is a separate line in the quote.',
-    exactDayNeedsDate: 'Fill in the day under "Latest day you can receive the pieces" above.',
+    exactDayNeedsDate: 'Fill in the day under "Latest day you can receive the pieces" above. The request cannot be sent with this box ticked and no day.',
+    exactDayOff: 'That day is a weekend or a public holiday. The quote says whether the carrier can deliver then.',
+    approvalSoon: 'That is within a week, and the quote and the drawings have to reach you first. The quote says whether the date can be kept.',
     doneExactDay: (date: string) => `Delivery on exactly ${date} (price of the booked day in the quote)`,
     speed: 'Production time',
     speedOpts: { usual: (weeks: number) => `Usual time (about ${weeks} weeks)`, rush: () => 'Faster if possible' } as Record<string, (weeks: number) => string>,
@@ -568,7 +571,7 @@ const en = {
     orderLink: 'Copy link to this order',
     sheet: {
       button: 'Order sheet for approval (with drawings)',
-      hint: 'One file with every line, the quantities, the total with and without VAT, the drawings and the terms. Opens in a browser and prints or saves as PDF: for the partner, accountant or purchaser who has to say yes before you send the request.',
+      hint: 'One file to print or save as PDF, with the prices, the drawings, the terms and the dates you filled in: for whoever has to say yes before the request is sent.',
       heading: 'Order sheet',
       title: (n: number) => (n === 1 ? '1 piece' : `${n} pieces`),
       columns: ['Piece', 'Qty', 'Unit price', 'Line price'] as [string, string, string, string],
@@ -588,6 +591,9 @@ const en = {
         'The pieces are not load tested yet, so no load figure is given.',
       ],
       terms: 'Terms',
+      request: 'For whom and for when',
+      requestOrg: (name: string) => `Ordered for: ${name}`,
+      requestRef: (ref: string) => `Reference or PO number: ${ref}`,
       seller: 'Seller',
       link: 'Open or change this order:',
       dated: (date: string) => `Made on the site on ${date}.`,
@@ -646,6 +652,8 @@ const en = {
       opening: (date: string) => `Opening or date needed: ${date}`,
       receiveBy: (date: string) => `Latest day to receive: ${date}`,
       heaviest: (kg: string) => `Heaviest object: ${kg} kg`,
+      heaviestOn: (text: string) => `It stands on: ${text}`,
+      accessDetails: (text: string) => `Where the pieces go and the way in: ${text}`,
       receivingHours: (when: string) => `Someone receives the delivery: ${when}`,
     } as {
       handover: Record<string, string>
@@ -658,7 +666,9 @@ const en = {
       opening: (date: string) => string
       receiveBy: (date: string) => string
       heaviest: (kg: string) => string
+      heaviestOn: (text: string) => string
       receivingHours: (when: string) => string
+      accessDetails: (text: string) => string
     },
     doneOpen: 'The quote will answer',
     doneOpenNone: 'Your request uses only standard choices. The quote confirms the price shown here and gives the dates.',
@@ -731,7 +741,7 @@ const sv: Dict = {
       {
         title: 'Tillverkning',
         lines: [
-          'Varje möbel tillverkas på beställning i ett snickeri. Inget skärs förrän ni har godkänt ritningarna.',
+          'Varje möbel tillverkas på beställning i ett snickeri. Inget sågas förrän ni har godkänt ritningarna.',
           'Möblerna lämnar verkstaden monterade och inplastade.',
           'Utseendet följer sorteringen BB/BB, se Frågor. Matchning per möbel är ett tillval som prissätts i offerten.',
         ],
@@ -804,7 +814,7 @@ const sv: Dict = {
           'Material: björkplywood, sortering BB/BB på båda sidor, i 18, 21 eller 24 mm.',
           'Utseende: fibrerna går lodrätt på sidorna och framifrån och bakåt på toppen. Lagningar och färgskillnader hör till sorteringen. Ytorna matchas bara om ni beställer det.',
           'Pris: visas exkl. och inkl. moms medan ni utformar. Den skriftliga offerten är den som gäller.',
-          'Inget skärs förrän ni har godkänt ritningarna.',
+          'Inget sågas förrän ni har godkänt ritningarna.',
         ],
       },
       {
@@ -949,6 +959,8 @@ const sv: Dict = {
     measure: 'Yttermått på den färdiga möbeln, i steg om 10 mm. Mät platsen där den ska stå, och dörrarna och hissen på vägen.',
     downloads: 'Ritningar och specifikationsblad',
     add: 'Lägg till i beställning',
+    updateLine: (line: number) => `Spara ändringen på rad ${line}`,
+    addInstead: 'Lägg till som ny rad i stället',
     addMany: (n: number) => `Lägg till ${n} i beställningen`,
     qty: 'Antal',
     qtyLess: 'En färre',
@@ -980,8 +992,8 @@ const sv: Dict = {
       time: 'Tillverkningstid',
       notes: [
         'Den här sidan är en specifikation gjord från designen på sajten. Den är ingen offert och ingen beställning.',
-        'Priset är sajtens beräkning för en möbel den dag som anges nedan. Frakt ingår inte: den är en egen rad i offerten, eller ingenting om du hämtar nära Malmö. Offerten bekräftar pris och datum.',
-        'Möblerna är inte belastningstestade ännu, så ingen lastsiffra anges.',
+        'Priset är sajtens beräkning för en möbel den dag som anges nedan. Frakt ingår inte: den är en egen rad i offerten, och utgår vid hämtning nära Malmö. Offerten bekräftar pris och datum.',
+        'Möblerna är inte belastningsprovade ännu, så ingen lastsiffra anges.',
       ],
       link: 'Öppna eller ändra designen:',
       dated: (date: string) => `Gjord på sajten den ${date}.`,
@@ -1003,9 +1015,9 @@ const sv: Dict = {
       case 'midSupport':
         return `Bänkar över ${a} mm får ett mittstöd.`
       case 'benchProvisional':
-        return 'Bänkens spännvidder och tjocklekar är preliminära tills de har belastningstestats.'
+        return 'Bänkens spännvidder och tjocklekar är preliminära tills de har belastningsprovats.'
       case 'tableProvisional':
-        return 'Bordets spännvidder är preliminära tills de har belastningstestats.'
+        return 'Bordets spännvidder är preliminära tills de har belastningsprovats.'
       case 'centreRail':
         return `Skivor djupare än ${a} mm får en tredje sarg under mitten.`
       case 'shelves':
@@ -1013,7 +1025,7 @@ const sv: Dict = {
       case 'cubeProvisional':
         return 'Gjord för att stå på golv, disk eller bord. Stapling och väggmontering är inte testade, så vi erbjuder det inte ännu.'
       case 'riserProvisional':
-        return 'För små föremål på disk, hylla eller bord. Inte ett trappsteg eller en sittplats: den är inte belastningstestad, så vi anger ingen lastsiffra. Öppen framtill, baktill och undertill.'
+        return 'För små föremål på disk, hylla eller bord. Inte ett trappsteg eller en sittplats: den är inte belastningsprovad, så vi anger ingen lastsiffra. Öppen framtill, baktill och undertill.'
     }
   },
   order: {
@@ -1045,7 +1057,7 @@ const sv: Dict = {
     fewer: 'En färre',
     more: 'En till',
     qty: 'Antal',
-    view: 'Visa i 3D',
+    view: 'Ändra i 3D',
     remove: 'Ta bort',
     subtotal: 'Delsumma, exkl. moms',
     subtotalBeforeFreight: 'Delsumma, exkl. moms, före frakt',
@@ -1061,7 +1073,6 @@ const sv: Dict = {
     who: 'Vem beställer?',
     organisation: 'Företag eller organisation',
     private: 'Privatperson',
-    orgNote: 'Vi granskar beställningen och skickar ritningar för godkännande. Faktureringen följer villkoren i offerten.',
     privateNote: 'Du betalar när du har fått möblerna: vi skickar då en faktura som du betalar med banköverföring (bankgiro eller kontonummer står på fakturan). Kort och Swish erbjuds inte. Offerten anger hur många dagar du har på dig att betala.',
     optional: 'valfritt',
     orgNumber: 'Organisationsnummer',
@@ -1084,7 +1095,7 @@ const sv: Dict = {
     consumerMore: 'Alla villkor för privatpersoner (ångerrätt, leveranstid, reklamation, säljaren)',
     handoffTitle: 'Är det någon annan som beställer?',
     handoffText: 'Skicka länken. Den innehåller möblerna, era märkningar och valen. Mottagaren fyller i fakturauppgifterna och skickar förfrågan.',
-    notBuyer: 'Är du inte beställaren? Kopiera länken till beställningen i stället',
+    notBuyer: 'Är det någon annan som beställer? Kopiera länken till beställningen i stället',
     gotoForm: 'Gå till beställningsformuläret',
     copyTo: 'Skicka även offert och ritningar till',
     copyToHint: 'Till exempel arkitekten eller formgivaren som ritat möblerna. Bara beställaren kan godkänna.',
@@ -1099,9 +1110,9 @@ const sv: Dict = {
     deliver: 'Leverans',
     collect: 'Vi hämtar själva',
     deliverNote:
-      'Frakten står som en egen rad i offerten, till transportörens pris för er adress. Ni ser totalen innan ni godkänner något.',
-    collectNote:
-      'Ingen fraktrad. Ni hämtar nära Malmö på en tid vi bokar tillsammans; offerten anger plats och vecka. Möblerna lämnas över monterade och inplastade, och vi går igenom dem tillsammans vid hämtningen.',
+      'Frakten står som en egen rad i offerten, till transportörens pris för er adress.',
+    collectNote: (flat) =>
+      `Ingen fraktrad. Ni hämtar nära Malmö på en tid vi bokar tillsammans; offerten anger plats och vecka. Möblerna lämnas över ${flat ? 'som märkta delar, inplastade' : 'monterade och inplastade'}, och vi går igenom dem tillsammans vid hämtningen.`,
     freightDeliver: 'Frakt: egen rad i offerten',
     freightCollect: 'Hämtning nära Malmö: ingen frakt',
     freightRow: 'Frakt',
@@ -1113,11 +1124,11 @@ const sv: Dict = {
       rush
         ? `Snabbare tillverkning önskas: offerten anger datum och pris. Normal tid är cirka ${weeks} veckor från godkända ritningar.`
         : `Cirka ${weeks} veckor från den dag ritningarna godkänns${collect ? '' : ', plus leverans'}. Inte före den ${date}, även om godkännandet kom i dag (${today}). Först kommer offerten med ritningarna.`,
-    nextSteps: (collect) => [collect ? 'Vi skickar en skriftlig offert med datum och hämtningsvecka.' : 'Vi skickar en skriftlig offert med frakt och datum.', 'Ni godkänner offert och ritningar, eller tackar nej utan kostnad.', 'Vi bygger, lämnar över och skickar sedan fakturan.'],
+    nextSteps: (collect) => [collect ? 'Vi skickar en skriftlig offert med datum och hämtningsvecka.' : 'Vi skickar en skriftlig offert med frakt och datum.', 'Ni godkänner offert och ritningar genom att svara på offerten, eller tackar nej utan kostnad.', 'Vi bygger, lämnar över och skickar sedan fakturan.'],
     blankOnly: 'Skriv något annat än mellanslag här.',
     referenceHint: 'Om er organisation kräver en referenskod på fakturor, ange den här. Den förs över till offerten och fakturan.',
     referenceHintPeppol: 'Offentliga köpare behöver oftast en referenskod på fakturan (ofta en kod för person eller enhet). Ange den här om ni har den. Den förs över till offerten och fakturan.',
-    publicHint: 'Kommun, region eller statlig myndighet? Välj E-faktura (Peppol): PDF godtas normalt inte.',
+    publicHint: 'Offentlig sektor: välj E-faktura (Peppol). PDF godtas normalt inte.',
     peppolUse: (id) => `Använd ${id} (stäm av med ekonomiavdelningen om ni använder GLN)`,
     arrivalTitle: 'När leveransen kommer',
     arrival: [
@@ -1127,13 +1138,13 @@ const sv: Dict = {
     ],
     alsoPriced: 'Prissätts också i offerten',
     extraNames: { carryIn: 'inbärning', fixedDay: 'exakt leveransdag', rush: 'snabbare tillverkning', flatPack: 'platt paket', edges: 'kanter', matched: 'matchning', cable: 'kabelöppning', feet: 'fötter', sample: 'ytprov' },
-    loadLine: 'Inte belastningsprovat än, det gäller även bänkarna. Ange det tyngsta föremålet under Fler val så svarar offerten. Svaret kan bli nej.',
+    loadLine: 'Möblerna är inte belastningsprovade än, det gäller även bänkarna. Ange det tyngsta föremålet under Fler val så svarar offerten. Svaret kan bli nej.',
     heaviestOn: 'Vilken möbel ska det stå på?',
     heaviestOnHint: 'Till exempel ”en av 400 × 400 × 1000” eller den egna märkningen. Skriv även andra tunga föremål här.',
     accessDetails: 'Var ska möblerna stå, och hur ser vägen in ut?',
     accessDetailsHint: (base, height) => `Rum och våning, smalaste dörr, hissens mått, trappsteg.${base ? ` Den största möbeln är ${base} mm, höjd ${height} mm.` : ''}`,
     contactPrivate: 'Ditt namn',
-    questions: 'En fråga före förfrågan? Skriv den under Meddelande och skicka: offerten svarar, och förfrågan är inte bindande. Det finns ännu ingen e-postadress eller telefon för frågor: de kommer med säljarens uppgifter i offerten.',
+    questions: 'Frågor? Skriv dem under Meddelande så svarar offerten. Det finns ännu ingen e-postadress eller telefon för frågor: säljarens kontaktuppgifter står i offerten.',
     printDates: 'Datum i den här förfrågan',
     printOpening: (date) => `Utställningens öppning eller önskat datum: ${date}`,
     printReceiveBy: (date) => `Sista dag ni kan ta emot möblerna: ${date}`,
@@ -1143,9 +1154,9 @@ const sv: Dict = {
       'Leverans till er adress. Frakten står som en egen rad i offerten, till transportörens pris.',
       'Den här sammanställningen innehåller inte frakt.',
     ],
-    printCollect: [
+    printCollect: (flat) => [
       'Hämtning nära Malmö på bokad tid. Ingen fraktrad.',
-      'Möblerna lämnas över monterade och inplastade. Vi går igenom dem tillsammans och skriver båda under ett överlämningskvitto.',
+      `Möblerna lämnas över ${flat ? 'som märkta delar, inplastade' : 'monterade och inplastade'}. Vi går igenom dem tillsammans och skriver båda under ett överlämningskvitto.`,
     ],
     printLook: 'Utseende, om offerten inte anger annat',
     printLookLines: [
@@ -1160,7 +1171,7 @@ const sv: Dict = {
     downloadsTitle: 'Fler filer: ritningar som SVG',
     dateMore: 'Sista leveransdag, eller leverans en exakt dag',
     receivingHours: 'När finns någon på plats och tar emot leveransen?',
-    receivingHoursHint: 'Till exempel era öppettider, eller ”vardagar 10–18, inte måndagar”. Vi lämnar uppgiften till transportören när leveransen bokas. Skriv även namn och telefonnummer om någon annan tar emot.',
+    receivingHoursHint: 'Till exempel ”vardagar 10–18, inte måndagar”. Uppgiften går till transportören med bokningen. Ange namn och telefon om någon annan tar emot.',
     receiveByHint: 'Om ni behöver tid för installation före öppningen, ange den sista dag som fungerar. Vi använder den för att kontrollera tidplanen och för att planera om något blir försenat. Det är inget bekräftat datum: offerten bekräftar datumen.',
     receiveAfterOpening: 'Den här dagen ligger efter öppningsdatumet. Kontrollera gärna de två datumen.',
     installDays: (days) =>
@@ -1179,12 +1190,12 @@ const sv: Dict = {
     sending: 'Skickar…',
     send: 'Skicka beställningsförfrågan',
     notBinding: 'Förfrågan är inte bindande. Så här går det till:',
-    privacy: 'Vi använder uppgifterna enbart för att hantera den här beställningen. Inget byggs innan ritningarna är godkända.',
+    privacy: 'Vi använder uppgifterna enbart för att hantera den här beställningen.',
     doneEyebrow: 'Beställning mottagen',
     doneHeading: 'Tack.',
-    doneBefore: 'Din referens är',
+    doneBefore: 'Referensnummer:',
     doneAfter:
-      'Vi granskar varje beställning för hand och mejlar ritningar för godkännande. Inget byggs och inget debiteras innan du har godkänt dem.',
+      'Vi granskar varje beställning för hand och mejlar ritningar för godkännande. Inget byggs och inget debiteras innan ritningarna är godkända.',
     doneCount: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total} exkl. moms`,
     doneCountInc: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total} inkl. moms`,
     doneCountExempt: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total}, ingen moms debiteras`,
@@ -1221,13 +1232,15 @@ const sv: Dict = {
       upstairs: 'Inbärning är en tilläggstjänst hos transportören. Priset står som en egen rad i offerten och går att tacka nej till.',
     },
     doneAccess: { kerb: 'Lossas vid porten (standard)', ground: 'Inbärning, markplan (pris i offerten)', upstairs: 'Inbärning via trappa eller hiss (pris i offerten)' },
-    zoneAsk: 'Ta med postnumret (fem siffror). Då visar sidan transportörens zon, och frakten kan offereras utan fler frågor.',
+    zoneAsk: 'Ta med postnumret (fem siffror): frakten offereras utifrån det.',
     zoneMissing: 'Inget svenskt postnummer hittat än (fem siffror, till exempel 411 05). Utanför Sverige: skicka förfrågan ändå, offerten svarar på om vi kan leverera.',
     zoneFound: (postcode, zone) =>
       `Postnummer ${postcode}: transportörens zon ${zone} av 12, räknat från Malmö i zon 2. Fraktpriset för zonen står som en egen rad i offerten.`,
     exactDay: 'Leveransen måste komma exakt den dagen',
     exactDayHint: 'Till exempel byggdagen på en mässa, när lokalen bara tar emot gods en viss dag. Bokad leveransdag är en tilläggstjänst hos transportören; priset står som en egen rad i offerten.',
-    exactDayNeedsDate: 'Fyll i dagen under "Sista dag ni kan ta emot möblerna" ovan.',
+    exactDayNeedsDate: 'Fyll i dagen under "Sista dag ni kan ta emot möblerna" ovan. Förfrågan kan inte skickas med rutan ikryssad utan dag.',
+    exactDayOff: 'Den dagen är en helg eller helgdag. Offerten anger om transportören kan leverera då.',
+    approvalSoon: 'Det är inom en vecka, och offerten och ritningarna måste hinna fram först. Offerten anger om datumet går att hålla.',
     doneExactDay: (date) => `Leverans exakt ${date} (pris för bokad dag i offerten)`,
     speed: 'Produktionstid',
     speedOpts: { usual: (weeks) => `Vanlig tid (cirka ${weeks} veckor)`, rush: () => 'Snabbare om möjligt' },
@@ -1248,19 +1261,19 @@ const sv: Dict = {
         ? `Betalning: faktura efter leverans, inget förskott. ${paymentDays ? `${paymentDays} dagar netto.` : 'Antalet dagar anges i offerten.'}`
         : 'Betalning: när du har fått möblerna, med banköverföring mot faktura (bankgiro eller kontonummer står på fakturan); kort och Swish erbjuds inte. Offerten anger hur många dagar du har på dig. Inget debiteras innan du har godkänt den.',
       `Mått: byggs efter de angivna yttermåtten, i millimeter. ${toleranceMm ? `Tillåten avvikelse ±${toleranceMm} mm.` : 'Tillåten avvikelse (tolerans) anges i offerten; den är inte avtalad med snickeriet än.'}`,
-      `Pris: priserna på den här sidan är ungefärliga. ${validDays ? `Offertens pris gäller i ${validDays} dagar.` : 'Offerten anger sitt pris och hur länge det gäller.'}`,
+      `Pris: priserna på den här sidan är preliminära. ${validDays ? `Offertens pris gäller i ${validDays} dagar.` : 'Offerten anger sitt pris och hur länge det gäller.'}`,
       'Ändringar: fram till att ritningarna är godkända går det att ändra mått, ytbehandling och antal. Priset räknas om och det finns ingen ändringsavgift.',
       ...(org ? ['Era egna villkor: om er organisation köper på egna villkor (till exempel ALOS 05), skriv det under Meddelande. Offerten följer då dem.'] : []),
     ],
     moreChoices: 'Fler val: montering, kanter, kabelöppning, fötter, belastning, matchning, ytprov',
     moreChoicesHint: 'Allt är valfritt. Standard är redan valt.',
-    moreChoicesChanged: (n) => `${n} ändrat från standard`,
+    moreChoicesChanged: (n) => `${n} val ${n === 1 ? 'ändrat' : 'ändrade'} från standard`,
     allDrawingsTitle: (pieces) => `Sockel · måttritningar för ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · alla i samma skala, mm`,
     drawingLine: (line, qty) => `Rad ${line} · ${qty} ×`,
     orderLink: 'Kopiera länk till beställningen',
     sheet: {
       button: 'Beställningsblad för godkännande (med ritningar)',
-      hint: 'En fil med varje rad, antal, summa med och utan moms, ritningarna och villkoren. Öppnas i en webbläsare och kan skrivas ut eller sparas som PDF: för kompanjonen, revisorn eller inköparen som ska säga ja innan du skickar förfrågan.',
+      hint: 'En fil att skriva ut eller spara som PDF, med priser, ritningar, villkor och de datum som fyllts i: för den som ska säga ja innan förfrågan skickas.',
       heading: 'Beställningsblad',
       title: (n: number) => (n === 1 ? '1 möbel' : `${n} möbler`),
       columns: ['Möbel', 'Antal', 'Styckpris', 'Radpris'] as [string, string, string, string],
@@ -1276,10 +1289,13 @@ freight: ['Frakt', 'ingår inte, anges i offerten'],
       weightValue: (kg: number) => `cirka ${kg} kg (beräknad från plywooden, utan emballage)`,
       notes: [
         'Den här sidan är gjord från beställningen på sajten. Den är varken en offert eller en beställning: inget har skickats till Sockel genom att den gjordes.',
-        'Priserna är sajtens uppskattning den dag som anges nedan. Leverans ingår inte: den är en egen rad i offerten, eller ingenting om du hämtar nära Malmö. Offerten bekräftar pris och datum.',
+        'Priserna är sajtens uppskattning den dag som anges nedan. Leverans ingår inte: den är en egen rad i offerten, och utgår vid hämtning nära Malmö. Offerten bekräftar pris och datum.',
         'Möblerna är inte belastningsprovade än, så ingen belastningssiffra anges.',
       ],
       terms: 'Villkor',
+      request: 'För vem och till när',
+      requestOrg: (name) => `Beställs för: ${name}`,
+      requestRef: (ref) => `Referens eller inköpsordernummer: ${ref}`,
       seller: 'Säljare',
       link: 'Öppna eller ändra beställningen:',
       dated: (date: string) => `Gjord på sajten den ${date}.`,
@@ -1288,8 +1304,8 @@ freight: ['Frakt', 'ingår inte, anges i offerten'],
     sellerIs: (line: string) => `Säljare: ${line}.`,
     orderLinkCopied: 'Länken är kopierad',
     orderLinkHint: 'Följer inte med i länken: kontaktuppgifter, adress, mottagningstider, vägen in, meddelande, tyngsta föremål och vilka möbler som får kabelöppning.',
-    orderLinkLoadedChoices: 'Valen nedan (leverans eller hämtning, emballage, datum) följde också med länken.',
-    orderLinkLoaded: 'Beställningen öppnades från en länk. Kontrollera möblerna innan du skickar.',
+    orderLinkLoadedChoices: 'Valen nedan (leverans eller hämtning, montering, datum) följde också med länken.',
+    orderLinkLoaded: 'Beställningen öppnades från en länk. Kontrollera möblerna innan förfrågan skickas.',
     edges: 'Kanter och hörn',
     edgeOpts: { eased: 'Brutna (standard)', round: 'Rundade, cirka 3 mm', chamfer: 'Fasade, cirka 2 mm' },
     edgeNote: {
@@ -1325,19 +1341,21 @@ freight: ['Frakt', 'ingår inte, anges i offerten'],
       'Om vi inte kommer överens om en reklamation kan du vända dig till Allmänna reklamationsnämnden (ARN), arn.se, som prövar konsumenttvister utan kostnad.',
     ],
     consumerAck: 'Jag förstår att möbler som tillverkats efter mina mått inte kan lämnas tillbaka med ångerrätt när jag har godkänt ritningarna. Offerten anger eventuella undantag.',
-    doneRequest: 'Din förfrågan',
-    doneChoices: 'Dina val',
+    doneRequest: 'Förfrågan',
+    doneChoices: 'Valen',
     doneChoice: {
       handover: { deliver: 'Leverans till er adress', collect: 'Hämtning nära Malmö' },
-      packing: { assembled: 'Monterat', flat: 'Platt paket (bekräftas i offerten)' },
+      packing: { assembled: 'Monterade', flat: 'Platt paket (bekräftas i offerten)' },
       edges: { eased: 'Brutna kanter (standard)', round: 'Rundade kanter, cirka 3 mm (pris i offerten)', chamfer: 'Fasade kanter, cirka 2 mm (pris i offerten)' },
       matched: 'Färg och ådring matchas per möbel',
       cable: (kind, pieces) => `Kabelöppning: ${kind === 'top' ? 'urtag vid golvet och hål i toppen' : 'urtag vid golvet'}, ${pieces || 'alla möbler'} (pris i offerten)`,
       feet: 'Ställbara fötter (pris i offerten)',
       sample: 'Ytprov först',
-      opening: (date) => `Vernissage eller önskat datum: ${date}`,
+      opening: (date) => `Utställningens öppning eller önskat datum: ${date}`,
       receiveBy: (date) => `Sista dag att ta emot: ${date}`,
       heaviest: (kg) => `Tyngsta föremål: ${kg} kg`,
+      heaviestOn: (text) => `Det ska stå på: ${text}`,
+      accessDetails: (text) => `Var möblerna ska stå och vägen in: ${text}`,
       receivingHours: (when) => `Någon tar emot leveransen: ${when}`,
     },
     doneOpen: 'Offerten svarar på',
@@ -1348,25 +1366,25 @@ freight: ['Frakt', 'ingår inte, anges i offerten'],
       edges: 'Priset för rundade eller fasade kanter',
       matched: 'Priset för matchad färg och ådring',
       cable: 'Priset för kabelöppningen',
-      feet: 'Priset för ställbara fötter, och om de passar dina möbler',
-      load: 'Om konstruktionen passar vikten du angav. Svaret kan bli nej.',
+      feet: 'Priset för ställbara fötter, och om de passar möblerna',
+      load: 'Om konstruktionen passar den angivna vikten. Svaret kan bli nej.',
       sample: 'Pris och porto för ytprovet',
-      notes: 'Det du skrev under Meddelande',
+      notes: 'Texten under Meddelande',
       tight: 'Om datumet går att hålla',
       carryIn: 'Priset för inbärning',
-      pause: 'Om sommarstängningen påverkar dina datum',
+      pause: 'Om sommarstängningen påverkar de angivna datumen',
       rush: 'Om möblerna kan göras snabbare, datum och pris',
       fixedDay: 'Priset för leverans bokad till en exakt dag',
     },
     consumerAcked: 'Du kryssade i: "Jag förstår att möbler som tillverkats efter mina mått inte kan lämnas tillbaka med ångerrätt när jag har godkänt ritningarna. Offerten anger eventuella undantag."',
     doneNextTitle: 'Vad händer nu',
     doneNext: [
-      'Mottagen: din förfrågan har kommit in. Vi går igenom den med snickeriet.',
-      'Offert: du får en skriftlig offert med ritningar: bekräftat pris, eventuell frakt och datum.',
-      'Godkänd: du godkänner ritningarna eller ber om ändringar. Inget sågas före det.',
+      'Mottagen: förfrågan har kommit in. Vi går igenom den med snickeriet.',
+      'Offert: en skriftlig offert med ritningar kommer: bekräftat pris, eventuell frakt och datum.',
+      'Godkänd: ritningarna godkänns, eller ändringar begärs. Inget sågas före det.',
       'I produktion: snickeriet bygger möblerna.',
-      'Klar: vi meddelar när möblerna är färdiga och bestämmer dag tillsammans med dig.',
-      'Överlämnad: leverans eller hämtning enligt ditt val. Fakturan följer villkoren i offerten.',
+      'Klar: vi meddelar när möblerna är färdiga och bestämmer dag tillsammans med beställaren.',
+      'Överlämnad: leverans eller hämtning enligt valet ovan. Fakturan följer villkoren i offerten.',
     ],
     doneKeep: 'Skriv ut sidan eller ladda ner kopian nedan. Det är ingen orderbekräftelse.',
     back: 'Till startsidan',

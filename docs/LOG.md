@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-25 12:52 UTC (39차)
+
+출발점: 38차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git fetch` 뒤 `git push origin main` → "Everything up-to-date". fetch 전의 첫 시험은 작업 폴더가 세 세션 뒤처져 "hint: … integrate the remote changes"로 보였음: 38차가 적어 둔 그대로). 프로젝트 문서의 갱신 시각(12-25 07:45 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 2b7076c**(state ready, 배포 2026-12-25 07:28:36 UTC. Netlify에서 읽음): 저장소 main(28aacc1)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(105 → 112개). 메일 0통.
+
+평가(38차, 합계 21): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 5 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(다섯째 바퀴. 말뫼의 1인 갤러리, 유한회사, 부가세 별도, PDF 청구. 좌대 350 × 350 × 1100 넷, 500 × 500 × 900 둘, 낮은 받침 300 × 300 × 150 셋, 투명 오일 = 38,450 kr 부가세 별도·운임 전. 2027-04-10 개막 전의 정해진 날에 배송, 견본 먼저. 첫 화면 → 구성기 → 주문 화면 → 보낸 뒤 화면. 1280·390, 영어·스웨덴어. **opus 비평**: 캡처 12장과 코드, 순위 8개·자를 목록 20개·스웨덴어 표. 전문은 `docs/design/critique-39.md`). 찾은 막힘과 고친 것:
+1. **"정확히 그날"에 체크하고 날짜를 비우면 말없이 버려짐**(비평 1위. 요청이 `exactDeliveryDay=no`로 가고 값 줄에서도 빠짐. 24차부터) → 체크한 동안 날짜 칸 `#receive-by`가 필수, 접힌 날짜 묶음이 펴지고 `#exact-day-hint`가 경고로 바뀜("… The request cannot be sent with this box ticked and no day."). 날짜가 주말·공휴일이면 `#exact-day-off`("That day is a weekend or a public holiday. The quote says whether the carrier can deliver then."). 2027-04-10은 토요일.
+2. **주문 줄을 3D에서 고치면 줄이 둘이 됨**(36차 비평 8위, 네 번 넘어옴) → 줄의 링크가 "Change in 3D"(`&line=N`), 구성기의 단추가 "Save the change to line N"(`#update-line`)과 "Add as a new line instead"(`#add-instead`). 줄의 표시·자리·수량은 남음(`replaceLine`).
+3. **양식이 길고, 고르지 않을 것이 펼쳐져 있음**(5위) → "More choices"를 모든 폭에서 접고(무게·놓이는 방식·표준이 아닌 선택이 있으면 펴서 시작), 넘기는 묶음 `#handoff`를 단체에게도 접음. 조직 안내 한 줄과 privacy의 둘째 문장을 빼고 설명 글 다섯을 줄임. **같은 주문으로 잰 길이**(바꾸기 전 판 2b7076c를 따로 빌드): 단체 1280 폭 3,956 → 2,954 px(스웨덴어 3,860 → 2,909), 390 폭 5,701 → 5,321(5,676 → 5,367). 개인 1280 폭 3,607 → 2,653(3,490 → 2,601), 390 폭 5,199 → 5,060(5,140 → 5,093).
+4. **갤러리 탭의 단추가 무마감에서 시작**(8위) → `f=birch`(투명 오일).
+5. **어떻게 승인하는지 화면에 없음**(2위) → 세 단계의 둘째를 "… by replying to the quote, …"로(지금의 사실). 메일 없이 답하는 쪽(`?answer`)은 40차.
+하지 않은 것(판단): 날짜를 단추 셋으로(1위의 나머지), 견본을 날짜 앞으로(3위), PDF 청구의 "같은 메일·같은 주소"(4위), 날짜 문장 하나로(6위), 담은 뒤 구성기에 머물기(7위), DXF 접기(C8: 받지 않음). 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 운임, 견본 값, 확정 날짜, 질문할 메일 주소.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 5. **38차 검수의 결함 여섯을 닫음**: 2(두 답 `heaviestOn`·`accessDetails`가 보낸 뒤 화면 `#done-heaviest-on`·`#done-access-details`, 요청 사본, 주문 기록, 작업 지시서에), 3(승인일이 오늘부터 한 주 안이면 `#approve-by`가 경고가 되고 "That is within a week, and the quote and the drawings have to reach you first. …", 요청에 `tight`), 4(개인의 `#send-total`은 값 보기와 상관없이 "Total incl. VAT"), 5(수령 + 납작 포장이면 "handed over as labelled parts, wrapped"), 6(스웨덴어: 보낸 뒤 화면·주문서·링크 안내에서 du를 주어 없는 꼴로, 비평의 표 대부분을 반영. 견본의 이름, 시간의 이름 둘, 첫 화면 머리글, 견적서의 "Platt emballage"는 남김), 8(승인용 주문서에 "For whom and for when": 기관, 참조, 개막일, 받는 날).
+- 자동 연계(다): 위의 두 답이 기록과 지시서까지. 견적서(배송)에 인도 조건 한 줄 `#delivery-terms`("Delivery terms: delivered free to that address (fritt levererat). …" / "Leveransvillkor: fritt levererat till den adressen. …"). AUTOMATION 24절.
+- 잠재 고객(라): 344곳(+14: 스코네의 상업·사설 갤러리. Österlen 6, Malmö 2, Lund 2, Ystad·Helsingborg 1씩, Kristianstad 권역 2. 대표 경로 확인 6, 미확인 8). P-54·P-57 보충(메일은 여전히 미확인). MARKETING 39차 절.
+- 운영(마): OPS 6-39 견적서의 인도 조건(köplagen 7·13 §, "fritt levererat", DAP/DDP, ALOS 05와 **ALOS 25**). 공개 자료 정리, 자문 아님.
+- 벤치마크: Sora, Billebault Socles(BENCHMARK 39차 절. 구성기·결제 화면은 보지 못함).
+- 테스트 112개(+7): 두 답이 기록에 실리고 읽힘, 지시서의 두 줄, 승인일 한 주, 배송 견적의 인도 조건, 줄 바꾸기, 수령 + 납작 포장의 글, 스웨덴어의 du.
+
+내린 판단(DIRECTION 표에 16줄): 정해진 날은 날짜 필수 / 날짜 단추 셋은 40차 / 승인일 한 주 안이면 경고와 `tight`(한 주는 자리값) / "More choices"와 넘기는 묶음을 접음 / DXF 단추는 접지 않음 / 조직 안내 한 줄과 privacy 둘째 문장을 뺌 / 개인의 금액은 항상 부가세 포함 / 인도 조건은 "fritt levererat"로 고정(판매자 위험이 늘어 운송 보험을 운송 견적과 함께 물을 것) / 줄은 3D에서 고치면 바뀜 / 36차 비평 7위는 닫음(링크에 글을 싣지 않음) / 갤러리 단추는 투명 오일 / 승인은 "견적에 답장"이라고 적고 답하는 쪽은 40차 / 이번에 하지 않은 것 / ALOS 05만 들지 않음 / Galleri Cozmo는 보류하지 않음 / 리서치의 규칙 위반(검색 두 번)은 적고 씀.
+
+### 검수 목록 (39차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼)
+ORDER = `?order&items=podium.350.350.1100.18.birch.domino*4~podium.500.500.900.18.birch.domino*2~riser.300.300.150.18.birch.domino*3`
+1. ORDER: `details.more-choices`가 **1280 폭에서도 접혀** 있음(제목 "More choices: packing, edges, …" / "Fler val: montering, kanter, …"). 화면 높이: 단체 영어 2,954 px(1280)·5,321 px(390), 스웨덴어 2,909·5,367. ORDER`&buyer=private`: 2,653·5,060 / 2,601·5,093. 가로 넘침 0.
+2. ORDER: `#handoff`가 접힌 `details`, 제목 "Is someone else placing the order?" / "Är det någon annan som beställer?". 펴면 단추 "Copy link to this order". "Who is ordering?"의 단추 아래에 조직 안내 글이 없음. 보내기 단추 아래 첫 줄은 "We use these details only to handle this order." 한 문장.
+3. ORDER: "Latest delivery day, or delivery on an exact day"를 펴고 "The delivery must arrive on exactly that day"에 체크, 날짜는 비움 → `#exact-day-hint`가 경고 상자(`class="warn"`)로 "… The request cannot be sent with this box ticked and no day." / "… Förfrågan kan inte skickas med rutan ikryssad utan dag.", `#receive-by`에 `required`, 보내기가 막힘.
+4. 3에서 날짜 2027-04-10(토요일) → `#exact-day-off` "That day is a weekend or a public holiday. The quote says whether the carrier can deliver then." / "Den dagen är en helg eller helgdag. Offerten anger om transportören kan leverera då.". 2027-04-09면 없음.
+5. ORDER: 체크 없이 `#receive-by`에 오늘 + 39일 → `#approve-by`가 경고 상자이고 끝에 "That is within a week, and the quote and the drawings have to reach you first. The quote says whether the date can be kept." / "Det är inom en vecka, och offerten och ritningarna måste hinna fram först. …". 2027-04-09면 회색 작은 글.
+6. ORDER: "Collection near Malmö (no freight)" + (More choices를 펴고) "Flat-packed" → 수령 설명에 "handed over as labelled parts, wrapped" / "som märkta delar, inplastade". "assembled and wrapped"는 없음.
+7. ORDER`&buyer=private`: 합계 위의 "excl. VAT" 단추를 눌러도 `#send-total`은 "Total incl. VAT: 48 063 kr. …" / "Totalt inkl. moms: 48 063 kr. …".
+8. ORDER: Company "Galleri Exempel AB", reference "PO-77", 개막일 2027-04-10, 받는 날 2027-04-09 → `#order-sheet` 단추로 받은 파일에 "For whom and for when", "Ordered for: Galleri Exempel AB", "Reference or PO number: PO-77", 두 날짜 / "För vem och till när", "Beställs för:", "Referens eller inköpsordernummer:". 단추 아래 설명은 "One file to print or save as PDF, with the prices, the drawings, the terms and the dates you filled in: …".
+9. ORDER: `#access-choices`의 둘째 단추(실내, 1층) → `#access-details`에 글, More choices의 무게 60과 `#heaviest-on`에 글, 필수 칸을 채워 보냄 → POST의 `orderRecord`(JSON)의 `choices`에 `heaviestOn`·`accessDetails`, `jobSheet`에 "- WAY IN as described by the customer: …"와 "- Heavy objects stand on (customer's words): …". 보낸 뒤 화면 `#done-heaviest-on` "It stands on: …" / "Det ska stå på: …", `#done-access-details` "Where the pieces go and the way in: …" / "Var möblerna ska stå och vägen in: …". 요청 사본 내려받기에도 두 줄.
+10. ORDER: `#next-steps`의 둘째 "You approve the quote and the drawings by replying to the quote, or say no at no cost." / "Ni godkänner offert och ritningar genom att svara på offerten, eller tackar nej utan kostnad."
+11. `?order&items=podium.350.350.1100.18.birch.domino*4*G-1~riser.300.300.150.18.birch.domino*3`: 줄의 링크가 "Change in 3D" / "Ändra i 3D", 주소 끝이 `&line=1`. 그 구성기에서 `#update-line` "Save the change to line 1" / "Spara ändringen på rad 1", `#add-instead` "Add as a new line instead" / "Lägg till som ny rad i stället"(390 폭의 아래 줄 단추도 같은 글). 이어서 `?p=podium&w=350&d=350&h=1000&t=18&f=birch&line=1`을 열어 그 단추를 누르면 `?order`로 돌아와 줄은 그대로 둘, 첫 줄이 350 × 350 × 1000, 표시 G-1과 수량 4가 남음. `&line=9`면 "Add to order".
+12. 첫 화면 `?`: "Who is it for?"의 Galleries 탭 `#galleries a.cta`의 주소가 `?p=podium&w=400&d=400&h=1000&t=18&f=birch`.
+13. 스웨덴어 보낸 뒤 화면(9를 `&lang=sv`로): "Referensnummer: SK-…", "Förfrågan", "Valen", 단계의 글에 du·din·dig 없음.
+14. 코드로만 볼 수 있는 것(내부 화면의 견적서): `npm test` 112개 통과, 그 가운데 "states the delivery terms on a delivered quote and not on a collected one". 견적서의 `<li id="delivery-terms">`.
+15. 화면 오류 0, 1280·390 폭과 두 언어에서 첫 화면·구성기·주문 화면·보낸 뒤 화면의 가로 넘침 0.
+
+### 검수 결과
+(검수 에이전트의 보고를 받은 뒤 이 자리에 적음. 이 커밋의 시점에는 아직 검수 전)
+
+막힌 것(오류 문구)
+- 리서치 열람 실패 16건(전문은 `docs/research/prospects-skane-galleries-benchmark-39.md` 끝): skanekonst.se·konstkalendern.se·galleri1.eu "ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched.", osterlen.se의 여름 안내·kristianstadsbladet.se·ystadsallehanda.se·skr.se의 ALOS 05 파일·icc.se "failed at its site (client_error), and nothing of the page was retrieved.", inkop-112.atspace.com "REDIRECT DETECTED … Status: 302 Found". 리서치 담당이 셸에서 riksdagen.se를 한 번 받으려다 막힘: "curl: (56) CONNECT tunnel failed, response 403"(우회하지 않음). 규칙 위반으로 스스로 적은 것: 기존 행 둘(Gustus, Galleri Fågel)에 검색을 두 번씩(지시는 한 번). 외부 연락·개인 연락처 없음, 쪽 안의 링크는 열지 않음.
+- 찾지 못함: Gustus·Galleri Fågel·Loyal의 대표 메일, 새 14곳 가운데 8곳의 대표 경로, 2027년 Konstrundan 날짜, ALOS 25의 위험 이전 조문, 벤치마크 두 곳의 구성기·결제 화면.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)".
+
+
+다음에 볼 것 (40차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에. 작업 폴더가 뒤처져 있을 수 있으니 `git fetch` 뒤에 푸시를 시험할 것.
+- 사이트, 먼저 할 것: **견적에 답하는 쪽 `?answer`**(비평 39의 2위: 승인 / 선택을 빼고 승인 / 거절. 조건 "승인"을 채우는 유일한 길. `?sample`과 같은 꼴, 접수 양식에 등록할 것). 그다음 날짜를 단추 셋 + 칸 하나로(1위의 표), 견본을 날짜 앞으로(3위. 수령이면 견본 받을 주소가 없음), PDF 청구의 "같은 메일·같은 주소"(4위: 청구 주소를 아무도 묻지 않음), 날짜 문장 하나로(6위), 담은 뒤 구성기에 머물기(7위).
+- 세 번 넘어온 것: 주문 줄의 "제안 치수 그대로" 표시, 가게용 첫 화면 머리글과 검색 쪽 시안 → **40차에 하거나 닫는 판단**.
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(다섯째 바퀴). 걸을 때 opus 비평.
+- 자동 연계: `?answer`의 답을 승인 기록(`markApproved`)과 잇기, 인도 확인서에 파손 신고의 틀(주문 번호 + 줄 + 겉포장 사진).
+- 잠재 고객: 대학·학생(덴마크) 또는 가게·진열(스코네의 박물관 숍). Galleri1·Cozmo의 대표 경로, 2027 Konstrundan 날짜. 1월 말 접촉 전: P-08의 개조 시기, P-44·P-50의 봄 날짜.
+- 운영: 2027년 기준금리를 Riksbank에서(1월 초), ALOS 25의 인도·위험 조문 원문, OPS 7번(보험 문항에 운송 보험).
+- 리서치를 맡길 때: "쪽 안의 링크를 열지 않는다"는 이번에 지켜짐(지시문에 따로 적은 효과). "행마다 검색 한 번"은 풀어도 됨(찾지 못해 두 번 한 것).
+
 ## 2026-12-25 06:52 UTC (38차)
 
 출발점: 37차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git fetch` 뒤 `git push origin main` → "Everything up-to-date". fetch 전의 첫 시험은 작업 폴더가 한 세션 뒤처져 non-fast-forward로 보였음). 프로젝트 문서의 갱신 시각(12-25 01:29 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 d34f502**(state ready, 배포 2026-12-25 01:15:48 UTC. Netlify에서 읽음): 저장소 main(fc05a4e)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(98 → 104개). 메일 0통.
