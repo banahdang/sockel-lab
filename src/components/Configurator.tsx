@@ -233,14 +233,16 @@ export function Configurator() {
                 key={p.id}
                 className={p.id === product.id ? 'on' : ''}
                 aria-pressed={p.id === product.id}
-                onClick={() =>
+                onClick={() => {
+                  // Leaving the product of the line being changed: the line's quantity does not follow to another piece.
+                  if (lineWas && p.id !== design.product && design.product === lineWas.product) setQty(1)
                   setDesign((d) => ({
                     ...defaultDesign(p.id),
                     thickness: d.thickness,
                     finish: d.finish,
                     joinery: d.joinery,
                   }))
-                }
+                }}
               >
                 {t.products[p.id].name}
               </button>

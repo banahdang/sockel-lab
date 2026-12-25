@@ -23,7 +23,7 @@ const SIDE_UV: [number, number][] = [
   [0, 1],
 ]
 
-function PanelMesh(props: { panel: Panel; index: number; color: string; grain: Grain }) {
+export function PanelMesh(props: { panel: Panel; index: number; color: string; grain: Grain }) {
   const { panel, index, color, grain } = props
 
   // The pair of sides on the thinnest axis is the sheet face and gets tinted
@@ -85,7 +85,7 @@ figureFiles.setURLModifier((url) => (/\.fbx$/i.test(url) ? url : BLANK))
  * glance. `x` is where the figure's centre line stands.
  * Models: Microsoft Rocketbox avatars "Male_Adult_01" and "Female_Adult_01", MIT licence.
  */
-function ScaleFigure({ x, kind }: { x: number; kind: FigureId }) {
+export function ScaleFigure({ x, kind }: { x: number; kind: FigureId }) {
   const dir = `/figure/${kind}`
   const source = useLoader(FBXLoader, `${dir}/person.fbx`, (loader) => {
     loader.manager = figureFiles

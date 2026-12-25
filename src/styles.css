@@ -2275,3 +2275,113 @@ details.handoff-together[open] summary {
 #collect-instead {
   font-size: 0.9em;
 }
+
+/* Session 40: front page slides in place of the single photo. */
+.hero-slides {
+  position: relative;
+  min-height: 420px;
+  max-height: calc(100dvh - 68px);
+  overflow: hidden;
+  background: #dddbd7;
+}
+.hero-slides img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: 50% 55%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.hero-slides img.on {
+  opacity: 1;
+}
+.hero-slides-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  border-top: 1px solid var(--line);
+}
+.hero-slides-caption {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: #222;
+}
+.hero-slides-caption a {
+  color: inherit;
+  white-space: nowrap;
+}
+.hero-slides-controls {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.hero-slides-controls button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  color: #111;
+  cursor: pointer;
+}
+.hero-slides-controls .dot {
+  width: 28px;
+}
+.hero-slides-controls .dot i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: 0 auto;
+  border: 1.5px solid #111;
+  border-radius: 50%;
+}
+.hero-slides-controls .dot.on i {
+  background: #111;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-slides img {
+    transition: none;
+  }
+}
+@media (max-width: 800px) {
+  .hero-slides {
+    aspect-ratio: 4 / 5;
+    max-height: 78dvh;
+    min-height: 0;
+  }
+  .hero-slides-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 12px 2px;
+  }
+  .hero-slides-controls {
+    justify-content: center;
+  }
+}
+
+/* Session 40 verification (V1): on the narrowest phones the buy button takes its own row instead of being squeezed. */
+@media (max-width: 380px) {
+  .buybar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .buybar .primary {
+    flex: 1 0 100%;
+  }
+  .app {
+    padding-bottom: 132px;
+  }
+}

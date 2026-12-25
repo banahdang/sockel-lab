@@ -47,6 +47,79 @@ function Fold({ id, className, title, hint, children }: { id?: string; className
   )
 }
 
+/**
+ * Session 40 (YJ's note on the front page image): the single photo, which shows wall shelves
+ * Sockel does not sell, became a set of slides that turn by themselves. Four are renders of
+ * real configurations (made with `?scene=<id>`, each linking to its configurator) and the
+ * photo stays as a reference image. The rotation stops on hover, on keyboard focus, with the
+ * pause button, in a hidden tab and for people who ask for reduced motion.
+ */
+const SLIDES = [
+  { id: 'gallery', href: '?p=podium&w=400&d=400&h=1100&t=18&f=birch' },
+  { id: 'shop', href: '?p=riser&w=300&d=250&h=200&t=18&f=birch' },
+  { id: 'bench', href: '?p=bench&w=1600&d=400&h=450&t=18&f=birch' },
+  { id: 'studio', href: '?p=table&w=1800&d=800&h=900&t=18&f=birch' },
+  { id: 'reference', href: null },
+] as const
+const SLIDE_MS = 6000
+
+function HeroSlides() {
+  const { t } = useLang()
+  const l = t.landing.slides
+  const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(() => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [held, setHeld] = useState(false)
+  // Images after the first are only fetched once the slide before them is on screen.
+  const [seen, setSeen] = useState(1)
+  useEffect(() => setSeen((n) => Math.max(n, Math.min(SLIDES.length, index + 2))), [index])
+  useEffect(() => {
+    if (!playing || held) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setIndex((i) => (i + 1) % SLIDES.length)
+    }, SLIDE_MS)
+    return () => window.clearInterval(timer)
+  }, [playing, held])
+  const slide = SLIDES[index]
+  return (
+    <div
+      className="hero-slides"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={l.label}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      {SLIDES.map((s, i) =>
+        i < seen || i === index ? (
+          <img key={s.id} src={`/slides/${s.id}.jpg`} alt={i === index ? l.items[s.id].alt : ''} aria-hidden={i !== index} className={i === index ? 'on' : ''} loading={i === 0 ? 'eager' : 'lazy'} width={1400} height={1700} />
+        ) : null,
+      )}
+      <div className="hero-slides-bar">
+        <p className="hero-slides-caption" aria-live={playing && !held ? 'off' : 'polite'}>
+          <span>{l.items[slide.id].caption}</span>{' '}
+          {slide.href && (
+            <a href={slide.href} id="slide-link">
+              {l.items[slide.id].link} →
+            </a>
+          )}
+        </p>
+        <div className="hero-slides-controls">
+          <button type="button" id="slides-toggle" aria-label={playing ? l.pause : l.play} onClick={() => setPlaying((p) => !p)}>
+            {playing ? '❙❙' : '▶'}
+          </button>
+          {SLIDES.map((s, i) => (
+            <button key={s.id} type="button" className={i === index ? 'dot on' : 'dot'} aria-label={l.goTo(i + 1, SLIDES.length)} aria-current={i === index ? 'true' : undefined} onClick={() => setIndex(i)}>
+              <i />
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Landing() {
   const { t } = useLang()
   const studentPrice = new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, maximumFractionDigits: 0 }).format(
@@ -110,7 +183,7 @@ export function Landing() {
             {t.landing.cta}
           </a>
         </div>
-        <img src="/hero.jpg" alt={t.landing.heroAlt} />
+        <HeroSlides />
       </section>
 
       <section id="pieces" className="pieces">

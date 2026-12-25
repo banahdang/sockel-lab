@@ -60,7 +60,9 @@ export function Answer() {
       form.querySelector<HTMLElement>('[name=name]')?.focus()
       return
     }
-    if (needsMessage && message.trim() === '') {
+    // Text typed under another answer does not travel with a plain approval.
+    const said = kind === 'approve' ? '' : message.trim()
+    if (needsMessage && said === '') {
       form.querySelector<HTMLElement>('[name=message]')?.focus()
       return
     }
@@ -72,12 +74,13 @@ export function Answer() {
     body.set('language', lang)
     body.set('totalExVat', total === null ? '' : String(total))
     body.set('validUntil', until ?? '')
-    body.set('answerRecord', quoteReplyJson({ quote: parsed.number, answer: kind, day: today, name, totalExVatKr: total, message: message.trim() }))
+    body.set('answerRecord', quoteReplyJson({ quote: parsed.number, answer: kind, day: today, name, totalExVatKr: total, message: said }))
+    if (kind === 'approve') body.delete('message')
     setStatus('sending')
     try {
       const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      setSent({ quote: parsed.number, kind, name, message: message.trim() })
+      setSent({ quote: parsed.number, kind, name, message: said })
       setStatus('editing')
       window.scrollTo(0, 0)
     } catch {

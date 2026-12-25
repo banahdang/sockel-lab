@@ -1209,7 +1209,7 @@ describe('session 28', () => {
     if ('error' in rec) throw new Error(rec.error)
     const a = { ...emptyQuoteAnswers(), customer: 'Konsthallen\nGatan 1', amounts: { freight: 1200 }, words: { load: 'Not tested.' }, readyDate: '2027-02-01', validUntil: '2027-01-15', paymentDays: 30, toleranceMm: 2 }
     const quoted = markQuoted(rec, '2026-12-24', 1, a)
-    expect(quoted.quote).toEqual({ extras: [{ reason: 'freight', kr: 1200 }], totalExVatKr: rec.totalExVatKr + 1200, readyDate: '2027-02-01', paymentDays: 30, paymentText: '' })
+    expect(quoted.quote).toEqual({ extras: [{ reason: 'freight', kr: 1200 }], totalExVatKr: rec.totalExVatKr + 1200, readyDate: '2027-02-01', paymentDays: 30, paymentText: '', validUntil: '2027-01-15' })
     // a revised quote without answers does not keep the old amounts
     expect(markQuoted(quoted, '2026-12-25', 2).quote).toBeUndefined()
     const approved = markApproved(quoted, '2026-12-28', `${rec.ref}-Q1`)
@@ -1694,6 +1694,9 @@ describe('session 40: the answer to a quote given on the site', () => {
     expect((applyQuoteReply(quoted, reply({ answer: 'change', message: 'height 950' }), '2026-12-29') as { error: string }).error).toContain('approves nothing')
     expect((applyQuoteReply(quoted, reply({ answer: 'decline' }), '2026-12-29') as { error: string }).error).toContain('declined')
     expect((applyQuoteReply(quoted, reply({ quote: 'SK-20261223-ZZZZ-Q1' }), '2026-12-29') as { error: string }).error).toContain('not for this record')
+    // the record keeps the last day of validity, so an answer after it approves nothing whatever the link said
+    expect(quoted.quote?.validUntil).toBe('2027-01-15')
+    expect((applyQuoteReply(quoted, reply({ day: '2027-01-16' }), '2027-01-17') as { error: string }).error).toContain('stopped being valid')
     // a replaced quote cannot be approved from an old link
     const q2 = markQuoted(quoted, '2026-12-27', 2, a)
     expect(applyQuoteReply(q2, reply({}), '2026-12-29')).toHaveProperty('error')

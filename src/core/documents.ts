@@ -540,7 +540,7 @@ export interface OrderRecord {
    * Session 32. What the quote in force said beyond the pieces, kept so the invoice draft comes
    * from the record and nobody copies amounts from the quote by hand. No name or address.
    */
-  quote?: { extras: { reason: ManualReason; kr: number }[]; totalExVatKr: number; readyDate: string; paymentDays: number | null; paymentText: string }
+  quote?: { extras: { reason: ManualReason; kr: number }[]; totalExVatKr: number; readyDate: string; paymentDays: number | null; paymentText: string; /** Session 40: last day the quote can be approved. Absent in records quoted before that. */ validUntil?: string }
   /** Session 32. The number the accounting program gave the invoice, set with `dates.invoiced`. */
   invoiceNumber?: string
 }
@@ -914,6 +914,7 @@ export function markQuoted(r: OrderRecord, quotedIso: string, revision = 1, a?: 
       extras: r.openQuestions.filter((q) => pricedReasons.includes(q)).map((q) => ({ reason: q, kr: a.amounts[q] ?? 0 })),
       totalExVatKr: quoteTotalExVat(r, a),
       readyDate: a.readyDate,
+      validUntil: a.validUntil,
       paymentDays: r.choices.customer === 'private' ? null : a.paymentDays,
       paymentText: r.choices.customer === 'private' ? a.paymentText.trim() : '',
     }
@@ -1379,6 +1380,8 @@ export function applyQuoteReply(r: OrderRecord, reply: QuoteReply, todayIso?: st
   if (reply.answer === 'without') return { error: `The customer approves only without: "${reply.message}". Send a revised quote without it; the customer approves that one.` }
   if (reply.totalExVatKr !== null && r.quote && Math.abs(reply.totalExVatKr - r.quote.totalExVatKr) > 0.5)
     return { error: `The total on the answer (${reply.totalExVatKr} kr) is not the total of the quote in the record (${r.quote.totalExVatKr} kr). Do not approve; ask the customer to answer from the link in the quote.` }
+  // The record, not the link, says how long the quote stood: a link with its `until` cut off does not extend it.
+  if (r.quote?.validUntil && reply.day > r.quote.validUntil) return { error: `The answer came on ${reply.day}, after the quote stopped being valid (${r.quote.validUntil}). Send a renewed quote; this answer approves nothing.` }
   return markApproved(r, reply.day, reply.quote, todayIso)
 }
 

@@ -59,6 +59,27 @@ ANSWER = `?answer=SK-20261225-AB12-Q1&total=24750&until=2027-01-20`
   - V5(낮음). 공백만 적은 이름·글은 안내 없이 보내지지 않음. V6(낮음). 띄어쓰기 없는 긴 글이 보낸 뒤 화면을 넘침(390 폭). V7(낮음). 링크의 `until=2027-99-99`, `total=0.001`을 그대로 보임. V8(낮음). 수령으로 바꾼 뒤와 답을 보낸 뒤 키보드 초점이 본문으로 감.
 - 보지 않은 것(검수): 배포 주소의 실제 화면과 실제 접수·알림, 다른 브라우저·실제 휴대폰·낭독기, 개인 구매자의 답 링크(`&inc=1`), 승인 뒤의 내부 단계.
 
+### YJ의 말 뒤에 더한 것 (12-25 22시쯤 UTC, 같은 세션)
+YJ: "메인화면에 이미지도 적절한지 검토할 것. … 슬라이드로 포폴이나 렌더링, 레퍼런스 이미지 등을 자동 로테이션 … 이미지 출처는 당장은 목업 테스트이니 신경쓰지 말고 최적을 찾아나갈 것. 나머지는 계속 진행" (DIRECTION에 절을 더함).
+- **검토**: 기존 `hero.jpg`는 소나무 합판의 벽 선반·책·쿠션·러그를 보임. Sockel의 품목은 오른쪽 아래의 상자 하나뿐이고 자작이 아님. 분위기는 좋으나 "무엇을 파는가"를 보여 주지 못함 → 대표 이미지로는 맞지 않고, 참고 사진 한 장으로는 쓸 만함.
+- **바꾼 것**: 첫 화면 오른쪽이 슬라이드 다섯(`.hero-slides`). 렌더 넷은 새 쪽 `?scene=gallery|shop|bench|studio`에서 구성기와 같은 판으로 만들어 찍음(`public/slides/*.jpg`, 1400 × 1700, 58 ~ 80 kB). 장마다 설명 한 줄과 그 구성으로 가는 링크, 멈춤 단추, 점 다섯. 6초마다 넘어감.
+- 검수의 결함 **V1 ~ V4를 닫음**: V1(380 폭 이하에서는 담기 단추가 둘째 줄 전체 폭: 320 폭에서 288 × 44 px), V2(기록이 견적의 유효일을 갖고, 그 뒤의 답은 승인이 되지 않음), V3(승인이면 글을 보내지 않음), V4(줄을 고치다 품목을 바꾸면 수량 1). V5 ~ V8은 41차.
+- 테스트 116개(유효일 뒤의 답을 한 테스트에 더함).
+
+#### 검수 목록 2 (슬라이드와 V1 ~ V4)
+S1. `/`: 첫 화면 오른쪽(1280 폭: x 582 ~ 1280, 높이 830 px. 390 폭: 글 아래, 390 × 488 px)에 `.hero-slides`. 첫 장의 설명 "Three podiums, 800 to 1300 mm high. Render." / "Tre podier, 800 till 1300 mm höga. Rendering."와 링크 `#slide-link` "Design a podium →" / "Designa ett podium →"(주소 `?p=podium&w=400&d=400&h=1100&t=18&f=birch`).
+S2. 6 ~ 7초 뒤 설명이 "Risers as steps on a table, cubes on the floor. Render."로 바뀜. `#slides-toggle`(aria-label "Stop the slides" / "Stoppa bildspelet")을 누르면 라벨이 "Play the slides" / "Spela bildspelet"이 되고 7초 뒤에도 같은 장.
+S3. 점 다섯(`.hero-slides .dot`, 누르는 넓이 28 × 44 px, aria-label "Show slide 5 of 5"). 다섯째를 누르면 "Reference photo: plywood in a reading corner." / "Referensbild: plywood i en läshörna.", 링크 없음. 넷째는 "A table for models and a cabinet. Render.", 셋째는 "A bench and two podiums in black stain. Render.".
+S4. `/slides/gallery.jpg`·`shop.jpg`·`bench.jpg`·`studio.jpg`·`reference.jpg`가 200으로 열림. `?scene=gallery`가 화면 오류 없이 3D 장면을 그림.
+S5. 320 폭 `?p=riser&w=300&d=300&h=150&t=18&f=birch`: 아래 줄의 담기 단추가 둘째 줄에 288 × 44 px, 글 "Add to order"가 한 줄. 390 폭은 한 줄 그대로(89 × 46 px). 넘침 0.
+S6. `?answer=SK-20261225-AB12-Q1&total=24750&until=2027-01-20`: "Approve, but leave something out"에 글을 적고 "Approve the quote and its drawings"로 바꿔 보내면 POST에 `message`가 없고 `answerRecord`의 `message`가 빈 글, 보낸 뒤 화면에 그 글이 없음.
+S7. ORDER(위 목록의 것)를 연 뒤 `?p=riser&w=300&d=300&h=150&t=18&f=birch&line=1`: 수량 6. 품목 탭에서 Podium을 누르면 수량 1, 단추 "Add to order".
+S8. 코드: `npm test` 116개, "approves a record from an answer …" 안에 유효일 뒤의 답("stopped being valid").
+S9. 1280·390·320 폭, 두 언어에서 첫 화면의 가로 넘침 0, 화면 오류 0.
+
+#### 검수 결과 2
+(검수 뒤에 적음 2)
+
 막힌 것(오류 문구)
 - 리서치 열람 실패 1건: malmo.se의 뮤지엄 숍 쪽 "ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched."(다시 시도하지 않음). Riksbank 쪽은 도구가 앞 100,000자만 읽음. 규칙 위반으로 적힌 것 없음(외부 연락·개인 연락처 없음. 개인 이름 메일·휴대번호는 기록하지 않았다고 적음).
 - 찾지 못함: 온라인에서 견적을 링크·서명으로 승인받는 주문 제작 업체, ÖSKG의 Konstrundan 2027 공식 날짜, Riksbank의 2027 상반기 referensränta 원문, 새 9곳 가운데 5곳의 대표 경로.
@@ -67,7 +88,7 @@ ANSWER = `?answer=SK-20261225-AB12-Q1&total=24750&until=2027-01-20`
 
 다음에 볼 것 (41차)
 - **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). `git fetch` 뒤에 푸시를 시험할 것.
-- 사이트, 먼저 할 것: **검수의 결함 V1 ~ V4**(V1은 좁은 휴대폰에서 담기 단추가 읽히지 않음), 이어서 V5 ~ V8. 그다음 비평 40에서 남은 것: PDF 청구의 "같은 메일" 한 칸과 PO·Peppol 접기(6위, 39차에서도 넘어옴 → **41차에 하거나 닫음**), 주문 전체의 "모두 무마감이면 … kr" 한 줄(7위), 휴대폰 주문 화면의 붙는 줄(2위), 날짜를 단추 셋으로·견본을 날짜 앞으로(39차 비평 1·3위, 두 번 넘어옴 → **41차에 하거나 닫음**).
+- 사이트, 먼저 할 것: 검수의 결함 **V5 ~ V8**(V1 ~ V4는 같은 세션에 닫음)과 둘째 검수가 찾은 것. **첫 화면 슬라이드를 걸어 볼 때마다 함께 봄**(YJ 지시: 구성·순서·문구, 더 나은 렌더나 사진). 그다음 비평 40에서 남은 것: PDF 청구의 "같은 메일" 한 칸과 PO·Peppol 접기(6위, 39차에서도 넘어옴 → **41차에 하거나 닫음**), 주문 전체의 "모두 무마감이면 … kr" 한 줄(7위), 휴대폰 주문 화면의 붙는 줄(2위), 날짜를 단추 셋으로·견본을 날짜 앞으로(39차 비평 1·3위, 두 번 넘어옴 → **41차에 하거나 닫음**).
 - `?answer`: 견적서에 도면을 함께 싣기(지금은 답 쪽이 "견적과 도면을 앞에 두라"고만 함), 답의 종류별로 내부 화면이 다음 문서(수정 견적 Q2 초안)를 열기. 떠 있는 판에서 접수 양식 `answer`가 실제로 받아지는지는 YJ의 Netlify 화면에서만 보임.
 - 사이트: 가상 고객은 **건축·디자인 사무소 직원**(다섯째 바퀴). 걸을 때 opus 비평.
 - 자동 연계: 인도 확인서에 파손 신고의 틀(세 번 넘어옴 → 41차에 하거나 닫음).
