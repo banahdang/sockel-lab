@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-25 19:40 UTC",
+  "updated": "2026-12-25 19:35 UTC",
   "now": {
     "phase": "0단계: 사실 확보 (시뮬레이션 운영 중)",
-    "headline": "검수 대기: 40차의 사이트 커밋을 푸시함(검수 결과는 아래 \"사이트에 떠 있는 판\"). 40차: 진열대가 필요한 가게 주인으로 걸어 봄(다섯째 바퀴, opus 비평). 견적에 답하는 쪽 ?answer가 생겨 승인이 사이트에서 됨(조건 6 / 12). 휴대폰 아래 줄에 수량, 주문 화면에서 바로 다음 품목, 운임 줄의 수령 링크. 39차 검수의 결함 여덟을 닫음",
+    "headline": "사이트에 반영됨: 떠 있는 커밋 6d62926(12-25 19:13 UTC 배포, state ready) = 40차의 사이트 커밋. 40차: 진열대가 필요한 가게 주인으로 걸어 봄(다섯째 바퀴, opus 비평). 견적에 답하는 쪽 ?answer가 생겨 승인이 사이트에서 됨(조건 6 / 12). 휴대폰 아래 줄에 수량, 주문 화면에서 바로 다음 품목, 운임 줄의 수령 링크. 39차 검수의 결함 여덟을 닫음. 검수가 새 결함 여덟을 찾음(41차가 먼저 고침)",
     "direction": "YJ 지시(12-20): 서비스가 웹사이트에서 끝나게 하고, 목공소와 자동으로 연계하고, 관리자 개입을 줄임. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지(docs/DIRECTION.md). 가상 주문 S-01·S-02는 더 잇지 않고 사례로만 씀. 12-21 추가 지시: 판단은 세션이 스스로 내리고, 보고마다 사이트 링크 https://sockel-lab.netlify.app 를 함께 줌."
   },
   "kpis": [
     {
       "label": "사이트에 떠 있는 판",
-      "value": "검수 대기",
-      "note": "40차가 사이트 커밋을 푸시함. 시작할 때 떠 있던 것은 98603ec(12-25 13:17 UTC 배포) = 39차의 사이트 커밋"
+      "value": "반영됨 · 6d62926",
+      "note": "12-25 19:30 UTC쯤 검수 에이전트가 Netlify에서 읽음: 떠 있는 커밋 6d62926(12-25 19:13 UTC 배포, state ready) = 40차의 사이트 커밋. 그 커밋을 새 폴더에 빌드해 본 검수 목록 14항목 모두 있음(테스트 116개, 넘침 0, 오류 0). 배포 주소의 실제 화면은 이 환경에서 열리지 않음(권한 요청 무응답). 검수가 찾은 목록 밖의 결함 여덟(높음 하나: 320 ~ 360 폭에서 구성기 아래 줄의 담기 단추가 눌려 글이 잘림. 중간 셋: 유효일을 지운 링크로 지난 견적 승인, 승인으로 바꿔도 남는 글, 품목을 바꿔도 남는 수량)은 41차의 푸시에 묶음. 이번 세션의 배포 1회"
     },
     {
       "label": "메일 없이 끝나는 주문의 조건",
@@ -89,7 +89,7 @@
       "name": "(가) 사이트 UX/UI",
       "status": "진행",
       "now": "40차: 가게 주인으로 걸음(다섯째 바퀴, opus 비평). 견적에 답하는 쪽 ?answer, 휴대폰 아래 줄의 수량, \"Add another piece\" 링크 여섯, 운임 줄의 수령 링크, 단추 \"Send request for a quote\", 접근성 셋. 39차 검수의 결함 여덟을 닫음(같은 주문 390 폭 5,275 → 5,488 px로 길어짐: 받아들임)",
-      "next": "검수가 찾은 결함부터. PDF 청구의 \"같은 메일\" 한 칸과 PO·Peppol 접기, 주문 전체의 \"모두 무마감이면\" 한 줄, 휴대폰 주문 화면의 붙는 줄, 날짜 단추 셋·견본을 날짜 앞으로(41차에 하거나 닫음). 건축·디자인 사무소 직원(다섯째 바퀴)"
+      "next": "검수의 결함 V1 ~ V4부터(V1: 좁은 휴대폰의 담기 단추). PDF 청구의 \"같은 메일\" 한 칸과 PO·Peppol 접기, 주문 전체의 \"모두 무마감이면\" 한 줄, 휴대폰 주문 화면의 붙는 줄, 날짜 단추 셋·견본을 날짜 앞으로(41차에 하거나 닫음). 건축·디자인 사무소 직원(다섯째 바퀴)"
     },
     {
       "name": "(나) 서비스의 폭과 품목",
@@ -118,7 +118,7 @@
     {
       "name": "복사본 배포",
       "status": "진행",
-      "now": "40차가 사이트 커밋을 푸시함. 검수 대기",
+      "now": "12-25 19:30 UTC쯤 검수 에이전트가 Netlify에서 읽음: 떠 있는 커밋 6d62926(12-25 19:13 UTC 배포, state ready) = 40차의 사이트 커밋. 그 커밋을 새 폴더에 빌드해 본 검수 목록 14항목 모두 있음(테스트 116개, 넘침 0, 오류 0). 배포 주소의 실제 화면은 이 환경에서 열리지 않음(권한 요청 무응답). 검수가 찾은 목록 밖의 결함 여덟(높음 하나: 320 ~ 360 폭에서 구성기 아래 줄의 담기 단추가 눌려 글이 잘림. 중간 셋: 유효일을 지운 링크로 지난 견적 승인, 승인으로 바꿔도 남는 글, 품목을 바꿔도 남는 수량)은 41차의 푸시에 묶음. 이번 세션의 배포 1회",
       "next": "41차: 떠 있는 커밋이 40차의 사이트 커밋과 같은지부터. 사이트 코드의 푸시는 한 세션에 한 번"
     }
   ],
@@ -137,7 +137,7 @@
     "책임보험 견적 2곳 받기(공개 가격 없음. 물을 항목 12개는 OPS 7번, 핵심은 외주 제작 제품의 보장 여부) 27차: 물을 것 7개를 더함(13 ~ 19: 자체 시험이 \"통상의 시험\"인지, 포름알데히드 제외, 2027-01-01 새 법, 목공소와의 분담 합의, 계약상 책임, 발생/청구 기준, 보관 문서). 첫 납품 전에 가입(세션 판단). 업무는 \"외주 목공소가 만든 전시가구를 자기 이름으로 판매, 벤치 포함\"으로 신고"
   ],
   "blocked": [
-    "40차: 리서치 열람 실패 1건: malmo.se의 뮤지엄 숍 쪽 \"ROBOTS_UNREACHABLE … (robots.txt) could not be read\"(다시 시도하지 않음). 찾지 못함: 온라인에서 견적을 링크·서명으로 승인받는 주문 제작 업체, ÖSKG의 Konstrundan 2027 공식 날짜, Riksbank의 2027 상반기 referensränta 원문, 새 9곳 가운데 5곳의 대표 경로",
+    "40차: 리서치 열람 실패 1건: malmo.se의 뮤지엄 숍 쪽 \"ROBOTS_UNREACHABLE … (robots.txt) could not be read\"(다시 시도하지 않음). 찾지 못함: 온라인에서 견적을 링크·서명으로 승인받는 주문 제작 업체, ÖSKG의 Konstrundan 2027 공식 날짜, Riksbank의 2027 상반기 referensränta 원문, 새 9곳 가운데 5곳의 대표 경로. 배포 주소 열람 실패(검수의 한 번) \"PROVENANCE_REQUIRED … not answered in time\"",
     "39차: 리서치 열람 실패 16건: skanekonst.se·konstkalendern.se·galleri1.eu \"ROBOTS_UNREACHABLE … (robots.txt) could not be read\", osterlen.se의 여름 안내·kristianstadsbladet.se·ystadsallehanda.se·skr.se의 ALOS 05 파일·icc.se \"failed at its site (client_error)\", inkop-112.atspace.com \"REDIRECT DETECTED … 302\". 리서치 담당이 셸에서 riksdagen.se를 한 번 받으려다 막힘(\"curl: (56) CONNECT tunnel failed, response 403\", 우회하지 않음), 기존 행 둘에 검색을 두 번씩 했다고 스스로 적음(외부 연락·개인 연락처 없음). 찾지 못함: Gustus·Galleri Fågel·Loyal의 대표 메일, 새 14곳 가운데 8곳의 대표 경로, 2027 Konstrundan 날짜, ALOS 25의 위험 이전 조문. 배포 주소 열람 실패(검수의 한 번) \"PROVENANCE_REQUIRED … not answered in time\"",
     "39차: 리서치 열람 실패 16건: skanekonst.se·konstkalendern.se·galleri1.eu \"ROBOTS_UNREACHABLE … (robots.txt) could not be read\", osterlen.se의 여름 안내·kristianstadsbladet.se·ystadsallehanda.se·skr.se의 ALOS 05 파일·icc.se \"failed at its site (client_error)\", inkop-112.atspace.com \"REDIRECT DETECTED … 302\". 리서치 담당이 셸에서 riksdagen.se를 한 번 받으려다 막힘(\"curl: (56) CONNECT tunnel failed, response 403\", 우회하지 않음), 기존 행 둘에 검색을 두 번씩 했다고 스스로 적음(외부 연락·개인 연락처 없음). 찾지 못함: Gustus·Galleri Fågel·Loyal의 대표 메일, 새 14곳 가운데 8곳의 대표 경로, 2027 Konstrundan 날짜, ALOS 25의 위험 이전 조문",
     "38차: 리서치 열람 실패 약 44건: 대부분 \"ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read\"(malmo.se·hassleholm·bjuv.se·wallakra.com·ronneby.se·fojab.se·lund.se의 개조 글 등), \"SERVER_ERROR: There was an error while fetching.\"(sjobo.se, NSAB 사본 하나), \"failed at its site (client_error)\"(staffanstorp.se·konstihoor.se·hoganas.se 등), \"REDIRECT DETECTED … 302\"(keramisktcenter.se). 리서치 담당이 검색 결과가 아닌 쪽 안의 링크 10건을 열었다고 스스로 적음(벤치마크 두 곳과 exhibitionplinths.co.uk. 외부 연락·개인 연락처 없음). 찾지 못함: 말없이 서명한 소비자의 권리에 대한 당국의 문장, 두 벤치마크의 구성기 화면과 주문 상태 쪽, 기존 여덟 행의 대표 메일, P-08·P-44·P-50·P-147의 2027 봄 날짜"
