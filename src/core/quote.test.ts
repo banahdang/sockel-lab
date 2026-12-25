@@ -1552,3 +1552,15 @@ describe('session 38: extras named under the totals, Peppol ID from the organisa
     expect(quoteMissing({ ...record, choices: { customer: 'organisation' } } as typeof record, { ...a, paymentDays: 30 }, '2027-01-04', null)).toEqual([])
   })
 })
+
+describe('session 38 verification: every field the order form posts is registered with the hosted form', () => {
+  it('finds each posted name in index.html', async () => {
+    const page = (await import('../../index.html?raw')).default as string
+    const code = (await import('../components/Order.tsx?raw')).default as string
+    const order = page.slice(page.indexOf('<form name="order"'), page.indexOf('</form>', page.indexOf('<form name="order"')))
+    const posted = new Set([...code.matchAll(/body\.set\('([A-Za-z]+)'/g)].map((m) => m[1]))
+    for (const m of code.matchAll(/<(?:input|textarea|select)[^>]*\sname="([A-Za-z]+)"/g)) posted.add(m[1])
+    const missing = [...posted].filter((n) => !order.includes(`name="${n}"`))
+    expect(missing).toEqual([])
+  })
+})

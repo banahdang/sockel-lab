@@ -21,7 +21,7 @@
 하지 않은 것(판단): 무게를 가구마다 따로 받기, 날짜 띠에 개막일을 되풀이하기(8위의 끝), 보낸 뒤 화면의 "Dina val" 몇 곳(개인도 보는 글), 37차 비평 7위(개인의 양식 순서), 36차 비평 7·8위. 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 운임, 지급 일수, 확정 날짜, 질문할 메일 주소.
 
 바꾼 것
-- 사이트(가): 위 1 ~ 9. **37차 검수의 결함 열하나 가운데 일곱을 닫음**: 2(주소의 `buyer`를 읽은 뒤 지움: 단체로 바꾸고 새로고침해도 단체), 6(스웨덴어), 8(부가세 포함 단가가 .50으로 끝나면 öre까지: "5 312,50 kr" × 2 = "10 625 kr"), 9(개인에게 "Your name", 단추는 "Delivery" / "Collection near Malmö (no freight)"), 10(고지의 "Prices on this page" → "Prices are shown"), 11(개인의 Terms에 "after you have received the pieces"), 1의 절반(질문 창구가 없다는 것과 메모로 묻는 길을 보내기 아래 `#questions-line`에 적음. 메일 주소 자체는 YJ의 값). 남긴 것: 3·4(YJ·운송사의 값), 5(제안 치수 표시), 7(띠와 휴업 달력). 보낸 뒤 화면에 **"When the delivery arrives"** 세 줄(`#done-arrival`, 배송일 때만. 요청 사본에도). 구성기의 마감 안내에 "Lacquer is not offered either." 주문 화면의 길이(이 고객의 주문, 단체): 1280 폭 3,809 → **3,607 px**, 390 폭 5,303 → **5,153 px**.
+- 사이트(가): 위 1 ~ 9. **37차 검수의 결함 열하나 가운데 일곱을 닫음**: 2(주소의 `buyer`를 읽은 뒤 지움: 단체로 바꾸고 새로고침해도 단체), 6(스웨덴어), 8(부가세 포함 단가가 .50으로 끝나면 öre까지: "5 312,50 kr" × 2 = "10 625 kr"), 9(개인에게 "Your name", 단추는 "Delivery" / "Collection near Malmö (no freight)"), 10(고지의 "Prices on this page" → "Prices are shown"), 11(개인의 Terms에 "after you have received the pieces"), 1의 절반(질문 창구가 없다는 것과 메모로 묻는 길을 보내기 아래 `#questions-line`에 적음. 메일 주소 자체는 YJ의 값). 남긴 것: 3·4(YJ·운송사의 값), 5(제안 치수 표시), 7(띠와 휴업 달력). 보낸 뒤 화면에 **"When the delivery arrives"** 세 줄(`#done-arrival`, 배송일 때만. 요청 사본에도). 구성기의 마감 안내에 "Lacquer is not offered either." 주문 화면의 길이(이 고객의 주문, 단체): 1280 폭 3,809 → **3,956 px**, 390 폭 5,303 → **5,655 px**로 **길어짐**(새 줄과 칸 때문. 처음에 적은 3,607 / 5,153은 같은 탭에 남은 개인 화면을 잰 값이었고 검수가 바로잡음).
 - 자동 연계(다): 내부 화면에서 **개인 주문의 견적은 판매자 정보(site.ts의 seller 다섯 값)가 없으면 만들지 않음**(`quoteMissing`의 넷째 인자. 단체 견적은 전처럼 견본 표시로 나옴). 반입 길·올려 둘 가구·Peppol ID 없음이 접수 양식에 실려 견적 전에 되묻는 일이 줄어듦(측정값 없음). 조건 5 / 12, 개입 측정값 26회 그대로. AUTOMATION 23절.
 - 서비스·품목(나): 고를 수 있는 것 25 / 31 그대로(Peppol ID를 비울 수 있게 된 것은 선택 사양이 아니라 입력의 opt-out), 품목 6종 그대로. 래커는 제공하지 않는다고 적음(판단). PLAN 9절 38차.
 - 잠재 고객·광고(라): 315 → **330곳**(스코네의 시립·협회 전시장 15: Klippan, Åstorp, Båstad, Örkelljunga, Hässleholm, Staffanstorp, Ängelholm, Bromölla, Osby, Höör, Svedala, Simrishamn, Limhamn, Sjöbo, Bjuv. 좌대 보유는 모두 미확인, 적합도·담당은 추정). 기존 행의 대표 경로 일곱을 메움(P-04, 58, 66, 71, 72, 202, 225). 1차 후보 열 곳의 2027 봄 날짜를 다시 봄: 일곱 곳 확인, **Lunds konsthall(P-08)은 개조 글이 검색됨(열람 실패)**: 접촉 전 확인. MARKETING 38차 절.
@@ -53,11 +53,25 @@
 12. A, 배송으로 보낸 뒤 화면: `#done-arrival` 제목 "When the delivery arrives"("När leveransen kommer")와 세 줄("Check the pallet before you sign. …" / "Damage found after unpacking: tell us as soon as you can … Carriers want to hear within 7 days." / "Your statutory rights to complain about faults are not affected by this."). 1280: 632 × 약 170. 390: 350 × 약 266(sv 314). 요청 사본(.txt)에도 같은 제목과 세 줄. 수령으로 보내면 없음.
 13. `/`(1280): "How ordering works for institutions"의 다섯째가 "Production and delivery"(글 끝 "Delivery is to the street door or loading dock; carrying in can be added."), 여섯째가 "Invoice"("Tillverkning och leverans" → "Faktura"). 구성기(`/?p=podium&w=400&d=400&h=1000&t=18&f=clear`)의 마감 안내에 "Lacquer is not offered either."("Lackering erbjuds inte heller.").
 14. A`&lang=sv`: 머리 위 작은 글 "Beställning", 반입 제목 "Var ska möblerna lämnas?", 단추 "Inbärning, markplan"·"Inbärning via trappa eller hiss", 청구 단추 "Pappersfaktura per post", 날짜 제목 "När behövs möblerna?", 단추 "Snabbare om möjligt", 묶음 제목 "Fler val: montering, kanter, kabelöppning, fötter, belastning, matchning, ytprov", 보내기 위 "Förfrågan är inte bindande. Så här går det till:", 아래 "… Inget byggs innan ritningarna är godkända." 화면에 "du kan fortfarande"가 없음.
-15. 길이와 넘침: A(단체, 영어)의 문서 높이 1280: 약 3,607 px(37차의 판 3,809), 390: 약 5,153 px(5,303). 1280·390, 영어·스웨덴어의 첫 화면·구성기·A·B·보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 테스트 104개(`npm test`).
+15. 길이와 넘침: A(단체, 영어, 새 탭)의 문서 높이 1280: 약 3,956 px(37차의 판 3,809), 390: 약 5,655 px(5,303). 스웨덴어 3,860 / 5,630. (처음 올린 목록의 3,607 / 5,153은 틀린 값: 검수 결과 참조.) 1280·390, 영어·스웨덴어의 첫 화면·구성기·A·B·보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 테스트 104개(`npm test`. 검수 뒤의 둘째 푸시에서 105개).
+16. (둘째 푸시) 빌드한 `index.html`의 숨은 `order` 양식에 `name="accessDetails"`와 `name="heaviestOn"`이 있음. A의 `#handoff` 안내가 "Not in the link: contact details, address, receiving hours, the way in, notes, …"("… mottagningstider, vägen in, meddelande …").
 (로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 날짜는 검수하는 날을 기준으로 계산. 내부 화면의 개인 견적 막힘은 테스트 "makes no quote for a private buyer while the seller details are missing"으로만 봄.)
 
 ### 검수 결과
-(검수 뒤 채움)
+(따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음. 전문은 `docs/research/verify-38.md`)
+- **첫 검수의 판정: 일부만.** 떠 있는 commit_ref **805c57c**(첫 푸시와 같음), state ready, 배포 2026-12-25 07:14:41 UTC(첫 조회는 d34f502, 2분 뒤 805c57c). 그 커밋을 새 폴더에 빌드해(테스트 104개) 1280·390, 영어·스웨덴어로 본 검수 목록: **1 ~ 14 있음, 15는 수치가 틀림**: 단체 화면은 짧아지지 않고 3,809 → 3,956 px(1280), 5,303 → 5,655 px(390)로 길어졌음. 이 세션이 적은 3,607 / 5,153은 개인 화면의 값(같은 탭에서 개인으로 본 뒤에 잼). 넘침 0, 화면 오류 0. 내려받기와 POST(가로챔)를 실제로 확인.
+- 배포 주소 열람은 실패(한 번): "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry…" 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **검수가 찾은 결함과 처리**:
+  - 1(심각, 이 세션이 만든 것). 새 칸 `accessDetails`·`heaviestOn`이 `index.html`의 숨은 `order` 양식에 등록돼 있지 않아 실제 접수에서는 사라짐(Netlify의 등록 필드를 API로 확인) → **고쳐서 둘째 푸시**: 두 이름을 양식에 더하고, 보내는 이름이 모두 등록돼 있는지 보는 테스트를 더함(105개).
+  - 7(낮음). 링크에 실리지 않는 것의 안내에 반입 길이 빠짐 → 둘째 푸시에 넣음.
+  - 2(중간). 보낸 뒤 화면·사본·작업 지시서에 두 답이 없음 → 39차(주문 기록에 싣는 일과 함께).
+  - 3(중간). 개막일과 받는 날이 모두 오늘 + 36일이면 "내일 전에 승인"이 나오는데 경고가 없음 → 39차(견적이 오는 데 걸리는 날은 YJ의 값. 그 전에는 "견적이 먼저 와야 함"을 승인 줄에 붙이는 쪽).
+  - 4(중간, 21차부터). 개인이 "excl. VAT"를 고르면 고지는 "incl. 25% VAT", 금액 줄은 "Subtotal excl. VAT" → 39차(개인에게는 금액 줄을 항상 부가세 포함으로).
+  - 5(중간). 수령 + 납작 포장에서 "handed over assembled"와 "you screw them together"가 함께 보임 → 39차.
+  - 6(낮음). 스웨덴어 단체 화면에 du가 남은 곳(주문서 안내, "Är du inte beställaren?", 구성기, 보낸 뒤 화면) → 39차.
+  - 8(낮음). 승인용 주문서에 개막일·받는 날·기관명·참조가 없음 → 39차.
+- **둘째 검수**(둘째 푸시 뒤, 새 에이전트): (둘째 검수 뒤 채움)
+- 보지 않은 것(검수): 배포 주소의 실제 화면과 실제 접수, 실제 휴대폰, 다른 브라우저, 인쇄, 화면 낭독기, 내부 화면, 견본 요청 화면, 스웨덴어 원어민 검토.
 
 막힌 것(오류 문구)
 - 리서치 열람 실패(잠재 고객, 41건): 대부분 "ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read, so the page was not fetched."(malmo.se 7, hassleholm 4, bjuv.se 3, wallakra.com 4, ronneby.se 2, fojab.se 2, lomma.se, lund.se의 개조 글 등), "SERVER_ERROR: There was an error while fetching."(sjobo.se 2), "failed at its site (client_error)"(staffanstorp.se, konstihoor.se, hoganas.se, forstbergling.com, gallerikvis.se 등), "REDIRECT DETECTED … 302 Found"(keramisktcenter.se). 전체는 `docs/research/prospects-skane-venues-38.md`의 끝.
@@ -67,7 +81,7 @@
 
 다음에 볼 것 (39차)
 - **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
-- 사이트, 먼저 고칠 것: 38차 검수가 찾은 결함(위 검수 결과), 37차 검수의 남은 것 5(주문 줄에 "제안 치수 그대로" 표시)·7(띠와 휴업 달력), 비평 38의 남은 것(무게를 가구마다, 띠에 개막일 되풀이, 보낸 뒤 화면의 du), 36차 비평 7·8위(세 번 넘어옴: 39차에 하거나 닫는 판단을 내릴 것), 37차 비평 7위(개인의 양식 순서).
+- 사이트, 먼저 고칠 것: 38차 검수가 찾은 결함 2 ~ 6·8(위 검수 결과. 먼저 2: 두 답을 보낸 뒤 화면·사본·기록에, 4: 개인의 금액 줄, 3: 승인 줄), **주문 화면의 길이**(단체 390 폭 5,655 px: 38차에 350 px 늘어남. 줄일 곳을 찾을 것), 37차 검수의 남은 것 5(주문 줄에 "제안 치수 그대로" 표시)·7(띠와 휴업 달력), 비평 38의 남은 것(무게를 가구마다, 띠에 개막일 되풀이, 보낸 뒤 화면의 du), 36차 비평 7·8위(세 번 넘어옴: 39차에 하거나 닫는 판단을 내릴 것), 37차 비평 7위(개인의 양식 순서).
 - 사이트: 가상 고객은 **상업 갤러리 운영자**(다섯째 바퀴). 걸을 때 opus 비평. 후보: 구성기에서 "이 구성에 대해 묻기"(form.bar: 구성 링크가 함께 가게. 받을 주소가 생긴 뒤), 첫 화면의 접힌 묶음 셋을 하나로.
 - 자동 연계: 견적서에 **인도 조건**(도착지 인도, 위험이 넘어가는 때)의 빈칸을 더하기(OPS 6번 38차: 조건이 없으면 사업자 구매에서는 운송사에 넘길 때 위험이 넘어갈 수 있음). 파손 신고의 틀(주문 번호 + 줄 + 겉포장 사진)을 인도 확인서에. `heaviestOn`·`accessDetails`를 주문 기록과 작업 지시서에 싣기.
 - 서비스: 견본과 본 주문의 납기를 나눠 적기(견본 값이 온 뒤), 케이블 구멍의 위치(목공소 답 뒤).
