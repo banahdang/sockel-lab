@@ -781,6 +781,7 @@ const quoteLabels = {
     withdrawal: 'Right of withdrawal',
     answers: 'Answers to your request',
     accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
+    acceptOnSite: (url: string) => `To answer this quote (approve, ask for a change or decline), open <a href="${url}">${url}</a>. A written reply with the quote number works as well. Nothing is built until the quote and its drawings are approved.`,
     reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date' } as Record<ManualReason, string>,
   },
   sv: {
@@ -821,6 +822,7 @@ const quoteLabels = {
     withdrawal: 'Ångerrätt',
     answers: 'Svar på er förfrågan',
     accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
+    acceptOnSite: (url: string) => `Svara på offerten (godkänn, be om en ändring eller tacka nej) här: <a href="${url}">${url}</a>. Ett skriftligt svar med offertnumret går också bra. Inget byggs förrän offerten och ritningarna är godkända.`,
     reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum' } as Record<ManualReason, string>,
   },
 }
@@ -835,7 +837,7 @@ const quoteLabels = {
 export function quoteHtml(
   r: OrderRecord,
   a: QuoteAnswers,
-  o: { vatRate: number; seller: string | null; todayIso: string; lang: 'en' | 'sv'; revision?: number; names: { product: (id: string) => string; finish: (id: string) => string } },
+  o: { vatRate: number; seller: string | null; todayIso: string; lang: 'en' | 'sv'; revision?: number; /** Address of the site (origin + path). With it the quote links to its answer page. */ siteUrl?: string; names: { product: (id: string) => string; finish: (id: string) => string } },
 ): string | { missing: string[] } {
   const missing = quoteMissing(r, a, o.todayIso)
   if (missing.length) return { missing }
@@ -899,7 +901,7 @@ ${c.receiveBy ? `<li>${c.exactDay && c.handover !== 'collect' ? l.exact : l.late
 ${c.customer === 'private' ? `<li>${l.withdrawal}: ${esc(a.withdrawal.trim())}</li>` : ''}
 </ul>
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
-<p>${l.accept}</p>
+<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang)}`) : l.accept}</p>
 </body></html>\n`
 }
 
@@ -1291,3 +1293,96 @@ export function sampleRequestText(ref: string, wanted: string[], l: { head: stri
 
 /** Reference for a sample-only request: SP-YYYYMMDD-XXXX, so it is never mistaken for an order (SK-). */
 export const sampleRef = (isoDate: string, random: string) => `SP-${isoDate.replace(/-/g, '')}-${random.toUpperCase().slice(0, 4)}`
+
+/**
+ * Session 40. The customer's answer to a quote, given on the site at `?answer=<quote number>`
+ * instead of in a reply e-mail. The quote file carries the link, with the total and the last
+ * day of validity, so the page can say what is being approved without any stored state.
+ */
+export type QuoteReplyKind = 'approve' | 'without' | 'change' | 'decline'
+export const quoteReplyKinds: QuoteReplyKind[] = ['approve', 'without', 'change', 'decline']
+
+export interface QuoteReply {
+  schema: 'sockel-answer/1'
+  quote: string
+  answer: QuoteReplyKind
+  /** Swedish calendar day of the answer. */
+  day: string
+  name: string
+  /** Total ex VAT as the link from the quote stated it, or null when the page was opened without one. */
+  totalExVatKr: number | null
+  /** What to leave out or to change, in the customer's words. Empty for a plain approval. */
+  message: string
+}
+
+/** The parts of a quote number such as SK-20261225-AB12-Q2, or null when the text is not one. */
+export function parseQuoteNumber(raw: string): { ref: string; revision: number; number: string } | null {
+  const m = /^(SK-\d{8}-[A-Z0-9]{4})-Q([1-9]\d?)$/.exec(raw.trim().toUpperCase())
+  return m ? { ref: m[1], revision: Number(m[2]), number: `${m[1]}-Q${m[2]}` } : null
+}
+
+/** The query the quote links to: `answer=<number>&total=<ex VAT>&until=<day>` and `&inc=1` for a private buyer. */
+export function answerLinkQuery(number: string, totalExVatKr: number, validUntil: string, priceInc: boolean, lang: 'en' | 'sv'): string {
+  return `answer=${number}&total=${Math.round(totalExVatKr * 100) / 100}&until=${validUntil}${priceInc ? '&inc=1' : ''}${lang === 'sv' ? '&lang=sv' : ''}`
+}
+
+/** What an answer link carries, read defensively: a link typed by hand or cut short gives nulls, never a wrong figure. */
+export function answerFromLink(search: string): { quote: string; totalExVatKr: number | null; validUntil: string | null; priceInc: boolean } {
+  const q = new URLSearchParams(search)
+  const total = Number(q.get('total'))
+  const until = q.get('until') ?? ''
+  return {
+    quote: parseQuoteNumber(q.get('answer') ?? '')?.number ?? '',
+    totalExVatKr: q.has('total') && Number.isFinite(total) && total > 0 && total < 10_000_000 ? total : null,
+    validUntil: isIsoDay(until) ? until : null,
+    priceInc: q.get('inc') === '1',
+  }
+}
+
+export function quoteReplyJson(reply: Omit<QuoteReply, 'schema'>): string {
+  return JSON.stringify({ schema: 'sockel-answer/1', ...reply })
+}
+
+export function readQuoteReply(text: string): QuoteReply | { error: string } {
+  let v: unknown
+  try {
+    v = JSON.parse(text)
+  } catch {
+    return { error: 'This is not an answer record (not JSON). Paste the answerRecord field of the submission.' }
+  }
+  const r = v as Partial<QuoteReply>
+  if (!r || typeof r !== 'object' || r.schema !== 'sockel-answer/1') return { error: 'This is not an answer record (schema sockel-answer/1 expected).' }
+  if (!parseQuoteNumber(String(r.quote ?? ''))) return { error: 'The answer names no quote number.' }
+  if (!quoteReplyKinds.includes(r.answer as QuoteReplyKind)) return { error: 'The answer is not one of approve, without, change, decline.' }
+  if (!isIsoDay(String(r.day ?? ''))) return { error: 'The answer has no day.' }
+  return {
+    schema: 'sockel-answer/1',
+    quote: parseQuoteNumber(String(r.quote))!.number,
+    answer: r.answer as QuoteReplyKind,
+    day: String(r.day),
+    name: String(r.name ?? '').slice(0, 200),
+    totalExVatKr: typeof r.totalExVatKr === 'number' && Number.isFinite(r.totalExVatKr) ? r.totalExVatKr : null,
+    message: String(r.message ?? '').slice(0, 2000),
+  }
+}
+
+/**
+ * The record after an answer given on the site. Only a plain approval of the quote in force
+ * approves: an approval "without" some options needs a revised quote first (leaving out flat
+ * packing or carrying in changes other lines), and a total that differs from the record's quote
+ * means the link was altered or belongs to another revision. Everything else returns the reason.
+ */
+export function applyQuoteReply(r: OrderRecord, reply: QuoteReply, todayIso?: string): OrderRecord | { error: string } {
+  if (parseQuoteNumber(reply.quote)?.ref !== r.ref) return { error: `The answer is for ${reply.quote}, not for this record (${r.ref}).` }
+  if (reply.answer === 'decline') return { error: `The customer declined ${reply.quote} on ${reply.day}. Nothing is built or invoiced; keep the record as it is.` }
+  if (reply.answer === 'change') return { error: `The customer asks for a change before approving: "${reply.message}". Send a revised quote; this answer approves nothing.` }
+  if (reply.answer === 'without') return { error: `The customer approves only without: "${reply.message}". Send a revised quote without it; the customer approves that one.` }
+  if (reply.totalExVatKr !== null && r.quote && Math.abs(reply.totalExVatKr - r.quote.totalExVatKr) > 0.5)
+    return { error: `The total on the answer (${reply.totalExVatKr} kr) is not the total of the quote in the record (${r.quote.totalExVatKr} kr). Do not approve; ask the customer to answer from the link in the quote.` }
+  return markApproved(r, reply.day, reply.quote, todayIso)
+}
+
+/** The plain-text copy the customer can keep of an answer. */
+export function quoteReplyText(head: string, rows: [string, string][], foot: string[]): string {
+  return [head, '', ...rows.filter(([, v]) => v.trim() !== '').map(([k, v]) => `${k}: ${v}`), '', ...foot, ''].join('\n')
+}

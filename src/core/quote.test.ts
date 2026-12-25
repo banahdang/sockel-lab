@@ -7,7 +7,7 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
-import { approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { answerFromLink, answerLinkQuery, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1565,6 +1565,15 @@ describe('session 38 verification: every field the order form posts is registere
     const missing = [...posted].filter((n) => !order.includes(`name="${n}"`))
     expect(missing).toEqual([])
   })
+  it('finds each name the answer page posts in index.html (session 40)', async () => {
+    const page = (await import('../../index.html?raw')).default as string
+    const code = (await import('../components/Answer.tsx?raw')).default as string
+    const form = page.slice(page.indexOf('<form name="answer"'), page.indexOf('</form>', page.indexOf('<form name="answer"')))
+    const posted = new Set([...code.matchAll(/body\.set\('([A-Za-z]+)'/g)].map((m) => m[1]))
+    for (const m of code.matchAll(/<(?:input|textarea|select)[^>]*?\sname="([A-Za-z]+)"/gs)) posted.add(m[1])
+    expect(posted.size).toBeGreaterThan(8)
+    expect([...posted].filter((n) => !form.includes(`name="${n}"`))).toEqual([])
+  })
 })
 
 describe('session 39: the way in and the heavy piece reach the record and the job sheet, approval within a week', () => {
@@ -1634,5 +1643,76 @@ describe('session 39: the way in and the heavy piece reach the record and the jo
     const { dictFor } = await import('../i18n')
     const o = dictFor('sv').order
     for (const text of [o.doneBefore, o.doneRequest, o.doneChoices, o.doneAfter, ...o.doneNext, o.notBuyer, o.orderLinkLoaded, o.sheet.hint, ...o.sheet.notes, ...Object.values(o.reasons)]) expect(text).not.toMatch(/\b(du|din|ditt|dina|dig)\b/i)
+  })
+})
+
+describe('session 40: the answer to a quote given on the site', () => {
+  const sentChoices: OrderChoices = {
+    ref: 'SK-20261223-AB12',
+    customer: 'organisation',
+    handover: 'deliver',
+    packing: 'flat',
+    invoice: 'email',
+    placement: 'unknown',
+    sample: false,
+    matched: false,
+    heaviestObjectKg: null,
+    deadline: '2027-04-20',
+    receiveBy: '',
+    notes: '',
+    address: 'Storgatan 1, 211 34 Malmö',
+  }
+  const plinth = defaultDesign('podium')
+
+  it('reads a quote number and an answer link, and refuses what is not one (session 40)', () => {
+    expect(parseQuoteNumber(' sk-20261225-ab12-q2 ')).toEqual({ ref: 'SK-20261225-AB12', revision: 2, number: 'SK-20261225-AB12-Q2' })
+    for (const bad of ['', 'SK-20261225-AB12', 'SK-20261225-AB12-Q0', 'SP-20261225-AB12-Q1', 'SK-2026-AB12-Q1']) expect(parseQuoteNumber(bad)).toBeNull()
+    const query = answerLinkQuery('SK-20261225-AB12-Q1', 24750, '2027-01-20', false, 'sv')
+    expect(query).toBe('answer=SK-20261225-AB12-Q1&total=24750&until=2027-01-20&lang=sv')
+    expect(answerFromLink(`?${query}`)).toEqual({ quote: 'SK-20261225-AB12-Q1', totalExVatKr: 24750, validUntil: '2027-01-20', priceInc: false })
+    expect(answerFromLink('?answer=nonsense&total=-5&until=soon')).toEqual({ quote: '', totalExVatKr: null, validUntil: null, priceInc: false })
+    expect(answerFromLink(`?${answerLinkQuery('SK-20261225-AB12-Q1', 5250, '2027-01-20', true, 'en')}`).priceInc).toBe(true)
+  })
+
+  it('approves a record from an answer given on the site only when it is a plain approval of the quote in force with the same total (session 40)', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: plinth, qty: 2 }], { ...sentChoices, handover: 'deliver' }, ['freight'], '2026-12-23T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const a = { ...emptyQuoteAnswers(), customer: 'Butik AB\nGatan 2', readyDate: '2027-02-01', validUntil: '2027-01-15', toleranceMm: 2, paymentDays: 30, amounts: { freight: 900 } }
+    const quoted = markQuoted(rec, '2026-12-24', 1, a)
+    const total = quoteTotalExVat(rec, a)
+    const reply = (over: object) => {
+      const r = readQuoteReply(quoteReplyJson({ quote: `${rec.ref}-Q1`, answer: 'approve', day: '2026-12-28', name: 'A. Owner', totalExVatKr: total, message: '', ...over }))
+      if ('error' in r) throw new Error(r.error)
+      return r
+    }
+    const ok = applyQuoteReply(quoted, reply({}), '2026-12-29')
+    expect(ok).toMatchObject({ status: 'approved', approvedQuote: `${rec.ref}-Q1`, dates: { approved: '2026-12-28' } })
+    // the same approval typed by hand gives the same record
+    expect(ok).toEqual(markApproved(quoted, '2026-12-28', `${rec.ref}-Q1`, '2026-12-29'))
+    expect((applyQuoteReply(quoted, reply({ totalExVatKr: total - 900 }), '2026-12-29') as { error: string }).error).toContain('is not the total of the quote')
+    expect((applyQuoteReply(quoted, reply({ answer: 'without', message: 'the freight, we collect' }), '2026-12-29') as { error: string }).error).toContain('revised quote')
+    expect((applyQuoteReply(quoted, reply({ answer: 'change', message: 'height 950' }), '2026-12-29') as { error: string }).error).toContain('approves nothing')
+    expect((applyQuoteReply(quoted, reply({ answer: 'decline' }), '2026-12-29') as { error: string }).error).toContain('declined')
+    expect((applyQuoteReply(quoted, reply({ quote: 'SK-20261223-ZZZZ-Q1' }), '2026-12-29') as { error: string }).error).toContain('not for this record')
+    // a replaced quote cannot be approved from an old link
+    const q2 = markQuoted(quoted, '2026-12-27', 2, a)
+    expect(applyQuoteReply(q2, reply({}), '2026-12-29')).toHaveProperty('error')
+    expect(readQuoteReply('hello')).toHaveProperty('error')
+    expect(readQuoteReply('{"schema":"sockel-order/1"}')).toHaveProperty('error')
+    expect(quoteReplyText('Head', [['Quote', 'X'], ['Message', ' ']], ['Foot'])).toBe('Head\n\nQuote: X\n\nFoot\n')
+  })
+
+  it('puts the link to the answer page on the quote when the site address is known (session 40)', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: plinth, qty: 1 }], { ...sentChoices, handover: 'collect' }, [], '2026-12-23T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const a = { ...emptyQuoteAnswers(), customer: 'Butik AB\nGatan 2', readyDate: '2027-02-01', validUntil: '2027-01-15', toleranceMm: 2, paymentDays: 30 }
+    const names = { product: (id: string) => id, finish: (id: string) => id }
+    const base = { vatRate: 0.25, seller: null, todayIso: '2026-12-24', names }
+    const withLink = quoteHtml(rec, a, { ...base, lang: 'sv', siteUrl: 'https://example.test/' })
+    expect(withLink).toContain(`href="https://example.test/?answer=${rec.ref}-Q1&total=${rec.totalExVatKr}&until=2027-01-15&lang=sv"`)
+    expect(withLink).toContain('Svara på offerten')
+    const without = quoteHtml(rec, a, { ...base, lang: 'en' })
+    expect(without).toContain('To accept, reply in writing with the quote number.')
+    expect(without).not.toContain('?answer=')
   })
 })

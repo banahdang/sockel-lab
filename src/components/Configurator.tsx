@@ -107,13 +107,18 @@ export function Configurator() {
   const { t, lang } = useLang()
   const [design, setDesign] = useState<Design>(() => designFromQuery(window.location.search))
   /** Session 39: `&line=N` (from "Change in 3D" on the order page) names the order line this view changes. Null when absent or when the order has no such line. */
-  const [editLine] = useState<number | null>(() => {
+  const [lineIndex] = useState<number | null>(() => {
     const n = Number(new URLSearchParams(window.location.search).get('line'))
     return Number.isInteger(n) && n >= 1 && n <= loadOrder().length ? n - 1 : null
   })
+  /** Session 40: the line as it stood when this view opened. Changing a line means the same product: after a switch to another product tab the view adds, it does not overwrite a podium with a bench. */
+  const [lineWas] = useState<Design | null>(() => (lineIndex !== null ? (loadOrder()[lineIndex]?.design ?? null) : null))
   const [copied, setCopied] = useState(false)
   const [figure, setFigure] = useState<FigureId | null>('man')
   const product = productById(design.product)
+  const editLine = lineIndex !== null && lineWas !== null && lineWas.product === design.product ? lineIndex : null
+  /** "Add as a new line instead" only once something differs from the line: the same design added again merges into the line and only raises its quantity. */
+  const lineChanged = lineWas !== null && designToQuery(lineWas) !== designToQuery(design)
   const q = useMemo(() => quote(design), [design])
   const [vatView, setVatView] = useVatView()
   const showInc = !exempt && vatView === 'inc'
@@ -140,7 +145,10 @@ export function Configurator() {
   /** Session 39: opened from a line of the order, the main button changes that line instead of adding a second one. */
   const updateAndReview = () => {
     if (editLine === null) return
-    saveOrder(replaceLine(loadOrder(), editLine, design, qty))
+    const now = loadOrder()
+    // The line can be gone (removed in another tab) or be another piece by now: then this is a new line, never a silent loss.
+    const same = now[editLine] && lineWas && designToQuery(now[editLine].design) === designToQuery(lineWas)
+    saveOrder(same ? replaceLine(now, editLine, design, qty) : addToOrder(now, design, qty))
     window.location.assign('?order')
   }
 
@@ -224,6 +232,7 @@ export function Configurator() {
               <button
                 key={p.id}
                 className={p.id === product.id ? 'on' : ''}
+                aria-pressed={p.id === product.id}
                 onClick={() =>
                   setDesign((d) => ({
                     ...defaultDesign(p.id),
@@ -287,7 +296,7 @@ export function Configurator() {
           <p className="muted small measure-hint">{t.config.measure}</p>
           <p className="muted small">{t.config.outOfRange}</p>
           {product.id === 'podium' && <ObjectHeight plinthHeight={design.height} />}
-          {setsFor(design).length > 0 && (
+          {editLine === null && setsFor(design).length > 0 && (
             <div className="presets sets">
               <h2>{t.config.sets}</h2>
               <div className="preset-list">
@@ -321,6 +330,7 @@ export function Configurator() {
               <button
                 key={t.mm}
                 className={t.mm === design.thickness ? 'on' : ''}
+                aria-pressed={t.mm === design.thickness}
                 onClick={() => update({ thickness: t.mm })}
               >
                 {t.mm} mm
@@ -414,9 +424,11 @@ export function Configurator() {
               <button className="primary" id="update-line" onClick={updateAndReview}>
                 {t.config.updateLine(editLine + 1)}
               </button>
-              <button className="secondary" id="add-instead" onClick={addAndReview}>
-                {t.config.addInstead}
-              </button>
+              {lineChanged && (
+                <button className="secondary" id="add-instead" onClick={addAndReview}>
+                  {t.config.addInstead}
+                </button>
+              )}
             </>
           ) : (
             <button className="primary" onClick={addAndReview}>
@@ -521,6 +533,16 @@ export function Configurator() {
         <span>
           <strong>{shown(q.priceExVat)}</strong>
           <small>{exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}</small>
+        </span>
+        {/* Session 40: the quantity is in the bar too, so six of the same is not one tap on "Add" and five trips back. */}
+        <span className="qty-stepper buybar-qty" role="group" aria-label={t.config.qty}>
+          <button type="button" onClick={() => setQtySafe(qty - 1)} disabled={qty <= 1} aria-label={t.config.qtyLess}>
+            −
+          </button>
+          <b id="buybar-qty" aria-live="polite">{qty}</b>
+          <button type="button" onClick={() => setQtySafe(qty + 1)} disabled={qty >= 99} aria-label={t.config.qtyMore}>
+            +
+          </button>
         </span>
         <button className="primary" onClick={editLine !== null ? updateAndReview : addAndReview}>
           {editLine !== null ? t.config.updateLine(editLine + 1) : qty > 1 ? t.config.addMany(qty) : t.config.add}

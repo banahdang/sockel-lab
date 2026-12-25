@@ -1716,7 +1716,7 @@ section.folded details[open] {
   height: 20px;
   flex: none;
 }
-.sample-form input:not([type='checkbox']),
+.sample-form input:not([type='checkbox']):not([type='radio']),
 .sample-form textarea {
   font: inherit;
   padding: 10px 12px;
@@ -1900,7 +1900,7 @@ button.linklike {
   cursor: pointer;
 }
 .mark-add .opt {
-  opacity: 0.75;
+  color: #5c5c5c;
 }
 .record-desk .quote-form button,
 .record-desk .stage-form button,
@@ -2187,4 +2187,91 @@ details.handoff-together[open] summary {
 
 .peppol-fill button.linklike {
   font-size: 0.875rem;
+}
+
+/* Session 40: answer to a quote (?answer). */
+.answer-kind {
+  align-items: flex-start !important;
+  padding: 8px 0;
+}
+.answer-kind input,
+.answer-may input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+}
+.answer-kind small {
+  display: block;
+  color: #555;
+  font-size: 14px;
+}
+.answer-total {
+  margin: 0;
+  padding: 12px 14px;
+  background: #f4f1ea;
+}
+.answer-form .field-hint {
+  color: #555;
+  font-size: 14px;
+}
+
+/* Session 40: quantity in the phone buy bar, next piece under the last order line, collect link in the sum. */
+.buybar-qty {
+  display: none;
+}
+@media (max-width: 800px) {
+  .buybar .buybar-qty {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+  }
+  .buybar-qty button {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #8a8a8a;
+    background: #fff;
+    font-size: 20px;
+  }
+  .buybar-qty b {
+    min-width: 26px;
+    text-align: center;
+    font-size: 16px;
+  }
+  .buybar {
+    gap: 8px;
+  }
+  .buybar > span:first-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .buybar .primary {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 10px;
+    white-space: normal;
+    line-height: 1.2;
+    font-size: 14px;
+  }
+  /* 16 px inputs: iPhone Safari zooms the page on focus below that. */
+  .order input,
+  .order textarea,
+  .order select {
+    font-size: 16px;
+  }
+}
+.add-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+  margin: 18px 0 8px;
+}
+.add-more a {
+  padding: 8px 0;
+}
+#collect-instead {
+  font-size: 0.9em;
 }

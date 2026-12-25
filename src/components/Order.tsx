@@ -4,7 +4,7 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
@@ -13,7 +13,7 @@ import { designToQuery } from '../core/url'
 import { loadBuyer, saveBuyer, useVatView } from '../core/vatview'
 import { workOrder } from '../core/workorder'
 import { dictFor, LangSwitch, useLang, type Lang } from '../i18n'
-import { productById } from '../products'
+import { productById, products } from '../products'
 import { Logo } from './Logo'
 import { ProductIcon } from './ProductIcon'
 
@@ -126,7 +126,7 @@ function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { rec
           id="quote-final"
           disabled={missing.length > 0}
           onClick={() => {
-            const html = quoteHtml(record, answers, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang: quoteLang, revision, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
+            const html = quoteHtml(record, answers, { vatRate: costs.vatRate, seller: sellerLine(), todayIso: today, lang: quoteLang, revision, siteUrl: `${window.location.origin}${window.location.pathname}`, names: { product: (id) => d.products[id]?.name ?? id, finish: (id) => (d.finishes as Record<string, string>)[id] ?? id } })
             if (typeof html === 'string') download(`sockel-quote-${number}.html`, html, 'text/html')
           }}
         >
@@ -314,6 +314,7 @@ function ApprovalForm({ record }: { record: OrderRecord }) {
   const today = todayInSweden()
   const [day, setDay] = useState('')
   const [accepted, setAccepted] = useState('')
+  const [answerText, setAnswerText] = useState('')
   const inForce = currentQuoteNumber(record)
   if (!inForce) return null
   if (record.dates.approved) {
@@ -341,11 +342,18 @@ function ApprovalForm({ record }: { record: OrderRecord }) {
       </div>
     )
   }
-  const result = markApproved(record, day, accepted, today)
+  // Session 40: an answer given on the site (?answer) is pasted here and approves on its own terms; the two fields below remain for an approval that came in a letter or an e-mail.
+  const reply = answerText.trim() === '' ? null : readQuoteReply(answerText)
+  const result = reply && !('error' in reply) ? applyQuoteReply(record, reply, today) : reply ? reply : markApproved(record, day, accepted, today)
   const ok = !('error' in result)
   return (
     <div className="quote-form" id="approval-form">
       <h3>Record the customer's approval</h3>
+      <label>
+        Answer given on the site: paste the answerRecord field of the "answer" submission
+        <textarea id="a-answer" rows={3} value={answerText} spellCheck={false} onChange={(e) => setAnswerText(e.target.value)} />
+      </label>
+      <p className="muted small">Or, for an approval that came in writing another way:</p>
       <label>
         Day the customer accepted in writing
         <input type="date" id="a-date" max={today} value={day} onChange={(e) => setDay(e.target.value)} />
@@ -788,7 +796,7 @@ export function Order() {
           sections: [
             // Session 39 (session 38 verification, defect 8): whoever approves sees for whom and for when.
             {
-              title: s.request,
+              title: isPrivate ? s.requestWhen : s.request,
               lines: [
                 ...(!isPrivate && invoiceDraft.organisation.trim() ? [s.requestOrg(invoiceDraft.organisation.trim())] : []),
                 ...(!isPrivate && invoiceDraft.reference.trim() ? [s.requestRef(invoiceDraft.reference.trim())] : []),
@@ -1283,7 +1291,7 @@ export function Order() {
             const finish = finishes.find((f) => f.id === d.finish)!
             return (
               <article key={`${index}|${designToQuery(d)}`} className="order-item">
-                <a className="order-thumb" href={`?${designToQuery(d)}`} aria-label={t.products[product.id].name}>
+                <a className="order-thumb" href={`?${designToQuery(d)}&line=${index + 1}`} aria-label={t.products[product.id].name}>
                   <ProductIcon product={product} />
                 </a>
                 <div className="order-spec">
@@ -1369,6 +1377,16 @@ export function Order() {
             )
           })}
 
+          {/* Session 40: the next piece is one tap from the last line, not a trip over the front page. */}
+          <p className="add-more no-print" id="add-more">
+            {o.addMore}{' '}
+            {products.map((p) => (
+              <a key={p.id} href={`?p=${p.id}`}>
+                {t.products[p.id].name}
+              </a>
+            ))}
+          </p>
+
           {!exempt && (
             <div className="vat-view no-print" role="group" aria-label={o.vatView}>
               <span>{o.vatView}</span>
@@ -1398,7 +1416,17 @@ export function Order() {
               </tr>
               {/* Session 35: freight is a row of the sum, so the total above is not read as the final amount. */}
               <tr id="freight-row" className="freight-row">
-                <td>{handover === 'deliver' ? o.freightRow : o.collectRow}</td>
+                <td>
+                  {handover === 'deliver' ? o.freightRow : o.collectRow}
+                  {handover === 'deliver' && (
+                    <>
+                      {' '}
+                      <button type="button" className="linklike no-print" id="collect-instead" onClick={() => setHandover('collect')}>
+                        {o.collectInstead}
+                      </button>
+                    </>
+                  )}
+                </td>
                 <td className="num">{handover === 'deliver' ? o.freightRowValue : money(0)}</td>
               </tr>
               {extras.length > 0 && (
@@ -1680,7 +1708,12 @@ export function Order() {
               onChange={(e) => setDeadline(e.target.value)}
             />
           </label>
-          <details className="date-more" open={dateMoreOpen || openingOnly || exactNeedsDate} onToggle={(e) => setDateMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
+          <details className="date-more" open={dateMoreOpen || openingOnly || exactNeedsDate} onToggle={(e) => {
+            const el = e.currentTarget as HTMLDetailsElement
+            // Session 40: while the exact-day box is ticked with no day, the required field must stay on screen, or the send button is blocked with nothing to see.
+            if (!el.open && exactNeedsDate) el.open = true
+            else setDateMoreOpen(el.open)
+          }}>
             <summary>{o.dateMore}</summary>
           <label>
             {o.receiveByField} <span className="opt">{o.optional}</span>
