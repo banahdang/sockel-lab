@@ -243,6 +243,14 @@
 - 판단은 22차 그대로: 가게에는 값이 맞기 어려움(받침 한 개 1,950 kr). 스코네 밖은 팔레트 운임이 더해져 더 그렇다. 15곳 가운데 적합도 5는 셋(P-256, P-257, P-263)뿐이고 이들도 운송 견적 뒤.
 - 광고 경로: 새로 정한 것 없음(가게용 검색 쪽 시안은 30차). 대표 메일이 없는 곳 여덟은 접촉 대상에서 뺌.
 
+## 38차 추가: 스코네의 시립·협회 전시장 (근거 `docs/research/prospects-skane-venues-38.md`. 각자의 쪽을 본문 열람, 좌대 보유와 구매 예산은 미확인, 적합도·담당은 추정)
+- 15곳(P-316 ~ P-330), 모두 미접촉: Klippans konsthall, Åstorps konsthall, Ravinen Kulturhus(Båstad), Örkelljunga konsthall, Hässleholm kulturhus의 전시홀, Staffanstorps konsthall, Galleri Moment / Gamla Rådhuset(Ängelholm), Ifö Center Konsthall(Bromölla), Osby konsthall, Höörs konsthall, Galleri KVIS(Svedala), Tjörnedala konsthall(ÖSKG), Limhamns Konsthall, Sjöbo konsthall, Bjuvs konsthall.
+- 어디서 찾는가: 시의 "Kultur / Konsthall" 쪽과 konstförening의 쪽. 무엇을 사는가(추정): 4 ~ 8주마다 바뀌는 전시의 좌대와 낮은 받침, 도서관 안 전시장의 벤치. 언제: 봄 일정이 1월 말 ~ 5월 개막(Klippan 1/30·3/20·5/8, Åstorp 1/23·5/8, Örkelljunga 3/20부터 3주 간격, Ravinen 2/6·5/29, Hässleholm 2/6). 납기 5주(임시값)로는 3월 중순 뒤의 개막이 닿음.
+- 광고 경로: 시립은 문화 부서의 대표 메일(공개), 협회는 이사회 창구. 작은 시는 직접 구매 한도 안일 가능성이 높으나(추정) 협회는 예산이 작음. Åstorp와 Bjuv는 공동 살롱을 열어 한 번에 소개할 수 있음.
+- **1차 접촉 후보(36차 표)의 갱신**: 2027 봄 날짜 확인 일곱(P-05 1/22·1/30, P-18 2월·5월, P-23 1/30·6/5, P-38 1/23, P-21 2/13, P-51 2/19·5/14, P-226 3/12). 미확인 넷(P-08, P-44, P-50, P-147). **P-08 Lunds konsthall은 "Konsthallen ska renoveras"(2026-05-13) 글이 검색됨(열람 실패)**: 휴관 시기를 확인하기 전에는 후보에서 내려 둠(판단). 더함: **P-316 Klippans konsthall, P-318 Ravinen Kulturhus**(판단).
+- 기존 행의 대표 경로를 메운 것 일곱: P-04, P-58, P-66, P-71, P-72, P-202(2017년 제3자 글), P-225. 여전히 미확인: P-03, P-54, P-57, P-64, P-67, P-74, P-198, P-40, P-24(난독화 해독값은 싣지 않음).
+- 사이트에 필요한 것(이 세그먼트): 이번에 넣음: 공공 구매자의 Peppol 안내, 주문서 한 장, 개막일 경고. 남은 것: 하중의 답, 운임.
+
 ## 37차 추가: 덴마크(코펜하겐 권역)의 가게·진열과 미술·디자인·건축 (근거 `docs/research/prospects-denmark-shops-consumer-37.md` A절. 연락 쪽·관광청 소개 쪽을 본문 열람, 영업 여부와 좌대 보유는 미확인, 적합도·담당은 추정)
 - 15곳(P-301 ~ P-315), 모두 **보류**: 가게·진열 8(Studio Arhoj, Hanne Bertelsen Ceramics, Designer Zoo, Glyptoteket의 숍, Louisiana Butik, Museum of Copenhagen의 숍, SMYKbar, Tableau), 미술·디자인·건축 7(Til:værks, Galleri Montan, Cobe, Dorte Mandrup, EFFEKT, Leth & Gori, Norm Architects). 적합도 4(추정)는 Tableau, Til:værks, Galleri Montan.
 - 어디서 찾는가: 관광청의 가게 소개 쪽과 각자의 연락 쪽. 무엇을 사는가(추정): 작은 도자·장신구를 올리는 받침·큐브, 모형 좌대. 언제: 3daysofdesign(6월. 2027 날짜는 미확인) 앞의 진열 교체가 후보.
@@ -281,6 +289,7 @@
 - 대표 경로 미확인 셋: Leksands folkhögskola, Örebro konstskola, Dômen konstskola.
 
 ## 다음 차례
+- 38차 뒤(스코네의 시립·협회 전시장 15곳): 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜, 상업 갤러리의 대표 경로 미확인 메우기, 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴).
 - 37차 뒤(덴마크의 가게·사무소 15곳을 보류로 넣음): 스코네 1차 후보 10곳의 2027 봄 전시 날짜를 1월 말 접촉 전에 한 번 더, 스코네의 대표 경로 미확인 메우기, 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴).
 - 35차 뒤: 가게용 첫 화면 머리글과 검색 쪽 시안(비평 8위와 함께), 졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부와 스웨덴 남부의 1차 후보 한 표(32차부터 넘어옴).
 - (33차에 한 것: 전시를 설계·제작하는 회사 15곳(스웨덴 11, 덴마크 4)과 "견줄 상대 / 채널"의 구분.) 다음은 32차에서 넘어온 **졸업전을 여는 전시장(P-17, P-22, P-45)의 좌대 보유 여부**와 **스웨덴 남부의 1차 후보 한 표**(2027년 2 ~ 3월에 승인해야 하는 곳), 이어서 공공 전시장을 덴마크(셸란 밖)로.

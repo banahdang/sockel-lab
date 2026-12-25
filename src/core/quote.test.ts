@@ -1500,6 +1500,55 @@ describe('session 37: private buyer kept for the tab, short consumer lines, amou
       expect(o.consumerAck.length).toBeGreaterThan(40)
       expect(o.consumerAcked).toContain(o.consumerAck)
     }
-    expect(dictFor('en').order.sendTotal('5 kr', 'inc', true)).toBe('Total incl. VAT: 5 kr. No freight: you collect near Malmö.')
+    expect(dictFor('en').order.sendTotal('5 kr', 'inc', true)).toBe('Total incl. VAT: 5 kr. No freight: collection near Malmö.')
+  })
+})
+
+describe('session 38: extras named under the totals, Peppol ID from the organisation number, kept draft, same-day deliveries', () => {
+  it('lists the choices that become separate quote lines, and none for a standard order', async () => {
+    const { pricedExtras } = await import('./documents')
+    expect(pricedExtras({ handover: 'deliver', access: 'kerb', speed: 'usual', packing: 'assembled', edges: 'eased', cable: 'none' })).toEqual([])
+    expect(pricedExtras({ handover: 'deliver', access: 'ground', exactDay: true, receiveBy: '2027-03-01', speed: 'rush', feet: true })).toEqual(['carryIn', 'fixedDay', 'rush', 'feet'])
+    // Collection: no carrying in and no exact delivery day, whatever the stored choice says.
+    expect(pricedExtras({ handover: 'collect', access: 'upstairs', exactDay: true, receiveBy: '2027-03-01', sample: true })).toEqual(['sample'])
+    // An exact day without a date is not a request yet.
+    expect(pricedExtras({ handover: 'deliver', exactDay: true, receiveBy: '' })).toEqual([])
+  })
+  it('names every extra in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      for (const id of ['carryIn', 'fixedDay', 'rush', 'flatPack', 'edges', 'matched', 'cable', 'feet', 'sample']) expect(o.extraNames[id]).toBeTruthy()
+      expect(o.approveBy('1 March 2027', 5, true)).not.toBe(o.approveBy('1 March 2027', 5, false))
+    }
+  })
+  it('builds a Peppol ID only from exactly ten digits', async () => {
+    const { peppolFromOrgNumber } = await import('./documents')
+    expect(peppolFromOrgNumber('212000-1124')).toBe('0007:2120001124')
+    expect(peppolFromOrgNumber('2120001124')).toBe('0007:2120001124')
+    expect(peppolFromOrgNumber('21200011')).toBe('')
+    expect(peppolFromOrgNumber('SE212000112401')).toBe('')
+    expect(peppolFromOrgNumber('')).toBe('')
+  })
+  it('reads a kept draft and drops anything malformed', async () => {
+    const { parseOrderDraft, emptyOrderDraft } = await import('./cart')
+    expect(parseOrderDraft(null)).toEqual(emptyOrderDraft())
+    expect(parseOrderDraft('not json')).toEqual(emptyOrderDraft())
+    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2' })
+    expect(parseOrderDraft(JSON.stringify({ heaviest: 'abc', notes: 5 }))).toEqual(emptyOrderDraft())
+    expect(parseOrderDraft(JSON.stringify({ heaviestOn: 'x'.repeat(500) })).heaviestOn).toHaveLength(300)
+  })
+  it('treats a delivery needed exactly one production time from today as tight, a collection not', () => {
+    const base = { ref: 'SK-20270104-AAAA', customer: 'organisation', handover: 'collect', packing: 'assembled', invoice: 'email', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '2027-02-08', receiveBy: '', notes: '' } as unknown as Parameters<typeof manualReasons>[0]
+    expect(manualReasons(base, '2027-01-04', 5)).toEqual([])
+    expect(manualReasons({ ...base, handover: 'deliver' }, '2027-01-04', 5)).toEqual(['freight', 'tight'])
+  })
+  it('makes no quote for a private buyer while the seller details are missing', async () => {
+    const { quoteMissing, emptyQuoteAnswers } = await import('./documents')
+    const record = { ref: 'SK-20270104-AAAA', openQuestions: [], choices: { customer: 'private' }, totalExVatKr: 1000 } as unknown as Parameters<typeof quoteMissing>[0]
+    const a = { ...emptyQuoteAnswers(), customer: 'A B, Malmö', readyDate: '2027-03-01', validUntil: '2027-02-01', paymentText: 'bank transfer', withdrawal: 'none', toleranceMm: 2 }
+    expect(quoteMissing(record, a, '2027-01-04', null)).toEqual(['Seller details for a private buyer (name, organisation number, address, phone, e-mail in site.ts)'])
+    expect(quoteMissing(record, a, '2027-01-04', 'Sockel, 000000-0000, Malmö, 040, a@b.se')).toEqual([])
+    expect(quoteMissing({ ...record, choices: { customer: 'organisation' } } as typeof record, { ...a, paymentDays: 30 }, '2027-01-04', null)).toEqual([])
   })
 })

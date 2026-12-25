@@ -3,8 +3,8 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { blankOnly, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
-import { invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
@@ -56,7 +56,7 @@ function download(name: string, text: string, type: string) {
  */
 function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { record: OrderRecord; answers: QuoteAnswers; set: (p: Partial<QuoteAnswers>) => void; num: (v: string) => number | null; quoteLang: Lang; setQuoteLang: (l: Lang) => void }) {
   const today = todayInSweden()
-  const missing = quoteMissing(record, answers, today)
+  const missing = quoteMissing(record, answers, today, sellerLine())
   const revision = nextQuoteRevision(record) ?? 1
   const number = quoteNumber(record.ref, revision)
   const isPrivate = record.choices.customer === 'private'
@@ -749,6 +749,8 @@ export function Order() {
           [s.total, money(sub * (1 + costs.vatRate))],
         ]
     totals.push(lc.handover === 'collect' ? s.collect : s.freight)
+    const sheetExtras = pricedExtras(lc)
+    if (sheetExtras.length > 0) totals.push([o.alsoPriced, sheetExtras.map((e) => o.extraNames[e]).join(', ')])
     totals.push([s.lead[0], s.lead[1](brand.leadTimeWeeks)])
     totals.push([s.weight, s.weightValue(Math.round(orderWeightKg(list)))])
     const columns: [string, string, string, string] = [
@@ -808,7 +810,15 @@ export function Order() {
       'image/svg+xml',
     )
   const [customer, setCustomer] = useState<CustomerType>(() => loadBuyer())
-  useEffect(() => saveBuyer(customer), [customer])
+  useEffect(() => {
+    saveBuyer(customer)
+    // Session 38 (session 37 verification, defect 2): the tab remembers the choice, so a `buyer=` left in the address must not win over it on a reload.
+    const q = new URLSearchParams(window.location.search)
+    if (q.has('buyer')) {
+      q.delete('buyer')
+      window.history.replaceState(null, '', `${window.location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`)
+    }
+  }, [customer])
   // Session 25: the optional choices fold away on a narrow screen (the form was 2 850 px long at 390).
   const [moreOpen, setMoreOpen] = useState(
     () => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.packing !== 'assembled' || linkedChoices.edges !== 'eased' || linkedChoices.matched || linkedChoices.sample || linkedChoices.cable !== 'none' || linkedChoices.feet,
@@ -841,7 +851,13 @@ export function Order() {
   }
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
   const [sample, setSample] = useState(linkedChoices.sample)
-  const [heaviest, setHeaviest] = useState('')
+  // Session 38: notes, the heaviest object and the way in are kept for the tab (they were lost on a trip to the 3D view).
+  const [draft, setDraft] = useState(loadOrderDraft)
+  useEffect(() => saveOrderDraft(draft), [draft])
+  const heaviest = draft.heaviest
+  const setHeaviest = (v: string) => setDraft((d) => ({ ...d, heaviest: v }))
+  const notes = draft.notes
+  const setNotes = (v: string) => setDraft((d) => ({ ...d, notes: v }))
   const [receivingHours, setReceivingHours] = useState(loadReceivingHours)
   useEffect(() => saveReceivingHours(receivingHours), [receivingHours])
   /** Session 30: the latest day and the exact-day tick are folded on a phone-length form; open when either is already set (a link, a reload). */
@@ -854,7 +870,6 @@ export function Order() {
   useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, cable, feet, access, speed, exactDay, sample, matched, placement, deadline, receiveBy])
   const changedCount = [packing !== 'assembled', edges !== 'eased', cable !== 'none', feet, Number(heaviest) > 0, matched, sample].filter(Boolean).length
   const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
-  const [notes, setNotes] = useState('')
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
   const [vatView, setVatView] = useVatView()
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
@@ -884,7 +899,9 @@ export function Order() {
   const longDate = (iso: string) =>
     new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' })
   const needed = neededBy(deadline, receiveBy)
-  const tight = needed !== '' && needed < isoDate(earliest)
+  const tight = needed !== '' && (handover === 'deliver' ? needed <= isoDate(earliest) : needed < isoDate(earliest))
+  /** Session 38: a delivery with an opening date but no latest receiving day is counted to the day the pieces leave the workshop. */
+  const openingOnly = handover === 'deliver' && deadline !== '' && receiveBy === ''
   const receiveAfterOpening = deadline !== '' && receiveBy !== '' && receiveBy > deadline
   const installDays = deadline !== '' && receiveBy !== '' ? workingDaysBetween(receiveBy, deadline) : 0
   const dateLocale = lang === 'sv' ? 'sv-SE' : 'en-GB'
@@ -895,6 +912,12 @@ export function Order() {
   const approval = needed !== '' && !tight ? approveBy(needed, brand.leadTimeWeeks) : ''
   const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
   const shown = (exVat: number) => money(showInc ? exVat * (1 + costs.vatRate) : exVat)
+  /** A unit price incl. VAT can end in .50: show the öre then, so unit × quantity equals the line (session 37 verification, defect 8). */
+  const shownUnit = (exVat: number) => {
+    const v = showInc ? exVat * (1 + costs.vatRate) : exVat
+    return Number.isInteger(v) ? money(v) : new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)
+  }
+  const extras = pricedExtras({ handover, access, exactDay, receiveBy, speed, packing, edges, matched, cable, feet, sample })
   const choicesFor = (ref: string): OrderChoices => ({
     ref,
     customer,
@@ -968,6 +991,7 @@ export function Order() {
     body.set('cableOpening', cable === 'none' ? 'none (standard)' : `${cable === 'top' ? 'notch at the floor and hole in the top' : 'notch at the floor'}, ${cleanPieces(cablePieces) || 'every piece'}, price in the quote`)
     body.set('adjustableFeet', feet ? 'requested, price in the quote' : 'no (standard)')
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
+    if (customer === 'organisation' && invoice === 'peppol' && invoiceDraft.to.peppol.trim() === '') body.set('invoiceTo', 'Peppol ID missing: ask for it in the quote')
     body.set('placement', placement)
     body.set('sample', sample ? 'requested, price in the quote' : 'no')
     body.set('consumerNotice', customer === 'private' ? 'shown and acknowledged' : 'n/a (organisation)')
@@ -994,6 +1018,7 @@ export function Order() {
       setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: customer === 'organisation' ? String(form.get('copyTo') ?? '').trim() : '' })
       setItems([])
       clearChoices()
+      setDraft(emptyOrderDraft())
       saveCablePieces('')
       setStatus('editing')
       window.scrollTo(0, 0)
@@ -1054,6 +1079,7 @@ export function Order() {
             },
             { title: o.doneOpen, lines: sent.reasons.length === 0 ? [o.doneOpenNone] : sent.reasons.map((r) => o.reasons[r]) },
             { title: o.doneNextTitle, lines: o.doneNext },
+            { title: o.arrivalTitle, lines: c.handover === 'deliver' ? o.arrival : [] },
             { title: o.consumerTitle, lines: c.customer === 'private' ? [...o.consumer, sellerText, o.consumerAcked] : [] },
           ],
           [o.copyFoot],
@@ -1131,6 +1157,16 @@ export function Order() {
                 <li key={line}>{line}</li>
               ))}
             </ol>
+            {sent.choices.handover === 'deliver' && (
+              <div className="done-arrival" id="done-arrival">
+                <h2>{o.arrivalTitle}</h2>
+                <ul>
+                  {o.arrival.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {sent.choices.customer === 'private' && (
               <details className="done-consumer">
                 <summary>{o.consumerTitle}</summary>
@@ -1240,7 +1276,7 @@ export function Order() {
                     <dt>{o.finish}</dt>
                     <dd>{t.finishes[finish.id]}</dd>
                     <dt>{exempt ? o.unit : showInc ? o.unitInc : o.unitEx}</dt>
-                    <dd>{shown(unit)}</dd>
+                    <dd>{shownUnit(unit)}</dd>
                     <dt>{o.weight}</dt>
                     <dd>{o.weightEach(weightKg)}</dd>
                   </dl>
@@ -1340,6 +1376,12 @@ export function Order() {
                 <td>{handover === 'deliver' ? o.freightRow : o.collectRow}</td>
                 <td className="num">{handover === 'deliver' ? o.freightRowValue : money(0)}</td>
               </tr>
+              {extras.length > 0 && (
+                <tr id="also-row" className="freight-row also-row">
+                  <td>{o.alsoPriced}</td>
+                  <td className="num">{extras.map((e) => o.extraNames[e]).join(', ')}</td>
+                </tr>
+              )}
             </tbody>
           </table>
           <p className="ready-strip" id="ready-strip">{o.readyStrip(longDate(readyIfToday), handover === 'collect', longDate(isoDate(today)), brand.leadTimeWeeks, speed === 'rush')}</p>
@@ -1356,6 +1398,7 @@ export function Order() {
               )}
             </p>
           )}
+          <p className="muted small weight-line load-line" id="load-line">{o.loadLine}</p>
           <p className="demo">{handover === 'collect' ? o.demoCollect : o.demo}</p>
           {(deadline !== '' || receiveBy !== '') && (
             <div className="print-only print-look print-dates">
@@ -1404,6 +1447,11 @@ export function Order() {
               <p className="muted small">{o.orderLinkHint}</p>
             </div>
           )}
+          {/* Session 38: the sheet a manager approves from comes first; the SVG drawings fold away. */}
+          <button type="button" className="secondary no-print order-sheet" id="order-sheet" onClick={() => orderSheet(items, showInc, customer === 'private')}>
+            {o.sheet.button}
+          </button>
+          <p className="muted small no-print sheet-hint">{o.sheet.hint}</p>
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>
@@ -1415,10 +1463,6 @@ export function Order() {
           <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(items)}>
             {o.allDrawings}
           </button>
-          <button type="button" className="secondary no-print order-sheet" onClick={() => orderSheet(items, showInc, customer === 'private')}>
-            {o.sheet.button}
-          </button>
-          <p className="muted small no-print">{o.sheet.hint}</p>
           <p className="muted small no-print drawings-hint">{o.drawingsHint}</p>
           </details>
           <details className="terms no-print">
@@ -1498,12 +1542,13 @@ export function Order() {
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
                 <input name="reference" value={invoiceDraft.reference} onChange={(e) => setInvoiceDraft((d) => ({ ...d, reference: e.target.value }))} />
-                <span className="field-hint">{o.referenceHint}</span>
+                <span className="field-hint" id="reference-hint">{invoice === 'peppol' ? o.referenceHintPeppol : o.referenceHint}</span>
               </label>
               <div className="invoice-how" role="group" aria-labelledby="invoice-how-title">
                 <p className="group-title" id="invoice-how-title">
                   {o.invoiceHow}
                 </p>
+                <p className="field-hint public-hint" id="public-hint">{o.publicHint}</p>
                 <div className="choices choices-4">
                   {invoiceOptions.map((id) => (
                     <button type="button" key={id} id={`invoice-${id}`} className={invoice === id ? 'on' : ''} aria-pressed={invoice === id} onClick={() => setInvoice(id)}>
@@ -1513,9 +1558,9 @@ export function Order() {
                 </div>
               </div>
               <label>
-                {o.invoiceToBy[invoice]}
+                {o.invoiceToBy[invoice]} {invoice === 'peppol' && <span className="opt">{o.optional}</span>}
                 {invoice === 'peppol' || invoice === 'email' ? (
-                  <input name="invoiceTo" id="invoice-to" key={invoice} required type={invoice === 'email' ? 'email' : 'text'} autoComplete={invoice === 'email' ? 'email' : 'off'} placeholder={invoice === 'peppol' ? '0007:5560000000' : undefined} value={invoiceDraft.to[invoice]} onChange={(e) => setInvoiceTo(e.target.value)} />
+                  <input name="invoiceTo" id="invoice-to" key={invoice} required={invoice === 'email'} type={invoice === 'email' ? 'email' : 'text'} autoComplete={invoice === 'email' ? 'email' : 'off'} placeholder={invoice === 'peppol' ? '0007:5560000000' : undefined} value={invoiceDraft.to[invoice]} onChange={(e) => setInvoiceTo(e.target.value)} />
                 ) : (
                   <textarea name="invoiceTo" id="invoice-to" key={invoice} rows={2} required value={invoiceDraft.to[invoice]} onChange={(e) => setInvoiceTo(e.target.value)} />
                 )}
@@ -1523,11 +1568,18 @@ export function Order() {
                   {o.invoiceHint[invoice]}
                 </span>
               </label>
+              {invoice === 'peppol' && peppolFromOrgNumber(invoiceDraft.orgNumber) !== '' && invoiceDraft.to.peppol.trim() !== peppolFromOrgNumber(invoiceDraft.orgNumber) && (
+                <p className="peppol-fill">
+                  <button type="button" className="linklike" id="peppol-fill" onClick={() => setInvoiceTo(peppolFromOrgNumber(invoiceDraft.orgNumber))}>
+                    {o.peppolUse(peppolFromOrgNumber(invoiceDraft.orgNumber))}
+                  </button>
+                </p>
+              )}
             </>
           )}
 
           <label>
-            {o.contact}
+            {customer === 'private' ? o.contactPrivate : o.contact}
             <input name="name" required autoComplete="name" />
           </label>
           <label>
@@ -1577,6 +1629,13 @@ export function Order() {
                 ))}
               </div>
               <p className="muted small">{o.accessNote[access]}</p>
+              {access !== 'kerb' && (
+                <label className="access-details">
+                  {o.accessDetails} <span className="opt">{o.optional}</span>
+                  <textarea name="accessDetails" id="access-details" rows={2} maxLength={300} value={draft.accessDetails} onChange={(e) => setDraft((d) => ({ ...d, accessDetails: e.target.value }))} />
+                  <span className="field-hint">{o.accessDetailsHint(handling ? `${handling.largestBase.width} × ${handling.largestBase.depth}` : '', handling ? handling.largestBase.height : 0)}</span>
+                </label>
+              )}
               <label className="receiving-hours">
                 {o.receivingHours} <span className="opt">{o.optional}</span>
                 <input name="receivingHours" type="text" maxLength={120} value={receivingHours} onChange={(e) => setReceivingHours(e.target.value)} />
@@ -1597,7 +1656,7 @@ export function Order() {
               onChange={(e) => setDeadline(e.target.value)}
             />
           </label>
-          <details className="date-more" open={dateMoreOpen} onToggle={(e) => setDateMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
+          <details className="date-more" open={dateMoreOpen || openingOnly} onToggle={(e) => setDateMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
             <summary>{o.dateMore}</summary>
           <label>
             {o.receiveByField} <span className="opt">{o.optional}</span>
@@ -1622,6 +1681,7 @@ export function Order() {
             </>
           )}
           </details>
+          {openingOnly && <p className="warn" id="opening-only">{o.openingOnly}</p>}
           {receiveAfterOpening && <p className="warn">{o.receiveAfterOpening}</p>}
           {installDays > 0 && <p className="muted small">{o.installDays(installDays)}</p>}
           <p className={tight ? 'warn' : 'muted small'}>
@@ -1638,8 +1698,8 @@ export function Order() {
           <p className="muted small">{o.speedNote[speed]}</p>
           {pause && <p className="warn pause-note">{o.pauseNote(longDate(pause.from), longDate(pause.to))}</p>}
           {approval && (
-            <p className="muted small">
-              {o.approveBy(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), brand.leadTimeWeeks)}
+            <p className="muted small" id="approve-by">
+              {o.approveBy(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), brand.leadTimeWeeks, handover === 'deliver')}
             </p>
           )}
 
@@ -1709,6 +1769,13 @@ export function Order() {
           </label>
           {Number(heaviest) > 0 && (
             <label>
+              {o.heaviestOn} <span className="opt">{o.optional}</span>
+              <input name="heaviestOn" id="heaviest-on" type="text" maxLength={200} autoComplete="off" value={draft.heaviestOn} onChange={(e) => setDraft((d) => ({ ...d, heaviestOn: e.target.value }))} />
+              <span className="field-hint">{o.heaviestOnHint}</span>
+            </label>
+          )}
+          {Number(heaviest) > 0 && (
+            <label>
               {o.placement}
               <select value={placement} onChange={(e) => setPlacement(e.target.value as PlacementId)}>
                 {placementOptions.map((id) => (
@@ -1772,6 +1839,9 @@ export function Order() {
           </button>
           <p className="muted small">
             {o.privacy}
+          </p>
+          <p className="muted small" id="questions-line">
+            {o.questions}
           </p>
         </form>
       </main>

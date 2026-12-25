@@ -2,6 +2,79 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-25 06:52 UTC (38차)
+
+출발점: 37차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git fetch` 뒤 `git push origin main` → "Everything up-to-date". fetch 전의 첫 시험은 작업 폴더가 한 세션 뒤처져 non-fast-forward로 보였음). 프로젝트 문서의 갱신 시각(12-25 01:29 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 d34f502**(state ready, 배포 2026-12-25 01:15:48 UTC. Netlify에서 읽음): 저장소 main(fc05a4e)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(98 → 104개). 메일 0통.
+
+평가(37차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(다섯째 바퀴. 직장의 1280 폭, 가끔 390. 포디움 400 × 400 × 1000 여섯, 벤치 1500 × 400 × 450 둘, 전시 테이블 1800 × 900 × 750 하나, 투명 오일, 전시장으로 배송. 알고 싶은 것: 관장에게 올릴 구매 요청의 합계, 개막에 맞는 날짜, 반입, Peppol 청구와 참조, 도면, 하중. 첫 화면 → 구성기 → 주문 화면 → 보낸 뒤 화면. 1280·390, 영어·스웨덴어. **opus 비평**: 캡처 8장과 코드, 순위 8개와 스웨덴어 표. 전문은 `docs/design/critique-38.md`). 찾은 막힘과 고친 것:
+1. **개막일만 적으면 화면이 "5주 전까지 승인"이라고 답하는데 그날은 가구가 목공소를 떠나는 날**(비평 1위, 전시를 놓칠 수 있는 유일한 실수) → 배송이고 개막일만 있으면 경고 `#opening-only`("This counts to the day the pieces leave the workshop. … Fill in the latest day you can receive the pieces …")가 나오고 접힌 "받을 수 있는 마지막 날" 묶음이 펴짐. 승인 줄(`#approve-by`)은 배송이면 "must be approved before 〈날짜〉. How many days before depends on the delivery time, which the quote gives." 배송에서 필요한 날이 오늘 + 5주와 같은 날이면 "빠듯함"(화면의 경고와 요청의 `manualReasons`에 `tight`).
+2. **관장에게 올릴 한 장이 접혀 있고, 값이 따로 붙는 선택이 합계에 보이지 않음**(2위) → 주문서 단추 `#order-sheet` "Order sheet for approval (with drawings)"를 내려받기의 맨 앞으로(인쇄·DXF는 그 아래, SVG만 접힘). 반입·정해진 날·급행·납작 포장·모서리·맞춤·케이블·발·견본을 고르면 합계의 운임 줄 아래 `#also-row` "Also priced in the quote: carrying in, …"가 화면과 주문서에 나옴.
+3. **지자체에 "PDF by email"이 기본이고, Peppol을 고르면 ID를 몰라 보내지 못함**(3위) → 단추 위에 `#public-hint` "Municipality, region or state authority? Choose E-invoice (Peppol): a PDF is normally not accepted." Peppol ID는 **비워도 보낼 수 있음**(접수에는 "Peppol ID missing: ask for it in the quote"). 조직번호 열 자리를 적으면 `#peppol-fill` "Use 0007:〈번호〉 …" 단추가 채워 줌. Peppol일 때 참조 칸의 안내가 공공 구매자용으로 바뀜.
+4. **무게 한 칸이 가구 아홉 점 가운데 어느 것인지 묻지 않고, 벤치가 시험 전이라는 말이 주문 화면에 없음**(4위) → 무게를 적으면 `#heaviest-on` "Which piece does it stand on?", 왼쪽 무게 줄 아래에 항상 보이는 `#load-line` "Not load tested yet, benches included. … The answer can be no." 수치는 넣지 않음.
+5. **반입이 어디까지인지 묻지 않고 계단·승강기만 메모로 보냄**(5위) → 반입을 고르면 바로 아래 `#access-details` "Where should the pieces end up, and what is the narrowest way in?"(안내에 가장 큰 가구의 치수). 받는 시간 칸의 안내에 "받는 사람이 다르면 이름과 전화".
+6. **"View in 3D"에 다녀오면 메모와 무게가 말없이 사라짐**(6위) → 메모·무게·올려 둘 가구·반입 길을 탭에 남김(`sessionStorage`의 `sockel-order-draft-v1`, 보낸 뒤 지움). 이름·메일·전화·주소는 여전히 남기지 않음(36차 판단 유지).
+7. **첫 화면의 기관 절차가 청구(5) → 제작(6) 순서라 선금처럼 읽힘**(7위) → 둘을 바꾸고 "Delivery is to the street door or loading dock; carrying in can be added."
+8. **날짜 띠가 "오늘 승인하면"에서 출발**(8위) → `#ready-strip` "About 5 weeks from the day you approve the drawings, plus delivery. Not before 〈날짜〉, even if you could approve today (〈오늘〉). First comes the quote with the drawings."
+9. 스웨덴어: 단체가 보는 글에 du와 ni가 섞임(37차 검수 6, 비평의 표) → 단체가 보는 글은 ni 또는 주어 없는 말로, du는 개인만 보는 글에만. 고친 열쇠 스물 남짓(아래 검수 목록 14). 어색한 말 다섯("Var ska möblerna lämnas?", "Inbärning, markplan", "Pappersfaktura per post", "Snabbare om möjligt", "Fler val: montering, … belastning … ytprov").
+하지 않은 것(판단): 무게를 가구마다 따로 받기, 날짜 띠에 개막일을 되풀이하기(8위의 끝), 보낸 뒤 화면의 "Dina val" 몇 곳(개인도 보는 글), 37차 비평 7위(개인의 양식 순서), 36차 비평 7·8위. 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 운임, 지급 일수, 확정 날짜, 질문할 메일 주소.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 9. **37차 검수의 결함 열하나 가운데 일곱을 닫음**: 2(주소의 `buyer`를 읽은 뒤 지움: 단체로 바꾸고 새로고침해도 단체), 6(스웨덴어), 8(부가세 포함 단가가 .50으로 끝나면 öre까지: "5 312,50 kr" × 2 = "10 625 kr"), 9(개인에게 "Your name", 단추는 "Delivery" / "Collection near Malmö (no freight)"), 10(고지의 "Prices on this page" → "Prices are shown"), 11(개인의 Terms에 "after you have received the pieces"), 1의 절반(질문 창구가 없다는 것과 메모로 묻는 길을 보내기 아래 `#questions-line`에 적음. 메일 주소 자체는 YJ의 값). 남긴 것: 3·4(YJ·운송사의 값), 5(제안 치수 표시), 7(띠와 휴업 달력). 보낸 뒤 화면에 **"When the delivery arrives"** 세 줄(`#done-arrival`, 배송일 때만. 요청 사본에도). 구성기의 마감 안내에 "Lacquer is not offered either." 주문 화면의 길이(이 고객의 주문, 단체): 1280 폭 3,809 → **3,607 px**, 390 폭 5,303 → **5,153 px**.
+- 자동 연계(다): 내부 화면에서 **개인 주문의 견적은 판매자 정보(site.ts의 seller 다섯 값)가 없으면 만들지 않음**(`quoteMissing`의 넷째 인자. 단체 견적은 전처럼 견본 표시로 나옴). 반입 길·올려 둘 가구·Peppol ID 없음이 접수 양식에 실려 견적 전에 되묻는 일이 줄어듦(측정값 없음). 조건 5 / 12, 개입 측정값 26회 그대로. AUTOMATION 23절.
+- 서비스·품목(나): 고를 수 있는 것 25 / 31 그대로(Peppol ID를 비울 수 있게 된 것은 선택 사양이 아니라 입력의 opt-out), 품목 6종 그대로. 래커는 제공하지 않는다고 적음(판단). PLAN 9절 38차.
+- 잠재 고객·광고(라): 315 → **330곳**(스코네의 시립·협회 전시장 15: Klippan, Åstorp, Båstad, Örkelljunga, Hässleholm, Staffanstorp, Ängelholm, Bromölla, Osby, Höör, Svedala, Simrishamn, Limhamn, Sjöbo, Bjuv. 좌대 보유는 모두 미확인, 적합도·담당은 추정). 기존 행의 대표 경로 일곱을 메움(P-04, 58, 66, 71, 72, 202, 225). 1차 후보 열 곳의 2027 봄 날짜를 다시 봄: 일곱 곳 확인, **Lunds konsthall(P-08)은 개조 글이 검색됨(열람 실패)**: 접촉 전 확인. MARKETING 38차 절.
+- 운영(마): OPS 6번 아래에 **배송이 파손돼 왔을 때 받는 사람이 할 일과 기한**(NSAB 2015 §27: 보이는 것은 즉시, 숨은 것은 7일. 1974:610에는 7일이 없음. 소비자는 받을 때 위험 이전, 사업자는 인도 조건이 없으면 운송사에 넘길 때일 수 있음 → **견적서에 인도 조건을 적어야 함**). 공개 자료 정리이며 자문 아님.
+- 벤치마크: Bänkskivor Online(SE), form.bar(DE). 구성기 화면은 둘 다 보지 못함. BENCHMARK 38차 절.
+
+내린 판단(DIRECTION 표에 13줄): 주문서 단추를 맨 앞(DXF는 묶음 밖 유지) / 값이 따로 붙는 선택을 합계 아래 한 줄로 / Peppol ID는 비워도 보냄, 공공 구매자 안내, 0007 채우기 / 개막일만 적은 배송에 경고, 같은 날은 빠듯함 / 메모·무게·반입 길만 탭에 남김 / 질문 창구가 없음을 그대로 적음 / 스웨덴어 호칭의 규칙 / 개인 견적은 판매자 정보 없이는 만들지 않음 / 도착 안내에 "3일"을 쓰지 않음 / 래커 없음 / 인도·수령 단추의 말을 주어 없이 / 미룬 것 / 1차 후보에 Klippan·Båstad를 더하고 Lund는 확인 뒤.
+
+37차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(38차 작성)". 유지 일곱, 수정 둘(주소의 `buyer`, 금액 줄의 말), 다시 미룸 하나.
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: 새 문안 전부(영어는 비평의 문안을 세션이 고침, 스웨덴어는 비평과 세션의 글, 원어민 검토 없음). "PDF is normally not accepted"는 OPS 3번의 정리(lag 2018:1277)에 기댄 말이며 기관마다의 실제 요구는 미확인. "Carriers want to hear within 7 days"는 NSAB 2015 §27과 DHL·Schenker 안내의 요약(운송사를 정하기 전). 도착 안내가 법률 문구로 충분한지는 검토 없음.
+
+보지 못한 것: 배포 주소의 실제 화면, 인쇄, 화면 낭독기, Chromium 밖의 브라우저, 실제 휴대폰, 스웨덴어 원어민 검토, 리서치의 원문 대조(WebFetch 요약), 고친 뒤의 화면에 대한 둘째 비평, 내부 화면에서 개인 견적이 막히는 것(테스트로만 확인). **리서치 담당이 규칙을 어김**: 벤치마크 담당이 검색 결과가 아닌 쪽 안의 링크 10건을 열었다고 스스로 적음(bankskivoronline.se 5, form.bar 4, exhibitionplinths.co.uk 1. 외부 연락·양식 제출·개인 연락처 없음). 잠재 고객 담당은 eslov.se에서 도구가 plus.eslov.se로 이동을 시도했다고 적음(내용 받지 못함).
+
+### 검수 목록 (38차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`. 수치는 마지막 CSS 뒤의 빌드에서 Chromium으로 잰 것. 주문 화면의 주소 A = `/?order&items=podium.400.400.1000.18.clear.domino*6~bench.1500.400.450.24.clear.domino*2~table.1800.900.750.18.clear.domino*1`, B = `/?order&items=podium.300.300.900.18.raw.domino*2~riser.300.300.100.18.raw.domino*1&buyer=private`)
+1. A: 내려받기의 첫 단추가 `#order-sheet` "Order sheet for approval (with drawings)"("Beställningsblad för godkännande (med ritningar)"). 1280: 306 × 39, y 약 1,975. 390: y 약 2,319. 누르면 `sockel-order-sheet.html`이 받아짐. 그 아래 "Print or save as PDF", `#order-dxf` "All drawings for CAD (DXF)", 접힌 묶음의 제목 "More files: drawings as SVG"("Fler filer: ritningar som SVG").
+2. A: 표준 선택에서는 `#also-row`가 없음. "Carried indoors, ground floor"를 누르면 합계의 운임 줄 아래 `#also-row` "Also priced in the quote" / "carrying in"("Prissätts också i offerten" / "inbärning"). 1280: 420 × 30, y 약 1,459. 그 상태에서 받은 주문서에도 같은 줄.
+3. A: `#ready-strip` "About 5 weeks from the day you approve the drawings, plus delivery. Not before 〈오늘 + 5주〉, even if you could approve today (〈오늘〉). First comes the quote with the drawings."("Cirka 5 veckor från den dag ritningarna godkänns, plus leverans. Inte före den …"). 수령을 고르면 ", plus delivery"가 없음.
+4. A: `#load-line` "Not load tested yet, benches included. Tell us the heaviest object under More choices and the quote answers. The answer can be no."("Inte belastningsprovat än, det gäller även bänkarna. …"). 1280: y 약 1,659. 390에서도 보임.
+5. A, "Company or organisation": 청구 단추 위 `#public-hint` "Municipality, region or state authority? Choose E-invoice (Peppol): a PDF is normally not accepted."("Kommun, region eller statlig myndighet? Välj E-faktura (Peppol): PDF godtas normalt inte."). `#invoice-peppol`을 누르면 `#invoice-to`에 `required`가 없고 이름 옆에 "optional", `#invoice-hint`에 "Don't know it? Leave this empty: the quote asks for it …", `#reference-hint`가 "Public buyers usually need a reference code on the invoice …". `#org-number`에 `212000-1124`를 적으면 `#peppol-fill` "Use 0007:2120001124 (check with your finance office if you use a GLN)"가 나오고, 누르면 `#invoice-to`가 `0007:2120001124`가 되고 단추는 사라짐. Peppol ID를 비운 채 보내면 POST의 `invoiceTo`가 "Peppol ID missing: ask for it in the quote".
+6. A, 배송: 반입 단추의 둘째·셋째를 누르면 `#access-details`(이름 "Where should the pieces end up, and what is the narrowest way in?", "Var ska möblerna stå, och hur ser vägen in ut?")가 나오고 안내가 "… Your largest piece is 1800 × 900 mm, 750 mm high."로 끝남. 첫째("To the street door (standard)")에서는 없음. 적은 글이 POST의 `accessDetails`.
+7. A, 배송: 개막일(`input[name=deadline]`)만 적으면 `#opening-only` 경고 "This counts to the day the pieces leave the workshop. …"("Det här räknas till dagen då möblerna lämnar verkstaden. …")가 나오고 `details.date-more`가 펴짐. 받을 수 있는 마지막 날을 적거나 수령을 고르면 경고가 없음. 개막일이 오늘 + 10주면 `#approve-by` "With about 5 weeks of production, the drawings must be approved before 〈날짜〉. How many days before depends on the delivery time, which the quote gives."(수령이면 "… need your approval by 〈날짜〉 at the latest."). 개막일이 정확히 오늘 + 35일이면 "That is sooner than our usual 5 weeks. …" 경고도 나옴(수령이면 나오지 않음).
+8. A: "More choices" 안의 무게 칸에 120을 적으면 `#heaviest-on` "Which piece does it stand on?"("Vilken möbel ska det stå på?")가 나옴. 적은 글이 POST의 `heaviestOn`.
+9. A: 메모·무게·`#heaviest-on`·`#access-details`를 적고 구성기(`/?p=podium&w=400&d=400&h=1000&t=18&f=clear`)에 갔다가 `/?order`로 돌아오면 넷이 그대로, 이름·메일 칸은 빔. 보낸 뒤 `sessionStorage`의 `sockel-order-draft-v1`이 없음.
+10. A: 보내기 단추 아래 개인정보 줄 다음에 `#questions-line` "A question before you send? Write it under Notes and send the request: … There is no e-mail address or phone number for questions yet: they come with the seller's details in the quote."("En fråga före förfrågan? …").
+11. B: 열린 뒤 주소에 `buyer`가 없음(`/?order`), "Private"가 눌려 있음. 새로고침해도 Private. "Company or organisation"을 누르고 새로고침하면 Company. Private에서: 단가 "5 312,50 kr"와 "2 312,50 kr", 첫 줄의 값 "10 625 kr". 이름 칸이 "Your name"("Ditt namn"). 인도 단추가 "Delivery" / "Collection near Malmö (no freight)"("Leverans" / "Hämtning nära Malmö (ingen frakt)"). 수령을 고르면 `#send-total`이 "… No freight: collection near Malmö."("Ingen frakt: hämtning nära Malmö."). "Terms" 묶음의 첫 줄이 "Payment: after you have received the pieces, by bank transfer …".
+12. A, 배송으로 보낸 뒤 화면: `#done-arrival` 제목 "When the delivery arrives"("När leveransen kommer")와 세 줄("Check the pallet before you sign. …" / "Damage found after unpacking: tell us as soon as you can … Carriers want to hear within 7 days." / "Your statutory rights to complain about faults are not affected by this."). 1280: 632 × 약 170. 390: 350 × 약 266(sv 314). 요청 사본(.txt)에도 같은 제목과 세 줄. 수령으로 보내면 없음.
+13. `/`(1280): "How ordering works for institutions"의 다섯째가 "Production and delivery"(글 끝 "Delivery is to the street door or loading dock; carrying in can be added."), 여섯째가 "Invoice"("Tillverkning och leverans" → "Faktura"). 구성기(`/?p=podium&w=400&d=400&h=1000&t=18&f=clear`)의 마감 안내에 "Lacquer is not offered either."("Lackering erbjuds inte heller.").
+14. A`&lang=sv`: 머리 위 작은 글 "Beställning", 반입 제목 "Var ska möblerna lämnas?", 단추 "Inbärning, markplan"·"Inbärning via trappa eller hiss", 청구 단추 "Pappersfaktura per post", 날짜 제목 "När behövs möblerna?", 단추 "Snabbare om möjligt", 묶음 제목 "Fler val: montering, kanter, kabelöppning, fötter, belastning, matchning, ytprov", 보내기 위 "Förfrågan är inte bindande. Så här går det till:", 아래 "… Inget byggs innan ritningarna är godkända." 화면에 "du kan fortfarande"가 없음.
+15. 길이와 넘침: A(단체, 영어)의 문서 높이 1280: 약 3,607 px(37차의 판 3,809), 390: 약 5,153 px(5,303). 1280·390, 영어·스웨덴어의 첫 화면·구성기·A·B·보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 테스트 104개(`npm test`).
+(로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 날짜는 검수하는 날을 기준으로 계산. 내부 화면의 개인 견적 막힘은 테스트 "makes no quote for a private buyer while the seller details are missing"으로만 봄.)
+
+### 검수 결과
+(검수 뒤 채움)
+
+막힌 것(오류 문구)
+- 리서치 열람 실패(잠재 고객, 41건): 대부분 "ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read, so the page was not fetched."(malmo.se 7, hassleholm 4, bjuv.se 3, wallakra.com 4, ronneby.se 2, fojab.se 2, lomma.se, lund.se의 개조 글 등), "SERVER_ERROR: There was an error while fetching."(sjobo.se 2), "failed at its site (client_error)"(staffanstorp.se, konstihoor.se, hoganas.se, forstbergling.com, gallerikvis.se 등), "REDIRECT DETECTED … 302 Found"(keramisktcenter.se). 전체는 `docs/research/prospects-skane-venues-38.md`의 끝.
+- 리서치 열람 실패(운영·벤치마크): NSAB 사본 하나 `{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}`(다른 사본으로 읽음), exhibitionplinths.co.uk 두 쪽 "The page content is empty".
+- 찾지 못함: "말없이 서명해도 소비자의 권리가 남는다"는 당국의 문장, 1974:610의 7일 규정(없음), 두 벤치마크의 구성기 화면·주문 상태 쪽·부가세 전환 단추, P-03·P-54·P-57·P-64·P-67·P-74·P-198·P-40의 대표 메일, P-08·P-44·P-50·P-147의 2027 봄 날짜, Eslöv의 상설 시립 전시장, 2027-01-01부터의 Riksbank 기준금리(이번에는 찾지 않음: 1월 초).
+- 연결되지 않은 것(이 일에 쓰지 않음): Unsplash 커넥터 "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)".
+
+다음에 볼 것 (39차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
+- 사이트, 먼저 고칠 것: 38차 검수가 찾은 결함(위 검수 결과), 37차 검수의 남은 것 5(주문 줄에 "제안 치수 그대로" 표시)·7(띠와 휴업 달력), 비평 38의 남은 것(무게를 가구마다, 띠에 개막일 되풀이, 보낸 뒤 화면의 du), 36차 비평 7·8위(세 번 넘어옴: 39차에 하거나 닫는 판단을 내릴 것), 37차 비평 7위(개인의 양식 순서).
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(다섯째 바퀴). 걸을 때 opus 비평. 후보: 구성기에서 "이 구성에 대해 묻기"(form.bar: 구성 링크가 함께 가게. 받을 주소가 생긴 뒤), 첫 화면의 접힌 묶음 셋을 하나로.
+- 자동 연계: 견적서에 **인도 조건**(도착지 인도, 위험이 넘어가는 때)의 빈칸을 더하기(OPS 6번 38차: 조건이 없으면 사업자 구매에서는 운송사에 넘길 때 위험이 넘어갈 수 있음). 파손 신고의 틀(주문 번호 + 줄 + 겉포장 사진)을 인도 확인서에. `heaviestOn`·`accessDetails`를 주문 기록과 작업 지시서에 싣기.
+- 서비스: 견본과 본 주문의 납기를 나눠 적기(견본 값이 온 뒤), 케이블 구멍의 위치(목공소 답 뒤).
+- 잠재 고객: 다음 세그먼트는 **상업 갤러리**(스코네의 대표 경로 미확인 메우기와 Österlen의 여름 갤러리) 또는 대학·학생(덴마크). 1월 말 접촉 전: P-08의 개조 시기, P-44·P-50의 봄 날짜.
+- 운영: 2027년 기준금리를 Riksbank에서(1월 초), 견적서의 인도 조건 문구(Incoterms·ALOS 05와의 관계), OPS 7번의 남은 것(보험 문항).
+- 리서치를 맡길 때: "쪽 안의 링크도 검색 결과에 없으면 열지 않는다"를 지시문에 따로 적을 것(38차에 10건).
+
 ## 2026-12-25 00:52 UTC (37차)
 
 출발점: 36차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date". 작업 폴더가 한 세션 뒤처져 있어 `git fetch` 뒤 다시 시험함). 프로젝트 문서의 갱신 시각(12-24 19:27 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 21be5dd**(state ready, 배포 2026-12-24 19:11:55 UTC. Netlify에서 읽음): 저장소 main(cce281f)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(96 → 98개). 메일 0통.

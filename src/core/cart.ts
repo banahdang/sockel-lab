@@ -237,6 +237,50 @@ export function orderLinkQuery(items: OrderItem[], c?: LinkChoices): string {
   return `order&items=${orderToLink(items)}${choices ? `&c=${choices}` : ''}`
 }
 
+const DRAFT_KEY = 'sockel-order-draft-v1'
+
+/**
+ * Free-text answers that are not contact details (session 38): notes, the heaviest object and where it
+ * stands, and the way in for the carrier. Kept for the tab, because opening a piece in 3D and coming
+ * back emptied them without a word, and none of them is a required field that would stop the form.
+ * Name, e-mail, phone and address are still not kept (session 36).
+ */
+export interface OrderDraft {
+  notes: string
+  heaviest: string
+  heaviestOn: string
+  accessDetails: string
+}
+export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '' })
+export function parseOrderDraft(raw: string | null): OrderDraft {
+  const out = emptyOrderDraft()
+  if (!raw) return out
+  try {
+    const v = JSON.parse(raw) as Partial<OrderDraft> | null
+    if (!v || typeof v !== 'object') return out
+    for (const k of Object.keys(out) as (keyof OrderDraft)[]) if (typeof v[k] === 'string') out[k] = (v[k] as string).slice(0, k === 'notes' ? 4000 : 300)
+    if (!/^\d{0,4}$/.test(out.heaviest)) out.heaviest = ''
+  } catch {
+    return emptyOrderDraft()
+  }
+  return out
+}
+export function saveOrderDraft(d: OrderDraft): void {
+  try {
+    if (Object.values(d).every((v) => v.trim() === '')) window.sessionStorage.removeItem(DRAFT_KEY)
+    else window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify(d))
+  } catch {
+    // Without storage the text still holds for this page view.
+  }
+}
+export function loadOrderDraft(): OrderDraft {
+  try {
+    return parseOrderDraft(window.sessionStorage.getItem(DRAFT_KEY))
+  } catch {
+    return emptyOrderDraft()
+  }
+}
+
 const CHOICES_KEY = 'sockel-order-choices-v1'
 const HOURS_KEY = 'sockel-order-hours-v1'
 
@@ -284,6 +328,7 @@ export function loadChoices(): LinkChoices {
 
 export function clearChoices(): void {
   try {
+    window.sessionStorage.removeItem(DRAFT_KEY)
     window.sessionStorage.removeItem(HOURS_KEY)
     window.sessionStorage.removeItem(CHOICES_KEY)
     window.sessionStorage.removeItem(INVOICE_KEY)

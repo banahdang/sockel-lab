@@ -1888,6 +1888,7 @@ details.date-more summary::-webkit-details-marker {
   font-size: 14px;
 }
 button.linklike {
+  text-align: left;
   background: none;
   border: 0;
   min-height: 40px;
@@ -2182,4 +2183,8 @@ details.handoff-together[open] summary {
   .not-buyer {
     display: none;
   }
+}
+
+.peppol-fill button.linklike {
+  font-size: 0.875rem;
 }

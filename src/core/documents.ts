@@ -75,11 +75,46 @@ export function manualReasons(
   if (c.sample) reasons.push('sample')
   if (c.notes.trim() !== '') reasons.push('notes')
   const needed = neededBy(c.deadline, c.receiveBy)
-  if (needed !== '' && approveBy(needed, leadTimeWeeks) < todayIso) reasons.push('tight')
+  // Session 38: for a delivery the day counted back from is the day the pieces leave the workshop, so the same day is already too late.
+  if (needed !== '' && (c.handover === 'deliver' ? approveBy(needed, leadTimeWeeks) <= todayIso : approveBy(needed, leadTimeWeeks) < todayIso)) reasons.push('tight')
   if (needed !== '' && pauseWithin(todayIso, needed, pauses)) reasons.push('pause')
   if (c.speed === 'rush') reasons.push('rush')
   if (c.handover === 'deliver' && c.exactDay && c.receiveBy !== '') reasons.push('fixedDay')
   return reasons
+}
+
+/** Choices whose price is a separate line in the quote (session 38): named under the totals so a total sent for approval is not read as everything. */
+export type ExtraId = 'carryIn' | 'fixedDay' | 'rush' | 'flatPack' | 'edges' | 'matched' | 'cable' | 'feet' | 'sample'
+export function pricedExtras(c: {
+  handover: string
+  access?: string
+  exactDay?: boolean
+  receiveBy?: string
+  speed?: string
+  packing?: string
+  edges?: string
+  matched?: boolean
+  cable?: string
+  feet?: boolean
+  sample?: boolean
+}): ExtraId[] {
+  const out: ExtraId[] = []
+  if (c.handover === 'deliver' && c.access && c.access !== 'kerb') out.push('carryIn')
+  if (c.handover === 'deliver' && c.exactDay && (c.receiveBy ?? '') !== '') out.push('fixedDay')
+  if (c.speed === 'rush') out.push('rush')
+  if (c.packing === 'flat') out.push('flatPack')
+  if (c.edges && c.edges !== 'eased') out.push('edges')
+  if (c.matched) out.push('matched')
+  if (c.cable && c.cable !== 'none') out.push('cable')
+  if (c.feet) out.push('feet')
+  if (c.sample) out.push('sample')
+  return out
+}
+
+/** A Swedish organisation number as a Peppol ID (0007: + ten digits), or '' when the text does not hold exactly ten digits (session 38). */
+export function peppolFromOrgNumber(orgNumber: string): string {
+  const digits = orgNumber.replace(/\D/g, '')
+  return digits.length === 10 ? `0007:${digits}` : ''
 }
 
 const pieceName = (item: OrderItem) => {
@@ -667,7 +702,7 @@ export const emptyQuoteAnswers = (): QuoteAnswers => ({ amounts: {}, words: {}, 
 const isIsoDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d)
 
 /** Every blank still open, in the words of the internal view. An empty list means the quote can be made. */
-export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string): string[] {
+export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string, seller?: string | null): string[] {
   const out: string[] = []
   if (quoteNumber(r.ref) === null) out.push('The record was never sent (no SK- reference), so it has no quote number')
   if (a.customer.trim() === '') out.push('Customer name and address')
@@ -682,6 +717,8 @@ export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string)
   if (r.choices.customer === 'private') {
     if (a.paymentText.trim() === '') out.push('How the private buyer pays')
     if (a.withdrawal.trim() === '') out.push('Right of withdrawal')
+    // Session 38: a private buyer must be told who the seller is before the contract (lagen om distansavtal 2 kap. 2 §), so no quote without it.
+    if (seller === null) out.push('Seller details for a private buyer (name, organisation number, address, phone, e-mail in site.ts)')
   } else if (a.paymentDays === null || !Number.isInteger(a.paymentDays) || a.paymentDays < 0) out.push('Payment days')
   if (a.toleranceMm === null || !Number.isFinite(a.toleranceMm) || a.toleranceMm < 0) out.push('Permitted deviation (mm)')
   return out
