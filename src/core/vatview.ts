@@ -33,3 +33,35 @@ export function useVatView(): [VatView | null, (v: VatView) => void] {
   }, [view])
   return [view, setView]
 }
+
+/**
+ * Who is buying (session 37): "private" is kept for this browser tab, so a student who came in through
+ * the Students tab (`?buyer=private`), reloads, or opens a classmate's order link does not start as an organisation.
+ */
+export type BuyerType = 'organisation' | 'private'
+const BUYER_KEY = 'sockel-buyer'
+
+export function loadBuyer(search: string = typeof window === 'undefined' ? '' : window.location.search): BuyerType {
+  const q = new URLSearchParams(search).get('buyer')
+  if (q === 'private' || q === 'organisation') return q
+  try {
+    return window.sessionStorage.getItem(BUYER_KEY) === 'private' ? 'private' : 'organisation'
+  } catch {
+    return 'organisation'
+  }
+}
+
+export function saveBuyer(b: BuyerType): void {
+  try {
+    window.sessionStorage.setItem(BUYER_KEY, b)
+  } catch {
+    // Without storage the choice still holds for this page view.
+  }
+}
+
+/** Called once when the app starts: a `?buyer=private` on any page is remembered for the tab. */
+export function rememberBuyerFromLink(): void {
+  if (typeof window === 'undefined') return
+  const q = new URLSearchParams(window.location.search).get('buyer')
+  if (q === 'private' || q === 'organisation') saveBuyer(q)
+}

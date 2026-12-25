@@ -235,10 +235,10 @@ export function Landing() {
             ))}
           </ul>
           <p className="student-links">
-            <a className="cta" href={`?${STUDENT_PLINTH}&vat=inc`}>
+            <a className="cta" href={`?${STUDENT_PLINTH}&vat=inc&buyer=private`}>
               {t.landing.studentCta}
             </a>{' '}
-            <a href={`?${STUDENT_NEST}&vat=inc`}>{t.landing.studentNest}</a>
+            <a href={`?${STUDENT_NEST}&vat=inc&buyer=private`}>{t.landing.studentNest}</a>
           </p>
         </div>
       </section>

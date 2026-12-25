@@ -10,7 +10,7 @@ import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
-import { useVatView } from '../core/vatview'
+import { loadBuyer, saveBuyer, useVatView } from '../core/vatview'
 import { workOrder } from '../core/workorder'
 import { dictFor, LangSwitch, useLang, type Lang } from '../i18n'
 import { productById } from '../products'
@@ -702,7 +702,7 @@ export function Order() {
     window.history.replaceState(null, '', `${window.location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`)
   }, [])
   const copyOrderLink = async () => {
-    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}`
+    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}${customer === 'private' ? '&buyer=private' : ''}`
     try {
       await navigator.clipboard.writeText(link)
       setLinkCopied(true)
@@ -807,7 +807,8 @@ export function Order() {
       }),
       'image/svg+xml',
     )
-  const [customer, setCustomer] = useState<CustomerType>('organisation')
+  const [customer, setCustomer] = useState<CustomerType>(() => loadBuyer())
+  useEffect(() => saveBuyer(customer), [customer])
   // Session 25: the optional choices fold away on a narrow screen (the form was 2 850 px long at 390).
   const [moreOpen, setMoreOpen] = useState(
     () => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.packing !== 'assembled' || linkedChoices.edges !== 'eased' || linkedChoices.matched || linkedChoices.sample || linkedChoices.cable !== 'none' || linkedChoices.feet,
@@ -857,7 +858,7 @@ export function Order() {
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
   const [vatView, setVatView] = useVatView()
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
-  const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[] } | null>(
+  const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[]; copyTo: string } | null>(
     null,
   )
 
@@ -990,7 +991,7 @@ export function Order() {
         body: body.toString(),
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons })
+      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: customer === 'organisation' ? String(form.get('copyTo') ?? '').trim() : '' })
       setItems([])
       clearChoices()
       saveCablePieces('')
@@ -1048,6 +1049,7 @@ export function Order() {
                 ...(c.speed === 'rush' ? [o.doneRush] : []),
                 ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
                 ...(c.receivingHours ? [o.doneChoice.receivingHours(c.receivingHours)] : []),
+                ...(sent.copyTo ? [o.doneCopyTo(sent.copyTo)] : []),
               ],
             },
             { title: o.doneOpen, lines: sent.reasons.length === 0 ? [o.doneOpenNone] : sent.reasons.map((r) => o.reasons[r]) },
@@ -1111,6 +1113,7 @@ export function Order() {
               {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
+              {sent.copyTo && <li id="done-copy-to">{o.doneCopyTo(sent.copyTo)}</li>}
             </ul>
             <h2>{o.doneOpen}</h2>
             {sent.reasons.length === 0 ? (
@@ -1353,7 +1356,7 @@ export function Order() {
               )}
             </p>
           )}
-          <p className="demo">{o.demo}</p>
+          <p className="demo">{handover === 'collect' ? o.demoCollect : o.demo}</p>
           {(deadline !== '' || receiveBy !== '') && (
             <div className="print-only print-look print-dates">
               <h3>{o.printDates}</h3>
@@ -1383,14 +1386,24 @@ export function Order() {
               {feet && <li>{o.doneChoice.feet}</li>}
             </ul>
           </div>
-          <div className="handoff no-print" id="handoff">
-            <h3>{o.handoffTitle}</h3>
-            <p>{o.handoffText}</p>
-            <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
-              {linkCopied ? o.orderLinkCopied : o.orderLink}
-            </button>
-            <p className="muted small">{o.orderLinkHint}</p>
-          </div>
+          {customer === 'private' ? (
+            <details className="handoff handoff-together no-print" id="handoff">
+              <summary>{o.togetherTitle}</summary>
+              <p>{o.togetherText}</p>
+              <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
+                {linkCopied ? o.orderLinkCopied : o.orderLink}
+              </button>
+            </details>
+          ) : (
+            <div className="handoff no-print" id="handoff">
+              <h3>{o.handoffTitle}</h3>
+              <p>{o.handoffText}</p>
+              <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
+                {linkCopied ? o.orderLinkCopied : o.orderLink}
+              </button>
+              <p className="muted small">{o.orderLinkHint}</p>
+            </div>
+          )}
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>
@@ -1430,11 +1443,13 @@ export function Order() {
         </section>
 
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
-          <p className="not-buyer no-print">
-            <button type="button" className="linklike" id="not-buyer" onClick={copyOrderLink}>
-              {linkCopied ? o.orderLinkCopied : o.notBuyer}
-            </button>
-          </p>
+          {customer === 'organisation' && (
+            <p className="not-buyer no-print">
+              <button type="button" className="linklike" id="not-buyer" onClick={copyOrderLink}>
+                {linkCopied ? o.orderLinkCopied : o.notBuyer}
+              </button>
+            </p>
+          )}
           <h2 id="order-form-top">{o.who}</h2>
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
@@ -1450,16 +1465,20 @@ export function Order() {
           {customer === 'private' && (
             <div className="consumer-note">
               <h3>{o.consumerTitle}</h3>
-              <ul>
-                {o.consumer.map((line) => (
+              <ul id="consumer-short">
+                {o.consumerShort.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
-                <li className="seller-line">{sellerText}</li>
               </ul>
-              <label className="check">
-                <input type="checkbox" name="consumerAck" required />
-                <span>{o.consumerAck}</span>
-              </label>
+              <details id="consumer-full">
+                <summary>{o.consumerMore}</summary>
+                <ul>
+                  {o.consumer.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                  <li className="seller-line">{sellerText}</li>
+                </ul>
+              </details>
             </div>
           )}
 
@@ -1519,13 +1538,15 @@ export function Order() {
             {o.phone} <span className="opt">{o.optional}</span>
             <input name="phone" type="tel" autoComplete="tel" />
           </label>
-          <label>
-            {o.copyTo} <span className="opt">{o.optional}</span>
-            <input name="copyTo" type="email" id="copy-to" autoComplete="off" aria-describedby="copy-to-hint" />
-            <span className="field-hint" id="copy-to-hint">
-              {o.copyToHint}
-            </span>
-          </label>
+          {customer === 'organisation' && (
+            <label>
+              {o.copyTo} <span className="opt">{o.optional}</span>
+              <input name="copyTo" type="email" id="copy-to" autoComplete="off" aria-describedby="copy-to-hint" />
+              <span className="field-hint" id="copy-to-hint">
+                {o.copyToHint}
+              </span>
+            </label>
+          )}
           <h2>{o.handover}</h2>
           <div className="choices">
             <button type="button" className={handover === 'deliver' ? 'on' : ''} aria-pressed={handover === 'deliver'} onClick={() => setHandover('deliver')}>
@@ -1737,6 +1758,15 @@ export function Order() {
               ))}
             </ol>
           </div>
+          <p className="send-total" id="send-total">
+            {o.sendTotal(money(exempt ? subtotal : showInc ? subtotal + vat : subtotal), exempt ? 'none' : showInc ? 'inc' : 'ex', handover === 'collect')}
+          </p>
+          {customer === 'private' && (
+            <label className="check consumer-ack">
+              <input type="checkbox" name="consumerAck" id="consumer-ack" required />
+              <span>{o.consumerAck}</span>
+            </label>
+          )}
           <button className="primary" disabled={status === 'sending'} onClick={(e) => Array.from(e.currentTarget.form?.elements ?? []).forEach(guardBlank)}>
             {status === 'sending' ? o.sending : o.send}
           </button>

@@ -2153,3 +2153,33 @@ button.linklike {
     display: none;
   }
 }
+
+/* Session 37: the amount once more where the request is sent; the private buyer's tick sits at the button. */
+.send-total {
+  margin: 12px 0 10px;
+  font-weight: 600;
+}
+.consumer-ack {
+  margin: 0 0 12px;
+}
+.consumer-note details {
+  margin-top: 8px;
+}
+.consumer-note details summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
+details.handoff-together summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details.handoff-together[open] summary {
+  margin-bottom: 8px;
+}
+@media (max-width: 640px) {
+  /* The hand-over block with the same link is directly above on a phone (session 36 verification, defect 9). */
+  .not-buyer {
+    display: none;
+  }
+}

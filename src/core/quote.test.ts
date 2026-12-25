@@ -1479,3 +1479,27 @@ describe('session 28', () => {
     expect(round.map((i) => i.mark)).toEqual(['M-01', 'M-02', 'M-03', undefined])
   })
 })
+
+describe('session 37: private buyer kept for the tab, short consumer lines, amount at the send button', () => {
+  it('reads the buyer type from a link and falls back to organisation', async () => {
+    const { loadBuyer } = await import('./vatview')
+    expect(loadBuyer('?order&buyer=private')).toBe('private')
+    expect(loadBuyer('?order&buyer=organisation')).toBe('organisation')
+    expect(loadBuyer('?order&buyer=somethingelse')).toBe('organisation')
+    expect(loadBuyer('?order')).toBe('organisation')
+  })
+  it('has the same short consumer lines and send-total wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      expect(o.consumerShort).toHaveLength(3)
+      expect(o.consumer.length).toBeGreaterThan(o.consumerShort.length)
+      expect(o.sendTotal('12 938 kr', 'inc', true)).toContain('12 938 kr')
+      expect(o.sendTotal('1 kr', 'ex', false)).not.toBe(o.sendTotal('1 kr', 'ex', true))
+      expect(o.doneCopyTo('a@b.se')).toContain('a@b.se')
+      expect(o.consumerAck.length).toBeGreaterThan(40)
+      expect(o.consumerAcked).toContain(o.consumerAck)
+    }
+    expect(dictFor('en').order.sendTotal('5 kr', 'inc', true)).toBe('Total incl. VAT: 5 kr. No freight: you collect near Malmö.')
+  })
+})

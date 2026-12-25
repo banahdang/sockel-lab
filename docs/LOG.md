@@ -2,6 +2,73 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-25 00:52 UTC (37차)
+
+출발점: 36차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date". 작업 폴더가 한 세션 뒤처져 있어 `git fetch` 뒤 다시 시험함). 프로젝트 문서의 갱신 시각(12-24 19:27 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 21be5dd**(state ready, 배포 2026-12-24 19:11:55 UTC. Netlify에서 읽음): 저장소 main(cce281f)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(96 → 98개). 메일 0통.
+
+평가(36차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 5 / 인계 4. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(넷째 바퀴. 휴대폰 390 폭, 자기 돈으로 삼, 포디움 300 × 300 × 900 둘과 받침 하나, 무마감, 말뫼 근처에서 직접 수령, 같은 반 둘과 함께 살 수도 있음. 알고 싶은 것: 실제로 내는 돈, 언제 되는지, 취소가 되는지, 어떻게 내는지. 첫 화면의 학생 탭 → 구성기 → 주문 화면 → 보낸 뒤 화면. 1280·390, 영어·스웨덴어. **opus 비평**: 캡처와 코드, 순위 8개. 전문은 `docs/design/critique-37.md`). 찾은 막힘과 고친 것:
+1. **"Private"를 잊음**(비평 6위, 막힘): 학생 탭에서 들어와도, 새로고침해도, 친구가 보낸 링크를 열어도 주문 화면이 "Company or organisation"으로 시작 → 학생 탭의 단추가 `&buyer=private`를 싣고, 고른 것은 탭에 남고(`sessionStorage`의 `sockel-buyer`), 개인이 복사한 주문 링크는 `&buyer=private`로 끝남.
+2. **개인 고지 일곱 문단이 첫 입력 칸 앞에 약 750 px**(3위) → 세 줄(`#consumer-short`: 값은 부가세 포함 / 도면 승인 전에는 무료로 바꾸거나 취소 / 승인 뒤에는 맞춤품 철회 불가, 예외는 견적에)만 보이고 전문은 접힌 묶음 `#consumer-full`. 390 폭에서 묶음 265 px. **동의 칸은 보내기 단추 바로 위**(`#consumer-ack`)로.
+3. **동의 칸이 고지와 어긋남**(4위: 고지는 제안 치수 그대로면 예외일 수 있다고 하는데 동의 칸은 예외가 없음) → 동의 칸 끝에 "The quote states any exception."
+4. **수령을 고르면 낼 돈이 맞지만 2,300 px 위에 있음**(2위) → 보내기 단추 위에 `#send-total` "Total incl. VAT: 12 938 kr. No freight: you collect near Malmö."(배송이면 "Freight is added in the quote, before you approve anything."). 수령일 때 합계 아래의 글도 "You collect, so no freight is added."로.
+5. **언제 내는지가 세 문장으로 갈림**(1위) → 개인의 안내를 한 문장으로: "You pay after you have received the pieces: we send an invoice then … The quote states how many days you have to pay." (며칠인지는 YJ의 값: 그대로 빈칸)
+6. **같이 주문하면 누가 보내는지 없음, 설계자용 묶음이 개인에게도 보임**(5·7위) → 개인이면 `#handoff`가 접힌 한 줄 "Ordering together with classmates or friends?"(한 사람이 보내고 청구서를 받는다, 두 번 보내지 않게), "Not the buyer?" 줄과 "Also send the quote and drawings to" 칸은 개인에게 보이지 않음.
+7. 학생 탭의 글이 36차에 바뀐 단추 이름과 달랐음 → "+ Add your own number or mark"로 맞춤.
+하지 않은 것(판단): 개인의 양식 순서 바꾸기(7위의 나머지), 견적을 한 번 눌러 승인하는 쪽(8위: 주문 기록을 둘 곳이 생긴 뒤. AUTOMATION 7절), 학생 할인. 사이트로 풀 수 없는 막힘(그대로): 지급 일수, 견적이 오기까지의 시간, 수령 장소의 주소.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 7. **36차 검수의 결함 가운데 넷을 닫음**: 1(함께 받을 주소가 보낸 뒤 화면 `#done-copy-to`와 요청 사본 .txt에 나옴), 3(반입 설명을 단추에 맞춤: "the driver unloads at the street door, or at the loading dock if you have one"), 9(390 폭에서 양식 위의 "Not the buyer?" 줄을 숨김: 같은 링크의 묶음이 바로 위), 4의 절반(보내기 위의 금액 줄이 운임 전인지 말함). 남긴 것: 2(구성기 360 ~ 375 폭의 단추 줄바꿈), 5(스웨덴어 ni/du), 6(띠의 예로 든 날), 7(나누기 되돌리기), 8(표시 안내의 줄바꿈). 주문 화면의 길이(이 고객의 주문, 개인): 390 폭 5,090 → **4,460 px**, 1280 폭 3,861 → **3,502 px**. 단체는 390 폭 4,900 px.
+- 자동 연계(다): 함께 받을 주소는 **주문 기록에 싣지 않음**(기록에는 연락처를 넣지 않는다는 28차 판단). 접수 양식의 `copyTo`와 고객의 사본에만. 개인 주문의 견적서가 꼭 담아야 하는 것 넷을 AUTOMATION 22절에(판매자 정보, 철회권이 있는지, **합의한 인도 날짜**, 지급 조건: 리서치 C). 조건 5 / 12, 개입 측정값 26회 그대로.
+- 서비스·품목(나): 고를 수 있는 것 25 / 31 그대로, 품목 6종 그대로. 학생 할인은 두지 않음(판단). PLAN 9절 37차.
+- 잠재 고객·광고(라): 300 → **315곳**(덴마크 코펜하겐 권역의 가게·진열 8, 미술·디자인·건축 7. 모두 **보류**: 국경 간 부가세와 운임이 먼저. 적합도·담당은 추정). MARKETING 37차 절.
+- 운영(마): OPS 2번 아래에 **개인에게 원격으로 팔 때의 의무**(계약 전 정보, 확인, 맞춤품 예외, 인도 30일 기본, 입증 2년·책임 3년). 공개 자료 정리이며 자문 아님. 2027-01-01부터의 기준금리는 2차 자료에 2,00 %, **Riksbank 공식 발표는 미확인**.
+- 벤치마크: Sokkelfabriek(NL), Träbutiken(SE). 결제 화면은 열지 않음. BENCHMARK 37차 절.
+
+내린 판단(DIRECTION 표에 9줄): 개인이라는 선택을 탭과 링크에 남김 / 개인 고지는 세 줄 + 접힌 전문, 동의 칸은 단추 위 / 동의 칸에 예외 문장 / 보내기 위에 금액 한 줄(모든 고객) / 개인에게는 넘기는 묶음을 "같이 주문" 한 줄로, 함께 받을 주소 칸은 단체만 / 함께 받을 주소는 기록에 싣지 않음 / 반입 설명을 단추에 맞춤(36차 판단 수정) / 학생 할인 없음 / 36차 비평 7·8위와 이번 비평 7·8위는 38차 뒤로, 덴마크 15곳은 보류.
+
+36차 판단의 판정: `docs/SESSIONS.md`의 "최고점 세션과 비교(37차 작성)". 유지 일곱, 수정 둘(반입 설명, 함께 받을 주소의 자리), 다시 미룸 하나(비평 7·8위).
+
+보낸 메일: 없음.
+
+가정·자리값으로 남긴 것: 새 문안 전부(세션의 글. 스웨덴어는 세션이 씀, 원어민 검토 없음), "인도 뒤에 청구서를 보낸다"는 순서(33차부터 화면의 세 단계에 있던 것을 개인 안내에 옮겨 적음. 지급 일수는 빈칸), 세 줄로 줄인 고지가 법이 요구하는 "분명한 고지"로 충분한지(전문은 같은 화면의 접힌 묶음과 보낸 뒤 화면·사본에 있음. 법률 검토 없음).
+
+보지 못한 것: 배포 주소의 실제 화면, 인쇄, 화면 낭독기, Chromium 밖의 브라우저, 실제 휴대폰, 스웨덴어 원어민 검토, 리서치의 원문 대조, 고친 뒤의 화면에 대한 둘째 비평. 리서치 담당이 검색 결과가 아닌 이동 주소 하나(thirdnaturearchitects.com)를 한 번 요청했다고 스스로 적음(열리지 않음, 그 곳은 목록에서 뺌. 외부 연락·개인 연락처 없음).
+
+### 검수 목록 (37차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 스웨덴어는 `&lang=sv`. 수치는 마지막 CSS 뒤의 빌드에서 Chromium으로 잰 것. 주문 화면의 주소 A = `/?order&items=podium.300.300.900.18.raw.domino*2~riser.300.300.100.18.raw.domino*1`)
+1. `/`에서 탭 "Students"(`#tab-students`): `#students` 안의 링크 둘의 주소가 `&vat=inc&buyer=private`로 끝남. 글에 `"+ Add your own number or mark"`(`"+ Lägg till eget nummer eller egen märkning"`)가 있음. 첫 링크를 누른 뒤 `sessionStorage`의 `sockel-buyer`가 `private`.
+2. `A&buyer=private`: "Who is ordering?"의 "Private"("Privatperson")가 눌린 채로 열림. 새로고침해도 그대로. `buyer` 없이 새 탭에서 A를 열면 "Company or organisation".
+3. A, Private: `.consumer-note` 안에 `#consumer-short`의 세 줄("Prices are shown incl. 25% VAT." / "Cancel or change free of charge until you approve the drawings. Nothing is built or charged before that." / "After approval, pieces made to your measurements cannot be returned under the 14-day right of withdrawal. The quote states any exception.")과 접힌 `#consumer-full`(제목 "All terms for private buyers (withdrawal, delivery time, complaints, the seller)", "Alla villkor för privatpersoner (ångerrätt, leveranstid, reklamation, säljaren)"). 묶음은 1280: 388 × 약 245, 390: 350 × 약 265. 펴면 일곱 줄이고 "It replaces the 30 days that apply when no time is agreed (konsumentköplagen)."로 끝나는 줄이 있음. 묶음 안에 체크 칸이 없음.
+4. A, Private: 그 위의 안내가 "You pay after you have received the pieces: we send an invoice then, and you pay it by bank transfer (bankgiro or account number on the invoice). Card and Swish are not offered. The quote states how many days you have to pay."("Du betalar när du har fått möblerna: …").
+5. A, Private: `#handoff`가 접힌 `details`(약 42 px 높이. 1280: y 약 1,356, 390: y 약 1,616), 제목 "Ordering together with classmates or friends?"("Beställer ni tillsammans, till exempel som klass?"). 펴면 "Send them the link so everyone can check their own line. One person sends the request and gets the invoice: agree first who that is, so the order is not sent twice."와 단추 "Copy link to this order". 누르면 클립보드의 주소가 `…&buyer=private`로 끝남(수령을 골랐으면 `&c=handover.collect&buyer=private`). `#not-buyer`와 `#copy-to`가 없음. "Company or organisation"으로 바꾸면 36차의 묶음("Is someone else placing the order?")과 `#copy-to`가 다시 나옴.
+6. A: 보내기 단추 위 `#send-total`. Private·배송: "Total incl. VAT: 12 938 kr. Freight is added in the quote, before you approve anything." "We collect near Malmö (no freight)"를 누르면 "Total incl. VAT: 12 938 kr. No freight: you collect near Malmö."("Totalt inkl. moms: 12 938 kr. Ingen frakt: ni hämtar nära Malmö."). 단체·부가세 별도 보기: "Subtotal excl. VAT: 10 350 kr. …". 1280: 388 × 약 40, y 약 3,196. 390: 350 × 약 40, y 약 4,154.
+7. A, Private: `#consumer-ack` 체크 칸이 `#send-total`과 보내기 단추 사이. 글 끝이 "… once I have approved the drawings. The quote states any exception."("… Offerten anger eventuella undantag."). 체크하지 않고 보내면 POST가 나가지 않음. 체크하면 POST에 `customerType=private`, `consumerAck=on`.
+8. A, 수령을 고르면 합계 아래의 글(`p.demo`)이 "Indicative prices, confirmed together with your drawings. You collect, so no freight is added."("… Ni hämtar själva, så ingen frakt tillkommer."). 배송이면 "… Delivery is quoted separately."
+9. A, "Company or organisation": `#copy-to`에 주소를 적고 보내면 보낸 뒤 화면의 "Your choices" 목록 끝 `#done-copy-to`에 "The quote and drawings are also sent to 〈주소〉. Only you can approve."("Offert och ritningar skickas även till 〈주소〉. Bara ni kan godkänna."). 요청 사본(`sockel-SK-….txt`)에도 그 주소가 있음. Private로 보내면 이 줄이 없고 POST에 `copyTo`가 없음.
+10. A, 배송·"To the street door (standard)": 설명이 "Standard for pallet freight: the driver unloads at the street door, or at the loading dock if you have one. You move the pieces in from there."("… chauffören lossar vid porten, eller vid lastkajen om ni har en. …").
+11. A, "Company or organisation": 1280에서는 양식 위에 `#not-buyer`가 보이고(y 약 122), 390에서는 보이지 않음(`display: none`).
+12. 길이와 넘침: A·Private의 문서 높이 390: 약 4,460 px(36차의 판은 5,090), 1280: 약 3,502 px(3,861). 1280·390, 영어·스웨덴어의 첫 화면·구성기·A·보낸 뒤 화면에서 가로 넘침 0, 화면 오류 0. 테스트 98개(`npm test`).
+(로컬 빌드에서는 POST를 가로채 200으로 답하게 함. 클립보드는 Playwright의 권한 `clipboard-read`·`clipboard-write`. 검수용 스크립트는 A 하나로 2 ~ 12, 첫 화면 1.)
+
+### 검수 결과
+(검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 리서치 열람 실패 3건: tredjenatur.dk/en/profile "REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically.", thirdnaturearchitects.com/approach "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry.", riksdagen.se의 SFS 2005:59 쪽 "REDIRECT DETECTED … Status: 302 Found"(법 본문은 data.riksdagen.se에서 읽음). 주소는 `docs/research/prospects-denmark-shops-consumer-37.md`의 끝.
+- 찾지 못함: 2027-01-01부터의 Riksbank 기준금리(공식 발표), 벤치마크 두 곳의 결제 화면·주문 상태 쪽·치수 입력 뒤의 즉시가, 구속력 없는 요청만을 다루는 Konsumentverket 안내, 덴마크 15곳의 영업 여부와 좌대 보유.
+- 연결되지 않은 것(이 일에 쓰지 않음): Unsplash 커넥터 "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)".
+
+다음에 볼 것 (38차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). 다르면 보고 맨 위에.
+- 사이트, 먼저 고칠 것: 37차 검수가 찾은 결함(위), 36차 검수의 남은 것(2·5·6·7·8), 36차 비평 7위(케이블 대상 가구와 가장 무거운 전시물을 링크의 `c=`에), 8위(주문에서 "View in 3D"로 고치면 그 줄을 바꿔 끼우기), 37차 비평 7위(개인의 양식 순서: 누구 → 수령/배송 → 날짜 → 선택 → 연락처).
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(다섯째 바퀴). 걸을 때 opus 비평. 후보: ① 첫 화면의 접힌 묶음 셋을 하나로, 머리글(35차부터 미룸) ② 합계 아래의 넓이·무게 줄 접기 ③ 휴대폰에서 줄의 값을 이름 줄로.
+- 자동 연계: 개인 견적서에 AUTOMATION 22절의 넷(판매자 정보, 철회권 여부, 합의한 인도 날짜, 지급 조건)이 빠지면 만들지 않게 `quoteMissing`에 더하기. 제안 치수 그대로인 주문을 기록에서 알아보기(철회권 예외가 아닐 수 있음).
+- 서비스: 견본과 본 주문의 납기를 나눠 적기(견본 값이 온 뒤), 케이블 구멍의 위치(목공소 답 뒤).
+- 잠재 고객: 1차 후보 표의 곳마다 2027 봄 전시 날짜를 한 번 더(1월 말 접촉 전). 다음 세그먼트는 공공 전시장을 덴마크(셸란 밖)로 또는 스코네의 대표 경로 미확인 메우기.
+- 운영: 2027년 기준금리를 Riksbank에서(1월 초), OPS 7번의 남은 것(보험 문항).
+- 기록을 쓸 때: 작업 폴더가 한 세션 뒤처져 있을 수 있음: 푸시 시험 전에 `git fetch origin && git merge --ff-only origin/main`.
+
 ## 2026-12-24 18:52 UTC (36차)
 
 출발점: 35차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-24 13:25 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 c09825c**(state ready, 배포 2026-12-24 13:10:23 UTC. Netlify에서 읽음): 저장소 main(c50a966)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(95 → 96개). 메일 0통.
