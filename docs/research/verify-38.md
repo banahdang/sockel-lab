@@ -105,3 +105,32 @@ A 주소, 영어, 처음 연 상태의 `scrollHeight`(px)
 - 내부 화면(`?internal`)과 개인 견적 막힘. 테스트 통과만 확인.
 - 견본 요청 화면, 스웨덴어 원어민 수준의 문장 검토.
 - 모든 화면을 눈으로 보지는 않았다. 넘침은 수치로, 배치는 캡처 일부로 확인했다.
+**판정: 반영됨** (live = 2b7076c, 검사 세 가지 모두 통과)
+
+## (a) Netlify (sockel-lab, 1회 확인, 대기 없음)
+- currentDeploy: 6b2e1b19ece69d8530e56a6e
+- commit_ref: 2b7076c5d25dc7fdc884130dfd091b5c766acb19
+- state: ready, published_at: 2026-12-25T07:28:36.681Z (production, main)
+- 폼 "order" 필드 목록에 accessDetails, heaviestOn 모두 있음 (submission_count 0)
+- 참고: get-project 응답에 projectAccessControls.requiresSSOTeamLogin=true ("all")로 나옴. 일반 방문자 접속이 막혀 있을 수 있음. 라이브 URL은 지시대로 열지 않아 확인하지 않음.
+
+## (b) 새 클론 (scratchpad/verify38b/repo, 2b7076c 체크아웃)
+npm ci 정상(취약점 0), npm test 105/105 통과, npm run build 성공(500 kB 초과 청크 경고만 있음).
+
+1. dist/index.html의 숨은 폼 "order"에 name="accessDetails", name="heaviestOn" 있음.
+2. 로컬 vite preview(4190), 매번 새 컨텍스트:
+
+| 언어 | 폭 | 문서 높이(px) | 예상 | 가로 넘침 | 페이지 오류 |
+|---|---|---|---|---|---|
+| en | 1280 | 3956 | 3956 | 0 | 없음 |
+| en | 390 | 5655 | 5655 | 0 | 없음 |
+| sv | 1280 | 3860 | 3860 | 0 | 없음 |
+| sv | 390 | 5630 | 5630 | 0 | 없음 |
+
+   #handoff 문구: EN "Not in the link: contact details, address, receiving hours, the way in, notes, ..." / SV "... mottagningstider, vägen in, meddelande, ..." 확인.
+3. POST 가로채기(200 응답, 외부 전송 없음): 네 조합 모두 accessDetails=Hall 2, heaviestOn=A1 (form-name=order, heaviestObjectKg=80). 전송된 키 중 숨은 폼에 등록되지 않은 것은 없음.
+
+preview 프로세스는 pid로 종료함. push/배포/실제 제출 없음.
+
+## 검증 범위의 한계
+라이브 사이트 자체는 열지 않음. 화면·POST 검사는 라이브 commit_ref를 로컬에서 빌드한 결과이며, 실제 Netlify 제출 수신은 확인하지 않음.
