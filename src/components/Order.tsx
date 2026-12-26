@@ -3,9 +3,10 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
 import { applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
+import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
 import { approveBy, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
@@ -32,6 +33,8 @@ const internal = new URLSearchParams(window.location.search).has('internal')
 const linked = orderFromLink(window.location.search)
 /** Session 28: the choices a link carries (collection, packing, dates...). Standard choices when the page was not opened from a link. */
 const linkedChoices = linked ? choicesFromLink(window.location.search) : loadChoices()
+// Session 41: the project name, the heaviest object and the cable pieces a designer put in the link.
+const linkedNote = linked ? noteFromLink(window.location.search) : null
 const linkedHasChoices = linked !== null && new URLSearchParams(window.location.search).has('c')
 
 /** Hands a generated text file to the browser as a download. */
@@ -701,16 +704,33 @@ export function Order() {
   // Session 32: the mark field is folded behind a button per line; lines whose field the customer opened (a line with a mark is always open).
   const [markOpen, setMarkOpen] = useState<number[]>([])
   const [linkCopied, setLinkCopied] = useState(false)
+  const [project, setProject] = useState(() => (linkedNote && linkedNote.project !== '' ? linkedNote.project : loadProject()))
+  useEffect(() => saveProject(project), [project])
+  // Session 41: the finishes before "all unfinished instead", so one tap puts them back.
+  const [rawUndo, setRawUndo] = useState<OrderItem['design']['finish'][] | null>(null)
+  // Session 41: on a phone the form starts some 2,700 px down; a bar with the sum leads there until it is reached.
+  const [formReached, setFormReached] = useState(false)
+  useEffect(() => {
+    const check = () => {
+      const top = document.getElementById('order-form-top')?.getBoundingClientRect().top
+      if (top !== undefined && top < window.innerHeight - 40) setFormReached(true)
+    }
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    return () => window.removeEventListener('scroll', check)
+  }, [])
+  const [invoiceSame, setInvoiceSame] = useState(false)
   useEffect(() => {
     // Drop `items=` from the address so a reload keeps later edits instead of the link's list.
     if (!linked) return
     const q = new URLSearchParams(window.location.search)
     q.delete('items')
     q.delete('c')
+    for (const k of ['pn', 'kg', 'cp']) q.delete(k)
     window.history.replaceState(null, '', `${window.location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`)
   }, [])
   const copyOrderLink = async () => {
-    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}${customer === 'private' ? '&buyer=private' : ''}`
+    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}${noteToLink({ project, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces })}${customer === 'private' ? '&buyer=private' : ''}`
     try {
       await navigator.clipboard.writeText(link)
       setLinkCopied(true)
@@ -779,7 +799,7 @@ export function Order() {
             ),
         {
           heading: `${brand.name} · ${s.heading}`,
-          title: s.title(count) + (ref ? ` · ${ref}` : ''),
+          title: (project.trim() ? `${project.trim()} · ` : '') + s.title(count) + (ref ? ` · ${ref}` : ''),
           columns,
           lines: list.map((it) => {
             const d = it.design
@@ -807,6 +827,8 @@ export function Order() {
             { title: s.terms, lines: o.terms(!isPrivate, brand.paymentDays, brand.toleranceMm, brand.quoteValidDays) },
             { title: o.consumerTitle, lines: isPrivate ? o.consumer : [] },
             { title: s.seller, lines: [sellerLine() ?? o.sellerPending] },
+            // Session 41: a place to say yes on the sheet itself, for the client a designer sends it to.
+            { title: s.approveTitle, lines: [s.approveLine(lc.handover === 'collect'), s.approveNot] },
           ],
           notes: s.notes,
           linkLabel: s.link,
@@ -817,11 +839,12 @@ export function Order() {
       'text/html',
     )
   }
-  const drawing = (d: OrderItem['design']) =>
+  // Session 41: the line's drawing carries the mark, as the hint beside the mark field says.
+  const drawing = (d: OrderItem['design'], mark = '') =>
     download(
-      `sockel-${d.product}-${d.width}x${d.depth}x${d.height}.svg`,
+      `sockel-${d.product}-${d.width}x${d.depth}x${d.height}${mark ? `-${mark.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '')}` : ''}.svg`,
       dimensionDrawingSvg(d, {
-        title: `${brand.name} · ${t.products[d.product].name} ${d.width} × ${d.depth} × ${d.height} mm`,
+        title: `${brand.name} · ${mark ? `${mark} · ` : ''}${t.products[d.product].name} ${d.width} × ${d.depth} × ${d.height} mm`,
         ...t.config.drawingViews,
         footer: t.config.drawingFooter(d.thickness, t.finishes[d.finish]),
       }),
@@ -849,7 +872,7 @@ export function Order() {
   const [packing, setPacking] = useState<PackingId>(linkedChoices.packing)
   const [edges, setEdges] = useState<EdgeId>(linkedChoices.edges)
   const [cable, setCable] = useState<CableId>(linkedChoices.cable)
-  const [cablePieces, setCablePieces] = useState(loadCablePieces)
+  const [cablePieces, setCablePieces] = useState(() => (linkedNote && linkedNote.cablePieces !== '' ? linkedNote.cablePieces : loadCablePieces()))
   useEffect(() => saveCablePieces(cablePieces), [cablePieces])
   const [feet, setFeet] = useState(linkedChoices.feet)
   const [access, setAccess] = useState<AccessId>(linkedChoices.access)
@@ -871,7 +894,7 @@ export function Order() {
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
   const [sample, setSample] = useState(linkedChoices.sample)
   // Session 38: notes, the heaviest object and the way in are kept for the tab (they were lost on a trip to the 3D view).
-  const [draft, setDraft] = useState(loadOrderDraft)
+  const [draft, setDraft] = useState(() => (linkedNote && linkedNote.heaviest !== '' ? { ...loadOrderDraft(), heaviest: linkedNote.heaviest } : loadOrderDraft()))
   useEffect(() => saveOrderDraft(draft), [draft])
   const heaviest = draft.heaviest
   const setHeaviest = (v: string) => setDraft((d) => ({ ...d, heaviest: v }))
@@ -911,6 +934,8 @@ export function Order() {
   )
   const handling = useMemo(() => handlingSummary(items), [items])
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.item.qty, 0)
+  // Session 41: what the same order costs with no finish at all, for the buyer who stops at the price.
+  const rawTotal = items.reduce((sum, it) => sum + quote({ ...it.design, finish: 'raw' }).priceExVat * it.qty, 0)
   const vat = subtotal * costs.vatRate
 
   const today = new Date()
@@ -995,6 +1020,9 @@ export function Order() {
     const body = new URLSearchParams()
     for (const [key, value] of form.entries()) body.set(key, String(value))
     body.set('form-name', 'order')
+    if (project.trim() !== '') body.set('project', project.trim())
+    // Session 41: "same e-mail" for the invoice saves typing the address twice.
+    if (customer === 'organisation' && invoice === 'email' && invoiceSame) body.set('invoiceTo', String(form.get('email') ?? ''))
     body.set('customerType', customer)
     body.set('handover', handover)
     body.set('orderRef', ref)
@@ -1142,7 +1170,7 @@ export function Order() {
                     {it.mark ? `[${it.mark}] ` : ''}
                     {it.qty} × {t.products[d.product].name}, {d.width} × {d.depth} × {d.height} mm, {d.thickness} mm,{' '}
                     {t.finishes[d.finish]}: {money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}{' '}
-                    <button type="button" className="link no-print" onClick={() => drawing(d)}>
+                    <button type="button" className="link no-print" onClick={() => drawing(d, it.mark ?? '')}>
                       {o.drawing}
                     </button>
                   </li>
@@ -1273,7 +1301,7 @@ export function Order() {
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
-          {linked && <p className="muted small link-loaded" role="status">{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
+          {linked && <p className="muted small link-loaded" role="status">{linkedNote && linkedNote.project !== '' && <strong id="link-project">{o.orderLinkProject(linkedNote.project)} </strong>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null
@@ -1312,6 +1340,12 @@ export function Order() {
                     <dd>{shownUnit(unit)}</dd>
                     <dt>{o.weight}</dt>
                     <dd>{o.weightEach(weightKg)}</dd>
+                    {d.product === 'cabinet' && (
+                      <>
+                        <dt>{o.shelves}</dt>
+                        <dd id={`shelves-${index + 1}`}>{o.shelvesValue(cabinetShelves(d.height, d.thickness).count, cabinetShelves(d.height, d.thickness).clearMm)}</dd>
+                      </>
+                    )}
                   </dl>
                   {item.mark || markOpen.includes(index) ? (
                     <label className="line-mark">
@@ -1364,7 +1398,7 @@ export function Order() {
                       </button>
                     </span>
                     <a href={`?${designToQuery(d)}&line=${index + 1}`}>{o.view}</a>
-                    <button type="button" className="link" onClick={() => drawing(d)}>
+                    <button type="button" className="link" onClick={() => drawing(d, item.mark ?? '')}>
                       {o.drawing}
                     </button>
                     <button type="button" className="link" onClick={() => remove(index)}>
@@ -1416,12 +1450,16 @@ export function Order() {
               </tr>
               {/* Session 35: freight is a row of the sum, so the total above is not read as the final amount. */}
               <tr id="freight-row" className="freight-row">
-                <td>
+                <td id="freight-label" tabIndex={-1}>
                   {handover === 'deliver' ? o.freightRow : o.collectRow}
                   {handover === 'deliver' && (
                     <>
                       {' '}
-                      <button type="button" className="linklike no-print" id="collect-instead" onClick={() => setHandover('collect')}>
+                      <button type="button" className="linklike no-print" id="collect-instead" onClick={() => {
+                          setHandover('collect')
+                          // Session 41 (V8): the button disappears; the focus stays on the row it changed.
+                          requestAnimationFrame(() => document.getElementById('freight-label')?.focus())
+                        }}>
                         {o.collectInstead}
                       </button>
                     </>
@@ -1437,6 +1475,29 @@ export function Order() {
               )}
             </tbody>
           </table>
+          {rawUndo && rawUndo.length === items.length && items.every((it) => it.design.finish === 'raw') ? (
+            <p className="all-raw no-print" id="all-raw-done" role="status">
+              {o.allRawDone}{' '}
+              <button type="button" className="linklike" id="all-raw-undo" onClick={() => {
+                  setItems((list) => list.map((it, i) => ({ ...it, design: { ...it.design, finish: rawUndo[i] } })))
+                  setRawUndo(null)
+                }}>
+                {o.allRawUndo}
+              </button>
+            </p>
+          ) : (
+            rawTotal < subtotal && (
+              <p className="all-raw no-print" id="all-raw">
+                {o.allRaw(`${shown(rawTotal)}${exempt ? '' : ` ${showInc ? o.vatViewInc : o.vatViewEx}`}`)}{' '}
+                <button type="button" className="linklike" id="all-raw-apply" onClick={() => {
+                    setRawUndo(items.map((it) => it.design.finish))
+                    setItems((list) => list.map((it) => ({ ...it, design: { ...it.design, finish: 'raw' } })))
+                  }}>
+                  {o.allRawApply}
+                </button>
+              </p>
+            )
+          )}
           <p className="ready-strip" id="ready-strip">{o.readyStrip(longDate(readyIfToday), handover === 'collect', longDate(isoDate(today)), brand.leadTimeWeeks, speed === 'rush')}</p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           {handling && (
@@ -1490,10 +1551,17 @@ export function Order() {
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
             </details>
-          ) : (
+          ) : linked ? null : (
             <details className="handoff handoff-together no-print" id="handoff">
               <summary>{o.handoffTitle}</summary>
               <p>{o.handoffText}</p>
+              <label className="project-name">
+                <span>
+                  {o.projectName} <span className="opt">{o.optional}</span>
+                </span>
+                <input type="text" id="project-name" maxLength={PROJECT_MAX} autoComplete="off" value={project} onChange={(e) => setProject(cleanProject(e.target.value))} />
+                <span className="field-hint">{o.projectHint}</span>
+              </label>
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
@@ -1539,14 +1607,13 @@ export function Order() {
           {internal && <RecordOverview />}
         </section>
 
+        {!formReached && items.length > 0 && (
+          <a className="fill-bar no-print" id="fill-bar" href="#order-form-top" onClick={() => setFormReached(true)}>
+            <strong>{shown(subtotal)}{exempt ? '' : ` ${showInc ? o.vatViewInc : o.vatViewEx}`}</strong>
+            <span>{o.fillBar} ↓</span>
+          </a>
+        )}
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
-          {customer === 'organisation' && (
-            <p className="not-buyer no-print">
-              <button type="button" className="linklike" id="not-buyer" onClick={copyOrderLink}>
-                {linkCopied ? o.orderLinkCopied : o.notBuyer}
-              </button>
-            </p>
-          )}
           <h2 id="order-form-top">{o.who}</h2>
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
@@ -1609,6 +1676,13 @@ export function Order() {
                   ))}
                 </div>
               </div>
+              {invoice === 'email' && (
+                <label className="sample-finish invoice-same">
+                  <input type="checkbox" id="invoice-same" checked={invoiceSame} onChange={(e) => setInvoiceSame(e.target.checked)} />
+                  <span>{o.invoiceSame}</span>
+                </label>
+              )}
+              {!(invoice === 'email' && invoiceSame) && (
               <label>
                 {o.invoiceToBy[invoice]} {invoice === 'peppol' && <span className="opt">{o.optional}</span>}
                 {invoice === 'peppol' || invoice === 'email' ? (
@@ -1620,6 +1694,7 @@ export function Order() {
                   {o.invoiceHint[invoice]}
                 </span>
               </label>
+              )}
               {invoice === 'peppol' && peppolFromOrgNumber(invoiceDraft.orgNumber) !== '' && invoiceDraft.to.peppol.trim() !== peppolFromOrgNumber(invoiceDraft.orgNumber) && (
                 <p className="peppol-fill">
                   <button type="button" className="linklike" id="peppol-fill" onClick={() => setInvoiceTo(peppolFromOrgNumber(invoiceDraft.orgNumber))}>

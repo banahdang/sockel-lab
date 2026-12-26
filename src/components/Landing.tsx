@@ -55,11 +55,13 @@ function Fold({ id, className, title, hint, children }: { id?: string; className
  * pause button, in a hidden tab and for people who ask for reduced motion.
  */
 const SLIDES = [
-  { id: 'gallery', href: '?p=podium&w=400&d=400&h=1100&t=18&f=birch' },
-  { id: 'shop', href: '?p=riser&w=300&d=250&h=200&t=18&f=birch' },
-  { id: 'bench', href: '?p=bench&w=1600&d=400&h=450&t=18&f=birch' },
-  { id: 'studio', href: '?p=table&w=1800&d=800&h=900&t=18&f=birch' },
-  { id: 'reference', href: null },
+  { id: 'gallery', file: 'gallery.jpg', href: '?p=podium&w=400&d=400&h=1100&t=18&f=birch' },
+  { id: 'studio', file: 'studio.jpg', href: '?p=table&w=1800&d=800&h=900&t=18&f=birch' },
+  { id: 'shop', file: 'shop.jpg', href: '?p=riser&w=300&d=250&h=200&t=18&f=birch' },
+  { id: 'bench', file: 'bench.jpg', href: '?p=bench&w=1600&d=400&h=450&t=18&f=birch' },
+  // Session 41: the photo of wall shelves Sockel does not sell left the slides; the fifth slide is the
+  // dimension drawing of the table in the second slide, the file a designer takes to CAD.
+  { id: 'drawing', file: 'drawing.svg', href: '?p=table&w=1800&d=800&h=900&t=18&f=birch' },
 ] as const
 const SLIDE_MS = 6000
 
@@ -68,17 +70,24 @@ function HeroSlides() {
   const l = t.landing.slides
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(() => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [held, setHeld] = useState(false)
+  // Session 41 (second verification of session 40, W1 and W2): the mouse and the keyboard hold the
+  // slides separately, and only a mouse holds by hovering. A touch no longer stops them without a word.
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const held = hovered || focused
+  // W3: a slide only turns once the next image has arrived, so a slow line never shows a grey panel.
+  const [loaded, setLoaded] = useState<boolean[]>(() => SLIDES.map(() => false))
   // Images after the first are only fetched once the slide before them is on screen.
   const [seen, setSeen] = useState(1)
   useEffect(() => setSeen((n) => Math.max(n, Math.min(SLIDES.length, index + 2))), [index])
+  const nextReady = loaded[(index + 1) % SLIDES.length]
   useEffect(() => {
-    if (!playing || held) return
+    if (!playing || held || !nextReady) return
     const timer = window.setInterval(() => {
       if (!document.hidden) setIndex((i) => (i + 1) % SLIDES.length)
     }, SLIDE_MS)
     return () => window.clearInterval(timer)
-  }, [playing, held])
+  }, [playing, held, nextReady])
   const slide = SLIDES[index]
   return (
     <div
@@ -86,24 +95,37 @@ function HeroSlides() {
       role="region"
       aria-roledescription="carousel"
       aria-label={l.label}
-      onMouseEnter={() => setHeld(true)}
-      onMouseLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={() => setHeld(false)}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setFocused(false)}
     >
-      {SLIDES.map((s, i) =>
-        i < seen || i === index ? (
-          <img key={s.id} src={`/slides/${s.id}.jpg`} alt={i === index ? l.items[s.id].alt : ''} aria-hidden={i !== index} className={i === index ? 'on' : ''} loading={i === 0 ? 'eager' : 'lazy'} width={1400} height={1700} />
-        ) : null,
-      )}
+      <div className="hero-slides-stage">
+        {SLIDES.map((s, i) =>
+          i < seen || i === index ? (
+            <img
+              key={s.id}
+              src={`/slides/${s.file}`}
+              alt={i === index ? l.items[s.id].alt : ''}
+              aria-hidden={i !== index}
+              className={`${i === index ? 'on' : ''}${s.id === 'drawing' ? ' whole' : ''}`}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              width={1400}
+              height={1700}
+              ref={(el) => {
+                if (el?.complete && el.naturalWidth > 0 && !loaded[i]) setLoaded((list) => list.map((v, j) => v || j === i))
+              }}
+              onLoad={() => setLoaded((list) => list.map((v, j) => v || j === i))}
+            />
+          ) : null,
+        )}
+      </div>
       <div className="hero-slides-bar">
         <p className="hero-slides-caption" aria-live={playing && !held ? 'off' : 'polite'}>
           <span>{l.items[slide.id].caption}</span>{' '}
-          {slide.href && (
-            <a href={slide.href} id="slide-link">
-              {l.items[slide.id].link} →
-            </a>
-          )}
+          <a href={slide.href} id="slide-link">
+            {l.items[slide.id].link} →
+          </a>
         </p>
         <div className="hero-slides-controls">
           <button type="button" id="slides-toggle" aria-label={playing ? l.pause : l.play} onClick={() => setPlaying((p) => !p)}>
@@ -293,7 +315,7 @@ export function Landing() {
             ))}
           </ul>
           <p className="student-links">
-            <a className="cta" href="?p=table&w=1200&d=1000&h=450&t=18&f=raw">
+            <a className="cta" href="?p=table&w=1800&d=800&h=900&t=18&f=birch">
               {t.landing.designerCta}
             </a>{' '}
             <a href="?p=podium">{t.landing.designerPlinth}</a> <a href="?sample">{t.landing.designerSample}</a>

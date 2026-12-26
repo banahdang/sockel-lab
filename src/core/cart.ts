@@ -243,6 +243,52 @@ export function choicesFromLink(search: string): LinkChoices {
   return c
 }
 
+/**
+ * What a designer knows and the buyer does not (session 41): the project the order is for, the heaviest
+ * object in kg, and which pieces get a cable opening. None of it is a contact detail, so it may travel
+ * in the order link as `pn`, `kg` and `cp`.
+ */
+export interface LinkNote {
+  project: string
+  heaviest: string
+  cablePieces: string
+}
+export const PROJECT_MAX = 60
+export const cleanProject = (s: string | null | undefined) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trimStart().slice(0, PROJECT_MAX)
+export function noteToLink(n: LinkNote): string {
+  const q = new URLSearchParams()
+  if (cleanProject(n.project).trim() !== '') q.set('pn', cleanProject(n.project).trim())
+  if (/^\d{1,4}$/.test(n.heaviest)) q.set('kg', n.heaviest)
+  if (cleanProject(n.cablePieces).trim() !== '') q.set('cp', n.cablePieces.replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80))
+  const out = q.toString()
+  return out ? `&${out}` : ''
+}
+export function noteFromLink(search: string): LinkNote {
+  const q = new URLSearchParams(search)
+  const kg = q.get('kg') ?? ''
+  return {
+    project: cleanProject(q.get('pn')).trim(),
+    heaviest: /^\d{1,4}$/.test(kg) ? kg : '',
+    cablePieces: (q.get('cp') ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80),
+  }
+}
+const PROJECT_KEY = 'sockel-project-v1'
+export function loadProject(): string {
+  try {
+    return cleanProject(window.sessionStorage.getItem(PROJECT_KEY))
+  } catch {
+    return ''
+  }
+}
+export function saveProject(name: string): void {
+  try {
+    if (name.trim() === '') window.sessionStorage.removeItem(PROJECT_KEY)
+    else window.sessionStorage.setItem(PROJECT_KEY, cleanProject(name))
+  } catch {
+    // Without storage the name still holds for this page view.
+  }
+}
+
 /** The query part of an order link: the pieces, and the choices when any differ from standard. */
 export function orderLinkQuery(items: OrderItem[], c?: LinkChoices): string {
   const choices = c ? choicesToLink(c) : ''

@@ -1719,3 +1719,47 @@ describe('session 40: the answer to a quote given on the site', () => {
     expect(without).not.toContain('?answer=')
   })
 })
+
+// Session 41
+import { noteFromLink, noteToLink, cleanProject } from './cart'
+import { cabinetShelves } from '../products/cabinet'
+import { isIsoDay } from './documents'
+
+describe('session 41', () => {
+  it('carries the project name, the heaviest object and the cable pieces in the order link, and nothing else', () => {
+    const q = noteToLink({ project: '  Kv. Abborren <b>, plan 2 ', heaviest: '45', cablePieces: 'P-01, P-02' })
+    expect(q.startsWith('&pn=')).toBe(true)
+    expect(noteFromLink(`?order${q}`)).toEqual({ project: 'Kv. Abborren b , plan 2', heaviest: '45', cablePieces: 'P-01, P-02' })
+    expect(noteToLink({ project: '   ', heaviest: 'abc', cablePieces: '' })).toBe('')
+    expect(noteFromLink('?order&kg=99999&pn=' + 'x'.repeat(200)).heaviest).toBe('')
+    expect(noteFromLink('?order&pn=' + 'x'.repeat(200)).project.length).toBe(60)
+    expect(cleanProject('a\n\tb')).toBe('a b')
+  })
+  it('counts the fixed shelves of a cabinet and the clear height between them', () => {
+    expect(cabinetShelves(1200, 18)).toEqual({ count: 2, clearMm: 376 })
+    expect(cabinetShelves(800, 18).count).toBeGreaterThanOrEqual(1)
+  })
+  it('reads only a real day and a plain amount from an answer link', () => {
+    expect(isIsoDay('2027-01-20')).toBe(true)
+    expect(isIsoDay('2027-99-99')).toBe(false)
+    expect(isIsoDay('2027-02-30')).toBe(false)
+    expect(answerFromLink('?answer=SK-20261225-AB12-Q1&total=24750&until=2027-99-99').validUntil).toBe(null)
+    expect(answerFromLink('?answer=SK-20261225-AB12-Q1&total=0.001').totalExVatKr).toBe(null)
+    expect(answerFromLink('?answer=SK-20261225-AB12-Q1&total=1e3').totalExVatKr).toBe(null)
+    expect(answerFromLink('?answer=SK-20261225-AB12-Q1&total=24750.50&until=2027-01-20')).toMatchObject({ totalExVatKr: 24750.5, validUntil: '2027-01-20' })
+  })
+  it('puts a damage report on the delivery receipt and not on the collection receipt', () => {
+    const items = [{ design: designFromQuery('?p=podium&w=400&d=400&h=1100&t=18&f=birch'), qty: 3, mark: 'P-01' }]
+    const c = { ref: 'SK-20270115-AB12', handover: 'deliver', packing: 'assembled', matched: false } as unknown as OrderChoices
+    const deliver = handoverReceiptHtml(items, c)
+    expect(deliver).toContain('id="damage-report"')
+    expect(deliver).toContain('fraktsedeln')
+    expect(deliver).toContain('SK-20270115-AB12. Transportörer')
+    expect(handoverReceiptHtml(items, { ...c, handover: 'collect' })).not.toContain('damage-report')
+  })
+  it('registers the project field of the order form in index.html', async () => {
+    const html = (await import('../../index.html?raw')).default as string
+    expect(html).toContain('<input name="project" />')
+  })
+})
+

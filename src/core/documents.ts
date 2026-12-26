@@ -332,7 +332,14 @@ ${rows}
 <li>Risken för varan går över till köparen vid överlämnandet. <span class="en">/ The risk passes to the buyer at handover.</span></li>
 <li>Fel som inte kunde ses vid överlämnandet anmäls skriftligen inom den tid som står i offerten. <span class="en">/ Defects that could not be seen at handover are reported in writing within the period stated in the quote.</span></li>
 </ul>
-<div class="sign"><div>Köpare, namn och underskrift<br><span class="en">Buyer, name and signature</span></div><div>Sockel, namn och underskrift<br><span class="en">Sockel, name and signature</span></div></div>
+${collect ? '' : `<h2>Om något är skadat <span class="en">/ If something is damaged</span></h2>
+<ul id="damage-report">
+<li>Synlig skada på pall eller kolli är antecknad på fraktsedeln eller i chaufförens handdator före kvittering: ☐ ja ☐ nej ☐ ingen skada <span class="en">/ Visible damage to the pallet or a parcel was noted on the waybill or the driver's handheld before signing: yes, no, no damage.</span></li>
+<li>Skadad del (# i tabellen ovan) och vad som syns: <span class="blank"></span> <span class="en">/ Damaged piece (# in the table above) and what is seen.</span></li>
+<li>Skada som upptäcks efter uppackning: meddela Sockel så snart som möjligt, med foton och ordernumret ${esc(c.ref)}. Transportörer vill ha besked inom 7 dagar. Spara delarna och emballaget tills ärendet är klart. <span class="en">/ Damage found after unpacking: tell Sockel as soon as possible, with photos and the order number. Carriers want to hear within 7 days. Keep the pieces and the packaging until it is settled.</span></li>
+<li>Den lagstadgade rätten att reklamera fel påverkas inte. <span class="en">/ Statutory rights to complain about faults are not affected.</span></li>
+</ul>
+`}<div class="sign"><div>Köpare, namn och underskrift<br><span class="en">Buyer, name and signature</span></div><div>Sockel, namn och underskrift<br><span class="en">Sockel, name and signature</span></div></div>
 </body>
 </html>
 `
@@ -712,7 +719,12 @@ export interface QuoteAnswers {
 
 export const emptyQuoteAnswers = (): QuoteAnswers => ({ amounts: {}, words: {}, customer: '', readyDate: '', validUntil: '', paymentDays: null, paymentText: '', toleranceMm: null, withdrawal: '' })
 
-const isIsoDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d)
+/** A real calendar day written YYYY-MM-DD (session 41: 2027-99-99 used to pass). */
+export const isIsoDay = (d: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false
+  const t = Date.parse(`${d}T00:00:00Z`)
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d
+}
 
 /** Every blank still open, in the words of the internal view. An empty list means the quote can be made. */
 export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string, seller?: string | null): string[] {
@@ -1334,7 +1346,8 @@ export function answerFromLink(search: string): { quote: string; totalExVatKr: n
   const until = q.get('until') ?? ''
   return {
     quote: parseQuoteNumber(q.get('answer') ?? '')?.number ?? '',
-    totalExVatKr: q.has('total') && Number.isFinite(total) && total > 0 && total < 10_000_000 ? total : null,
+    // Session 41 (verification of session 40, V7): a total is kronor with at most two decimals, written plainly.
+    totalExVatKr: /^\d{1,8}(\.\d{1,2})?$/.test(q.get('total') ?? '') && total >= 1 && total < 10_000_000 ? total : null,
     validUntil: isIsoDay(until) ? until : null,
     priceInc: q.get('inc') === '1',
   }

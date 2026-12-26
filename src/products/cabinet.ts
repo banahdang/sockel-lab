@@ -7,6 +7,13 @@ const SHELF_PITCH_MM = 360
  * Open-front display cabinet: two full-height sides, top and bottom between
  * them, a back panel, and evenly spaced fixed shelves.
  */
+/** How many fixed shelves a cabinet of this height gets and the clear height between them (session 41: shown on the order line). */
+export function cabinetShelves(heightMm: number, t: number): { count: number; clearMm: number } {
+  const innerH = heightMm - 2 * t
+  const count = Math.max(1, Math.round(innerH / SHELF_PITCH_MM) - 1)
+  return { count, clearMm: Math.round((innerH - count * t) / (count + 1)) }
+}
+
 export const cabinet: ProductDefinition = {
   id: 'cabinet',
   name: 'Display cabinet',

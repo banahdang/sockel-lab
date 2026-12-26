@@ -297,6 +297,15 @@
 - 기존 행: P-54 Gustus는 주소만, P-57 Galleri Fågel은 문의 쪽 주소만, P-55 Loyal은 그대로(메일 난독화). 셋 다 메일 미확인.
 - 광고: 새로 검토한 경로 없음(집행하지 않음).
 
+## 41차 추가: 스코네 밖의 건축·인테리어·전시 디자인 사무소 (근거 `docs/research/architects-benchmark-alos-41.md` A절과 `docs/prospects.csv` P-354 ~ P-364. 연락 쪽은 본문 열람, 프로젝트는 대부분 제목만. 적합도와 구매 담당은 추정)
+- 11곳: Stockholm 5(AIX, Marge, Elding Oscarson, Koncept, Indicum은 Uppsala와 함께), Göteborg 4(Stylt, AOKI, Konkret, Krook & Tjäder), Linköping 1, Umeå 1. 대표 메일 확인 9, 전화만 1(Konkret), 연락 양식만 1(Indicum).
+- **어디서 찾는가**: 사무소의 프로젝트 쪽에서 "utställning"·"museum"·"butik"으로. 전시 실적을 본문으로 본 곳은 Marge(박람회 부스), Elding Oscarson(Landskrona Museum), AOKI(박물관 전시 사례 셋)뿐. Linköping·Umeå·Norrköping에서는 전시를 하는 사무소가 검색에 거의 나오지 않음.
+- **무엇을 사는가**(추정): 직접 사기보다 고객의 프로젝트에 지정함. 그래서 사이트에서 쓰는 것은 도면(DXF)·주문서·넘기는 링크. 41차에 링크의 프로젝트 이름과 주문서의 승인 줄을 더한 이유.
+- **언제**: 프로젝트마다. 달력보다 "전시 개막 8 ~ 10주 전의 지정 시점"(추정, 근거 없음: 접촉 때 물을 것).
+- **광고 경로**(검토만): 검색어 "utställningspodium måttbeställt", "podium plywood ritning dxf"(검색량 미확인), 사무소에 보내는 한 쪽짜리 소개(설계자 탭의 네 줄 + 다섯째 슬라이드의 도면). Arkitekten·Rum 같은 매체의 광고 값은 미확인.
+- **사이트에 필요한 것**: 설계자 탭을 첫 화면 위쪽에서 바로 가는 링크(비평 41의 7위, 42차 후보), DXF의 블록(42차).
+- 1차로 볼 곳: Marge, Elding Oscarson, AOKI, AIX(적합도 4). 접촉은 목공소 답과 운송 견적 뒤(기존 판단).
+
 ## 40차 추가: 스코네의 뮤지엄 숍과 공예·디자인 가게 (근거 `docs/research/shops-skane-answer-benchmark-insurance-40.md` A절. 요약 열람, 적합도와 구매 담당은 추정)
 - 더한 9곳(P-345 ~ P-353): 박물관 숍 넷(Kulturen, Regionmuseet Kristianstad, Malmö Museer, Skissernas: 보류), 도자 가게 둘(Höganäs Saltglaserat, Annabell Keramik), 가게 셋(Nordic Treasures, Designtorget 말뫼, Svenssons i Lammhult 말뫼). 대표 경로 확인 4, 미확인 5.
 - 더하지 않은 3곳(판단): Ystad·Landskrona·Trelleborg의 박물관 숍은 근거가 2018년 시범 상품 한 건뿐이고 지금 숍이 있는지 모름.
@@ -307,6 +316,7 @@
 - 1차로 볼 곳(추정): Kulturen 숍(P-09와 한 번에), Höganäs Saltglaserat.
 
 ## 다음 차례
+- 41차 뒤: 대학·학생(덴마크), Konstrundan 2027 날짜를 ÖSKG에서(넘어옴), 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜(넘어옴), 설계자용 한 쪽 소개의 시안(opus), Indicum·Konkret의 대표 메일.
 - 40차 뒤: 대학·학생(덴마크) 또는 미술·디자인·건축(스웨덴 전역의 인테리어 사무소). Konstrundan 2027 날짜를 ÖSKG에서 확인, Annabell·Designtorget의 대표 경로. 가게용 검색 쪽 시안은 닫음(40차 판단: 값이 맞지 않는 세그먼트에 광고 쪽을 먼저 만들지 않음).
 - 39차 뒤(스코네의 상업·사설 갤러리 14곳): 2027년 Konstrundan의 날짜, Galleri1·Cozmo의 대표 경로, 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜(넘어옴), 다음 세그먼트는 대학·학생(덴마크) 또는 가게·진열(스코네의 박물관 숍), 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴: 40차에 하거나 닫음).
 - 38차 뒤(스코네의 시립·협회 전시장 15곳): 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜, 상업 갤러리의 대표 경로 미확인 메우기, 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴).

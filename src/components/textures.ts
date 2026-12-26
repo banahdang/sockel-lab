@@ -6,7 +6,7 @@ import * as THREE from 'three'
  */
 
 /** One texture tile covers this much real surface. */
-export const GRAIN_TILE_MM = 900
+export const GRAIN_TILE_MM = 1800
 
 const SIZE = 512
 
@@ -42,12 +42,14 @@ export type Direction = 'u' | 'v'
 const GRAIN = {
   // rings: how many growth bands per tile; warp: how far they wander (the
   // "cathedral" figure of rotary-cut veneer); depth: how dark the bands get.
-  fine: { rings: 16, warp: 1.1, depth: 0.09, streak: 0.05 },
-  bold: { rings: 13, warp: 1.5, depth: 0.3, streak: 0.07 },
+  // Session 41: birch is a quiet wood. Fewer, wider and fainter bands than before (the old 16 thin dark
+  // bands per 900 mm read as pine), a soft band profile and short fine fibres.
+  fine: { rings: 6, warp: 1.0, depth: 0.035, streak: 0.045, sharp: 2 },
+  bold: { rings: 13, warp: 1.5, depth: 0.3, streak: 0.07, sharp: 5 },
 }
 
 function drawGrain(grain: Grain, direction: Direction): HTMLCanvasElement {
-  const { rings, warp, depth, streak } = GRAIN[grain]
+  const { rings, warp, depth, streak, sharp } = GRAIN[grain]
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE
   const ctx = canvas.getContext('2d')!
@@ -59,7 +61,7 @@ function drawGrain(grain: Grain, direction: Direction): HTMLCanvasElement {
       const across = (direction === 'v' ? px : py) / SIZE
       const along = (direction === 'v' ? py : px) / SIZE
       const band = across * rings + fbm(across * 2.2, along * 0.7) * warp * rings * 0.35
-      const ring = Math.pow(0.5 + 0.5 * Math.sin(band * Math.PI * 2), 5)
+      const ring = Math.pow(0.5 + 0.5 * Math.sin(band * Math.PI * 2), sharp)
       const fibre = fbm(across * 90, along * 2.5)
       const shade = 1 - depth * ring - streak * fibre
       const i = (py * SIZE + px) * 4
@@ -83,7 +85,7 @@ function drawEdge(direction: Direction): HTMLCanvasElement {
   canvas.height = direction === 'u' ? 4 : PLIES * 4
   const ctx = canvas.getContext('2d')!
   for (let i = 0; i < PLIES; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#e3cba0' : '#a98558'
+    ctx.fillStyle = i % 2 === 0 ? '#e3cba0' : '#c2a273'
     if (direction === 'u') ctx.fillRect(i * 4, 0, 4, 4)
     else ctx.fillRect(0, i * 4, 4, 4)
   }

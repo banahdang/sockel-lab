@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { brand } from '../config/site'
 import { costs } from '../config/pricing'
 import { answerFromLink, parseQuoteNumber, quoteReplyJson, quoteReplyText, todayInSweden, type QuoteReplyKind } from '../core/documents'
@@ -23,11 +23,16 @@ export function Answer() {
   const [kind, setKind] = useState<QuoteReplyKind | null>(null)
   const [message, setMessage] = useState('')
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
-  const [problem, setProblem] = useState<'kind' | 'quote' | null>(null)
+  const [problem, setProblem] = useState<'kind' | 'quote' | 'name' | 'message' | null>(null)
+  // Session 41 (V8): after sending, the keyboard and a screen reader land on the result, not on the page top.
+  const doneRef = useRef<HTMLHeadingElement>(null)
   const [sent, setSent] = useState<{ quote: string; kind: QuoteReplyKind; name: string; message: string } | null>(null)
   useEffect(() => {
     document.title = `${a.heading} | ${brand.name}`
   }, [a])
+  useEffect(() => {
+    if (sent) doneRef.current?.focus()
+  }, [sent])
 
   const parsed = parseQuoteNumber(quote)
   // The total is only shown for the quote the link was made for: a retyped number keeps no borrowed figure.
@@ -57,12 +62,15 @@ export function Answer() {
     const typed = new FormData(form)
     const name = String(typed.get('name') ?? '').trim()
     if (name === '') {
+      // Session 41 (V5): a name of spaces only used to stop the form without a word.
+      setProblem('name')
       form.querySelector<HTMLElement>('[name=name]')?.focus()
       return
     }
     // Text typed under another answer does not travel with a plain approval.
     const said = kind === 'approve' ? '' : message.trim()
     if (needsMessage && said === '') {
+      setProblem('message')
       form.querySelector<HTMLElement>('[name=message]')?.focus()
       return
     }
@@ -124,7 +132,7 @@ export function Answer() {
         {header}
         <main className="order-done sample-done answer-done">
           <p className="eyebrow">{a.eyebrow}</p>
-          <h1 role="status" id="answer-done">{a.kinds[sent.kind].doneHeading}</h1>
+          <h1 role="status" id="answer-done" tabIndex={-1} ref={doneRef}>{a.kinds[sent.kind].doneHeading}</h1>
           <p className="lede">{a.kinds[sent.kind].done(sent.quote)}</p>
           {sent.kind === 'approve' && totalText && <p id="answer-done-total">{totalText}</p>}
           {sent.message && (
@@ -212,7 +220,12 @@ export function Answer() {
           {needsMessage && (
             <label>
               {a.kinds[kind!].messageLabel}
-              <textarea name="message" rows={3} required value={message} onChange={(e) => setMessage(e.target.value)} />
+              <textarea name="message" rows={3} required value={message} aria-invalid={problem === 'message' || undefined} onChange={(e) => { setMessage(e.target.value); setProblem(null) }} />
+              {problem === 'message' && (
+                <span className="field-error" id="answer-blank-message" role="alert">
+                  {a.blankOnly}
+                </span>
+              )}
             </label>
           )}
           {kind === 'decline' && (
@@ -223,7 +236,12 @@ export function Answer() {
           )}
           <label>
             {a.name}
-            <input name="name" required autoComplete="name" />
+            <input name="name" required autoComplete="name" aria-invalid={problem === 'name' || undefined} onChange={() => problem === 'name' && setProblem(null)} />
+            {problem === 'name' && (
+              <span className="field-error" id="answer-blank-name" role="alert">
+                {a.blankOnly}
+              </span>
+            )}
           </label>
           <label>
             {a.email}

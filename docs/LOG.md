@@ -2,6 +2,74 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-26 00:52 UTC (41차)
+
+출발점: 40차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git fetch` 뒤 `git push origin main` → "Everything up-to-date". 작업 폴더가 35차의 커밋에 머물러 있어 fetch 전의 첫 시험은 "hint: … integrate the remote changes"). 프로젝트 문서의 갱신 시각(12-25 21:40 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 43f421a**(state ready, 배포 2026-12-25 21:29:00 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(bc585d1)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치가 새로 보이나 지시는 main만). `npm ci`·테스트·빌드 통과(116 → 121개). 메일 0통.
+
+평가(40차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(다섯째 바퀴. 말뫼의 5 ~ 15명 사무소, 고객의 작은 전시에 넣을 가구를 지정하고 주문은 고객에게 넘김. 모형 테이블 1800 × 800 × 900 하나, 포디움 400 × 400 × 1100 셋, 전시 캐비닛 900 × 400 × 1200 하나, 투명 오일 = 32,450 kr 부가세 별도. 첫 화면 → 설계자 탭 → 구성기 → 주문 화면. 1280·390. **opus 비평**: 캡처 14장과 코드, 순위 8개·자를 목록 6개·슬라이드 판정·접근성 셋·넘어온 항목 넷의 판정. 전문은 `docs/design/critique-41.md`). 비평의 판정은 "메일 0통으로는 아직 못 끝냄: 막는 곳은 넘기는 순간과 고객이 승인할 문서". 찾은 막힘과 고친 것:
+1. **링크를 받은 고객이 어느 프로젝트인지 모르고, 설계자가 아는 무게·케이블 가구가 링크에 없음**(비평 1위) → 넘기기 묶음에 `#project-name` "Project name". 링크가 `pn`(프로젝트 이름)·`kg`(가장 무거운 전시물)·`cp`(케이블 구멍을 낼 가구)를 실음. 받은 쪽 맨 위에 `#link-project` "Order for 〈이름〉.". 프로젝트 이름은 주문서 제목과 접수(`project`)에도. 설계자의 메일은 싣지 않음(판단): 안내 문장으로 대신.
+2. **고객이 승인할 문서에 승인할 자리가 없음**(3위) → 주문서 끝에 "Approval" 묶음: 승인 줄과 "This sheet is not an order to Sockel …". 단추 둘을 하나로 합치는 것은 42차.
+3. **줄의 "Drawing (SVG)"에 표시가 실리지 않음**(4위의 작은 것. 안내문은 실린다고 말함) → 줄의 도면 제목과 파일 이름에 표시.
+4. **전시 캐비닛의 선반 수가 주문 화면에 없음**(5위) → 캐비닛 줄에 "Shelves: 2 fixed, about 376 mm clear between them"(`#shelves-〈줄〉`). 고르는 것은 두지 않음(판단).
+5. **설계자 탭의 단추가 엉뚱한 테이블을 엶**(7위: 1200 × 1000 × 450 무마감) → 슬라이드와 같은 1800 × 800 × 900 투명 오일.
+6. **"Not the buyer?"가 넘기기 묶음과 같은 일**(자를 목록 1·2) → 지움. 링크로 연 주문에서는 넘기기 묶음도 보이지 않음.
+하지 않은 것(판단, DIRECTION 표): DXF의 가려진 선·블록(2위, 42차), 번호 한 번에 매기기(4위의 큰 쪽), 선반 수 고르기(5위), 하중 줄을 길이 칸 아래로(6위), 설계자 탭을 품목 타일 뒤로(7위의 반), 1280 폭 구성기의 붙는 담기 줄(8위의 반), 파일 단추를 한 묶음으로(자를 목록 4), 회색 세 문단 줄이기(5·6). 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 확정 날짜, 질문할 메일 주소, 고객에게 붙일 파일이 .html인 것(브라우저의 인쇄 창으로만 PDF가 됨).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 6. **40차 검수의 결함 V5 ~ V8과 둘째 검수의 W1 ~ W6을 닫음**: V5(답 쪽에서 공백만 적은 이름·글에 "Write something other than spaces here."), V6(띄어쓰기 없는 긴 글이 보낸 뒤 화면에서 줄바꿈), V7(링크의 `until`은 실제 날짜, `total`은 소수 둘째 자리까지의 금액일 때만 읽음), V8(수령으로 바꾼 뒤 초점이 운임 줄 `#freight-label`, 답을 보낸 뒤 제목 `#answer-done`), W1(마우스와 키보드의 멈춤을 따로 셈), W2(마우스일 때만 hover로 멈춤), W3(다음 그림을 받은 뒤에만 넘김), W4(아래), W5(설명 막대를 그림 밑으로, 390 폭의 그림을 6:5로), W6(담기 단추를 둘째 줄로 내리는 경계 380 → 430 px).
+- 첫 화면 슬라이드(YJ 지시: 걸을 때마다 봄): **참고 사진을 빼고 다섯째 장을 치수 도면으로**(같은 테이블 1800 × 800 × 900의 세 면, 사이트가 내려 주는 SVG 그대로). 순서 갤러리 → 스튜디오 → 가게 → 벤치 → 도면. 설명 글에 그 가구의 치수. **나뭇결을 자작답게**(`textures.ts`: 무늬 한 칸 900 → 1800 mm, 띠 16 → 6, 짙기 0.09 → 0.035, 띠의 뾰족함 5 → 2, 잘린 면의 진한 겹을 밝힘. 구성기의 3D도 같이 바뀜). 렌더 넷을 다시 찍음: 가구를 모으고 화각을 34 → 26 ~ 29로 좁힘, 가게 장면의 상자를 뚫던 그릇을 뺌.
+- 주문 화면(가·나): 합계 아래 `#all-raw` "All pieces unfinished instead: 27 800 kr excl. VAT. Change"(누르면 모든 줄이 무마감, `#all-raw-undo` "Put the finishes back"으로 되돌림). PDF 청구에 `#invoice-same` "Send the invoice to the same e-mail as the contact e-mail below"(체크하면 청구 메일 칸이 사라지고 접수의 `invoiceTo`가 연락 메일). 휴대폰(800 px 이하)에서 양식에 닿기 전까지 아래에 `#fill-bar` "32 450 kr excl. VAT · Fill in your details ↓".
+- 자동 연계(다): 인도 확인서(배송일 때)에 "Om något är skadat / If something is damaged" 묶음(`#damage-report`: 수령증에 적었는지, 어느 가구인지, 풀어 본 뒤의 파손은 주문 번호와 사진으로·운송사는 7일, 법정 권리는 그대로). 접수에 `project` 칸(index.html에 등록, 등록 테스트 있음). AUTOMATION 26절. 조건 6 / 12 그대로.
+- 잠재 고객(라): 364곳(+11: 스코네 밖의 건축·인테리어·전시 디자인 사무소. 전시 실적을 본문으로 본 곳은 Marge·Elding Oscarson·AOKI 셋). MARKETING 41차 절.
+- 운영(마): OPS 6-41 ALOS 25의 인도·결함·지연 조항(SKR의 PDF를 도구 요약으로 읽음. 위험 이전만 다루는 조항과 운송 파손의 통지 기한은 찾지 못함). 공개 자료 정리, 자문 아님. Riksbank의 2027 상반기 referensränta는 아직 미확인.
+- 벤치마크: HAY New Order 구성기(DWG·저장/공유·품목 목록), plinths.co.uk(부가세 별도·포함 함께, 재료별 납기 영업일). 두 곳 모두 소개·상품 쪽만 읽고 구성기 화면은 보지 못함(BENCHMARK 41차 절).
+- 테스트 121개(+5): 링크의 프로젝트·무게·케이블 가구, 캐비닛의 선반 수와 사이 높이, 답 링크의 날짜와 금액 읽기, 인도 확인서의 파손 묶음(배송만), `project` 칸의 등록.
+- 화면 길이(같은 주문, 이 세션이 바꾸기 전과 뒤를 잼): 단체 1280 폭 2,954 → 2,957 px, 390 폭 5,442 → 5,528 px(선반 줄, 무마감 줄, 프로젝트 칸은 접힌 묶음 안). 첫 화면 390 폭 4,038 px. 넘침 0, 화면 오류 0(1280·390·320).
+
+내린 판단(DIRECTION 표에 16줄): 참고 사진을 슬라이드에서 뺌·다섯째는 도면 / 순서 / 자작의 결 / 설명 막대는 그림 밑 / 링크에 프로젝트·무게·케이블 가구, 메일은 싣지 않음 / 주문서의 승인 줄 / "모두 무마감이면" 함 / 붙는 막대는 양식으로 가는 막대로 / "같은 메일"은 함·PO와 Peppol 접기는 닫음 / 날짜 단추 셋과 견본을 날짜 앞으로는 닫음 / 인도 확인서의 파손 묶음은 함 / 선반은 보이기만 / "Not the buyer?" 지움 / DXF 블록은 42차 / 리서치 12곳 가운데 11곳 / 공공 주문의 날짜는 목공소 답 뒤(ALOS 25의 지연 위약금).
+
+### 검수 목록 (41차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼)
+ORDER = `?order&items=table.1800.800.900.18.birch.domino*1~podium.400.400.1100.18.birch.domino*3~cabinet.900.400.1200.18.birch.domino`
+1. `/`: 첫 화면 오른쪽 `.hero-slides`(1280 폭: x 582 ~ 1280, 그림 `.hero-slides-stage` 698 × 765 px, 그 **밑**에 설명 막대 `.hero-slides-bar` y 836, 높이 65 px. 390 폭: 그림이 6:5, 그 밑에 설명). 첫 장의 설명 "Podiums to the height you set. Left: 400 × 400 × 1100 mm. Render." / "Podier i den höjd ni väljer. Till vänster: 400 × 400 × 1100 mm. Rendering.", 링크 `#slide-link` "Design a podium →".
+2. 점 다섯. 둘째 "Model table, 1800 × 800 × 900 mm, and an open cabinet. Render."(링크 `?p=table&w=1800&d=800&h=900&t=18&f=birch`), 셋째 "Risers in three heights on a table, cubes on the floor. Render.", 넷째 "Bench, 1600 × 400 × 450 mm, and podiums in black stain. Render.", 다섯째 "The same table as a drawing, for CAD as SVG or DXF." / "Samma bord som ritning, för CAD som SVG eller DXF."와 링크 "Open it and download →" / "Öppna och ladda ner →"(흰 바탕의 치수 도면이 잘리지 않고 통째로 보임). "Reference photo"라는 장은 **없음**.
+3. `/slides/gallery.jpg`·`studio.jpg`·`shop.jpg`·`bench.jpg`·`drawing.svg`가 200으로 열림. `/slides/reference.jpg`는 없음(404 또는 첫 화면). 렌더의 나무에 굵고 진한 줄무늬가 없음(옅은 결).
+4. 슬라이드는 6 ~ 7초 뒤 다음 장으로 넘어감. `#slide-link`에 키보드 초점을 둔 채 마우스가 그림 위를 지나갔다 나와도 7초 뒤 같은 장. 터치(마우스가 아닌 포인터)로 그림을 쳐도 넘김이 멈추지 않음.
+5. 390 폭 `?p=riser&w=300&d=300&h=150&t=18&f=birch&lang=sv`: 아래 줄의 담기 단추 "Lägg till i beställning"이 둘째 줄에 한 줄로(358 × 44 px), 넘침 0. 320 폭은 288 × 44 px.
+6. ORDER`&lang=en`: 합계 표 아래 `#all-raw` "All pieces unfinished instead: 27 800 kr excl. VAT. Change" / "Alla möbler obehandlade i stället: 27 800 kr exkl. moms. Ändra". `#all-raw-apply`를 누르면 `#all-raw-done` "All pieces are now unfinished." 와 `#all-raw-undo` "Put the finishes back" / "Återställ ytbehandlingarna", 줄의 마감이 모두 무마감. 되돌리면 처음 글.
+7. ORDER: 캐비닛 줄(셋째)에 "Shelves" / "Hyllplan" `#shelves-3` "2 fixed, about 376 mm clear between them" / "2 fasta, cirka 376 mm fritt mellan dem".
+8. ORDER를 링크로 열면 `#handoff`와 `#not-buyer`가 **없음**. 같은 탭에서 `?order`를 다시 열면(링크가 아님) `#handoff` "Is someone else placing the order?"가 있고, 펴면 `#project-name` "Project name" / "Projektnamn". "Kv. Abborren, plan 2"를 적고 "Copy link to this order"를 누르면 복사된 주소가 `…&pn=Kv.+Abborren%2C+plan+2`로 끝남. `#not-buyer`는 어디에도 없음.
+9. `ORDER&pn=Kv.+Abborren%2C+plan+2&kg=45&cp=P-01`: 맨 위 `#link-project` "Order for Kv. Abborren, plan 2." / "Beställning för Kv. Abborren, plan 2.", 주소가 `?order`로 줄어듦. "More choices"의 가장 무거운 전시물 칸이 45.
+10. `?order`(8번 뒤)에서 `#order-sheet`로 받은 파일: 제목 줄에 "Kv. Abborren, plan 2 · 5 pieces", 끝에 "Approval"과 "Design and prices approved, excluding freight. Name and date: ___", "This sheet is not an order to Sockel: the order is the approved quote." / "Godkännande", "Utformning och priser godkända, exklusive frakt. …", "Bladet är ingen beställning till Sockel: …".
+11. `?order`: 첫 줄의 "+ Add your own number or mark"(`#mark-add-1`)를 눌러 M-01을 적고 그 줄의 "Drawing (SVG)"를 누르면 `sockel-table-1800x800x900-M-01.svg`가 받아지고 제목에 "M-01 ·".
+12. `?order`: 운임 줄의 `#collect-instead`를 누르면 줄이 "Collection near Malmö 0 kr", 초점이 `#freight-label`.
+13. `?order`(단체): 청구 방식 "PDF by email"(`#invoice-email`, 처음부터 골라져 있음)에서 `#invoice-same` "Send the invoice to the same e-mail as the contact e-mail below" / "Skicka fakturan till samma e-postadress som kontaktadressen nedan". 체크하면 `#invoice-to` 칸이 사라짐. 보낼 때 POST의 `invoiceTo`가 연락 메일과 같음.
+14. 390 폭 ORDER: 화면 아래 `#fill-bar` "32 450 kr excl. VAT" + "Fill in your details ↓" / "Fyll i uppgifter ↓"(검은 띠, 높이 52 px쯤). 누르거나 양식 제목까지 내리면 사라짐. 1280 폭에서는 보이지 않음.
+15. `/`의 "Architects and designers" 탭: 단추의 주소가 `?p=table&w=1800&d=800&h=900&t=18&f=birch`.
+16. `?answer=SK-20261225-AB12-Q1&total=24750&until=2027-99-99`: 합계는 보이고 "Valid until" 글은 없음. `&total=0.001`이면 `#answer-total` 없음. `…&total=24750&until=2027-01-20`에서 "Ask for a change first"를 고르고 이름에 공백만 적어 보내면 `#answer-blank-name` "Write something other than spaces here." / "Skriv något annat än mellanslag här.". 글 칸에 띄어쓰기 없는 300자를 적어 보내면(POST 가로챔) 보낸 뒤 화면의 가로 넘침 0, 초점이 `#answer-done`.
+17. 코드로만 볼 수 있는 것: `npm test` 121개 통과, 그 가운데 "session 41"의 다섯("carries the project name …", "counts the fixed shelves …", "reads only a real day …", "puts a damage report on the delivery receipt …", "registers the project field …"). `?order&internal`에서 handedOver 앞 단계의 기록으로 받는 인도 확인서(배송)에 `id="damage-report"`.
+18. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·구성기·주문 화면·답 화면의 가로 넘침 0. 주문 화면 높이(ORDER, 영어): 2,957 px(1280)·5,528 px(390).
+
+### 검수 결과
+VERIFY_PLACEHOLDER
+
+막힌 것(오류 문구)
+- 리서치 열람 실패 3건(다시 시도하지 않음): independentdekor.se·inputinterior.se·hittaarkitekt.se 모두 "ROBOTS_UNREACHABLE: This site's rules for automated access (robots.txt) could not be read, so the page was not fetched. …".
+- 리서치 담당이 스스로 적은 규칙 어김: 검색·열람이 정한 약 35회가 아니라 약 56회, 여섯 대상에 검색을 두 번씩, 두 주소(ALOS 25의 PDF, Riksbank)를 두 번 열람(실패한 쪽의 재시도는 아님). 외부 연락·가입·개인 연락처 기록 없음.
+- 찾지 못함: 두 벤치마크의 구성기 화면, ALOS 25의 위험 이전 조항과 운송 파손 통지 기한, Riksbank의 2027 상반기 referensränta, Indicum·Konkret의 대표 메일.
+- 이 세션의 한계: DXF를 CAD 프로그램에서 열어 보지 못함(비평 2위를 42차로 넘긴 이유의 하나). 다섯째 장의 도면 안 글자는 영어뿐(스웨덴어 화면에서도).
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (42차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). `git fetch` 뒤에 푸시를 시험할 것.
+- 사이트, 먼저 할 것: 검수가 찾은 것(위 검수 결과). 그다음 비평 41에서 남은 것: **DXF의 가려진 선을 따로 층으로, 가구·면마다 블록**(2위. `ezdxf` 같은 도구로 구조를 검사), **주문서 단추 둘을 하나로**(새 탭에 열어 인쇄 창. 3위의 남은 반), 번호를 한 번에 매기기(4위), 파일 단추를 "Files" 한 묶음으로(자를 목록 4. 비평 40에서도 넘어옴 → **42차에 하거나 닫음**), 합계 아래 회색 세 문단을 한 줄로.
+- 첫 화면 슬라이드(걸을 때마다): 다섯째 장의 도면을 화면 언어에 맞추기, 꽃병의 각진 옆선, 스튜디오 장면의 흰 상자를 건물 모형으로.
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(다섯째 바퀴). 걸을 때 opus 비평.
+- 자동 연계: 견적서에 도면을 함께 싣기(40차에서 넘어옴 → **42차에 하거나 닫음**), 답의 종류별 다음 문서(수정 견적 Q2 초안), `project`를 주문 기록과 견적서에 싣기.
+- 잠재 고객: 대학·학생(덴마크). Konstrundan 2027을 ÖSKG에서, 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜.
+- 운영: Riksbank의 2027 상반기 referensränta(1월 초에 공식 쪽), ALOS 25의 원문을 사람이 대조할 곳(4항·19 ~ 23항)을 YJ에게 남길지 판단.
+
 ## 2026-12-25 18:52 UTC (40차)
 
 출발점: 39차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git fetch` 뒤 `git push origin main` → "Everything up-to-date". fetch 전의 첫 시험은 작업 폴더가 뒤처져 "hint: … integrate the remote changes"). 프로젝트 문서의 갱신 시각(12-25 13:45 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 98603ec**(state ready, 배포 2026-12-25 13:17:00 UTC. Netlify에서 읽음): 저장소 main(ff57538)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(112 → 116개). 메일 0통. LOG에 39차 항목이 두 번 들어 있어 검수 전 판을 지움.

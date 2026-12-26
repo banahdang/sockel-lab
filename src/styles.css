@@ -2276,13 +2276,20 @@ details.handoff-together[open] summary {
   font-size: 0.9em;
 }
 
-/* Session 40: front page slides in place of the single photo. */
+/* Session 40: front page slides in place of the single photo. Session 41: the caption bar sits under the
+   picture instead of over it, the drawing slide is shown whole, and on a phone the picture is close to square. */
 .hero-slides {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 420px;
   max-height: calc(100dvh - 68px);
   overflow: hidden;
   background: #dddbd7;
+}
+.hero-slides-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 .hero-slides img {
   position: absolute;
@@ -2291,24 +2298,28 @@ details.handoff-together[open] summary {
   height: 100%;
   max-height: none;
   object-fit: cover;
-  object-position: 50% 55%;
+  object-position: 50% 62%;
   opacity: 0;
   transition: opacity 0.7s ease;
+}
+.hero-slides img.whole {
+  object-fit: contain;
+  object-position: 50% 50%;
+  background: #fff;
+  padding: 16px;
+  box-sizing: border-box;
 }
 .hero-slides img.on {
   opacity: 1;
 }
 .hero-slides-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 10px 14px;
-  background: rgba(255, 255, 255, 0.92);
+  background: #fff;
   border-top: 1px solid var(--line);
 }
 .hero-slides-caption {
@@ -2357,9 +2368,12 @@ details.handoff-together[open] summary {
 }
 @media (max-width: 800px) {
   .hero-slides {
-    aspect-ratio: 4 / 5;
-    max-height: 78dvh;
     min-height: 0;
+    max-height: none;
+  }
+  .hero-slides-stage {
+    flex: none;
+    aspect-ratio: 6 / 5;
   }
   .hero-slides-bar {
     flex-direction: column;
@@ -2367,13 +2381,17 @@ details.handoff-together[open] summary {
     gap: 0;
     padding: 8px 12px 2px;
   }
+  .hero-slides-caption {
+    min-height: 2.7em;
+  }
   .hero-slides-controls {
     justify-content: center;
   }
 }
 
-/* Session 40 verification (V1): on the narrowest phones the buy button takes its own row instead of being squeezed. */
-@media (max-width: 380px) {
+/* Session 40 verification (V1): on the narrowest phones the buy button takes its own row instead of being squeezed.
+   Session 41 (W6): up to 430 px, because the Swedish label did not fit beside the quantity at 381 to 390 px. */
+@media (max-width: 430px) {
   .buybar {
     flex-wrap: wrap;
     row-gap: 8px;
@@ -2384,4 +2402,63 @@ details.handoff-together[open] summary {
   .app {
     padding-bottom: 132px;
   }
+}
+
+/* Session 41 (verification of session 40, V6): a long word without spaces wraps instead of widening the page. */
+.order-done p,
+.order-done li,
+.order-done h1 {
+  overflow-wrap: anywhere;
+}
+#answer-done:focus {
+  outline: none;
+}
+
+/* Session 41: the same order without any finish, the project name in the hand-off fold, and on a phone a bar that leads to the form. */
+.all-raw {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #444;
+}
+.project-name {
+  display: block;
+  margin: 10px 0 12px;
+}
+.project-name input {
+  display: block;
+  width: 100%;
+  max-width: 28em;
+  margin-top: 4px;
+}
+.fill-bar {
+  display: none;
+}
+@media (max-width: 800px) {
+  .fill-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    background: #111;
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .fill-bar span {
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+  .project-name input {
+    font-size: 16px;
+  }
+}
+#freight-label:focus {
+  outline: none;
 }
