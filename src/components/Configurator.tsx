@@ -278,7 +278,7 @@ export function Configurator() {
             </div>
           )}
           <DimensionInput
-            label={product.id === 'podium' || product.id === 'cabinet' || product.id === 'cube' || product.id === 'riser' ? t.config.width : t.config.length}
+            label={product.id === 'podium' || product.id === 'cabinet' || product.id === 'cube' || product.id === 'riser' || product.id === 'platform' ? t.config.width : t.config.length}
             value={design.width}
             range={product.ranges.width}
             onChange={(width) => update({ width })}
@@ -392,6 +392,8 @@ export function Configurator() {
             </p>
           )}
           <p className="muted small price-includes">{t.config.includes}</p>
+          {/* Session 44: the one question the site cannot answer is said where the piece is sized, not 4,000 px into the order form. */}
+          <p className="muted small load-line" id="config-load">{t.config.loadLine}</p>
           <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
           <p className="muted small">
             {t.config.leadTime(brand.leadTimeWeeks)} {t.config.leadDate(new Date(`${readyFrom(new Date().toISOString().slice(0, 10), brand.leadTimeWeeks)}T00:00:00Z`).toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }))}

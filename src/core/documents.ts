@@ -808,6 +808,7 @@ const quoteLabels = {
     yourRef: 'Your reference',
     project: 'Project',
     cableIn: 'in',
+    cableKinds: { base: 'notch at the floor', top: 'notch at the floor and hole in the top', hole: 'hole in the top only' },
     peppolMissing: 'Peppol ID for the invoice: missing. Fill it in when you approve on the page below.',
     internalTitle: 'For your internal approval',
     internal: (sum: string) => `Approved, total incl. VAT ${sum}. Name, date, signature:`,
@@ -856,6 +857,7 @@ const quoteLabels = {
     yourRef: 'Er referens',
     project: 'Projekt',
     cableIn: 'i',
+    cableKinds: { base: 'urtag vid golvet', top: 'urtag vid golvet och hål i toppskivan', hole: 'bara hål i toppskivan' },
     peppolMissing: 'Peppol-ID för fakturan saknas. Fyll i det när ni godkänner på sidan nedan.',
     internalTitle: 'För ert interna godkännande',
     internal: (sum: string) => `Godkänns, summa inkl. moms ${sum}. Namn, datum, underskrift:`,
@@ -882,6 +884,11 @@ export function quoteHtml(
   if (missing.length) return { missing }
   const l = quoteLabels[o.lang]
   const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+  // Session 44 (E8): the line a manager signs shows the same figure as the answer page, öre included when there are any.
+  const krOre = (n: number) => {
+    const v = Math.round(n * 100) / 100
+    return Number.isInteger(v) ? kr(v) : `${v.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f/g, ' ')} kr`
+  }
   const revision = o.revision ?? 1
   const number = quoteNumber(r.ref, revision)!
   const c = r.choices
@@ -902,7 +909,7 @@ export function quoteHtml(
     .join('')
   const priced = r.openQuestions
     .filter((q) => pricedReasons.includes(q))
-    .map((q) => `<tr><td colspan="4">${esc(l.reasons[q])}${q === 'cable' && cleanPieces(c.cablePieces) ? ` (${l.cableIn} ${esc(cleanPieces(c.cablePieces))})` : ''}${a.words[q]?.trim() ? `<br><small>${esc(a.words[q]!.trim())}</small>` : ''}</td><td class="n">${a.amounts[q] === 0 ? l.included : amount(a.amounts[q]!)}</td></tr>`)
+    .map((q) => `<tr><td colspan="4">${esc(l.reasons[q])}${q === 'cable' ? `: ${l.cableKinds[c.cable === 'hole' ? 'hole' : c.cable === 'top' ? 'top' : 'base']}` : ''}${q === 'cable' && cleanPieces(c.cablePieces) ? ` (${l.cableIn} ${esc(cleanPieces(c.cablePieces))})` : ''}${a.words[q]?.trim() ? `<br><small>${esc(a.words[q]!.trim())}</small>` : ''}</td><td class="n">${a.amounts[q] === 0 ? l.included : amount(a.amounts[q]!)}</td></tr>`)
     .join('')
   const worded = r.openQuestions.filter((q) => wordReasons.includes(q))
   const total = quoteTotalExVat(r, a)
@@ -942,7 +949,7 @@ ${c.customer === 'private' ? `<li>${l.withdrawal}: ${esc(a.withdrawal.trim())}</
 </ul>
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
 ${c.customer !== 'private' && c.invoice === 'peppol' && c.peppolMissing === true ? `<p id="quote-peppol">${l.peppolMissing}</p>` : ''}
-${c.customer !== 'private' ? `<div id="internal-approval" style="border:1px solid #111;padding:8px 12px;margin:18px 0;break-inside:avoid"><strong>${l.internalTitle}</strong><p style="margin:14px 0 6px">${l.internal(kr(total * (1 + o.vatRate)))} <span style="display:inline-block;min-width:260px;border-bottom:1px solid #111">&nbsp;</span></p><small>${l.internalNote}</small></div>` : ''}
+${c.customer !== 'private' ? `<div id="internal-approval" style="border:1px solid #111;padding:8px 12px;margin:18px 0;break-inside:avoid"><strong>${l.internalTitle}</strong><p style="margin:14px 0 6px">${l.internal(krOre(total * (1 + o.vatRate)))} <span style="display:inline-block;min-width:260px;border-bottom:1px solid #111">&nbsp;</span></p><small>${l.internalNote}</small></div>` : ''}
 <p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang)}`) : l.accept}</p>
 </body></html>\n`
 }
@@ -1072,6 +1079,7 @@ const invoiceLabels = {
     dueBlank: 'as stated in the quote',
     order: 'Order',
     quote: 'Quote',
+    peppolBlank: 'Peppol ID: not in the record. Ask the customer before sending.',
     yourRef: 'Your reference',
     how: 'Sent as',
     toPay: 'To pay, incl. VAT',
@@ -1100,6 +1108,7 @@ const invoiceLabels = {
     dueBlank: 'enligt offerten',
     order: 'Beställning',
     quote: 'Offert',
+    peppolBlank: 'Peppol-ID: saknas i underlaget. Fråga kunden före utskick.',
     yourRef: 'Er referens',
     how: 'Skickas som',
     toPay: 'Att betala, inkl. moms',
@@ -1161,6 +1170,8 @@ export function invoiceDraftHtml(
     ...(o.reference?.trim() ? [`${l.yourRef}: ${esc(o.reference.trim())}`] : []),
     // A private buyer is never asked for an invoice method: the record's value is only the form's default (session 35).
     ...(r.choices.invoice && !priv ? [`${l.how}: ${esc(String(r.choices.invoice))}`] : []),
+    // Session 44: the Peppol ID given with the approval (or its absence) is on the draft, so the invoice is not sent to a guess.
+    ...(!priv && r.choices.invoice === 'peppol' ? [r.peppolId ? `<span id="invoice-peppol-id">Peppol ID: ${esc(r.peppolId)}</span>` : r.choices.peppolMissing === true ? `<em id="invoice-peppol-id">${l.peppolBlank}</em>` : ''].filter(Boolean) : []),
   ]
   return `<!doctype html><html lang="${o.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${l.title} ${esc(r.ref)}</title><style>
 body{font:14px/1.45 system-ui,sans-serif;color:#111;max-width:760px;margin:24px auto;padding:0 20px}

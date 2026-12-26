@@ -430,7 +430,7 @@ export interface InvoiceDraft {
   /** Session 42: "send the invoice to the contact e-mail", kept with the draft so a reload does not untick it. */
   same: boolean
 }
-export const emptyInvoiceDraft = (): InvoiceDraft => ({ method: 'email', to: { email: '', peppol: '', portal: '', post: '' }, organisation: '', orgNumber: '', reference: '', same: false })
+export const emptyInvoiceDraft = (): InvoiceDraft => ({ method: 'email', to: { email: '', peppol: '', portal: '', post: '' }, organisation: '', orgNumber: '', reference: '', same: true })
 
 /** Reads a stored draft; anything missing or of the wrong type falls back to the empty value. */
 export function parseInvoiceDraft(raw: string | null): InvoiceDraft {
@@ -444,7 +444,8 @@ export function parseInvoiceDraft(raw: string | null): InvoiceDraft {
     for (const m of invoiceMethods) out.to[m] = text(v.to?.[m], 300)
     out.organisation = text(v.organisation, 200)
     out.orgNumber = text(v.orgNumber, 40)
-    out.same = v.same === true
+    // Session 44: "same address" is the default; a draft that says otherwise, or an older one with an invoice address typed, keeps its own.
+    out.same = typeof v.same === 'boolean' ? v.same : out.to.email.trim() === ''
     out.reference = text(v.reference, 120)
   } catch {
     // unreadable: start empty

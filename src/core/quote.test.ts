@@ -1,6 +1,6 @@
 import { addSetToOrder, handlingSummary, NEST_CLEARANCE_MM, nestingDesigns, nestingMinHeight, nestingMinOuter, orderRecordLines, orderWeightKg, setsFor } from './sets'
 import { describe, expect, it } from 'vitest'
-import { products } from '../products'
+import { productById, products } from '../products'
 import { defaultDesign, lowestPriceExVat, normalise, objectPosition, quote } from './quote'
 import { approveBy, neededBy, swedishNonWorkingDays, workingDaysBetween } from './schedule'
 import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
@@ -1766,10 +1766,12 @@ describe('session 41', () => {
 import { parseContactDraft, emptyContactDraft, parseSentReceipt, setAsideOrder } from './cart'
 describe('session 42', () => {
   it('keeps the "same e-mail" tick with the invoice draft and reads old drafts without it', () => {
-    expect(emptyInvoiceDraft().same).toBe(false)
+    expect(emptyInvoiceDraft().same).toBe(true)
     expect(parseInvoiceDraft(JSON.stringify({ ...emptyInvoiceDraft(), same: true })).same).toBe(true)
-    expect(parseInvoiceDraft(JSON.stringify({ method: 'email' })).same).toBe(false)
-    expect(parseInvoiceDraft(JSON.stringify({ same: 'yes' })).same).toBe(false)
+    expect(parseInvoiceDraft(JSON.stringify({ ...emptyInvoiceDraft(), same: false })).same).toBe(false)
+    // session 44: the tick is on by default; an older draft with an invoice address typed keeps showing that address
+    expect(parseInvoiceDraft(JSON.stringify({ method: 'email' })).same).toBe(true)
+    expect(parseInvoiceDraft(JSON.stringify({ to: { email: 'faktura@example.com' } })).same).toBe(false)
   })
   it('reads the contact fields kept for the tab and nothing of the wrong shape', () => {
     expect(parseContactDraft(null)).toEqual(emptyContactDraft())
@@ -1843,7 +1845,7 @@ describe('session 43', () => {
     expect(html).toContain('Projekt: Vårutställning')
     expect(html).toContain('Peppol-ID för fakturan saknas')
     expect(html).toContain('För ert interna godkännande')
-    expect(html).toContain('Kabelöppning (i T-01)')
+    expect(html).toContain('Kabelöppning: bara hål i toppskivan (i T-01)')
     expect(html.indexOf('internal-approval')).toBeLessThan(html.indexOf('how-to-answer'))
     // a private buyer's quote has neither the Peppol line nor the internal approval
     const priv = readOrderRecord(orderRecordJson([{ design: podium, qty: 1 }], { ...choices, customer: 'private', handover: 'collect' }, [], '2026-12-26T12:00:00.000Z'))
@@ -1879,5 +1881,70 @@ describe('session 43', () => {
     const rec = JSON.parse(orderRecordJson(order, choices, [], '2026-12-26T12:00:00.000Z'))
     expect(orderWeightKg(order)).toBe(rec.workshop.weightKg)
     expect(workInstruction(order, choices)).toContain(`about ${rec.workshop.weightKg} kg`)
+  })
+})
+
+describe('session 44', () => {
+  const names = { product: (id: string) => `P:${id}`, finish: (id: string) => `F:${id}` }
+  const base: OrderChoices = { ref: 'SK-20261226-CD34', customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'email', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+
+  it('builds a floor plinth with ribs so the top is carried at least every 600 mm, and says it is not a stage', () => {
+    const p = productById('platform')
+    expect(p.id).toBe('platform')
+    const ribsAt = (w: number) => p.build({ width: w, depth: 800, height: 150 }, 18).panels.filter((x) => x.id.startsWith('rib-')).length
+    expect(ribsAt(600)).toBe(0)
+    expect(ribsAt(610)).toBe(1)
+    expect(ribsAt(1200)).toBe(1)
+    expect(ribsAt(1800)).toBe(2)
+    expect(ribsAt(2400)).toBe(3)
+    const a = p.build({ width: 1800, depth: 900, height: 200 }, 18)
+    // every panel stays inside the outer box, and the ribs split the width evenly
+    for (const x of a.panels) for (const i of [0, 1, 2]) expect(Math.abs(x.center[i]) + x.size[i] / 2).toBeLessThanOrEqual([900, 200, 450][i] + (i === 1 ? 0 : 1e-9))
+    expect(a.panels.filter((x) => x.id.startsWith('rib-')).map((x) => x.center[0])).toEqual([-300, 300])
+    expect(a.notes.map((n) => n.id)).toEqual(['platformProvisional'])
+    const d = normalise({ ...defaultDesign('platform'), width: 1200, depth: 1200, height: 200 })
+    const q = quote(d)
+    expect(q.priceExVat).toBeGreaterThan(0)
+    expect(q.priceExVat % 50).toBe(0)
+    // lower than the plinth's lowest height, and never as tall as a plinth
+    expect(p.ranges.height.max).toBeLessThan(productById('podium').ranges.height.min)
+  })
+
+  it('names the kind of cable opening on the quote and keeps öre on the line a manager signs', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: normalise(defaultDesign('podium')), qty: 1 }], { ...base, cable: 'top', cablePieces: 'P-02' }, ['freight', 'cable'], '2026-12-26T12:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const answers = { ...emptyQuoteAnswers(), customer: 'Galleri Exempel AB\nStorgatan 1', readyDate: '2027-04-01', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30, amounts: { freight: 950.5, cable: 400 } }
+    const html = quoteHtml(rec, answers as never, { vatRate: 0.25, seller: null, todayIso: '2026-12-27', lang: 'en', names })
+    if (typeof html !== 'string') throw new Error(`expected a file, got ${JSON.stringify(html)}`)
+    expect(html).toContain('Cable opening: notch at the floor and hole in the top (in P-02)')
+    const total = quoteTotalExVat(rec, answers as never) * 1.25
+    expect(Number.isInteger(total)).toBe(false)
+    const shown = total.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f/g, ' ')
+    expect(html.slice(html.indexOf('internal-approval'))).toContain(`${shown} kr`)
+  })
+
+  it('puts the Peppol ID given with the approval, or its absence, on the invoice draft', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: normalise(defaultDesign('podium')), qty: 1 }], { ...base, invoice: 'peppol', peppolMissing: true }, ['freight'], '2026-12-26T12:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const answers = { ...emptyQuoteAnswers(), customer: 'Galleri Exempel AB', readyDate: '2027-04-01', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30, amounts: { freight: 900 } }
+    const quoted = markQuoted(rec, '2026-12-27', 1, answers)
+    const step = (r: ReturnType<typeof markQuoted>, withId: boolean) => {
+      const reply = readQuoteReply(quoteReplyJson({ quote: `${rec.ref}-Q1`, answer: 'approve', day: '2026-12-28', name: 'G', totalExVatKr: quoteTotalExVat(rec, answers), message: '', ...(withId ? { reference: 'PO 9', peppolId: '0007:5560000000' } : {}) }))
+      if ('error' in reply) throw new Error(reply.error)
+      const approved = applyQuoteReply(r, reply, '2026-12-29')
+      if ('error' in approved) throw new Error(approved.error)
+      const ready = markStage(approved, 'ready', '2027-02-01', '2027-02-10')
+      if ('error' in ready) throw new Error(ready.error)
+      const over = markStage(ready, 'handedOver', '2027-02-03', '2027-02-10')
+      if ('error' in over) throw new Error(over.error)
+      return over
+    }
+    const withId = step(quoted, true)
+    expect(withId.choices.reference).toBe('PO 9')
+    const html = invoiceDraftHtml(withId, { customer: 'Galleri Exempel AB', reference: String(withId.choices.reference), vatRate: 0.25, seller: null, todayIso: '2027-02-10', lang: 'en', names })
+    expect(html).toContain('Peppol ID: 0007:5560000000')
+    expect(html).toContain('Your reference: PO 9')
+    const without = invoiceDraftHtml(step(quoted, false), { customer: 'Galleri Exempel AB', vatRate: 0.25, seller: null, todayIso: '2027-02-10', lang: 'sv', names })
+    expect(without).toContain('Peppol-ID: saknas i underlaget')
   })
 })

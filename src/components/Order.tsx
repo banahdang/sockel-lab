@@ -154,7 +154,8 @@ function AfterApproval({ record }: { record: OrderRecord }) {
   const today = todayInSweden()
   const [day, setDay] = useState('')
   const [customer, setCustomer] = useState('')
-  const [reference, setReference] = useState('')
+  // Session 44: the reference the customer gave in the request or with the approval is already in the record; nobody retypes it.
+  const [reference, setReference] = useState(() => cleanPieces(typeof record.choices.reference === 'string' ? record.choices.reference : ''))
   const [invNo, setInvNo] = useState('')
   const [lang, setLang] = useState<Lang>('en')
   const save = (r: OrderRecord, tag: string) => download(`sockel-order-${r.ref}-${tag}.json`, `${JSON.stringify(r, null, 2)}\n`, 'application/json')
@@ -253,7 +254,7 @@ function AfterApproval({ record }: { record: OrderRecord }) {
         <textarea rows={3} id="i-customer" value={customer} onChange={(e) => setCustomer(e.target.value)} />
       </label>
       <label>
-        Customer's reference or PO number (from the request, if any)
+        Customer's reference or PO number (filled from the record when the request or the approval gave one)
         <input type="text" id="i-reference" value={reference} autoComplete="off" onChange={(e) => setReference(e.target.value)} />
       </label>
       <div className="choices" role="group" aria-label="Language of the invoice draft">
@@ -785,7 +786,7 @@ export function Order() {
         ]
     totals.push(lc.handover === 'collect' ? s.collect : s.freight)
     const sheetExtras = pricedExtras(lc)
-    if (sheetExtras.length > 0) totals.push([o.alsoPriced, sheetExtras.map((e) => o.extraNames[e]).join(', ')])
+    if (sheetExtras.length > 0) totals.push([o.alsoPriced, sheetExtras.map((e) => { if (e !== 'cable' || !lc.cable || lc.cable === 'none') return o.extraNames[e]; const full = o.doneChoice.cable(lc.cable, cleanPieces(meta.cablePieces)); return full.charAt(0).toLowerCase() + full.slice(1) }).join('; ')])
     totals.push([s.lead[0], s.lead[1](brand.leadTimeWeeks)])
     totals.push([s.weight, s.weightValue(Math.round(orderWeightKg(list)))])
     const columns: [string, string, string, string] = [
@@ -1143,6 +1144,7 @@ export function Order() {
       <button type="button" className="linklike" id="aside-add" onClick={() => {
           setItems((list) => [...list, ...aside])
           setRawUndo(null)
+          setRemovedNote('')
           setAside([])
         }}>
         {o.asideAdd}
@@ -1376,6 +1378,7 @@ export function Order() {
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.emptyHeading}</h1>
           <p className="lede">{o.emptyText}</p>
+          {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{o.lineRemoved(removedNote)}</p>}
           {asideNote}
           <a className="cta" href="/#pieces">
             {o.choose}
@@ -1393,6 +1396,7 @@ export function Order() {
   return (
     <div className="order">
       {header}
+      <a className="skip-link no-print" href="#order-form-top">{o.skipToForm}</a>
       <main className="order-grid">
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
@@ -1415,6 +1419,8 @@ export function Order() {
             const d = item.design
             const product = productById(d.product)
             const finish = finishes.find((f) => f.id === d.finish)!
+            // Session 44: line buttons name their piece, so a list of five "Remove" buttons is not five identical words to a screen reader.
+            const pieceName = `${t.products[product.id].name} ${d.width} × ${d.depth} × ${d.height}`
             return (
               <article key={`${index}|${designToQuery(d)}`} className="order-item">
                 <a className="order-thumb" href={`?${designToQuery(d)}&line=${index + 1}`} aria-label={t.products[product.id].name}>
@@ -1487,11 +1493,11 @@ export function Order() {
                   )}
                   <div className="order-actions">
                     <span className="qty">
-                      <button type="button" onClick={() => setQty(index, item.qty - 1)} aria-label={o.fewer}>
+                      <button type="button" onClick={() => setQty(index, item.qty - 1)} aria-label={`${o.fewer}: ${pieceName}`}>
                         −
                       </button>
                       <span aria-label={o.qty}>{item.qty}</span>
-                      <button type="button" onClick={() => setQty(index, item.qty + 1)} aria-label={o.more}>
+                      <button type="button" onClick={() => setQty(index, item.qty + 1)} aria-label={`${o.more}: ${pieceName}`}>
                         +
                       </button>
                     </span>
@@ -1499,7 +1505,7 @@ export function Order() {
                     <button type="button" className="link" onClick={() => drawing(d, item.mark ?? '')}>
                       {o.drawing}
                     </button>
-                    <button type="button" className="link" onClick={() => remove(index)}>
+                    <button type="button" className="link" aria-label={`${o.remove}: ${pieceName}`} onClick={() => remove(index)}>
                       {o.remove}
                     </button>
                   </div>
@@ -1724,7 +1730,7 @@ export function Order() {
           </a>
         )}
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
-          <h2 id="order-form-top">{o.who}</h2>
+          <h2 id="order-form-top" tabIndex={-1}>{o.who}</h2>
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
               {o.organisation}
@@ -1787,7 +1793,7 @@ export function Order() {
                 </div>
               </div>
               {invoice === 'email' && (
-                <label className="sample-finish invoice-same">
+                <label className="check invoice-same">
                   <input type="checkbox" id="invoice-same" checked={invoiceSame} onChange={(e) => setInvoiceSame(e.target.checked)} />
                   <span>{o.invoiceSame}</span>
                 </label>

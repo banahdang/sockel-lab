@@ -287,6 +287,9 @@ const en = {
     copyTotalEx: (ex: string, inc: string) => `${ex} excl. VAT (${inc} incl. VAT)`,
     copyTotalInc: (inc: string) => `${inc} incl. VAT`,
     doneCopy: 'Download a copy of this answer',
+    againText: 'Sent the wrong answer, or something changed?',
+    againButton: 'Answer again',
+    againNote: 'A new answer to the same quote replaces the one you sent. Say in the message what changed, if you can.',
     copyHead: 'Sockel · answer to a quote',
     copyAnswer: 'Answer',
     copyDay: 'Day',
@@ -298,6 +301,7 @@ const en = {
     cabinet: { name: 'Display cabinet', tagline: 'Open-front cabinet with fixed shelves' },
     table: { name: 'Display table', tagline: 'Table for books, objects, print and models, from low model stand to work height' },
     cube: { name: 'Display cube', tagline: 'Open-front box for a floor, counter or table' },
+    platform: { name: 'Floor plinth', tagline: 'Low, wide plinth for a floor sculpture, a large vessel or a group of objects' },
     riser: { name: 'Display riser', tagline: 'Low bridge for a counter, shelf or table: lifts small objects to a second level' },
   } as Record<string, { name: string; tagline: string }>,
   finishes: {
@@ -359,6 +363,7 @@ const en = {
     qtyLess: 'One fewer',
     qtyMore: 'One more',
     qtyTotal: (n: number, unit: string, total: string) => `${n} × ${unit} = ${total}`,
+    loadLine: 'Something heavy going on it? No load test has been done, so there is no figure in kg. Give its weight on the order page and the quote answers.',
     drawing: 'Download dimension drawing (SVG)',
     drawingShort: 'Drawing (SVG)',
     drawingDxfShort: 'CAD (DXF)',
@@ -417,6 +422,8 @@ const en = {
         return `${a} fixed ${a === 1 ? 'shelf' : 'shelves'}, about ${b} mm clear between them.`
       case 'cubeProvisional':
         return 'Made to stand on a floor, a counter or a table. Stacking and wall fixing are not tested, so we do not offer them yet.'
+      case 'platformProvisional':
+        return `For an object that stands near the floor. Not a stage or a step: do not stand or walk on it. It is not load-tested, so we give no load figure. ${a === 0 ? 'No rib inside at this width.' : `${a} ${a === 1 ? 'rib' : 'ribs'} inside, so the top is carried at least every ${b} mm.`} Open underneath.`
       case 'riserProvisional':
         return 'For small objects on a counter, a shelf or a table. Not a step or a seat: it is not load-tested, so we give no load figure. Open at the front, the back and underneath.'
     }
@@ -503,6 +510,7 @@ const en = {
     fillBar: 'Fill in your details',
     notBuyer: 'Not the buyer? Copy the link to this order instead',
     gotoForm: 'Go to the order form',
+    skipToForm: 'Skip to your details',
     copyTo: 'Also send the quote and drawings to',
     copyToHint: 'For example the manager who approves, or the designer who drew the pieces. Only the person ordering can approve.',
     markAddHint: 'position number, room or name',
@@ -1131,6 +1139,9 @@ const sv: Dict = {
     copyTotalEx: (ex, inc) => `${ex} exkl. moms (${inc} inkl. moms)`,
     copyTotalInc: (inc) => `${inc} inkl. moms`,
     doneCopy: 'Ladda ner en kopia av svaret',
+    againText: 'Blev svaret fel, eller har något ändrats?',
+    againButton: 'Svara igen',
+    againNote: 'Ett nytt svar på samma offert ersätter det ni skickade. Skriv gärna i meddelandet vad som har ändrats.',
     copyHead: 'Sockel · svar på offert',
     copyAnswer: 'Svar',
     copyDay: 'Dag',
@@ -1142,6 +1153,7 @@ const sv: Dict = {
     cabinet: { name: 'Utställningsskåp', tagline: 'Öppet skåp med fasta hyllor' },
     table: { name: 'Utställningsbord', tagline: 'Bord för böcker, föremål, trycksaker och modeller, från lågt modellbord till arbetshöjd' },
     cube: { name: 'Displaykub', tagline: 'Öppen låda för golv, disk eller bord' },
+    platform: { name: 'Golvpodium', tagline: 'Lågt, brett podium för en golvskulptur, ett stort kärl eller en grupp föremål' },
     riser: { name: 'Displaybrygga', tagline: 'Låg brygga för disk, hylla eller bord: lyfter små föremål till en andra nivå' },
   },
   finishes: {
@@ -1203,6 +1215,7 @@ const sv: Dict = {
     qtyLess: 'En färre',
     qtyMore: 'En till',
     qtyTotal: (n: number, unit: string, total: string) => `${n} × ${unit} = ${total}`,
+    loadLine: 'Ska något tungt stå på den? Inget belastningsprov är gjort, så det finns ingen siffra i kg. Ange vikten på beställningssidan så svarar offerten.',
     drawing: 'Ladda ner måttritning (SVG)',
     drawingShort: 'Ritning (SVG)',
     drawingDxfShort: 'CAD (DXF)',
@@ -1261,6 +1274,8 @@ const sv: Dict = {
         return `${a} ${a === 1 ? 'fast hylla' : 'fasta hyllor'}, cirka ${b} mm fritt mellan dem.`
       case 'cubeProvisional':
         return 'Gjord för att stå på golv, disk eller bord. Stapling och väggmontering är inte testade, så vi erbjuder det inte ännu.'
+      case 'platformProvisional':
+        return `För ett föremål som står nära golvet. Ingen scen och inget trappsteg: stå eller gå inte på det. Det är inte belastningsprovat, så vi anger ingen last. ${a === 0 ? 'Ingen ribba inuti vid den här bredden.' : `${a} ${a === 1 ? 'ribba' : 'ribbor'} inuti, så toppskivan bärs upp minst var ${b}:e mm.`} Öppet undertill.`
       case 'riserProvisional':
         return 'För små föremål på disk, hylla eller bord. Inte ett trappsteg eller en sittplats: den är inte belastningsprovad, så vi anger ingen lastsiffra. Öppen framtill, baktill och undertill.'
     }
@@ -1346,6 +1361,7 @@ const sv: Dict = {
     fillBar: 'Fyll i uppgifter',
     notBuyer: 'Är det någon annan som beställer? Kopiera länken till beställningen i stället',
     gotoForm: 'Gå till beställningsformuläret',
+    skipToForm: 'Hoppa till era uppgifter',
     copyTo: 'Skicka även offert och ritningar till',
     copyToHint: 'Till exempel chefen som ska godkänna internt, eller formgivaren som ritat möblerna. Bara beställaren kan godkänna offerten.',
     markAddHint: 'positionsnummer, rum eller namn',
