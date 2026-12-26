@@ -36,7 +36,7 @@ const linkedChoices = linked ? choicesFromLink(window.location.search) : loadCho
 // Session 41: the project name, the heaviest object and the cable pieces a designer put in the link.
 const linkedNote = linked ? noteFromLink(window.location.search) : null
 // Session 42: what this browser had in its own order before a link replaced it.
-const asideAtLoad = linked ? setAsideOrder(loadOrder(), linked) : []
+const asideAtLoad = linked ? setAsideOrder(loadOrder(), linked, loadAside()) : []
 if (asideAtLoad.length > 0) saveAside(asideAtLoad)
 const linkedHasChoices = linked !== null && new URLSearchParams(window.location.search).has('c')
 
@@ -369,7 +369,7 @@ function ApprovalForm({ record }: { record: OrderRecord }) {
         <input type="text" id="a-quote" value={accepted} autoComplete="off" onChange={(e) => setAccepted(e.target.value)} />
       </label>
       <p className={ok ? 'muted small' : 'field-error'} id="approval-status" role="status">
-        {ok ? 'Ready. The job sheet can be made from the approved record.' : result.error}
+        {ok ? `Ready. The job sheet can be made from the approved record.${reply && !('error' in reply) && (reply.reference || reply.peppolId) ? ` Given with the approval: ${[reply.reference ? `reference ${reply.reference}` : '', reply.peppolId ? `Peppol ID ${reply.peppolId}` : ''].filter(Boolean).join(', ')} (kept in the record).` : ''}` : result.error}
       </p>
       <p>
         <button type="button" id="record-approved" disabled={!ok} onClick={() => ok && download(`sockel-order-${record.ref}-approved.json`, `${JSON.stringify(result, null, 2)}\n`, 'application/json')}>
@@ -707,6 +707,7 @@ export function Order() {
   // Session 32: the mark field is folded behind a button per line; lines whose field the customer opened (a line with a mark is always open).
   const [markOpen, setMarkOpen] = useState<number[]>([])
   const [linkCopied, setLinkCopied] = useState(false)
+  const [removedNote, setRemovedNote] = useState('')
   const [contact, setContact] = useState(loadContactDraft)
   useEffect(() => saveContactDraft(contact), [contact])
   const [project, setProject] = useState(() => (linkedNote ? linkedNote.project : loadProject()))
@@ -768,7 +769,9 @@ export function Order() {
     const line = sellerLine()
     return line ? o.sellerIs(line) : o.sellerPending
   })()
-  const orderSheet = (list: OrderItem[], inc: boolean, isPrivate: boolean, ref = '', lc: LinkChoices = linkChoices()) => {
+  // Session 43 (session 42 verification, D1): after sending, the fields are emptied, so the sheet takes these values from the receipt.
+  type SheetMeta = { project: string; organisation: string; reference: string; heaviest: string; cablePieces: string }
+  const orderSheet = (list: OrderItem[], inc: boolean, isPrivate: boolean, ref = '', lc: LinkChoices = linkChoices(), meta: SheetMeta = { project, organisation: invoiceDraft.organisation, reference: invoiceDraft.reference, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces }) => {
     const count = list.reduce((n, it) => n + it.qty, 0)
     const sub = list.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
     const show = (exVat: number) => money(inc ? exVat * (1 + costs.vatRate) : exVat)
@@ -803,7 +806,7 @@ export function Order() {
             ),
         {
           heading: `${brand.name} · ${s.heading}`,
-          title: (project.trim() ? `${project.trim()} · ` : '') + s.title(count) + (ref ? ` · ${ref}` : ''),
+          title: (meta.project.trim() ? `${meta.project.trim()} · ` : '') + s.title(count) + (ref ? ` · ${ref}` : ''),
           columns,
           lines: list.map((it) => {
             const d = it.design
@@ -822,8 +825,8 @@ export function Order() {
             {
               title: isPrivate ? s.requestWhen : s.request,
               lines: [
-                ...(!isPrivate && invoiceDraft.organisation.trim() ? [s.requestOrg(invoiceDraft.organisation.trim())] : []),
-                ...(!isPrivate && invoiceDraft.reference.trim() ? [s.requestRef(invoiceDraft.reference.trim())] : []),
+                ...(!isPrivate && meta.organisation.trim() ? [s.requestOrg(meta.organisation.trim())] : []),
+                ...(!isPrivate && meta.reference.trim() ? [s.requestRef(meta.reference.trim())] : []),
                 ...(lc.deadline !== '' ? [o.doneChoice.opening(longDate(lc.deadline))] : []),
                 ...(lc.receiveBy !== '' ? [(lc.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(lc.receiveBy))] : []),
               ],
@@ -836,7 +839,7 @@ export function Order() {
           ],
           notes: s.notes,
           linkLabel: s.link,
-          link: `${window.location.origin}${window.location.pathname}?${orderLinkQuery(list, lc)}${noteToLink({ project, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces })}`,
+          link: `${window.location.origin}${window.location.pathname}?${orderLinkQuery(list, lc)}${noteToLink({ project: meta.project, heaviest: meta.heaviest, cablePieces: meta.cablePieces })}`,
           dated: s.dated(new Date().toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long' })),
         },
       ),
@@ -922,7 +925,7 @@ export function Order() {
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
   const [vatView, setVatView] = useVatView()
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
-  type Sent = { ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[]; copyTo: string; email?: string; approveBy?: string }
+  type Sent = { ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[]; copyTo: string; email?: string; approveBy?: string; /** Session 43: what the administration asks about, and what the order sheet needs after the fields are emptied. Absent in a receipt kept from before. */ admin?: { project: string; organisation: string; orgNumber: string; reference: string; invoice: string; invoiceTo: string; address: string; notes: string; heaviest: string; cablePieces: string } }
   // Session 42: the receipt of the last request comes back after a reload, as long as no new order has been started.
   const [sent, setSentState] = useState<Sent | null>(() => (linked || loadOrder().length > 0 ? null : loadSentReceipt<Sent>()))
   const setSent = (v: Sent | null) => {
@@ -979,7 +982,10 @@ export function Order() {
   const pause = needed !== '' ? pauseWithin(isoDate(today), needed, brand.productionPauses) : null
   const zone = handover === 'deliver' ? zoneForAddress(address) : null
   const readyIfToday = readyFrom(isoDate(today), brand.leadTimeWeeks)
-  const approval = needed !== '' && !tight ? approveBy(needed, brand.leadTimeWeeks) : ''
+  // Session 43 (D2): a day that has passed gets no approval day beside its warning.
+  const approval = needed !== '' && !tight && !pastDate ? approveBy(needed, brand.leadTimeWeeks) : ''
+  /** Session 43 (D8): a past latest day blocked the send button from inside a closed group. */
+  const receivePast = receiveBy !== '' && receiveBy < isoDate(today)
   const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
   /** Session 39 (session 38 verification, defect 4): the consumer notice says incl. VAT, so the amount a private buyer agrees to is incl. VAT whatever the price view. */
   const sendInc = !exempt && (customer === 'private' || showInc)
@@ -1015,6 +1021,9 @@ export function Order() {
     deadline,
     receiveBy,
     notes,
+    ...(customer === 'organisation' && invoiceDraft.reference.trim() !== '' ? { reference: cleanPieces(invoiceDraft.reference) } : {}),
+    ...(project.trim() !== '' ? { project: cleanPieces(project) } : {}),
+    ...(customer === 'organisation' && invoice === 'peppol' && invoiceDraft.to.peppol.trim() === '' ? { peppolMissing: true } : {}),
   })
   const reasonsFor = (c: OrderChoices) => manualReasons(c, isoDate(today), brand.leadTimeWeeks, brand.productionPauses)
 
@@ -1030,6 +1039,10 @@ export function Order() {
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`input[name="mark-${index + 1}"]`)?.focus())
   }
   const remove = (index: number) => {
+    const gone = items[index]
+    // Session 43: the keyboard used to fall to the page body after a line was removed, with no word that it was gone.
+    if (gone) setRemovedNote(`${gone.qty} × ${t.products[gone.design.product].name} ${gone.design.width} × ${gone.design.depth} × ${gone.design.height}`)
+    requestAnimationFrame(() => document.getElementById('line-removed')?.focus())
     setItems((list) => list.filter((_, i) => i !== index))
     setRawUndo(null)
     setMarkOpen((list) => list.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i)))
@@ -1068,7 +1081,7 @@ export function Order() {
     body.set('receivingHours', handover === 'deliver' && receivingHours.trim() !== '' ? receivingHours.trim() : 'not given')
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
-    body.set('cableOpening', cable === 'none' ? 'none (standard)' : `${cable === 'top' ? 'notch at the floor and hole in the top' : 'notch at the floor'}, ${cleanPieces(cablePieces) || 'every piece'}, price in the quote`)
+    body.set('cableOpening', cable === 'none' ? 'none (standard)' : `${cable === 'hole' ? 'hole in the top only' : cable === 'top' ? 'notch at the floor and hole in the top' : 'notch at the floor'}, ${cleanPieces(cablePieces) || 'every piece'}, price in the quote`)
     body.set('adjustableFeet', feet ? 'requested, price in the quote' : 'no (standard)')
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
     if (customer === 'organisation' && invoice === 'peppol' && invoiceDraft.to.peppol.trim() === '') body.set('invoiceTo', 'Peppol ID missing: ask for it in the quote')
@@ -1095,11 +1108,13 @@ export function Order() {
         body: body.toString(),
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: customer === 'organisation' ? String(form.get('copyTo') ?? '').trim() : '', email: String(form.get('email') ?? '').trim(), approveBy: approval })
+      const org = customer === 'organisation'
+      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: org ? String(form.get('copyTo') ?? '').trim() : '', email: String(form.get('email') ?? '').trim(), approveBy: approval, admin: { project: project.trim(), organisation: org ? invoiceDraft.organisation.trim() : '', orgNumber: org ? invoiceDraft.orgNumber.trim() : '', reference: org ? invoiceDraft.reference.trim() : '', invoice: org ? invoice : '', invoiceTo: org ? (invoice === 'email' && invoiceSame ? String(form.get('email') ?? '').trim() : invoiceDraft.to[invoice].trim()) : '', address: handover === 'deliver' ? address.trim() : '', notes: notes.trim(), heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces } })
       setJustSent(true)
       setContact(emptyContactDraft())
-      setAside([])
+      // Session 43 (D6): pieces set aside are not thrown away by sending; they are offered again on the empty order.
       setItems([])
+      setRemovedNote('')
       setProject('')
       setCablePieces('')
       clearChoices()
@@ -1122,8 +1137,36 @@ export function Order() {
     </header>
   )
 
+  const asideNote = aside.length > 0 && (
+    <p className="aside-note no-print" id="aside-note" role="status">
+      {o.asideText(aside.reduce((n, it) => n + it.qty, 0))}{' '}
+      <button type="button" className="linklike" id="aside-add" onClick={() => {
+          setItems((list) => [...list, ...aside])
+          setRawUndo(null)
+          setAside([])
+        }}>
+        {o.asideAdd}
+      </button>{' '}
+      <button type="button" className="linklike" id="aside-drop" onClick={() => setAside([])}>
+        {o.asideDrop}
+      </button>
+    </p>
+  )
+
   if (sent) {
     const c = sent.choices
+    const ad = sent.admin
+    const adminLines = ad
+      ? [
+          ...(ad.project ? [o.doneAdmin.project(ad.project)] : []),
+          ...(ad.organisation ? [o.doneAdmin.orderedBy(ad.organisation, ad.orgNumber)] : []),
+          ...(ad.reference ? [o.doneAdmin.reference(ad.reference)] : []),
+          ...(ad.invoice ? [o.doneAdmin.invoice(o.invoiceOpts[ad.invoice] ?? ad.invoice, ad.invoiceTo, ad.invoice === 'peppol')] : []),
+          ...(ad.address ? [o.doneAdmin.deliverTo(ad.address.replace(/\s*\n\s*/g, ', '))] : []),
+          ...(ad.notes ? [o.doneAdmin.notes(ad.notes)] : []),
+        ]
+      : []
+    const sheetMeta = ad ? { project: ad.project, organisation: ad.organisation, reference: ad.reference, heaviest: ad.heaviest, cablePieces: ad.cablePieces } : undefined
     const downloadCopy = () =>
       download(
         `sockel-${sent.ref}.txt`,
@@ -1143,6 +1186,7 @@ export function Order() {
                 return `${it.mark ? `[${it.mark}] ` : ''}${it.qty} × ${t.products[d.product].name}, ${d.width} × ${d.depth} × ${d.height} mm, ${d.thickness} mm, ${t.finishes[d.finish]}: ${money(quote(d).priceExVat * it.qty * (sent.inc ? 1 + costs.vatRate : 1))}`
               }),
             },
+            { title: o.doneAdminTitle, lines: adminLines },
             {
               title: o.doneChoices,
               lines: [
@@ -1189,7 +1233,7 @@ export function Order() {
               {o.copy}
             </button>
           </p>
-          {sent.approveBy ? <p id="done-approve-by">{o.doneApproveBy(new Date(`${sent.approveBy}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
+          {sent.approveBy ? <p id="done-approve-by">{o.doneApproveBy(new Date(`${sent.approveBy}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), sent.choices.handover === 'deliver')}</p> : null}
           <p className="muted">
             {(exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
               sent.items.reduce((n, i) => n + i.qty, 0),
@@ -1219,6 +1263,16 @@ export function Order() {
             <button type="button" className="secondary no-print all-drawings all-drawings-dxf" onClick={() => allDrawingsDxf(sent.items, sent.ref)}>
               {o.allDrawingsDxf}
             </button>
+            {adminLines.length > 0 && (
+              <div id="done-admin">
+                <h2>{o.doneAdminTitle}</h2>
+                <ul>
+                  {adminLines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <h2>{o.doneChoices}</h2>
             <ul>
               <li>{o.doneChoice.handover[sent.choices.handover]}</li>
@@ -1297,7 +1351,7 @@ export function Order() {
                 placement: sent.choices.placement,
                 deadline: sent.choices.deadline,
                 receiveBy: sent.choices.receiveBy,
-              })
+              }, sheetMeta)
             }>
             {o.sheet.button}
           </button>{' '}
@@ -1322,6 +1376,7 @@ export function Order() {
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.emptyHeading}</h1>
           <p className="lede">{o.emptyText}</p>
+          {asideNote}
           <a className="cta" href="/#pieces">
             {o.choose}
           </a>
@@ -1342,21 +1397,8 @@ export function Order() {
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
-          {aside.length > 0 && (
-            <p className="aside-note no-print" id="aside-note" role="status">
-              {o.asideText(aside.reduce((n, it) => n + it.qty, 0))}{' '}
-              <button type="button" className="linklike" id="aside-add" onClick={() => {
-                  setItems((list) => [...list, ...aside])
-                  setRawUndo(null)
-                  setAside([])
-                }}>
-                {o.asideAdd}
-              </button>{' '}
-              <button type="button" className="linklike" id="aside-drop" onClick={() => setAside([])}>
-                {o.asideDrop}
-              </button>
-            </p>
-          )}
+          {asideNote}
+          {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{o.lineRemoved(removedNote)}</p>}
           {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => setProject('')}>{o.orderLinkProjectClear}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
@@ -1568,7 +1610,19 @@ export function Order() {
               )}
             </p>
           )}
-          <p className="muted small weight-line load-line" id="load-line">{o.loadLine}</p>
+          <p className="muted small weight-line load-line" id="load-line">
+            {o.loadLine}{' '}
+            <button type="button" className="linklike no-print" id="load-goto" onClick={() => {
+                setMoreOpen(true)
+                requestAnimationFrame(() => {
+                  const el = document.querySelector<HTMLInputElement>('[name=heaviestObjectKg]')
+                  el?.scrollIntoView({ block: 'center' })
+                  el?.focus({ preventScroll: true })
+                })
+              }}>
+              {o.loadGoto}
+            </button>
+          </p>
           <p className="demo">{handover === 'collect' ? o.demoCollect : o.demo}</p>
           {(deadline !== '' || receiveBy !== '') && (
             <div className="print-only print-look print-dates">
@@ -1712,7 +1766,7 @@ export function Order() {
               </label>
               <label>
                 {o.orgNumber} {invoice !== 'peppol' && <span className="opt">{o.optional}</span>}
-                <input name="orgNumber" id="org-number" required={invoice === 'peppol'} value={invoiceDraft.orgNumber} onChange={(e) => setInvoiceDraft((d) => ({ ...d, orgNumber: e.target.value }))} />
+                <input name="orgNumber" id="org-number" required={invoice === 'peppol'} pattern={invoice === 'peppol' ? '\\s*[0-9]{6}-?[0-9]{4}\\s*' : undefined} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setInvoiceDraft((d) => ({ ...d, orgNumber: e.target.value }))} />
               </label>
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
@@ -1776,7 +1830,7 @@ export function Order() {
           {customer === 'organisation' && (
             <label>
               {o.copyTo} <span className="opt">{o.optional}</span>
-              <input name="copyTo" type="email" id="copy-to" autoComplete="off" aria-describedby="copy-to-hint" />
+              <input name="copyTo" type="email" id="copy-to" autoComplete="off" aria-describedby="copy-to-hint" value={contact.copyTo} onChange={(e) => setContact((c) => ({ ...c, copyTo: e.target.value }))} />
               <span className="field-hint" id="copy-to-hint">
                 {o.copyToHint}
               </span>
@@ -1839,10 +1893,10 @@ export function Order() {
               onChange={(e) => setDeadline(e.target.value)}
             />
           </label>
-          <details className="date-more" open={dateMoreOpen || openingOnly || exactNeedsDate} onToggle={(e) => {
+          <details className="date-more" open={dateMoreOpen || openingOnly || exactNeedsDate || receivePast} onToggle={(e) => {
             const el = e.currentTarget as HTMLDetailsElement
             // Session 40: while the exact-day box is ticked with no day, the required field must stay on screen, or the send button is blocked with nothing to see.
-            if (!el.open && exactNeedsDate) el.open = true
+            if (!el.open && (exactNeedsDate || receivePast)) el.open = true
             else setDateMoreOpen(el.open)
           }}>
             <summary id="date-more-title">{handover === 'collect' ? o.dateMoreCollect : o.dateMore}</summary>

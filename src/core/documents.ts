@@ -51,6 +51,12 @@ export interface OrderChoices {
   deadline: string
   receiveBy: string
   notes: string
+  /** Session 43. The customer's reference or PO number for the invoice, as typed. Not a contact detail, so it is in the record and on the quote. */
+  reference?: string
+  /** Session 43. The project the order belongs to, as typed or carried by a link. */
+  project?: string
+  /** Session 43. True when an e-invoice over Peppol was chosen and no Peppol ID was given: the quote asks for it and the answer page takes it. */
+  peppolMissing?: boolean
 }
 
 export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet'
@@ -154,6 +160,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   const w = workOrder(items)
   const out: string[] = []
   out.push(`SOCKEL JOB SHEET ${c.ref}`)
+  if (cleanPieces(c.project)) out.push(`PROJECT: ${cleanPieces(c.project)}`)
   out.push(`${w.pieces} pieces, ${w.panels} panels, ${w.fixings} fixings, about ${orderWeightKg(items)} kg (calculated)`)
   out.push('')
   out.push('PIECES')
@@ -191,7 +198,11 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   )
   if (c.cable && c.cable !== 'none') {
     const which = cleanPieces(c.cablePieces) || 'EVERY piece'
-    out.push(`- CABLE OPENING in ${which}: notch about ${cableSizes.notchWidthMm} mm wide and ${cableSizes.notchHeightMm} mm high at the floor edge, middle of one side (the back)${c.cable === 'top' ? `, AND a round hole about ${cableSizes.holeDiameterMm} mm through the top, in the middle unless the notes say otherwise` : ''}. Edges of the opening sanded and finished like the piece.`)
+    out.push(
+      c.cable === 'hole'
+        ? `- CABLE OPENING in ${which}: a round hole about ${cableSizes.holeDiameterMm} mm through the top, in the middle unless the notes say otherwise. NO notch at the floor. Edges of the opening sanded and finished like the piece.`
+        : `- CABLE OPENING in ${which}: notch about ${cableSizes.notchWidthMm} mm wide and ${cableSizes.notchHeightMm} mm high at the floor edge, middle of one side (the back)${c.cable === 'top' ? `, AND a round hole about ${cableSizes.holeDiameterMm} mm through the top, in the middle unless the notes say otherwise` : ''}. Edges of the opening sanded and finished like the piece.`,
+    )
   }
   if (c.feet) out.push('- ADJUSTABLE FEET: four screw feet per piece, fitted inside the base so the piece can be levelled on an uneven floor. Feet type and height range as agreed with the seller.')
   if (c.heaviestObjectKg) {
@@ -322,7 +333,7 @@ ${rows}
 <h2>Utförande <span class="en">/ As ordered</span></h2>
 <ul>
 <li>${c.packing === 'flat' ? 'Platt paketerat, skruvförband / Flat-packed, screw joints' : 'Monterat och inplastat, ett kolli per del / Assembled and wrapped, one parcel per piece'}</li>
-<li>${edges}</li>${c.cable && c.cable !== 'none' ? `\n<li>${c.cable === 'top' ? 'Kabelöppning: urtag vid golvet och hål i toppen / Cable opening: notch at the floor and hole in the top' : 'Kabelöppning: urtag vid golvet / Cable opening: notch at the floor'}${cleanPieces(c.cablePieces) ? ` (${esc(cleanPieces(c.cablePieces))})` : ''}</li>` : ''}${c.feet ? '\n<li>Ställbara fötter / Adjustable feet</li>' : ''}
+<li>${edges}</li>${c.cable && c.cable !== 'none' ? `\n<li>${c.cable === 'hole' ? 'Kabelöppning: hål i toppskivan / Cable opening: hole in the top' : c.cable === 'top' ? 'Kabelöppning: urtag vid golvet och hål i toppskivan / Cable opening: notch at the floor and hole in the top' : 'Kabelöppning: urtag vid golvet / Cable opening: notch at the floor'}${cleanPieces(c.cablePieces) ? ` (${esc(cleanPieces(c.cablePieces))})` : ''}</li>` : ''}${c.feet ? '\n<li>Ställbara fötter / Adjustable feet</li>' : ''}
 <li>${c.matched ? 'Färg och ådring matchade inom varje del / Colour and grain matched within each piece' : 'Björkplywood BB/BB enligt sortering: lagningar och färgskillnader förekommer / Birch plywood BB/BB as graded: plugs and colour variation occur'}</li>
 </ul>
 <h2>Vid överlämnandet <span class="en">/ At handover</span></h2>
@@ -550,6 +561,8 @@ export interface OrderRecord {
   quote?: { extras: { reason: ManualReason; kr: number }[]; totalExVatKr: number; readyDate: string; paymentDays: number | null; paymentText: string; /** Session 40: last day the quote can be approved. Absent in records quoted before that. */ validUntil?: string }
   /** Session 32. The number the accounting program gave the invoice, set with `dates.invoiced`. */
   invoiceNumber?: string
+  /** Session 43. The Peppol ID the customer gave when approving on the site. An organisation's identifier, not a person's. */
+  peppolId?: string
 }
 
 /**
@@ -792,6 +805,13 @@ const quoteLabels = {
     tolerance: (n: number) => `Permitted deviation on outer sizes: ± ${n} mm`,
     withdrawal: 'Right of withdrawal',
     answers: 'Answers to your request',
+    yourRef: 'Your reference',
+    project: 'Project',
+    cableIn: 'in',
+    peppolMissing: 'Peppol ID for the invoice: missing. Fill it in when you approve on the page below.',
+    internalTitle: 'For your internal approval',
+    internal: (sum: string) => `Approved, total incl. VAT ${sum}. Name, date, signature:`,
+    internalNote: 'This signature is not sent to Sockel. The order is placed on the page linked below.',
     accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
     acceptOnSite: (url: string) => `To answer this quote (approve, ask for a change or decline), open <a href="${url}">${url}</a>. A written reply with the quote number works as well. Nothing is built until the quote and its drawings are approved.`,
     reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date' } as Record<ManualReason, string>,
@@ -833,6 +853,13 @@ const quoteLabels = {
     tolerance: (n: number) => `Tillåten avvikelse på yttermått: ± ${n} mm`,
     withdrawal: 'Ångerrätt',
     answers: 'Svar på er förfrågan',
+    yourRef: 'Er referens',
+    project: 'Projekt',
+    cableIn: 'i',
+    peppolMissing: 'Peppol-ID för fakturan saknas. Fyll i det när ni godkänner på sidan nedan.',
+    internalTitle: 'För ert interna godkännande',
+    internal: (sum: string) => `Godkänns, summa inkl. moms ${sum}. Namn, datum, underskrift:`,
+    internalNote: 'Underskriften skickas inte till Sockel. Beställningen görs på sidan som länkas nedan.',
     accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
     acceptOnSite: (url: string) => `Svara på offerten (godkänn, be om en ändring eller tacka nej) här: <a href="${url}">${url}</a>. Ett skriftligt svar med offertnumret går också bra. Inget byggs förrän offerten och ritningarna är godkända.`,
     reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum' } as Record<ManualReason, string>,
@@ -875,7 +902,7 @@ export function quoteHtml(
     .join('')
   const priced = r.openQuestions
     .filter((q) => pricedReasons.includes(q))
-    .map((q) => `<tr><td colspan="4">${esc(l.reasons[q])}${a.words[q]?.trim() ? `<br><small>${esc(a.words[q]!.trim())}</small>` : ''}</td><td class="n">${a.amounts[q] === 0 ? l.included : amount(a.amounts[q]!)}</td></tr>`)
+    .map((q) => `<tr><td colspan="4">${esc(l.reasons[q])}${q === 'cable' && cleanPieces(c.cablePieces) ? ` (${l.cableIn} ${esc(cleanPieces(c.cablePieces))})` : ''}${a.words[q]?.trim() ? `<br><small>${esc(a.words[q]!.trim())}</small>` : ''}</td><td class="n">${a.amounts[q] === 0 ? l.included : amount(a.amounts[q]!)}</td></tr>`)
     .join('')
   const worded = r.openQuestions.filter((q) => wordReasons.includes(q))
   const total = quoteTotalExVat(r, a)
@@ -893,6 +920,7 @@ thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white
 ${o.seller ? '' : `<p class="specimen">${l.specimen}</p>`}<h1>${l.title} ${esc(number)}</h1>
 <p>${l.order} ${esc(r.ref)} · ${l.date} ${esc(o.todayIso)} · ${l.validUntil} ${esc(a.validUntil)}${revision > 1 ? ` · ${l.replaces} ${esc(quoteNumber(r.ref, revision - 1)!)}` : ''}</p>
 <p class="who"><strong>${l.customer}</strong>\n${esc(a.customer.trim())}</p>
+${cleanPieces(c.reference) ? `<p id="quote-reference">${l.yourRef}: ${esc(cleanPieces(c.reference))}</p>` : ''}${cleanPieces(c.project) ? `<p id="quote-project">${l.project}: ${esc(cleanPieces(c.project))}</p>` : ''}
 ${o.seller ? `<p><strong>${l.seller}</strong><br>${esc(o.seller)}</p>` : ''}
 <h2>${l.pieces}</h2>
 <div class="scroll"><table><thead><tr><th>${cols[0]}</th><th>${cols[1]}</th><th class="n">${cols[2]}</th><th class="n">${cols[3]}</th><th class="n">${cols[4]}</th></tr></thead><tbody>${rows}
@@ -913,6 +941,8 @@ ${c.receiveBy ? `<li>${c.exactDay && c.handover !== 'collect' ? l.exact : l.late
 ${c.customer === 'private' ? `<li>${l.withdrawal}: ${esc(a.withdrawal.trim())}</li>` : ''}
 </ul>
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
+${c.customer !== 'private' && c.invoice === 'peppol' && c.peppolMissing === true ? `<p id="quote-peppol">${l.peppolMissing}</p>` : ''}
+${c.customer !== 'private' ? `<div id="internal-approval" style="border:1px solid #111;padding:8px 12px;margin:18px 0;break-inside:avoid"><strong>${l.internalTitle}</strong><p style="margin:14px 0 6px">${l.internal(kr(total * (1 + o.vatRate)))} <span style="display:inline-block;min-width:260px;border-bottom:1px solid #111">&nbsp;</span></p><small>${l.internalNote}</small></div>` : ''}
 <p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang)}`) : l.accept}</p>
 </body></html>\n`
 }
@@ -1326,6 +1356,10 @@ export interface QuoteReply {
   totalExVatKr: number | null
   /** What to leave out or to change, in the customer's words. Empty for a plain approval. */
   message: string
+  /** Session 43. A reference or PO number given with the approval (a municipality often gets it only after the internal decision). '' or absent when none. */
+  reference?: string
+  /** Session 43. The Peppol ID given with the approval, for a request that had none. */
+  peppolId?: string
 }
 
 /** The parts of a quote number such as SK-20261225-AB12-Q2, or null when the text is not one. */
@@ -1377,6 +1411,8 @@ export function readQuoteReply(text: string): QuoteReply | { error: string } {
     name: String(r.name ?? '').slice(0, 200),
     totalExVatKr: typeof r.totalExVatKr === 'number' && Number.isFinite(r.totalExVatKr) ? r.totalExVatKr : null,
     message: String(r.message ?? '').slice(0, 2000),
+    reference: cleanPieces(typeof r.reference === 'string' ? r.reference : ''),
+    peppolId: cleanPieces(typeof r.peppolId === 'string' ? r.peppolId : ''),
   }
 }
 
@@ -1395,7 +1431,13 @@ export function applyQuoteReply(r: OrderRecord, reply: QuoteReply, todayIso?: st
     return { error: `The total on the answer (${reply.totalExVatKr} kr) is not the total of the quote in the record (${r.quote.totalExVatKr} kr). Do not approve; ask the customer to answer from the link in the quote.` }
   // The record, not the link, says how long the quote stood: a link with its `until` cut off does not extend it.
   if (r.quote?.validUntil && reply.day > r.quote.validUntil) return { error: `The answer came on ${reply.day}, after the quote stopped being valid (${r.quote.validUntil}). Send a renewed quote; this answer approves nothing.` }
-  return markApproved(r, reply.day, reply.quote, todayIso)
+  const approved = markApproved(r, reply.day, reply.quote, todayIso)
+  if ('error' in approved) return approved
+  // Session 43: what the customer added when approving travels with the record to the invoice draft.
+  const choices = { ...approved.choices }
+  if (reply.reference) choices.reference = reply.reference
+  if (reply.peppolId) choices.peppolMissing = false
+  return { ...approved, choices, ...(reply.peppolId ? { peppolId: reply.peppolId } : {}) }
 }
 
 /** The plain-text copy the customer can keep of an answer. */

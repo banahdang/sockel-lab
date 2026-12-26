@@ -2,6 +2,81 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-26 13:52 UTC (43차)
+
+출발점: 42차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 35차의 커밋에 머물러 있어 첫 시험은 "hint: … integrate the remote changes", `git fetch`·`merge --ff-only` 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 07:36 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 ad8f93d**(state ready, 배포 2026-12-26 07:19:44 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(1066173)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 새 브랜치 `survey`가 보였으나 main이 아님). `npm ci`·테스트·빌드 통과(126 → 132개). 메일 0통.
+
+평가(42차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(여섯째 바퀴. 5월 8일 개막, 포디움 세 높이 여섯·벤치 둘·테이블 하나, 투명 오일, 배송 262 32, 1층 반입, Peppol, 참조 번호, 60 kg, 관장의 종이 결재. 1280·390, 영어·스웨덴어로 네 번 끝까지 보냄(POST 가로챔). **opus 비평**: 순위 8·자를 것 5·접근성·결함 8·스웨덴어. 전문은 `docs/design/critique-43.md`). 비평의 판정은 "보내기까지는 메일 0통. 끊기는 곳은 견적 승인". 찾은 막힘과 고친 것:
+1. **승인할 때 발주 번호와 Peppol ID를 적을 칸이 없음**(1위) → `?answer`에서 단체가 승인을 고르면 `#answer-reference`·`#answer-peppol`. 보낸 뒤 `#answer-done-ids`와 사본에 실림. 새로고침해도 답이 남음(결함 5).
+2. **견적서가 관장이 서명할 종이가 못 됨**(2위) → 견적서에 참조·프로젝트·Peppol ID 없음·"For your internal approval" 줄, 케이블 줄에 어느 가구인지. 주문 기록에 `reference`·`project`·`peppolMissing`.
+3. **케이블 구멍이 테이블에 맞지 않음**(3위) → `#cable-hole` "Hole in the top only". (발·모서리를 일부 가구에만 고르는 힌트는 넣지 않음: 44차.)
+4. **보낸 뒤 화면과 사본에 행정이 묻는 것이 없음**(4위) → `#done-admin` "Invoice and delivery".
+5. **승인 기한을 두 화면이 다르게 말함**(5위) → 배송이면 보낸 뒤에도 "before" + 배송 시간 문장.
+6. **둘째 메일 주소가 새로고침에 사라짐**(6위, 결함 1) → 탭에 보관. 힌트를 "the manager who approves"로.
+7. **60 kg를 묻는 칸이 4,000 px 아래**(7위의 절반) → `#load-goto`가 묶음을 열고 칸으로 감. 구성기의 한 줄은 44차.
+8. 결함: 무게 176 / 178 kg(3) → 한 숫자, 조직번호 "abc" 통과(4) → 열 자리, "Ta bort" 뒤 초점이 BODY(접근성) → `#line-removed`, 답 사본의 겹친 말(6), 라디오의 파란색(8).
+하지 않은 것(판단, DIRECTION 표): 1280 폭의 붙은 담기 막대(8위), 자를 것 다섯, 건너뛰기 링크, 입력 칸 테두리 대비 1.49, 줄 단추의 `aria-label`, 스웨덴어 품목 이름, 머리말 아래 줄(결함 7). 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 견적이 오는 때, 운임·반입·케이블의 값, 판매자 정보(견적서는 여전히 "PROV").
+
+바꾼 것
+- 사이트(가): 위 1 ~ 8. **42차 검수의 결함 D1 ~ D8을 닫음**: D1(보낸 뒤의 주문서가 접수에 담긴 프로젝트·단체·참조·`pn`·`kg`·`cp`를 씀), D2(지난 날짜에는 승인 기한이 안 뜸), D3 ~ D5(치워 둔 것은 덮어쓰지 않고 덧붙이며 링크의 줄은 빼고 치움), D6(빈 주문 화면에도 되살리기 줄, 보내도 버리지 않음), D7(개인정보 글을 동작에 맞춤), D8(지난 "받는 날"이면 날짜 묶음이 열려 있음), 구성기의 겹친 합계 줄(`.qty-total`을 지움).
+- 자동 연계(다): AUTOMATION 28절. 조건 6 / 12 그대로. "project를 기록·견적서·작업 지시서에"를 닫음.
+- 서비스의 폭(나): 고를 수 있는 것 25 / 31 → **26 / 32**(케이블 "상판 구멍만"). 품목 6종 그대로.
+- 잠재 고객(라): 387곳(+12: 스코네 밖의 공공 전시장. 대표 경로 확인 5곳, 2027 날짜는 Millesgården 하나). MARKETING 43차 절.
+- 운영(마): OPS 43차 절: referensränta 2026 하반기 2.00 %, 2027 상반기는 게시 전(미확인). 공개 자료 정리, 자문 아님.
+- 벤치마크: Slimline Warehouse(호주), BAUHAUS 합판 재단(독일). 둘 다 구성기 아님(BENCHMARK 43차 절).
+- 테스트 132개(+6): 치워 둔 주문의 세 경우, 둘째 주소, 상판 구멍만, 견적서의 참조·결재 줄, 승인 때의 번호, 무게.
+- 화면 길이(ORDER, 영어, 새 탭·단체): 1280 폭 2,691 → 2,709 px, 390 폭 5,319 → 5,359 px(하중 줄의 단추와 개인정보 문장. 42차의 2,995 / 5,566은 다른 상태에서 잰 값이라 같은 방법으로 두 판을 다시 잼). `?answer`에서 승인을 고른 높이 1,828(1280)·1,785(390). 넘침 0, 화면 오류 0(1280·390·320, 두 언어, 첫 화면·구성기·주문·견본·답).
+
+내린 판단(DIRECTION 표에 13줄): 승인 쪽의 두 칸 / 견적서의 넷(Peppol 없음은 이유 목록 밖) / 상판 구멍만 / 무게는 합한 뒤 반올림 / 치워 둔 주문의 규칙 / 개인정보 글과 둘째 주소 / 조직번호 열 자리 / 스웨덴어 넷은 고치고 품목 이름은 두기 / DXF와 Common sizes는 닫음 / 44차로 넘긴 여덟 / 12곳은 3차 후보 / 구간 단가와 이자 숫자는 두지 않음 / decisions에서 옮길 것 없음.
+
+### 검수 목록 (43차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`, 배송 주소 칸은 `[name=deliveryAddress]`, "More choices"는 `details.more-choices`)
+ORDER = `?order&items=table.1800.800.900.18.birch.domino*1~podium.400.400.1100.18.birch.domino*3~cabinet.900.400.1200.18.birch.domino`
+LINK = `?order&items=podium.300.300.900.18.raw.domino*1&c=handover.collect&buyer=private`
+ANSWER = `?answer=SK-20261226-AB12-Q1&total=41250&until=2027-01-20`
+1. `ANSWER`: "Approve the quote and the drawings"를 고르면 단체 칸 아래, 승인 체크 위에 `#answer-reference` "Your reference or PO number for the invoice (optional)" + 힌트 "Leave empty if you gave it in the request and it has not changed." / "Er referens eller inköpsordernummer på fakturan" · "Lämna tomt om numret redan står i förfrågan och inte har ändrats.", `#answer-peppol` "Peppol ID or GLN, if the request had none" / "Peppol-ID eller GLN, om det saknades i förfrågan"(1280 폭 y 1,268쯤). 다른 답을 고르면 둘 다 없음. `ANSWER&total=4250&inc=1`(개인)에는 없음.
+2. 1번에서 "PO 4500123456"·"0007:2120000000"을 적고 보낸 뒤: `#answer-done-ids` "Reference or PO number: PO 4500123456 · Peppol ID or GLN: 0007:2120000000" / "Referens eller inköpsordernummer: … · Peppol-ID eller GLN: …". 보낸 글(POST)에 `reference`·`peppolId`와 `answerRecord` 안의 같은 값. **새로고침해도** 같은 화면(`#answer-done`). 사본(.txt)의 합계 줄은 "Total: 41 250 kr excl. VAT (51 562,50 kr incl. VAT)"(말이 겹치지 않음), 끝 줄은 "… This file is your copy."
+3. `ORDER&pn=Kv.+Abborren&kg=45`(단체): 단체명 "Kommunens konsthall", `#invoice-peppol`, 조직번호 212000-0000, 참조 "PO 4500123456", 이름·메일, `#copy-to`에 chef@example.com, 주소 "Storgatan 1 / 262 32 Ängelholm"을 적고 **새로고침**: `#copy-to`에 주소가 남음. 힌트 "For example the manager who approves, or the designer who drew the pieces. …" / "Till exempel chefen som ska godkänna internt, …".
+4. 3번에서 `#org-number`에 "abc": 칸이 유효하지 않음(말풍선 "Ten digits, for example 212000-0000" / "Tio siffror, till exempel 212000-0000"). PDF 청구(`#invoice-email`)에서는 형식을 보지 않음.
+5. `ORDER`: "More choices" 안 `#cable-hole` "Hole in the top only" / "Bara hål i toppskivan". 고르면 `#cable-note` "A round hole about 60 mm through the top, in the middle, and no notch at the floor. For a table, …" / "Ett runt hål, cirka 60 mm, mitt i toppskivan och inget urtag vid golvet. Passar bord, …". 보낸 글의 `cableOpening`이 "hole in the top only, …". 셋째 단추는 스웨덴어로 "Urtag vid golvet och hål i toppskivan".
+6. `ORDER`: 합계 아래 `#load-line` 끝의 `#load-goto` "Go to that field" / "Gå till fältet": 누르면 "More choices"가 열리고 초점이 `[name=heaviestObjectKg]`.
+7. `ORDER`: 마지막 줄의 "Remove": `#line-removed` "Line removed: 1 × Display cabinet 900 × 400 × 1200." / "Raden togs bort: 1 × Utställningsskåp 900 × 400 × 1200."에 초점(`document.activeElement.id === 'line-removed'`).
+8. 3번을 개막일 2027-05-08만 적고(배송) 보낸 뒤: `#done-approve-by` "To keep your date, approve the quote and the drawings before 3 April 2027. How many days before depends on the delivery time, which the quote gives. …" / "… godkännas före den 3 april 2027. Hur många dagar före beror på leveranstiden, …". 수령(collect)이면 전처럼 "by … at the latest".
+9. 8번의 화면: 가구 목록 아래 `#done-admin` "Invoice and delivery" / "Faktura och leverans": "Project: Kv. Abborren", "Ordered by: Kommunens konsthall (212000-0000)", "Reference on the invoice: PO 4500123456", "Invoice: E-invoice (Peppol), ID not given yet (you can give it when you approve the quote)", "Deliver to: Storgatan 1, 262 32 Ängelholm"(메모를 적었으면 "Your notes: …") / "Projekt: …", "Beställare: …", "Referens på fakturan: …", "Faktura: E-faktura (Peppol), ID saknas än (kan anges när offerten godkänns)", "Leveransadress: …". `#done-copy-top`으로 받은 .txt에도 같은 줄. 스웨덴어 제목 "Era val"(전에는 "Valen").
+10. D1: 9번 화면을 **새로고침**한 뒤 `button.order-sheet`로 받은 파일에 "Kv. Abborren", "Kommunens konsthall", "PO 4500123456"이 있고 "Open or change this order" 링크가 `pn=Kv.+Abborren&kg=45`를 실음.
+11. D2: `ORDER`의 날짜 칸(`input[name=deadline]`)에 2026-01-05: `#past-date`는 있고 `#approve-by`는 **없음**. 2027-05-08로 고치면 `#approve-by` "… must be approved before 3 April 2027. …".
+12. D3: `?p=bench`에서 하나 담고 LINK를 엶 → `#aside-note`. **같은 LINK를 다시 엶** → `#aside-note`가 그대로 있음(1 piece).
+13. D4: 12번에서 `#aside-add` → LINK를 다시 엶 → `#aside-note`(벤치 1) → `#aside-add`: "300 × 300 × 900" 줄은 **하나**(겹치지 않음).
+14. D6: `?p=bench`에서 하나 담고 LINK를 열어 줄을 모두 "Remove": "Nothing here yet." 아래 `#aside-note`와 `#aside-add`가 보임. LINK에서 그대로 보낸 뒤 `#done-new`를 눌러도 `#aside-note`가 보임(버려지지 않음).
+15. D7: `ORDER`의 보내기 단추 아래 "… What you type stays in this browser tab until you close it. After sending, the page keeps the sent request until you start a new order or close the tab." / "… Det som skrivs här finns kvar i den här webbläsarfliken tills den stängs. Efter att förfrågan skickats visar sidan den tills en ny beställning påbörjas eller fliken stängs."
+16. D8: `ORDER`(배송)에서 날짜 묶음(`details.date-more`)을 열어 `input[name=receiveBy]`에 2026-01-05를 적고 묶음의 제목을 눌러 접으려 해도 **열려 있음**. 보내기를 누르면 그 칸에 브라우저의 알림이 뜸(말없이 막히지 않음).
+17. 구성기 `?p=podium&w=300&d=300&h=900&t=18&f=raw`에서 +를 한 번: `#total-qty` "2 of these: 8 500 kr" 한 줄뿐, `.qty-total`은 **없음**.
+18. 무게: 3번을 보낸 글(POST)의 `weightKg`와 `orderRecord` 안 `workshop.weightKg`가 같은 수. `orderRecord.choices`에 `reference` "PO 4500123456", `project` "Kv. Abborren", `peppolMissing` true.
+19. `?sample`: 단체 칸의 이름 "Organisation, company or school" / "Organisation, företag eller skola". `ANSWER`의 승인 체크 글 "… and I may order for the organisation or for myself." / "… och har behörighet att beställa för organisationen, eller beställer för egen del." 두 쪽의 라디오·체크가 검정(`accent-color`).
+20. 코드: `npm test` 132개 통과, 그 가운데 "session 43"의 여섯(견적서의 "Er referens: …", "Projekt: …", "Peppol-ID för fakturan saknas", "För ert interna godkännande", "Kabelöppning (i T-01)"과 승인 때의 번호가 기록으로 들어가는 것).
+21. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·구성기·ORDER·`?sample`·ANSWER(승인을 고른 상태)의 가로 넘침 0. 주문 화면 높이(ORDER, 영어, 새 탭): 2,709 px(1280)·5,359 px(390).
+
+### 검수 결과
+(검수 뒤에 채움)
+
+막힌 것(오류 문구)
+- 리서치: 오류가 뜬 열람 실패는 없음. Etsy 목록 한 건은 "Sorry, this item and shop are currently unavailable". 리서치 담당이 스스로 적은 규칙 어김: 검색·열람 41회(정한 약 35회를 6회 넘김). P-386의 출처는 검색 결과만 보고 본문을 열지 않음. 외부 연락·가입·개인 연락처 기록 없음.
+- 찾지 못함: 7곳의 대표 경로(P-381 ~ P-387), 11곳의 2027 일정, Karlskrona konsthall, 치수를 넣으면 값이 나오는 자작 합판 좌대 사이트, 2027-01-01부터의 referensränta(게시 전).
+- 이 세션의 한계: 실제 휴대폰·Safari·화면 낭독기로 보지 못함(Chromium만). 떠 있는 판에서 양식이 실제로 받아지는지, 특히 `answer` 양식의 새 칸 `reference`·`peppolId`가 Netlify Forms에 잡히는지는 볼 수 없음. 견적서 파일(내부 화면에서 만드는 것)은 테스트로만 확인하고 화면에서 뽑아 보지 않음. 스웨덴어 고침은 모국어 화자의 검토가 아님. "발주 번호가 결재 뒤에 나온다"는 가정.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (44차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). `git fetch` 뒤에 푸시를 시험할 것(작업 폴더가 옛 커밋에 머물러 있음).
+- 사이트, 먼저 할 것: 검수가 찾은 결함이 있으면 그것부터. 그다음 비평 43에서 남은 것: **1280 폭 구성기의 붙은 담기 막대**(8위: 담기 단추 y 2,156), **구성기의 하중 한 줄**(7위의 나머지: "Heavy object? We have no load figure yet. …"), 주문 줄의 번호 단추 둘을 하나로(자를 것 1, 다섯 줄에서 약 400 px), 합계 아래 회색 글 넷 줄이기, 건너뛰기 링크 "Skip to your details", 입력 칸 테두리 대비(#cfcfcf → 3:1), 줄 단추의 `aria-label`에 가구 이름, 발·모서리가 "모든 가구에"라는 힌트, 견적 답의 머리말 아래 줄.
+- 넘어온 것(42차에서): 친구에게 보낸 링크의 화면(`shared=1`), 견적 답 쪽의 개인용 글(`inc=1`이면 회사 칸을 숨김), 배송·수령 두 합계(**44차에 하거나 닫음**).
+- 스웨덴어: 품목 이름("Displaykub" → "Utställningskub" 등)과 "Radsumma, exkl. moms" 통일은 한 사람의 확인 뒤에. 첫 화면의 "du"와 "ni"가 섞인 곳을 "ni"로 맞출지.
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(여섯째 바퀴). 걸을 때 opus 비평. 새로 넣은 것마다 옆 길(새로고침, 같은 주소 다시 열기, 보낸 뒤)을 푸시 전에 걷기.
+- 자동 연계: 청구서 초안이 기록의 `choices.reference`·`peppolId`를 미리 채우게, 답의 종류별 다음 문서(Q2 초안. **44차에 하거나 닫음**).
+- 서비스의 폭: 새 품목 후보의 ROI를 한 번 다시 볼 차례(27차 뒤로 보지 않음).
+- 잠재 고객: 상업 갤러리(덴마크) 또는 가게·진열(스웨덴 전역). 43차의 7곳 대표 경로.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 같은 쪽에서).
+
 ## 2026-12-26 06:52 UTC (42차)
 
 출발점: 41차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 35차의 커밋에 머물러 있어 첫 시험은 "hint: … integrate the remote changes", `git fetch`·`merge --ff-only` 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 01:40 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 fba7793**(state ready, 배포 2026-12-26 01:15:18 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(9f5fc7f)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(121 → 126개). 메일 0통.

@@ -168,7 +168,7 @@ export interface LinkChoices {
   access: 'kerb' | 'ground' | 'upstairs'
   speed: 'usual' | 'rush'
   /** Session 33. */
-  cable: 'none' | 'base' | 'top'
+  cable: 'none' | 'base' | 'top' | 'hole'
   feet: boolean
   exactDay: boolean
   sample: boolean
@@ -201,7 +201,7 @@ const LINK_ENUMS = {
   edges: ['eased', 'round', 'chamfer'],
   access: ['kerb', 'ground', 'upstairs'],
   speed: ['usual', 'rush'],
-  cable: ['none', 'base', 'top'],
+  cable: ['none', 'base', 'top', 'hole'],
   placement: ['unknown', 'surface', 'points'],
 } as const
 const LINK_FLAGS = ['exactDay', 'sample', 'matched', 'feet'] as const
@@ -478,8 +478,10 @@ export interface ContactDraft {
   email: string
   phone: string
   address: string
+  /** Session 43: the second address for the quote was the one field a reload emptied. */
+  copyTo: string
 }
-export const emptyContactDraft = (): ContactDraft => ({ name: '', email: '', phone: '', address: '' })
+export const emptyContactDraft = (): ContactDraft => ({ name: '', email: '', phone: '', address: '', copyTo: '' })
 export function parseContactDraft(raw: string | null): ContactDraft {
   const out = emptyContactDraft()
   if (!raw) return out
@@ -491,6 +493,7 @@ export function parseContactDraft(raw: string | null): ContactDraft {
     out.email = text(v.email, 200)
     out.phone = text(v.phone, 60)
     out.address = text(v.address, 400)
+    out.copyTo = text(v.copyTo, 200)
   } catch {
     // An unreadable draft is an empty one.
   }
@@ -506,7 +509,7 @@ export function loadContactDraft(): ContactDraft {
 }
 export function saveContactDraft(d: ContactDraft): void {
   try {
-    if (d.name === '' && d.email === '' && d.phone === '' && d.address === '') window.sessionStorage.removeItem(CONTACT_KEY)
+    if (d.name === '' && d.email === '' && d.phone === '' && d.address === '' && d.copyTo === '') window.sessionStorage.removeItem(CONTACT_KEY)
     else window.sessionStorage.setItem(CONTACT_KEY, JSON.stringify(d))
   } catch {
     // Without storage the fields still hold for this page view.
@@ -551,9 +554,21 @@ export function saveSentReceipt(v: unknown | null): void {
  * Session 42: an order opened from a link used to replace, without a word, what this browser had in
  * its own order. The pieces that were there are set aside and can be added back.
  */
-export function setAsideOrder(own: OrderItem[], linked: OrderItem[] | null): OrderItem[] {
-  if (!linked || own.length === 0) return []
-  return JSON.stringify(own) === JSON.stringify(linked) ? [] : own
+export function setAsideOrder(own: OrderItem[], linked: OrderItem[] | null, already: OrderItem[] = []): OrderItem[] {
+  if (!linked) return []
+  // Session 43 (session 42 verification, D3 to D5): lines the link itself carries are not set aside
+  // (adding them back would double them), and what was set aside earlier is kept, not overwritten,
+  // when the same link or another one is opened before the customer has chosen.
+  const key = (it: OrderItem) => JSON.stringify([it.design, it.qty, it.mark ?? ''])
+  const inLink = new Set(linked.map(key))
+  const out = [...already]
+  const have = new Set(already.map(key))
+  for (const it of own) {
+    if (inLink.has(key(it)) || have.has(key(it))) continue
+    have.add(key(it))
+    out.push(it)
+  }
+  return out
 }
 const ASIDE_KEY = 'sockel-aside-v1'
 export function loadAside(): OrderItem[] {

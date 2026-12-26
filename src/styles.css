@@ -2514,3 +2514,13 @@ main select {
     object-position: 50% 48%;
   }
 }
+
+/* Session 43: radios and checks on the sample and answer pages follow the ink colour like the rest. */
+.sample-form input[type='radio'],
+.sample-form input[type='checkbox'] {
+  accent-color: var(--ink);
+}
+#line-removed:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

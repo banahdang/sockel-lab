@@ -323,7 +323,16 @@
 - **예상 비용**: 출처 있는 값 없음.
 - **사이트에 필요한 것**: 덴마크 주소의 운임(운송 견적 뒤), 덴마크 개인에게 보일 조건(스웨덴 조건 + 덴마크 강행 규정 인정), 값은 SEK 그대로.
 
+## 43차 추가: 공공 전시장, 스코네 밖의 남은 곳 (근거 `docs/research/venues-sweden-benchmark-refrate-43.md` 2절과 `docs/prospects.csv` P-376 ~ P-387. 요약 열람, 적합도는 추정)
+- **어디서 찾는가**: 시·주(län)의 문화 부서가 운영하는 konsthall과 지역 박물관, 스톡홀름 근교의 재단·시립 전시장. 이번 12곳: Marabouparken(Sundbyberg), Tensta konsthall, Millesgården(Lidingö), Bohusläns museum(Uddevalla), Örnsköldsviks museum och konsthall, Södertälje konsthall, Botkyrka konsthall, Skellefteå konsthall, Sandvikens konsthall, Rackstadmuseet(Arvika), Waldemarsudde, Jönköpings läns museum.
+- **무엇을 사는가**: 기획전마다 좌대·진열대(추정). 공예·은공예 전시는 좌대 의존이 큼(Millesgården의 2027 전시).
+- **언제 사는가**: 날짜가 공개된 것은 하나. Millesgården "TORUN – Timeless in Silver" 2027-04-17 ~ 09-19(https://www.millesgarden.se/en/exhibitions/coming-exhibitions). 납기 5주(임시값)로 세면 접촉은 1 ~ 2월(추정). 나머지 11곳은 2027 일정을 찾지 못함("없다"가 아니라 "못 찾음").
+- **광고 경로**: 대표 메일이 확인된 곳은 4곳(Marabouparken, Tensta, Millesgården, Bohusläns museum), 전화만 1곳(Örnsköldsvik), 7곳은 대표 경로 미확인. 스코네 밖이라 팔레트 운임이 정해진 뒤의 3차 후보(판단). 광고 집행·접촉 없음.
+- **사이트에 필요한 것**(비평 43에서, 이 세그먼트의 길): 견적을 승인할 때 발주 번호·Peppol ID를 적는 칸(43차에 넣음), 견적서의 내부 결재 줄(43차에 넣음), 구성기의 하중 안내 한 줄(44차).
+- 예상 비용: 출처 있는 값 없음.
+
 ## 다음 차례
+- 43차 뒤: 상업 갤러리(덴마크) 또는 가게·진열(스웨덴 전역의 남은 곳). 43차의 7곳 대표 경로, Konstrundan 2027 날짜(ÖSKG), 스코네 1차 후보의 2027 봄 일정 재확인(1월).
 - 42차 뒤: 공공 전시장(스웨덴 전역의 남은 곳) 또는 상업 갤러리(덴마크), 덴마크 학교 5곳의 대표 경로, Konstrundan 2027을 ÖSKG에서, 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜.
 - 41차 뒤: 대학·학생(덴마크), Konstrundan 2027 날짜를 ÖSKG에서(넘어옴), 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜(넘어옴), 설계자용 한 쪽 소개의 시안(opus), Indicum·Konkret의 대표 메일.
 - 40차 뒤: 대학·학생(덴마크) 또는 미술·디자인·건축(스웨덴 전역의 인테리어 사무소). Konstrundan 2027 날짜를 ÖSKG에서 확인, Annabell·Designtorget의 대표 경로. 가게용 검색 쪽 시안은 닫음(40차 판단: 값이 맞지 않는 세그먼트에 광고 쪽을 먼저 만들지 않음).

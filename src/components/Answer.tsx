@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { brand } from '../config/site'
 import { costs } from '../config/pricing'
-import { answerFromLink, parseQuoteNumber, quoteReplyJson, quoteReplyText, todayInSweden, type QuoteReplyKind } from '../core/documents'
+import { answerFromLink, cleanPieces, parseQuoteNumber, quoteReplyJson, quoteReplyText, todayInSweden, type QuoteReplyKind } from '../core/documents'
 import { LangSwitch, useLang } from '../i18n'
 import { Logo } from './Logo'
 
@@ -15,6 +15,29 @@ import { Logo } from './Logo'
  */
 const linked = answerFromLink(window.location.search)
 
+type SentAnswer = { quote: string; kind: QuoteReplyKind; name: string; message: string; organisation?: string; reference?: string; peppolId?: string; day?: string }
+/** Session 43: the answer stays for the tab, so a reload shows what was answered instead of an empty form for the same quote. */
+const ANSWER_KEY = 'sockel-answer-sent-v1'
+function loadSentAnswer(): SentAnswer | null {
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(ANSWER_KEY) ?? 'null') as SentAnswer | null
+    if (!v || typeof v !== 'object' || typeof v.quote !== 'string' || !parseQuoteNumber(v.quote)) return null
+    if (!['approve', 'without', 'change', 'decline'].includes(v.kind)) return null
+    // Only for the quote this page was opened for.
+    return linked.quote !== '' && v.quote === linked.quote ? v : null
+  } catch {
+    return null
+  }
+}
+function saveSentAnswer(v: SentAnswer | null) {
+  try {
+    if (v) window.sessionStorage.setItem(ANSWER_KEY, JSON.stringify(v))
+    else window.sessionStorage.removeItem(ANSWER_KEY)
+  } catch {
+    // Without storage the page still shows the answer until it is left.
+  }
+}
+
 export function Answer() {
   const { t, lang } = useLang()
   const a = t.answer
@@ -26,13 +49,19 @@ export function Answer() {
   const [problem, setProblem] = useState<'kind' | 'quote' | 'name' | 'message' | null>(null)
   // Session 41 (V8): after sending, the keyboard and a screen reader land on the result, not on the page top.
   const doneRef = useRef<HTMLHeadingElement>(null)
-  const [sent, setSent] = useState<{ quote: string; kind: QuoteReplyKind; name: string; message: string } | null>(null)
+  const [sent, setSentState] = useState<SentAnswer | null>(loadSentAnswer)
+  const [fresh, setFresh] = useState(false)
+  const setSent = (v: SentAnswer | null) => {
+    saveSentAnswer(v)
+    setSentState(v)
+    setFresh(v !== null)
+  }
   useEffect(() => {
     document.title = `${a.heading} | ${brand.name}`
   }, [a])
   useEffect(() => {
-    if (sent) doneRef.current?.focus()
-  }, [sent])
+    if (sent && fresh) doneRef.current?.focus()
+  }, [sent, fresh])
 
   const parsed = parseQuoteNumber(quote)
   // The total is only shown for the quote the link was made for: a retyped number keeps no borrowed figure.
@@ -82,13 +111,19 @@ export function Answer() {
     body.set('language', lang)
     body.set('totalExVat', total === null ? '' : String(total))
     body.set('validUntil', until ?? '')
-    body.set('answerRecord', quoteReplyJson({ quote: parsed.number, answer: kind, day: today, name, totalExVatKr: total, message: said }))
+    // Session 43: a PO number or a Peppol ID that exists only after the internal decision is given here, not in an e-mail.
+    const withIds = kind === 'approve' && !linked.priceInc
+    const reference = withIds ? cleanPieces(String(typed.get('reference') ?? '')) : ''
+    const peppolId = withIds ? cleanPieces(String(typed.get('peppolId') ?? '')) : ''
+    body.set('reference', reference)
+    body.set('peppolId', peppolId)
+    body.set('answerRecord', quoteReplyJson({ quote: parsed.number, answer: kind, day: today, name, totalExVatKr: total, message: said, ...(reference ? { reference } : {}), ...(peppolId ? { peppolId } : {}) }))
     if (kind === 'approve') body.delete('message')
     setStatus('sending')
     try {
       const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      setSent({ quote: parsed.number, kind, name, message: said })
+      setSent({ quote: parsed.number, kind, name, message: said, organisation: String(typed.get('organisation') ?? '').trim(), reference, peppolId, day: today })
       setStatus('editing')
       window.scrollTo(0, 0)
     } catch {
@@ -113,12 +148,15 @@ export function Answer() {
         [
           [a.quoteNumber, sent.quote],
           [a.copyAnswer, a.kinds[sent.kind].short],
-          [a.copyDay, today],
+          [a.copyDay, sent.day ?? today],
           [a.name, sent.name],
-          ...(sent.kind === 'approve' && totalText ? ([[a.copyTotal, totalText]] as [string, string][]) : []),
+          [a.organisation, sent.organisation ?? ''],
+          [a.referenceShort, sent.reference ?? ''],
+          [a.peppolShort, sent.peppolId ?? ''],
+          ...(sent.kind === 'approve' && total !== null ? ([[a.copyTotal, linked.priceInc ? a.copyTotalInc(kr(total * (1 + costs.vatRate))) : a.copyTotalEx(kr(total), kr(total * (1 + costs.vatRate)))]] as [string, string][]) : []),
           [a.kinds[sent.kind].messageLabel ?? a.message, sent.message],
         ],
-        [a.kinds[sent.kind].done(sent.quote), a.doneNoMail],
+        [a.kinds[sent.kind].done(sent.quote), a.copyNoMail],
       )
       const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
       const link = document.createElement('a')
@@ -138,6 +176,11 @@ export function Answer() {
           {sent.message && (
             <p id="answer-done-message">
               {a.kinds[sent.kind].messageLabel ?? a.message}: {sent.message}
+            </p>
+          )}
+          {(sent.reference || sent.peppolId) && (
+            <p id="answer-done-ids">
+              {[sent.reference ? `${a.referenceShort}: ${sent.reference}` : '', sent.peppolId ? `${a.peppolShort}: ${sent.peppolId}` : ''].filter(Boolean).join(' · ')}
             </p>
           )}
           <p className="muted small">{a.doneNoMail}</p>
@@ -252,6 +295,19 @@ export function Answer() {
             {a.organisation} <span className="opt">{a.optional}</span>
             <input name="organisation" autoComplete="organization" />
           </label>
+          {kind === 'approve' && !linked.priceInc && (
+            <>
+              <label>
+                {a.reference} <span className="opt">{a.optional}</span>
+                <input name="reference" id="answer-reference" maxLength={80} autoComplete="off" aria-describedby="answer-reference-hint" />
+                <span className="field-hint" id="answer-reference-hint">{a.referenceHint}</span>
+              </label>
+              <label>
+                {a.peppol} <span className="opt">{a.optional}</span>
+                <input name="peppolId" id="answer-peppol" maxLength={80} autoComplete="off" placeholder="0007:2120000000" />
+              </label>
+            </>
+          )}
           {kind === 'approve' && (
             <>
               <label className="sample-finish answer-may">

@@ -95,12 +95,13 @@ export function addSetToOrder(items: OrderItem[], set: DesignSet): OrderItem[] {
 }
 
 /**
- * Calculated weight of an order in kg (session 13): each piece rounded to a
- * whole kilogram first, so the total matches the per-piece figures shown to
- * the customer. From plywood density, not weighed; no packaging.
+ * Calculated weight of an order in kg (session 13). Session 43: added up first and rounded once,
+ * so the customer's page, the job sheet and the workshop table of the internal view say the same
+ * figure (rounding each piece first gave 176 kg on one and 178 kg on the other for the same order).
+ * From plywood density, not weighed; no packaging.
  */
 export function orderWeightKg(items: OrderItem[]): number {
-  return items.reduce((n, it) => n + Math.round(quote(it.design).weightKg) * it.qty, 0)
+  return Math.round(items.reduce((n, it) => n + quote(it.design).weightKg * it.qty, 0))
 }
 
 /** What someone collecting or receiving an order needs to plan around (session 16). */

@@ -58,6 +58,8 @@ export const cableOptions = [
   { id: 'none', price: 'included' as OptionPrice, priceKr: null as number | null },
   { id: 'base', price: 'quote' as OptionPrice, priceKr: null as number | null },
   { id: 'top', price: 'quote' as OptionPrice, priceKr: null as number | null },
+  // Session 43: a table stands on legs with the space under it open, so it needs the hole and no notch.
+  { id: 'hole', price: 'quote' as OptionPrice, priceKr: null as number | null },
 ] as const
 export const cableSizes = { notchWidthMm: 60, notchHeightMm: 30, holeDiameterMm: 60 }
 

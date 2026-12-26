@@ -416,11 +416,6 @@ export function Configurator() {
                 +
               </button>
             </div>
-            {qty > 1 && (
-              <span className="qty-total" aria-live="polite">
-                {t.config.qtyTotal(qty, shown(q.priceExVat), shown(q.priceExVat * qty))}
-              </span>
-            )}
           </div>
           {editLine !== null ? (
             <>

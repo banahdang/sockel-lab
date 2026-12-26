@@ -229,13 +229,12 @@ describe('work order', () => {
     expect(() => nestSheets([{ lengthMm: 2600, widthMm: 300, qty: 1 }])).toThrow()
   })
 
-  it('order weight is the sum of the rounded per-piece weights', () => {
+  it('order weight is added up first and rounded once (session 43)', () => {
     const a = normalise({ ...defaultDesign('podium'), width: 400, depth: 400, height: 1000 })
     const b = normalise({ ...defaultDesign('podium'), width: 600, depth: 600, height: 800 })
     const wa = Math.round(quote(a).weightKg)
-    const wb = Math.round(quote(b).weightKg)
     expect(orderWeightKg([])).toBe(0)
-    expect(orderWeightKg([{ design: a, qty: 3 }, { design: b, qty: 1 }])).toBe(3 * wa + wb)
+    expect(orderWeightKg([{ design: a, qty: 3 }, { design: b, qty: 1 }])).toBe(Math.round(3 * quote(a).weightKg + quote(b).weightKg))
     expect(wa).toBeGreaterThan(10)
     expect(wa).toBeLessThan(40)
   })
@@ -1775,7 +1774,7 @@ describe('session 42', () => {
   it('reads the contact fields kept for the tab and nothing of the wrong shape', () => {
     expect(parseContactDraft(null)).toEqual(emptyContactDraft())
     expect(parseContactDraft('{')).toEqual(emptyContactDraft())
-    expect(parseContactDraft(JSON.stringify({ name: 'Anna', email: 5, phone: 'x'.repeat(100), address: 'Storgatan 1' }))).toEqual({ name: 'Anna', email: '', phone: 'x'.repeat(60), address: 'Storgatan 1' })
+    expect(parseContactDraft(JSON.stringify({ name: 'Anna', email: 5, phone: 'x'.repeat(100), address: 'Storgatan 1' }))).toEqual({ name: 'Anna', email: '', phone: 'x'.repeat(60), address: 'Storgatan 1', copyTo: '' })
   })
   it('takes back a sent receipt only with a reference of our shape and at least one line', () => {
     const ok = { ref: 'SK-20261226-AB12', items: [{ qty: 1 }], total: 4250 }
@@ -1797,5 +1796,88 @@ describe('session 42', () => {
     const q = `${orderLinkQuery(addToOrder([], defaultDesign(products[0].id), 1), defaultLinkChoices)}${noteToLink({ project: 'Kv. Abborren', heaviest: '45', cablePieces: 'P-01' })}`
     expect(noteFromLink(`?${q}`)).toEqual({ project: 'Kv. Abborren', heaviest: '45', cablePieces: 'P-01' })
     expect(orderFromLink(`?${q}`)?.length).toBe(1)
+  })
+})
+
+describe('session 43', () => {
+  const podium = defaultDesign('podium')
+  const choices: OrderChoices = { ref: 'SK-20261226-AB12', customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'peppol', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+  const names = { product: (id: string) => `P:${id}`, finish: (id: string) => `F:${id}` }
+  const answers = { ...emptyQuoteAnswers(), customer: 'Kommunens konsthall\nStorgatan 1', readyDate: '2027-04-01', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30, amounts: { freight: 900, cable: 400 } }
+
+  it('keeps what was set aside when the same link is opened again, and never sets the link\'s own lines aside (D3 to D5)', () => {
+    const bench = addToOrder([], defaultDesign(products[1].id), 1)
+    const link = addToOrder([], podium, 2)
+    const other = addToOrder([], defaultDesign(products[2].id), 1)
+    // D3: the browser now holds the link's order; the bench set aside before stays.
+    expect(setAsideOrder(link, link, bench)).toEqual(bench)
+    // D4: after adding the bench back, opening the link again sets only the bench aside.
+    expect(setAsideOrder([...link, ...bench], link, [])).toEqual(bench)
+    // D5: another link before choosing keeps the first own order and adds what the browser held.
+    expect(setAsideOrder(link, other, bench)).toEqual([...bench, ...link])
+    // nothing twice
+    expect(setAsideOrder(bench, link, bench)).toEqual(bench)
+  })
+
+  it('keeps the second address for the quote with the contact fields', () => {
+    expect(parseContactDraft(JSON.stringify({ name: 'A', copyTo: 'chef@example.com' })).copyTo).toBe('chef@example.com')
+    expect(emptyContactDraft().copyTo).toBe('')
+  })
+
+  it('takes "hole in the top only" as a cable choice in the link and the job sheet', () => {
+    const q = orderLinkQuery(addToOrder([], defaultDesign('table'), 1), { ...defaultLinkChoices, cable: 'hole' })
+    expect(choicesFromLink(`?${q}`).cable).toBe('hole')
+    const sheet = workInstruction(addToOrder([], defaultDesign('table'), 1), { ...choices, cable: 'hole', cablePieces: 'the table' })
+    expect(sheet).toContain('CABLE OPENING in the table: a round hole')
+    expect(sheet).toContain('NO notch at the floor')
+    expect(manualReasons({ ...choices, cable: 'hole' }, '2026-12-26', 5)).toContain('cable')
+  })
+
+  it('puts the reference, the project, the missing Peppol ID and a line for the internal approval on an organisation\'s quote', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: podium, qty: 2 }], { ...choices, cable: 'hole', cablePieces: 'T-01', reference: 'PO 4500123456', project: 'Vårutställning', peppolMissing: true }, ['freight', 'cable'], '2026-12-26T12:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    expect(rec.choices.reference).toBe('PO 4500123456')
+    const html = quoteHtml(rec, answers, { vatRate: 0.25, seller: null, todayIso: '2026-12-27', lang: 'sv', siteUrl: 'https://example.test/', names })
+    if (typeof html !== 'string') throw new Error('expected a file')
+    expect(html).toContain('Er referens: PO 4500123456')
+    expect(html).toContain('Projekt: Vårutställning')
+    expect(html).toContain('Peppol-ID för fakturan saknas')
+    expect(html).toContain('För ert interna godkännande')
+    expect(html).toContain('Kabelöppning (i T-01)')
+    expect(html.indexOf('internal-approval')).toBeLessThan(html.indexOf('how-to-answer'))
+    // a private buyer's quote has neither the Peppol line nor the internal approval
+    const priv = readOrderRecord(orderRecordJson([{ design: podium, qty: 1 }], { ...choices, customer: 'private', handover: 'collect' }, [], '2026-12-26T12:00:00.000Z'))
+    if ('error' in priv) throw new Error(priv.error)
+    const privHtml = quoteHtml(priv, { ...answers, amounts: {}, paymentText: 'Faktura, 10 dagar', withdrawal: 'Ingen ångerrätt för måttbeställt' }, { vatRate: 0.25, seller: null, todayIso: '2026-12-27', lang: 'sv', names })
+    if (typeof privHtml !== 'string') throw new Error(`expected a file, got ${JSON.stringify(privHtml)}`)
+    expect(privHtml).not.toContain('internal-approval')
+    expect(privHtml).not.toContain('Peppol')
+    // the job sheet names the project
+    expect(workInstruction([{ design: podium, qty: 2 }], { ...choices, project: 'Vårutställning' })).toContain('PROJECT: Vårutställning')
+  })
+
+  it('carries a PO number and a Peppol ID given with the approval into the approved record', () => {
+    const rec = readOrderRecord(orderRecordJson([{ design: podium, qty: 2 }], { ...choices, peppolMissing: true }, ['freight'], '2026-12-26T12:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const a = { ...answers, amounts: { freight: 900 } }
+    const quoted = markQuoted(rec, '2026-12-27', 1, a)
+    const reply = readQuoteReply(quoteReplyJson({ quote: `${rec.ref}-Q1`, answer: 'approve', day: '2026-12-28', name: 'T. Tekniker', totalExVatKr: quoteTotalExVat(rec, a), message: '', reference: 'PO 77 <b>', peppolId: '0007:2120000000' }))
+    if ('error' in reply) throw new Error(reply.error)
+    expect(reply.reference).toBe('PO 77 b')
+    const ok = applyQuoteReply(quoted, reply, '2026-12-29')
+    expect(ok).toMatchObject({ status: 'approved', peppolId: '0007:2120000000', choices: { reference: 'PO 77 b', peppolMissing: false } })
+    // an answer without them changes nothing in the choices
+    const plain = readQuoteReply(quoteReplyJson({ quote: `${rec.ref}-Q1`, answer: 'approve', day: '2026-12-28', name: 'T', totalExVatKr: quoteTotalExVat(rec, a), message: '' }))
+    if ('error' in plain) throw new Error(plain.error)
+    const same = applyQuoteReply(quoted, plain, '2026-12-29')
+    expect(same).toMatchObject({ status: 'approved', choices: { peppolMissing: true } })
+    expect('peppolId' in (same as object)).toBe(false)
+  })
+
+  it('says the same weight on the customer page, the job sheet and the workshop table', () => {
+    const order = [{ design: normalise({ ...podium, width: 400, depth: 400, height: 900 }), qty: 2 }, { design: normalise({ ...defaultDesign('bench'), width: 1500 }), qty: 2 }]
+    const rec = JSON.parse(orderRecordJson(order, choices, [], '2026-12-26T12:00:00.000Z'))
+    expect(orderWeightKg(order)).toBe(rec.workshop.weightKg)
+    expect(workInstruction(order, choices)).toContain(`about ${rec.workshop.weightKg} kg`)
   })
 })
