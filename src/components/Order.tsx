@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
 import { applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
@@ -35,6 +35,9 @@ const linked = orderFromLink(window.location.search)
 const linkedChoices = linked ? choicesFromLink(window.location.search) : loadChoices()
 // Session 41: the project name, the heaviest object and the cable pieces a designer put in the link.
 const linkedNote = linked ? noteFromLink(window.location.search) : null
+// Session 42: what this browser had in its own order before a link replaced it.
+const asideAtLoad = linked ? setAsideOrder(loadOrder(), linked) : []
+if (asideAtLoad.length > 0) saveAside(asideAtLoad)
 const linkedHasChoices = linked !== null && new URLSearchParams(window.location.search).has('c')
 
 /** Hands a generated text file to the browser as a download. */
@@ -704,7 +707,9 @@ export function Order() {
   // Session 32: the mark field is folded behind a button per line; lines whose field the customer opened (a line with a mark is always open).
   const [markOpen, setMarkOpen] = useState<number[]>([])
   const [linkCopied, setLinkCopied] = useState(false)
-  const [project, setProject] = useState(() => (linkedNote && linkedNote.project !== '' ? linkedNote.project : loadProject()))
+  const [contact, setContact] = useState(loadContactDraft)
+  useEffect(() => saveContactDraft(contact), [contact])
+  const [project, setProject] = useState(() => (linkedNote ? linkedNote.project : loadProject()))
   useEffect(() => saveProject(project), [project])
   // Session 41: the finishes before "all unfinished instead", so one tap puts them back.
   const [rawUndo, setRawUndo] = useState<OrderItem['design']['finish'][] | null>(null)
@@ -719,7 +724,6 @@ export function Order() {
     window.addEventListener('scroll', check, { passive: true })
     return () => window.removeEventListener('scroll', check)
   }, [])
-  const [invoiceSame, setInvoiceSame] = useState(false)
   useEffect(() => {
     // Drop `items=` from the address so a reload keeps later edits instead of the link's list.
     if (!linked) return
@@ -832,7 +836,7 @@ export function Order() {
           ],
           notes: s.notes,
           linkLabel: s.link,
-          link: `${window.location.origin}${window.location.pathname}?${orderLinkQuery(list, lc)}`,
+          link: `${window.location.origin}${window.location.pathname}?${orderLinkQuery(list, lc)}${noteToLink({ project, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces })}`,
           dated: s.dated(new Date().toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long' })),
         },
       ),
@@ -872,17 +876,20 @@ export function Order() {
   const [packing, setPacking] = useState<PackingId>(linkedChoices.packing)
   const [edges, setEdges] = useState<EdgeId>(linkedChoices.edges)
   const [cable, setCable] = useState<CableId>(linkedChoices.cable)
-  const [cablePieces, setCablePieces] = useState(() => (linkedNote && linkedNote.cablePieces !== '' ? linkedNote.cablePieces : loadCablePieces()))
+  const [cablePieces, setCablePieces] = useState(() => (linkedNote ? linkedNote.cablePieces : loadCablePieces()))
   useEffect(() => saveCablePieces(cablePieces), [cablePieces])
   const [feet, setFeet] = useState(linkedChoices.feet)
   const [access, setAccess] = useState<AccessId>(linkedChoices.access)
-  const [address, setAddress] = useState('')
+  const address = contact.address
+  const setAddress = (v: string) => setContact((c) => ({ ...c, address: v }))
   const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
   const [exactDay, setExactDay] = useState(linkedChoices.exactDay)
   // Session 35: the invoice block is kept for the tab (method, the text per method, organisation, number, reference).
   const [invoiceDraft, setInvoiceDraft] = useState(loadInvoiceDraft)
   useEffect(() => saveInvoiceDraft(invoiceDraft), [invoiceDraft])
   const invoice: InvoiceId = invoiceDraft.method
+  const invoiceSame = invoiceDraft.same
+  const setInvoiceSame = (same: boolean) => setInvoiceDraft((d) => ({ ...d, same }))
   const setInvoice = (method: InvoiceId) => setInvoiceDraft((d) => ({ ...d, method }))
   const setInvoiceTo = (text: string) => setInvoiceDraft((d) => ({ ...d, to: { ...d.to, [d.method]: text } }))
   /** A required field holding only spaces passes the browser's check: mark it invalid (session 34 verification, defect 1). */
@@ -894,7 +901,7 @@ export function Order() {
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
   const [sample, setSample] = useState(linkedChoices.sample)
   // Session 38: notes, the heaviest object and the way in are kept for the tab (they were lost on a trip to the 3D view).
-  const [draft, setDraft] = useState(() => (linkedNote && linkedNote.heaviest !== '' ? { ...loadOrderDraft(), heaviest: linkedNote.heaviest } : loadOrderDraft()))
+  const [draft, setDraft] = useState(() => (linkedNote ? { ...loadOrderDraft(), heaviest: linkedNote.heaviest, heaviestOn: linkedNote.heaviest === '' ? '' : loadOrderDraft().heaviestOn } : loadOrderDraft()))
   useEffect(() => saveOrderDraft(draft), [draft])
   const heaviest = draft.heaviest
   const setHeaviest = (v: string) => setDraft((d) => ({ ...d, heaviest: v }))
@@ -915,9 +922,22 @@ export function Order() {
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
   const [vatView, setVatView] = useVatView()
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
-  const [sent, setSent] = useState<{ ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[]; copyTo: string } | null>(
-    null,
-  )
+  type Sent = { ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[]; copyTo: string; email?: string; approveBy?: string }
+  // Session 42: the receipt of the last request comes back after a reload, as long as no new order has been started.
+  const [sent, setSentState] = useState<Sent | null>(() => (linked || loadOrder().length > 0 ? null : loadSentReceipt<Sent>()))
+  const setSent = (v: Sent | null) => {
+    saveSentReceipt(v)
+    setSentState(v)
+  }
+  useEffect(() => {
+    if (!sent && items.length > 0) saveSentReceipt(null)
+  }, [sent, items.length])
+  const [justSent, setJustSent] = useState(false)
+  useEffect(() => {
+    if (justSent) document.getElementById('order-done-heading')?.focus()
+  }, [justSent])
+  const [aside, setAside] = useState<OrderItem[]>(() => (linked ? asideAtLoad : loadAside()))
+  useEffect(() => saveAside(aside), [aside])
 
   useEffect(() => {
     document.title = `${o.title} | ${brand.name}`
@@ -943,7 +963,8 @@ export function Order() {
   const longDate = (iso: string) =>
     new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' })
   const needed = neededBy(deadline, receiveBy)
-  const tight = needed !== '' && (handover === 'deliver' ? needed <= isoDate(earliest) : needed < isoDate(earliest))
+  const pastDate = (deadline !== '' && deadline < isoDate(today)) || (receiveBy !== '' && receiveBy < isoDate(today))
+  const tight = !pastDate && needed !== '' && (handover === 'deliver' ? needed <= isoDate(earliest) : needed < isoDate(earliest))
   /** Session 39 (session 38 verification, defect 3): the day works on paper, but the approval day is within a week and the quote has to come first. */
   const approvalSoon = needed !== '' && !tight && approveBy(needed, brand.leadTimeWeeks) <= approvalSoonLimit(isoDate(today))
   /** Session 38: a delivery with an opening date but no latest receiving day is counted to the day the pieces leave the workshop. */
@@ -1004,11 +1025,13 @@ export function Order() {
     const n = items[index]?.qty ?? 1
     if (!canSplitLine(items, index)) return
     setItems((list) => splitLine(list, index))
+    setRawUndo(null)
     setMarkOpen((list) => [...list.filter((i) => i !== index).map((i) => (i > index ? i + n - 1 : i)), ...Array.from({ length: n }, (_, k) => index + k)])
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`input[name="mark-${index + 1}"]`)?.focus())
   }
   const remove = (index: number) => {
     setItems((list) => list.filter((_, i) => i !== index))
+    setRawUndo(null)
     setMarkOpen((list) => list.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i)))
   }
 
@@ -1072,8 +1095,13 @@ export function Order() {
         body: body.toString(),
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: customer === 'organisation' ? String(form.get('copyTo') ?? '').trim() : '' })
+      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: customer === 'organisation' ? String(form.get('copyTo') ?? '').trim() : '', email: String(form.get('email') ?? '').trim(), approveBy: approval })
+      setJustSent(true)
+      setContact(emptyContactDraft())
+      setAside([])
       setItems([])
+      setProject('')
+      setCablePieces('')
       clearChoices()
       setDraft(emptyOrderDraft())
       saveCablePieces('')
@@ -1150,10 +1178,18 @@ export function Order() {
         {header}
         <main className="order-done">
           <p className="eyebrow">{o.doneEyebrow}</p>
-          <h1>{o.doneHeading}</h1>
-          <p className="lede">
+          <h1 id="order-done-heading" tabIndex={-1}>{o.doneHeading}</h1>
+          <p className="lede" role="status">
             {o.doneBefore} <strong>{sent.ref}</strong>. {o.doneAfter}
           </p>
+          {/* Session 42: where the quote goes, that no automatic e-mail comes, and the copy at the top. */}
+          <p id="done-email">
+            {sent.email ? <>{o.doneEmailBefore} <strong>{sent.email}</strong>. </> : null}{o.doneNoAutoMail}{' '}
+            <button type="button" className="linklike no-print" id="done-copy-top" onClick={downloadCopy}>
+              {o.copy}
+            </button>
+          </p>
+          {sent.approveBy ? <p id="done-approve-by">{o.doneApproveBy(new Date(`${sent.approveBy}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
           <p className="muted">
             {(exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
               sent.items.reduce((n, i) => n + i.qty, 0),
@@ -1265,9 +1301,14 @@ export function Order() {
             }>
             {o.sheet.button}
           </button>{' '}
-          <a className="cta no-print" href="/">
+          <a className="cta no-print" href="/" onClick={() => saveSentReceipt(null)}>
             {o.back}
           </a>
+          <p className="small no-print">
+            <button type="button" className="linklike" id="done-new" onClick={() => setSent(null)}>
+              {o.doneNew}
+            </button>
+          </p>
         </main>
       </div>
     )
@@ -1301,7 +1342,22 @@ export function Order() {
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
-          {linked && <p className="muted small link-loaded" role="status">{linkedNote && linkedNote.project !== '' && <strong id="link-project">{o.orderLinkProject(linkedNote.project)} </strong>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
+          {aside.length > 0 && (
+            <p className="aside-note no-print" id="aside-note" role="status">
+              {o.asideText(aside.reduce((n, it) => n + it.qty, 0))}{' '}
+              <button type="button" className="linklike" id="aside-add" onClick={() => {
+                  setItems((list) => [...list, ...aside])
+                  setRawUndo(null)
+                  setAside([])
+                }}>
+                {o.asideAdd}
+              </button>{' '}
+              <button type="button" className="linklike" id="aside-drop" onClick={() => setAside([])}>
+                {o.asideDrop}
+              </button>
+            </p>
+          )}
+          {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => setProject('')}>{o.orderLinkProjectClear}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null
@@ -1707,15 +1763,15 @@ export function Order() {
 
           <label>
             {customer === 'private' ? o.contactPrivate : o.contact}
-            <input name="name" required autoComplete="name" />
+            <input name="name" required autoComplete="name" value={contact.name} onChange={(e) => setContact((c) => ({ ...c, name: e.target.value }))} />
           </label>
           <label>
             {o.email}
-            <input name="email" type="email" required autoComplete="email" />
+            <input name="email" type="email" required autoComplete="email" value={contact.email} onChange={(e) => setContact((c) => ({ ...c, email: e.target.value }))} />
           </label>
           <label>
             {o.phone} <span className="opt">{o.optional}</span>
-            <input name="phone" type="tel" autoComplete="tel" />
+            <input name="phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))} />
           </label>
           {customer === 'organisation' && (
             <label>
@@ -1789,9 +1845,9 @@ export function Order() {
             if (!el.open && exactNeedsDate) el.open = true
             else setDateMoreOpen(el.open)
           }}>
-            <summary>{o.dateMore}</summary>
+            <summary id="date-more-title">{handover === 'collect' ? o.dateMoreCollect : o.dateMore}</summary>
           <label>
-            {o.receiveByField} <span className="opt">{o.optional}</span>
+            {handover === 'collect' ? o.receiveByFieldCollect : o.receiveByField} <span className="opt">{o.optional}</span>
             <input
               name="receiveBy"
               id="receive-by"
@@ -1820,6 +1876,7 @@ export function Order() {
           {openingOnly && <p className="warn" id="opening-only">{o.openingOnly}</p>}
           {receiveAfterOpening && <p className="warn">{o.receiveAfterOpening}</p>}
           {installDays > 0 && <p className="muted small">{o.installDays(installDays)}</p>}
+          {pastDate && <p className="warn" id="past-date" role="alert">{o.pastDate}</p>}
           <p className={tight ? 'warn' : 'muted small'}>
             {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
           </p>
@@ -1975,7 +2032,7 @@ export function Order() {
             {status === 'sending' ? o.sending : o.send}
           </button>
           <p className="muted small">
-            {o.privacy}
+            {o.privacy} {o.privacyTab}
           </p>
           <p className="muted small" id="questions-line">
             {o.questions}

@@ -315,7 +315,16 @@
 - 달력: Konstrundan 2027은 **3월 26일 ~ 4월 4일**(참가 작업실 한 곳의 쪽 https://ekberga.se/konstrundan 에서 읽음. ÖSKG 공식 발표는 미확인).
 - 1차로 볼 곳(추정): Kulturen 숍(P-09와 한 번에), Höganäs Saltglaserat.
 
+## 42차 추가: 대학·학생, 덴마크 (근거 `docs/research/students-denmark-vat-benchmark-42.md` A절. 요약 열람, 모두 상태 "보류")
+- **어디서 찾는가**: 디자인·건축 대학(Designskolen Kolding, Arkitektskolen Aarhus), 미술 아카데미(Det Jyske Kunstakademi, Det Fynske Kunstakademi), højskole(Krabbesholm, Holbæk, Bornholm), 졸업전을 여는 전시장(Kunsthal Aarhus). P-365 ~ P-375. 대표 경로를 확인한 곳은 6곳, 나머지 5곳은 "미확인".
+- **무엇을 사는가**(추정): 졸업 전시의 좌대·모형 받침·테이블. 학교가 사는지 학생이 사는지는 어느 곳도 확인하지 못함.
+- **언제 사는가**: 2027 날짜가 공개된 것은 Kunsthal Charlottenborg의 Afgang(2027-05-21 ~ 08-08, 개막 05-20. 기관은 P-10과 같아 새 행을 만들지 않음) 하나. 나머지는 예년 날짜로 추정: Det Jyske Kunstakademi 4월 말, Arkitektskolen Aarhus 6월 중순, Designskolen Kolding 6월 말 ~ 7월 초, Det Kongelige Akademi Bornholm 6월 말 ~ 8월. 제작 5주(임시값)로 거꾸로 세면 4월 말 전시는 3월 중순까지 승인.
+- **광고 경로**: 덴마크는 판매 조건이 정해질 때까지 광고·접촉 없음(OPS 8-42). 열 때는 학교의 전시 담당 창구 한 곳씩, 덴마크어 쪽은 두지 않음(판단: "덴마크를 향한 활동"으로 읽힐 여지를 키움).
+- **예상 비용**: 출처 있는 값 없음.
+- **사이트에 필요한 것**: 덴마크 주소의 운임(운송 견적 뒤), 덴마크 개인에게 보일 조건(스웨덴 조건 + 덴마크 강행 규정 인정), 값은 SEK 그대로.
+
 ## 다음 차례
+- 42차 뒤: 공공 전시장(스웨덴 전역의 남은 곳) 또는 상업 갤러리(덴마크), 덴마크 학교 5곳의 대표 경로, Konstrundan 2027을 ÖSKG에서, 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜.
 - 41차 뒤: 대학·학생(덴마크), Konstrundan 2027 날짜를 ÖSKG에서(넘어옴), 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜(넘어옴), 설계자용 한 쪽 소개의 시안(opus), Indicum·Konkret의 대표 메일.
 - 40차 뒤: 대학·학생(덴마크) 또는 미술·디자인·건축(스웨덴 전역의 인테리어 사무소). Konstrundan 2027 날짜를 ÖSKG에서 확인, Annabell·Designtorget의 대표 경로. 가게용 검색 쪽 시안은 닫음(40차 판단: 값이 맞지 않는 세그먼트에 광고 쪽을 먼저 만들지 않음).
 - 39차 뒤(스코네의 상업·사설 갤러리 14곳): 2027년 Konstrundan의 날짜, Galleri1·Cozmo의 대표 경로, 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜(넘어옴), 다음 세그먼트는 대학·학생(덴마크) 또는 가게·진열(스코네의 박물관 숍), 가게용 첫 화면 머리글과 검색 쪽 시안(35차부터 넘어옴: 40차에 하거나 닫음).

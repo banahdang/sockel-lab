@@ -376,6 +376,7 @@ export function Configurator() {
             {exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}
           </p>
           <p className="total">{shown(q.priceExVat)}</p>
+          {qty > 1 && <p className="muted small config-total-each" id="total-qty">{t.config.totalQty(qty, shown(q.priceExVat * qty))}</p>}
           <p className="muted small">
             {exempt
               ? t.config.priceExempt
@@ -533,8 +534,8 @@ export function Configurator() {
       {/* Phones: the price and the order button stay in view while the sizes are set. */}
       <div className="buybar">
         <span>
-          <strong>{shown(q.priceExVat)}</strong>
-          <small>{exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}</small>
+          <strong id="buybar-total">{shown(q.priceExVat * qty)}</strong>
+          <small>{qty > 1 ? `${t.config.qtyShort(qty)} · ` : ''}{exempt ? t.config.priceLabelExempt : showInc ? t.config.priceLabelInc(costs.vatRate * 100) : t.config.priceLabel}</small>
         </span>
         {/* Session 40: the quantity is in the bar too, so six of the same is not one tap on "Add" and five trips back. */}
         <span className="qty-stepper buybar-qty" role="group" aria-label={t.config.qty}>

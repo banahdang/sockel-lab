@@ -1763,3 +1763,39 @@ describe('session 41', () => {
   })
 })
 
+
+import { parseContactDraft, emptyContactDraft, parseSentReceipt, setAsideOrder } from './cart'
+describe('session 42', () => {
+  it('keeps the "same e-mail" tick with the invoice draft and reads old drafts without it', () => {
+    expect(emptyInvoiceDraft().same).toBe(false)
+    expect(parseInvoiceDraft(JSON.stringify({ ...emptyInvoiceDraft(), same: true })).same).toBe(true)
+    expect(parseInvoiceDraft(JSON.stringify({ method: 'email' })).same).toBe(false)
+    expect(parseInvoiceDraft(JSON.stringify({ same: 'yes' })).same).toBe(false)
+  })
+  it('reads the contact fields kept for the tab and nothing of the wrong shape', () => {
+    expect(parseContactDraft(null)).toEqual(emptyContactDraft())
+    expect(parseContactDraft('{')).toEqual(emptyContactDraft())
+    expect(parseContactDraft(JSON.stringify({ name: 'Anna', email: 5, phone: 'x'.repeat(100), address: 'Storgatan 1' }))).toEqual({ name: 'Anna', email: '', phone: 'x'.repeat(60), address: 'Storgatan 1' })
+  })
+  it('takes back a sent receipt only with a reference of our shape and at least one line', () => {
+    const ok = { ref: 'SK-20261226-AB12', items: [{ qty: 1 }], total: 4250 }
+    expect(parseSentReceipt(JSON.stringify(ok))).toEqual(ok)
+    expect(parseSentReceipt(JSON.stringify({ ...ok, ref: 'SK-1' }))).toBe(null)
+    expect(parseSentReceipt(JSON.stringify({ ...ok, items: [] }))).toBe(null)
+    expect(parseSentReceipt('null')).toBe(null)
+    expect(parseSentReceipt('{')).toBe(null)
+  })
+  it('sets the browser\'s own order aside when a link brings a different one', () => {
+    const own = addToOrder([], defaultDesign(products[0].id), 2)
+    const other = addToOrder([], defaultDesign(products[1].id), 1)
+    expect(setAsideOrder(own, other)).toEqual(own)
+    expect(setAsideOrder(own, own)).toEqual([])
+    expect(setAsideOrder([], other)).toEqual([])
+    expect(setAsideOrder(own, null)).toEqual([])
+  })
+  it('puts the project, the weight and the cable pieces on a link made from the order sheet too', () => {
+    const q = `${orderLinkQuery(addToOrder([], defaultDesign(products[0].id), 1), defaultLinkChoices)}${noteToLink({ project: 'Kv. Abborren', heaviest: '45', cablePieces: 'P-01' })}`
+    expect(noteFromLink(`?${q}`)).toEqual({ project: 'Kv. Abborren', heaviest: '45', cablePieces: 'P-01' })
+    expect(orderFromLink(`?${q}`)?.length).toBe(1)
+  })
+})

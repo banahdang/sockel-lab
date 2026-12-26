@@ -97,7 +97,8 @@ function HeroSlides() {
       aria-label={l.label}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      // Session 42 (X2): only a keyboard focus holds the slides; a click or a tap on a dot leaves focus behind without holding.
+      onFocus={(e) => setFocused((e.target as HTMLElement).matches(':focus-visible'))}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setFocused(false)}
     >
       <div className="hero-slides-stage">
@@ -108,7 +109,7 @@ function HeroSlides() {
               src={`/slides/${s.file}`}
               alt={i === index ? l.items[s.id].alt : ''}
               aria-hidden={i !== index}
-              className={`${i === index ? 'on' : ''}${s.id === 'drawing' ? ' whole' : ''}`}
+              className={`slide-${s.id}${i === index ? ' on' : ''}${s.id === 'drawing' ? ' whole' : ''}`}
               loading={i === 0 ? 'eager' : 'lazy'}
               width={1400}
               height={1700}
@@ -204,6 +205,11 @@ export function Landing() {
           <a className="cta" href="#pieces">
             {t.landing.cta}
           </a>
+          <p className="hero-cta-private">
+            <a href={`?${STUDENT_PLINTH}&vat=inc&buyer=private`} id="hero-private">
+              {t.landing.heroPrivate(studentPrice)}
+            </a>
+          </p>
         </div>
         <HeroSlides />
       </section>

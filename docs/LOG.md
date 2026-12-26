@@ -2,6 +2,75 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-26 06:52 UTC (42차)
+
+출발점: 41차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 35차의 커밋에 머물러 있어 첫 시험은 "hint: … integrate the remote changes", `git fetch`·`merge --ff-only` 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 01:40 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 fba7793**(state ready, 배포 2026-12-26 01:15:18 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(9f5fc7f)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(121 → 126개). 메일 0통.
+
+평가(41차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **졸업 전시를 5월에 앞둔 대학생**(다섯째 바퀴. 자기 돈으로 사는 개인, 휴대폰, 포디움 300 × 300 × 900 무마감 하나 = 5,313 kr 부가세 포함, 동기와 넷이면 21,250 kr, 말뫼 근처 수령. 첫 화면 → Students 탭 → 구성기 → 주문 화면(Private) → 보내기(POST 가로챔) → 보낸 뒤 화면. 1280·390. **opus 비평**: 직접 걸어 순위 8·자를 것 6·슬라이드 판정·접근성 셋·결함 여섯. 전문은 `docs/design/critique-42.md`). 비평의 판정은 "보내기까지는 메일 0통으로 됨. 막는 곳은 보낸 직후". 찾은 막힘과 고친 것:
+1. **보낸 뒤 화면이 메일 주소도, 자동 메일이 없다는 것도, 승인 기한도 말하지 않고 새로고침하면 "Nothing here yet."**(비평 1위) → `#done-email` "We send the quote to 〈주소〉. No automatic e-mail comes before the quote, so keep a copy now." + 사본 단추 `#done-copy-top`, 날짜를 적었으면 `#done-approve-by`, 접수가 탭에 남음, `#done-new`로 비움, 보낸 뒤 초점이 제목으로.
+2. **학생의 길이 첫 화면의 세 화면 아래(탭 y 2,836)** (2위) → CTA 아래 `#hero-private` "Paying yourself? A plinth 300 × 300 × 900 mm is 5 313 kr incl. VAT →"(390 폭 y 476. 개인·부가세 포함으로 열림).
+3. **이름·메일·전화·주소가 3D에 다녀오면 사라짐**(4위) → 탭에 보관, 보내면 지움. 개인정보 줄에 한 문장.
+4. **수량 4인데 값은 한 개 값**(6위) → 구성기 `#total-qty` "4 of these: 21 250 kr", 휴대폰 아래 줄은 합계와 "4 pieces ·".
+5. **빈 칸으로 보내면 라벨이 화면 밖**(8위) → 입력 칸에 `scroll-margin-top: 96px`.
+6. **링크를 열면 브라우저에 담아 둔 주문이 말없이 지워짐**(결함 1) → `#aside-note` "The link replaced the order you had in this browser (N pieces)." + "Add those pieces to this order" / "Leave them out".
+7. **지난 날짜에 "Send the order anyway"라고 하고는 막음**(결함 3) → `#past-date` "This date has passed. Check the year.". **수령인데 "delivery day"**(결함 4) → "Latest day you can collect".
+하지 않은 것(판단, DIRECTION 표): 친구에게 보낸 링크의 화면(3위), 견적 답 쪽의 개인용 글(5위), 배송·수령 두 합계(7위), 자를 것 여섯, 단추 테두리 대비와 묶음 라벨(접근성 2·3), "견적은 며칠 안에" 줄(값은 YJ). 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 확정 날짜, 질문할 메일 주소, 견적이 오는 때.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 7. **41차 검수의 결함 X1 ~ X8을 닫음**: X1(줄을 지우거나 나누면 무마감 되돌리기를 비움), X2(슬라이드는 키보드 초점 `:focus-visible`일 때만 멈춤), X3(프로젝트 이름·무게·케이블 가구를 보낸 뒤와 `pn` 없는 링크에서 비움, 링크로 연 화면에 `#link-project-clear` "Not this project? Remove the name"), X4(주문서의 링크에 `pn`·`kg`·`cp`), X5(`#link-project` 줄바꿈), X6(줄의 표시 칸이 320 폭에서 넘치지 않음), X7(390 폭 슬라이드의 장마다 `object-position`: 스튜디오 75 %, 가게 80 %, 벤치 48 %), X8("같은 메일"을 청구 초안에 함께 둠).
+- 자동 연계(다): AUTOMATION 27절. 조건 6 / 12 그대로. 견적서에 도면 싣기는 닫음(판단).
+- 잠재 고객(라): 375곳(+11: 덴마크의 디자인·건축 대학, 미술 아카데미, højskole, 졸업전 전시장. 모두 보류, 대표 경로 확인 6곳). MARKETING 42차 절.
+- 운영(마): OPS 8-42 덴마크의 개인·학교에 팔 때(원격 판매 문턱 99,680 SEK, 맞춤품 예외는 덴마크 법 § 18에도, DKK 의무 미확인). 공개 자료 정리, 자문 아님.
+- 벤치마크: The Plinth Store(호주), Quelldesign. 둘 다 구성기 없음(BENCHMARK 42차 절).
+- 테스트 126개(+5): 청구 초안의 same, 연락 칸 읽기, 접수 되읽기, 치워 둔 주문, 주문서 링크의 pn·kg·cp.
+- 화면 길이(ORDER, 영어): 1280 폭 2,957 → 2,995 px, 390 폭 5,528 → 5,566 px(개인정보 줄의 한 문장). 첫 화면 390 폭 4,038 → 4,021 px. 넘침 0, 화면 오류 0(1280·390·320, 두 언어, 첫 화면·구성기·주문·견본·답).
+
+내린 판단(DIRECTION 표에 12줄): 보낸 뒤 화면의 세 줄과 탭에 남는 접수 / "며칠 안에" 줄은 넣지 않음 / 연락 칸 보관(동의는 아님) / 치워 둔 주문 / 프로젝트 이름을 비우는 때 / 슬라이드는 키보드 초점만 / 단가의 öre는 그대로 / 개인용 링크 한 줄 / Files 묶음과 견적서의 도면은 닫음 / 43차로 넘긴 다섯 / 덴마크 11곳(Afgang은 P-10에) / 덴마크는 보류, 열 때 SEK·스웨덴 부가세.
+
+### 검수 목록 (42차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것)
+ORDER = `?order&items=table.1800.800.900.18.birch.domino*1~podium.400.400.1100.18.birch.domino*3~cabinet.900.400.1200.18.birch.domino`
+STUDENT = `?p=podium&w=300&d=300&h=900&t=18&f=raw&vat=inc&buyer=private`
+1. `/`: "Start a design" 단추 아래 `#hero-private` "Paying yourself? A plinth 300 × 300 × 900 mm is 5 313 kr incl. VAT →" / "Betalar du själv? Ett podium 300 × 300 × 900 mm kostar 5 313 kr inkl. moms →"(390 폭 y 476쯤). 누르면 STUDENT가 열림.
+2. STUDENT(390 폭): 아래 줄의 +를 세 번 누르면 `#buybar-total` "21 250 kr"와 "4 pieces · Estimated price, incl. 25% VAT" / "4 st · Uppskattat pris, inkl. 25 % moms". 1280 폭에서는 값 아래 `#total-qty` "4 of these: 21 250 kr" / "4 sådana: 21 250 kr". 수량 1이면 둘 다 없음.
+3. STUDENT에서 담아 `?order`(Private): 이름·메일·주소를 적고 새로고침하면 그대로 남음. 보내기 단추 아래 "… What you type stays in this browser tab until you send the request or close the tab." / "… Det som skrivs här finns kvar i den här webbläsarfliken tills förfrågan skickas eller fliken stängs."
+4. `?order`: 날짜 칸에 2026-01-05를 적으면 `#past-date` "This date has passed. Check the year." / "Datumet har passerat. Kontrollera årtalet."("sooner than our usual" 글은 없음). 2027-05-20으로 고치면 사라짐.
+5. `?order`에서 "Collection near Malmö"를 고르면 날짜 아래 접힌 묶음의 제목 `#date-more-title` "Latest day you can collect" / "Sista dag för upphämtning", 안의 칸 "Latest day you can collect the pieces" / "Sista dag möblerna kan hämtas". 배송이면 "Latest delivery day, or delivery on an exact day".
+6. `?order`(Private, 수령, 개막일 2027-05-20, 메일 anna@example.com)를 보낸 뒤: 제목 `#order-done-heading` "Thank you."에 초점. `#done-email` "We send the quote to anna@example.com. No automatic e-mail comes before the quote, so keep a copy now." + `#done-copy-top` "Download a copy (.txt)"(누르면 `sockel-SK-….txt`) / "Offerten skickas till anna@example.com. Inget automatiskt mejl kommer före offerten, så spara en kopia nu.". `#done-approve-by` "To keep your date, the quote and the drawings need your approval by 15 April 2027 at the latest. You approve on the page the quote links to." / "För att hålla datumet behöver offerten och ritningarna godkännas senast den 15 april 2027. …". 날짜를 적지 않았으면 이 줄은 없음.
+7. 6번 뒤 새로고침: 같은 참조 번호의 같은 화면. `#done-new` "Start a new order (this page then shows the empty order)"를 누르면 "Nothing here yet.", 다시 새로고침해도 그대로. 보낸 뒤 `?order`에 새 가구를 담으면 주문 화면이 열리고 이름·메일 칸은 비어 있음.
+8. `?p=bench`에서 하나 담은 뒤 `?order&items=podium.300.300.900.18.raw.domino*1&c=handover.collect&buyer=private`: 맨 위 `#aside-note` "The link replaced the order you had in this browser (1 piece)." + `#aside-add` "Add those pieces to this order" + `#aside-drop` "Leave them out" / "Länken ersatte beställningen som fanns i den här webbläsaren (1 möbel)." "Lägg till de möblerna i den här beställningen" "Lämna dem utanför". 새로고침해도 남고, `#aside-add`를 누르면 벤치 줄이 더해지고 글이 사라짐.
+9. X1: ORDER → `#all-raw-apply` → 첫 줄 "Remove" → `#all-raw-undo`가 **없음**(글은 "All pieces are now unfinished."도 아님: 처음 꼴이거나 없음).
+10. X2: `/`(1280): 슬라이드의 셋째 점을 마우스로 누르고 마우스를 그림 밖으로 옮기면 7 ~ 8초 뒤 다음 장. Tab으로 초점을 슬라이드 안에 두면 넘어가지 않음.
+11. X3: `ORDER&pn=Kv.+Abborren&kg=45` → `#link-project` "Order for Kv. Abborren." 옆 `#link-project-clear` "Not this project? Remove the name" / "Inte det här projektet? Ta bort namnet"(누르면 이름 줄이 사라짐). 이어서 같은 탭에서 ORDER(`pn` 없음)를 열면 `#link-project` 없음, "More choices"의 무게 칸이 비어 있음.
+12. X4: `ORDER&pn=Kv.+Abborren&kg=45`에서 `#order-sheet`로 받은 파일의 "Open or change this order" 링크가 `…&pn=Kv.+Abborren&kg=45`로 끝남.
+13. X5·X6: 390·320 폭 `ORDER&pn=`+x 60자: 가로 넘침 0. 첫 줄의 "+ Add your own number or mark"를 열어도 넘침 0.
+14. X7: 390 폭 `/`: 둘째 장(테이블)의 다리 끝, 셋째 장(가게)의 흰 큐브 아래, 넷째 장(벤치)의 사람 머리가 잘리지 않음.
+15. X8: ORDER(단체): `#invoice-same`을 체크하고 새로고침하면 체크가 남음.
+16. 빈 양식(단체)에서 보내기: 첫 빈 칸 `organisation`의 위가 화면 위에서 96 px쯤(라벨이 보임).
+17. 코드: `npm test` 126개 통과, 그 가운데 "session 42"의 다섯.
+18. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·STUDENT·ORDER·`?sample`·`?answer=SK-20261226-AB12-Q1&total=4250&inc=1&until=2027-01-20`의 가로 넘침 0. 주문 화면 높이(ORDER, 영어): 2,995 px(1280)·5,566 px(390).
+
+### 검수 결과
+(검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 리서치 열람 실패 1건(다시 시도하지 않음): detfynskekunstakademi.dk "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry. …".
+- 리서치 담당이 스스로 적은 규칙 어김: 검색·열람 42회(정한 약 40회를 2회 넘김), 위 주소는 검색 결과가 아니라 위키백과 본문에 인용된 주소(열리지 않음). 외부 연락·가입·개인 연락처 기록 없음.
+- 찾지 못함: 덴마크 5곳의 대표 경로, 대부분 학교의 2027 졸업전 날짜, DKK 표시 의무, 번호 없는 덴마크 학교의 부가세 분류, Riksbank의 2027 상반기 referensränta, 치수를 넣으면 값이 나오는 덴마크·네덜란드의 합판 구성기.
+- 이 세션의 한계: 실제 휴대폰·Safari·화면 낭독기로 보지 못함(Chromium만). 떠 있는 판에서 양식이 실제로 받아지는지는 볼 수 없음. X7의 값은 비평이 찍어 본 값이며 이 세션은 가게 장만 눈으로 봄.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (43차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지(위 검수 결과). `git fetch` 뒤에 푸시를 시험할 것(작업 폴더가 옛 커밋에 머물러 있음).
+- 사이트, 먼저 할 것: 검수가 찾은 결함(검수 결과에 적힘). 그다음 비평 42에서 남은 것: **친구에게 보낸 링크의 화면**(3위: `shared=1`, "One person sends the request for everyone", 고친 링크 복사), **견적 답 쪽의 개인용 글**(5위: `inc=1`이면 회사 칸을 숨기고 주문 화면의 동의와 같은 말), **배송·수령 두 합계**(7위, 견적 틀과 함께), 자를 것 여섯(구성기의 `.nest-hint`를 가능한 크기일 때만, 보낸 뒤 화면의 파일 단추 셋을 하나로, "Print or save as PDF" 등), 고르지 않은 단추의 테두리 대비(약 1.3:1 → 3:1)와 `div.choices`의 `role="group"`.
+- 넘어온 것: DXF의 가려진 선·블록(**43차에 하거나 닫음**), 번호를 한 번에 매기기, 300 × 300 × 900을 "Common sizes"에 넣을지(개인 고지의 "suggested size"와 맞출 것).
+- 첫 화면 슬라이드(걸을 때마다): 첫째 장의 한 점을 300 × 300 × 900 무마감으로 다시 찍을지, 다섯째 장의 도면을 화면 언어에 맞추기.
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(여섯째 바퀴). 걸을 때 opus 비평.
+- 자동 연계: `project`를 주문 기록·견적서·작업 지시서에, 답의 종류별 다음 문서(Q2 초안).
+- 잠재 고객: 공공 전시장(스웨덴 전역의 남은 곳) 또는 상업 갤러리(덴마크). Konstrundan 2027을 ÖSKG에서.
+- 운영: Riksbank의 2027 상반기 referensränta(1월 초에 공식 쪽).
+
 ## 2026-12-26 00:52 UTC (41차)
 
 출발점: 40차 항목의 "다음에 볼 것". **푸시 권한 통과**(`git fetch` 뒤 `git push origin main` → "Everything up-to-date". 작업 폴더가 35차의 커밋에 머물러 있어 fetch 전의 첫 시험은 "hint: … integrate the remote changes"). 프로젝트 문서의 갱신 시각(12-25 21:40 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 43f421a**(state ready, 배포 2026-12-25 21:29:00 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(bc585d1)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치가 새로 보이나 지시는 main만). `npm ci`·테스트·빌드 통과(116 → 121개). 메일 0통.

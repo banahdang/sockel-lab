@@ -427,8 +427,10 @@ export interface InvoiceDraft {
   organisation: string
   orgNumber: string
   reference: string
+  /** Session 42: "send the invoice to the contact e-mail", kept with the draft so a reload does not untick it. */
+  same: boolean
 }
-export const emptyInvoiceDraft = (): InvoiceDraft => ({ method: 'email', to: { email: '', peppol: '', portal: '', post: '' }, organisation: '', orgNumber: '', reference: '' })
+export const emptyInvoiceDraft = (): InvoiceDraft => ({ method: 'email', to: { email: '', peppol: '', portal: '', post: '' }, organisation: '', orgNumber: '', reference: '', same: false })
 
 /** Reads a stored draft; anything missing or of the wrong type falls back to the empty value. */
 export function parseInvoiceDraft(raw: string | null): InvoiceDraft {
@@ -442,6 +444,7 @@ export function parseInvoiceDraft(raw: string | null): InvoiceDraft {
     for (const m of invoiceMethods) out.to[m] = text(v.to?.[m], 300)
     out.organisation = text(v.organisation, 200)
     out.orgNumber = text(v.orgNumber, 40)
+    out.same = v.same === true
     out.reference = text(v.reference, 120)
   } catch {
     // unreadable: start empty
@@ -465,3 +468,107 @@ export function loadInvoiceDraft(): InvoiceDraft {
 
 /** True when a required text is only spaces: the browser's own "required" check lets that through. */
 export const blankOnly = (value: string): boolean => value !== '' && value.trim() === ''
+
+/**
+ * Session 42: name, e-mail, phone and delivery address are kept for the tab, so a trip to the 3D view
+ * to change a size does not empty them. Cleared when the request is sent.
+ */
+export interface ContactDraft {
+  name: string
+  email: string
+  phone: string
+  address: string
+}
+export const emptyContactDraft = (): ContactDraft => ({ name: '', email: '', phone: '', address: '' })
+export function parseContactDraft(raw: string | null): ContactDraft {
+  const out = emptyContactDraft()
+  if (!raw) return out
+  try {
+    const v = JSON.parse(raw) as Partial<ContactDraft> | null
+    if (!v || typeof v !== 'object') return out
+    const text = (x: unknown, max: number) => (typeof x === 'string' ? x.slice(0, max) : '')
+    out.name = text(v.name, 200)
+    out.email = text(v.email, 200)
+    out.phone = text(v.phone, 60)
+    out.address = text(v.address, 400)
+  } catch {
+    // An unreadable draft is an empty one.
+  }
+  return out
+}
+const CONTACT_KEY = 'sockel-contact-v1'
+export function loadContactDraft(): ContactDraft {
+  try {
+    return parseContactDraft(window.sessionStorage.getItem(CONTACT_KEY))
+  } catch {
+    return emptyContactDraft()
+  }
+}
+export function saveContactDraft(d: ContactDraft): void {
+  try {
+    if (d.name === '' && d.email === '' && d.phone === '' && d.address === '') window.sessionStorage.removeItem(CONTACT_KEY)
+    else window.sessionStorage.setItem(CONTACT_KEY, JSON.stringify(d))
+  } catch {
+    // Without storage the fields still hold for this page view.
+  }
+}
+
+/**
+ * Session 42: the last sent request is kept for the tab, so a reload of the "sent" page shows the
+ * reference again instead of an empty order. Only a value with a reference of our own shape and at
+ * least one line is taken back.
+ */
+export function parseSentReceipt<T extends { ref: string; items: unknown[] }>(raw: string | null): T | null {
+  if (!raw) return null
+  try {
+    const v = JSON.parse(raw) as T | null
+    if (!v || typeof v !== 'object') return null
+    if (typeof v.ref !== 'string' || !/^SK-\d{8}-[A-Z0-9]{4}$/.test(v.ref)) return null
+    if (!Array.isArray(v.items) || v.items.length === 0) return null
+    return v
+  } catch {
+    return null
+  }
+}
+const SENT_KEY = 'sockel-sent-v1'
+export function loadSentReceipt<T extends { ref: string; items: unknown[] }>(): T | null {
+  try {
+    return parseSentReceipt<T>(window.sessionStorage.getItem(SENT_KEY))
+  } catch {
+    return null
+  }
+}
+export function saveSentReceipt(v: unknown | null): void {
+  try {
+    if (v === null) window.sessionStorage.removeItem(SENT_KEY)
+    else window.sessionStorage.setItem(SENT_KEY, JSON.stringify(v))
+  } catch {
+    // Without storage the page still shows the receipt until it is left.
+  }
+}
+
+/**
+ * Session 42: an order opened from a link used to replace, without a word, what this browser had in
+ * its own order. The pieces that were there are set aside and can be added back.
+ */
+export function setAsideOrder(own: OrderItem[], linked: OrderItem[] | null): OrderItem[] {
+  if (!linked || own.length === 0) return []
+  return JSON.stringify(own) === JSON.stringify(linked) ? [] : own
+}
+const ASIDE_KEY = 'sockel-aside-v1'
+export function loadAside(): OrderItem[] {
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(ASIDE_KEY) ?? '[]') as unknown
+    return Array.isArray(v) ? (v as OrderItem[]).filter((it) => it && typeof it === 'object' && typeof it.qty === 'number' && !!it.design) : []
+  } catch {
+    return []
+  }
+}
+export function saveAside(list: OrderItem[]): void {
+  try {
+    if (list.length === 0) window.sessionStorage.removeItem(ASIDE_KEY)
+    else window.sessionStorage.setItem(ASIDE_KEY, JSON.stringify(list))
+  } catch {
+    // Without storage the pieces can be added back until the page is left.
+  }
+}

@@ -1863,6 +1863,17 @@ details.date-more summary::-webkit-details-marker {
 }
 .line-mark input {
   max-width: 16em;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.line-mark,
+.line-mark .field-hint {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#link-project {
+  overflow-wrap: anywhere;
 }
 .designer-take {
   margin: 14px 0 6px;
@@ -2461,4 +2472,45 @@ details.handoff-together[open] summary {
 }
 #freight-label:focus {
   outline: none;
+}
+
+/* Session 42 */
+main input,
+main textarea,
+main select {
+  scroll-margin-top: 96px;
+}
+.aside-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: #faf7f0;
+  font-size: 14px;
+}
+#done-email,
+#done-approve-by {
+  max-width: 40em;
+  overflow-wrap: anywhere;
+}
+#order-done-heading:focus {
+  outline: none;
+}
+.hero-cta-private {
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+.config-total-each {
+  margin: -4px 0 4px;
+}
+/* X7: each render keeps its subject inside the 6:5 frame of a phone. */
+@media (max-width: 800px) {
+  .hero-slides img.slide-studio {
+    object-position: 50% 75%;
+  }
+  .hero-slides img.slide-shop {
+    object-position: 50% 80%;
+  }
+  .hero-slides img.slide-bench {
+    object-position: 50% 48%;
+  }
 }
