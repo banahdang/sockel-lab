@@ -2,6 +2,88 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-26 18:52 UTC (44차)
+
+출발점: 43차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 35차의 커밋에 머물러 있어 첫 시험은 "hint: … integrate the remote changes", `git fetch`·`merge --ff-only` 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 13:40 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 4d67229**(state ready, 배포 2026-12-26 13:16:12 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(75021e0)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(132 → 136개). 메일 0통.
+
+평가(43차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(여섯째 바퀴. 3월 13일 개막, 포디움 다섯(400 × 400 × 1000 둘, 300 × 300 × 1200 둘, 600 × 600 × 500 하나)과 받침 셋, 투명 오일, 말뫼 211 34로 배송, PDF 청구. 1280·390, 영어·스웨덴어, POST 가로챔). opus 비평은 이번에 받지 않음(판단: 비평 43의 남은 순위와 검수 43의 결함이 먼저). 찾은 막힘과 고친 것:
+1. **1280 폭 구성기에서 값과 담기 단추가 보이지 않음**(왼쪽 단을 2,150 px 내려야 나옴. 비평 43의 8위, 세 번 넘어옴) → 왼쪽 단 아래에 붙은 막대(값, 부가세 표시, 담기).
+2. **보내기가 말없이 멈춤: 청구 메일을 한 번 더 적어야 함**("같은 주소" 체크가 꺼져 있고 상자가 글 위에 따로 놓여 눈에 안 띔) → 체크를 기본으로 켜고 한 줄로 나란히. 주문 화면 1280 폭 3,013 → 2,879 px, 390 폭 5,606 → 5,475 px(새 탭·단체).
+3. **바닥에 놓는 큰 작품용 좌대를 짤 수 없음**(포디움은 높이 300부터, 받침은 900 × 400까지) → 일곱째 품목 **바닥 좌대**(`?p=platform`).
+4. 하중을 물을 곳이 구성기에 없음(비평 43의 7위 나머지) → 값 아래 한 줄(`#config-load`).
+5. 접근성(비평 43): 건너뛰기 링크, 입력 칸 테두리 1.5:1 → 3.5:1, 줄 단추의 이름.
+사이트로 풀 수 없는 막힘(그대로): 하중 수치, 견적이 오는 때, 운임·반입의 값, 판매자 정보, 칠한 흰 좌대(칠은 하지 않음: 33차 판단).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 5. **43차 검수의 결함 E1 ~ E9를 닫음**: E1("Answer again"과 대신한다는 한 줄), E2(답을 견적 번호별로 보관), E3(합계는 답한 때의 값), E4(번호 없는 주소에서는 마지막 답), E5(승인 칸의 두 값이 답을 바꿔도 남음), E6(빈 화면에도 지운 줄의 알림과 초점), E7(되살리면 알림을 비움), E8(견적서 결재 줄의 öre), E9(견적서와 주문서의 케이블 줄에 구멍의 종류).
+- 서비스의 폭(나): 품목 6 → **7종**(바닥 좌대: 폭 600 ~ 2400, 깊이 400 ~ 1200, 높이 100 ~ 290, 600 mm마다 리브, 3 450 kr부터). ROI는 PLAN 9절 44차. 판화 랙은 두지 않음, 합판 카운터는 보류. 고를 수 있는 것 26 / 32 그대로.
+- 자동 연계(다): AUTOMATION 29절. 청구서 초안이 기록의 참조·Peppol ID를 읽음. Q2 초안 자동 열기는 닫음. 조건 6 / 12 그대로.
+- 잠재 고객(라): 401곳(+14: 덴마크의 상업 갤러리, 모두 보류. 대표 메일 확인 4곳). Enter Art Fair 2027은 8-26 ~ 29(공식 쪽), CHART 2027은 미게시. MARKETING 44차 절.
+- 운영(마): OPS 44차 절: referensränta 2027 상반기는 여전히 게시 전, ALOS 25 원문은 열람 실패(요약만: 조문 번호별 내용 미확인). 공개 자료 정리, 자문 아님.
+- 벤치마크: Pareti Mobile Walls, ShopPOPdisplays(미국, 둘 다 구성기 아님. BENCHMARK 44차 절).
+- 테스트 136개(+4: 바닥 좌대의 리브와 범위, 견적서의 케이블 종류와 öre, 청구서 초안의 Peppol 줄, "같은 주소" 기본값은 42차 테스트를 고침).
+
+내린 판단(DIRECTION 표에 13줄): 바닥 좌대를 넣음 / 판화 랙은 두지 않고 카운터는 보류 / 붙은 막대 / "같은 주소" 기본 / Answer again의 규칙 / Q2 초안은 닫음 / 접근성 셋 / 넘어온 다섯(번호 단추 하나로, 회색 글, "모든 가구에" 힌트, `shared=1`, 답 쪽의 개인용 글)은 닫음 / 비평 없이 감 / 덴마크 14곳은 보류 / ALOS 25 원문은 YJ의 목록으로 / F1 ~ F6은 45차로 / decisions에서 옮길 것 없음.
+
+### 검수 목록 (44차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`, 배송 주소 칸은 `[name=deliveryAddress]`)
+ORDER = `?order&items=table.1800.800.900.18.birch.domino*1~podium.400.400.1100.18.birch.domino*3~cabinet.900.400.1200.18.birch.domino`
+ONE = `?order&items=podium.300.300.900.18.raw.domino*1`
+ANSWER = `?answer=SK-20261226-AB12-Q1&total=41250&until=2027-01-20`
+ANSWER2 = `?answer=SK-20261227-CD34-Q1&total=10000.5&until=2027-01-20`
+1. 새 품목 `?p=platform`: 제목 "Floor plinth" / "Golvpodium", 설명 "Low, wide plinth for a floor sculpture, a large vessel or a group of objects" / "Lågt, brett podium för en golvskulptur, ett stort kärl eller en grupp föremål". 기본 치수 1200 × 800 × 150(읽는 줄 `.readout`), 값 5 950 kr(투명 오일, 부가세 별도). Common sizes 넷: "800 × 800 × 150 5 350 kr", "1200 × 800 × 150 5 950 kr", "1200 × 1200 × 200 7 100 kr", "1800 × 900 × 200 8 400 kr". 범위: 폭 600 ~ 2400, 깊이 400 ~ 1200, 높이 100 ~ 290.
+2. 1번 화면의 안내(`.note`): "For an object that stands near the floor. Not a stage or a step: do not stand or walk on it. It is not load-tested, so we give no load figure. 1 rib inside, so the top is carried at least every 600 mm. Open underneath." / "För ett föremål som står nära golvet. Ingen scen och inget trappsteg: stå eller gå inte på det. … 1 ribba inuti, …". 폭을 1800으로 하면 "2 ribs" / "2 ribbor", 600이면 "No rib inside at this width." / "Ingen ribba inuti vid den här bredden."
+3. 첫 화면(`/`)의 품목 묶음(`#pieces`)에 일곱째 "Floor plinth … From 3 450 kr" / "Golvpodium … Från 3 450 kr". 구성기의 품목 단추에도 "Floor plinth" / "Golvpodium"(일곱째).
+4. 1번에서 담기: 주문 화면의 줄 제목 "Floor plinth" / "Golvpodium", 치수 1200 × 800 × 150 mm. 보낸 글(POST)의 `items`가 "1 x Floor plinth, 1200 x 800 x 150 mm, …"로 시작. 줄의 "Drawing (SVG)" 단추로 파일이 받아짐.
+5. 구성기, 1280 폭(`?p=podium&w=400&d=400&h=1000&t=18&f=oil`): 왼쪽 단 맨 아래에 붙은 막대 `.buybar`(x 0, y 740, 폭 400, 높이 60: 800 높이 창)에 "5 250 kr", "Estimated price, excl. VAT" / "Uppskattat pris, exkl. moms", 단추 "Add to order" / "Lägg till i beställning". 막대 안에 수량 단추는 보이지 않음(1280 폭). 왼쪽 단을 끝까지 내려도 마지막 글이 막대에 가리지 않음. 누르면 주문 화면으로 감. 390 폭에서는 전과 같은 아래 막대(수량 단추 있음).
+6. 5번 화면의 값 아래 `#config-load`: "Something heavy going on it? No load test has been done, so there is no figure in kg. Give its weight on the order page and the quote answers." / "Ska något tungt stå på den? Inget belastningsprov är gjort, så det finns ingen siffra i kg. Ange vikten på beställningssidan så svarar offerten."
+7. E1: `ANSWER`에서 승인으로 보낸 뒤(이름·메일·체크) 화면 아래 `#answer-again-line` "Sent the wrong answer, or something changed? Answer again" / "Blev svaret fel, eller har något ändrats? Svara igen". `#answer-again`을 누르면 양식이 다시 나오고 `#answer-again-note` "A new answer to the same quote replaces the one you sent. Say in the message what changed, if you can." / "Ett nytt svar på samma offert ersätter det ni skickade. …"에 초점, 견적 번호 칸에 같은 번호. 새로고침해도 양식(앞의 답은 탭에서 지워짐).
+8. E2: `ANSWER`에 답을 보내고 `ANSWER2`에 답을 보낸 뒤 `ANSWER`를 다시 열면 첫 답의 화면(`#answer-done`)이 그대로.
+9. E3: `ANSWER2`에 승인을 보낸 뒤 주소의 total을 99999로 바꿔 열어도 `#answer-done-total`은 "Quote total: 10 000,50 kr excl. VAT (12 500,63 kr incl. VAT)."
+10. E4: `?answer`(번호 없음)를 열면 이 탭에서 마지막으로 보낸 답의 화면. 번호를 손으로 적어 보낸 답도 새로고침 뒤 남음.
+11. E5: `ANSWER`에서 승인을 골라 `#answer-reference`에 "PO 1", `#answer-peppol`에 "0007:2120000000"을 적고 다른 답을 골랐다가 승인으로 돌아오면 두 값이 남아 있음.
+12. E6: `ONE`에서 줄의 "Remove": 빈 화면("Nothing here yet.")에 `#line-removed` "Line removed: 1 × Podium 300 × 300 × 900." / "Raden togs bort: 1 × Podium 300 × 300 × 900."이 있고 초점이 거기(`document.activeElement.id === 'line-removed'`).
+13. E7: `?p=bench`에서 하나 담고 `ONE`을 열어(치워 둔 줄 `#aside-note`) 줄을 "Remove"한 뒤 `#aside-add`: `#line-removed`가 **없음**.
+14. E8·E9와 청구서 초안(코드): `npm test` 136개 통과. 그 가운데 "session 44"의 셋: 바닥 좌대의 리브 수, 견적서의 "Cable opening: notch at the floor and hole in the top (in P-02)"와 결재 줄의 öre, 청구서 초안의 "Peppol ID: 0007:5560000000" / "Peppol-ID: saknas i underlaget".
+15. E9(주문서): `ORDER`에서 "More choices"(`details.more-choices`)를 열어 `#cable-hole`을 고르고 "Order sheet for approval (with drawings)"(`button.order-sheet`)로 받은 파일에 "cable opening: hole in the top only" / "kabelöppning: bara hål i toppskivan"이 있음(전에는 "cable opening"뿐).
+16. `ORDER`(단체, 새 탭): `#invoice-same`이 **처음부터 체크**되어 있고 "Email address for invoices" 칸이 보이지 않음. 단체명·이름·메일·주소만 적어 보내면 보내지고 보낸 글의 `invoiceTo`가 연락 메일과 같음. 체크를 풀면 칸이 나옴. 체크 상자와 글이 한 줄에 나란히(전에는 상자가 글 위에 따로).
+17. `ORDER`: Tab을 누르면 몇 번 안에 `a.skip-link` "Skip to your details" / "Hoppa till era uppgifter"가 화면 왼쪽 위(x 8, y 8)에 나타남. Enter를 누르면 초점이 `#order-form-top`.
+18. `ORDER`: 입력 칸(`[name=organisation]`)의 테두리 색 rgb(138, 138, 138). 구성기의 치수 칸(`.dim-value input`)도 같음.
+19. `ORDER`: 줄 단추의 `aria-label`: "One fewer: Display table 1800 × 800 × 900", "One more: …", "Remove: Display table 1800 × 800 × 900" / "En färre: Utställningsbord …", "Ta bort: …".
+20. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·`?p=platform`·ORDER·ANSWER의 가로 넘침 0. 주문 화면 높이(ORDER, 영어, 새 탭·단체): 2,879 px(1280)·5,475 px(390)(43차의 3,013·5,606에서 줄어듦: 청구 메일 칸이 처음에는 접혀 있음).
+
+### 검수 결과
+(따로 띄운 검수 에이전트, sonnet. 이 세션의 작업을 보지 않음. 전문은 `docs/research/verify-44.md`)
+- **판정: 반영됨.** 떠 있는 commit_ref **aa67fe6**(이 세션의 사이트 커밋과 같음), state ready, 배포 2026-12-26 19:11:15 UTC(검수가 Netlify에서 한 번에 읽음). 그 커밋을 새 폴더에 빌드해(테스트 136개) 1280·390·320, 영어·스웨덴어로 본 검수 목록 **1 ~ 20 모두 있음**. 화면 오류 0, 넘침 0, 주문 화면 높이 2,879 / 5,475 px. **이번 세션의 사이트 배포 횟수: 1**.
+- 배포 주소 열람은 실패(한 번): "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry." 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함.
+- **검수가 찾은 목록 밖의 결함(모두 45차로: 사이트 코드의 푸시는 한 세션에 한 번)**:
+  - F1(중간, 이 세션). 1280 폭의 붙은 막대가 왼쪽 단에서 키보드 초점이 간 단추(마감, 부가세 보기, 수량, 단 안의 담기)를 가림 → `.panel`에 `scroll-padding-bottom`(막대 높이 + 여유).
+  - F2(중간, 이전부터로 보임). 801 ~ 약 1230 px 폭에서 3D 화면 위의 인물 선택 줄과 치수·도면 단추가 겹침(1280은 정상) → 그 폭에서 치수 줄을 한 줄 아래로.
+  - F3(중간 아래, 이 세션). 바닥 좌대의 "올라서지 말 것"이 구성기에만 있고 주문 화면·주문서·사양서·작업 지시서에는 없음 → 같은 문장을 그 문서들에.
+  - F4(낮음, 이 세션). "Answer again" 뒤 이름·메일·단체명이 비어 있음 → 앞 답의 값으로 채움(메일은 보관하지 않으므로 이름·단체만).
+  - F5(낮음, 이 세션). "Answer again"을 누르는 즉시 앞 답의 보관이 지워지고 취소가 없음 → 새 답을 보낸 때에 덮어쓰고 "Keep my earlier answer" 링크.
+  - F6(낮음, 이 세션). 건너뛰기 링크가 다섯째 Tab → 머리말 앞에 둠.
+- 옆 길에서 정상(검수): 바닥 좌대의 최소·최대 치수(3D·도면·주문), 막대의 줄바꿈(801·820·1024, 스웨덴어, 수량 2 이상)과 "Change in 3D", `?p=platform&internal`, 청구 체크의 새로고침과 Peppol 왕복, 개인 구매자.
+- 보지 않은 것(검수): 배포 주소의 실제 화면, Netlify Forms의 실제 수신, 실제 기기·Safari·Firefox·낭독기, 바닥 좌대가 든 견적서 파일.
+
+막힌 것(오류 문구)
+- 리서치 열람 실패: etageprojects.com 등 6건 "PROVENANCE_REQUIRED … not answered in time"(검색 결과가 아닌 주소였다고 리서치 담당이 스스로 적음. 모두 차단되어 내용 없음, 재시도 없음), skr.se의 ALOS 25 PDF "ROBOTS_UNREACHABLE … (robots.txt) could not be read", eBay.de 두 건 "client_error".
+- 리서치 담당의 규칙 어김(스스로 적음): 검색·열람 **84회**(정한 약 35회의 두 배 넘음), 검색 결과에 없던 주소 6건을 열려 함(위), 제외 목록의 두 곳(cutmy, Modulor) 열람. 외부 연락·가입·개인 연락처 기록 없음.
+- 찾지 못함: 치수로 값이 나오는 새 합판 좌대 구성기, CHART·Gallery Weekend 2027 날짜, 1200 × 1200 낮은 좌대의 공개 값, 합판 카운터의 값, ALOS 25 조문, 2027-01-01부터의 referensränta(게시 전), 덴마크 6곳의 대표 경로.
+- 이 세션의 한계: opus 비평 없음. 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 바닥 좌대의 리브 간격 600 mm와 "판 한 장에 들어감"은 계산이며 목공소 확인이 아님(임시값). 스웨덴어 "Golvpodium"·"ribba"는 모국어 화자의 검토가 아님. 청구서 초안의 Peppol 줄은 테스트로만 확인.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (45차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋(aa67fe6)과 같은지. `git fetch` 뒤에 푸시를 시험할 것(작업 폴더가 옛 커밋에 머물러 있음).
+- 사이트, 먼저 할 것: 검수의 결함 **F1 ~ F6**(F1·F3이 먼저). 그다음: 바닥 좌대를 첫 화면 갤러리 탭의 글과 슬라이드에 한 줄, 바닥 좌대의 3D 화면에서 인물 옆 비례, 구성기의 "가장 싼 구성" 단추가 바닥 좌대에서 맞는 값을 주는지, 견적 답의 머리말 아래 줄(43차 결함 7).
+- 넘어온 것: 배송·수령 두 합계(42차부터: **45차에 하거나 닫음**). 스웨덴어 품목 이름과 "du"·"ni"는 한 사람의 확인 뒤에.
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(여섯째 바퀴). opus 비평을 받을 것. 새로 넣은 것의 옆 길은 푸시 전에 스크립트로(이번에 한 것처럼), 키보드로도 한 번(F1이 그 길에서 나옴).
+- 자동 연계: F3과 함께 작업 지시서에 "not a stage" 줄, 견적 초안에 Peppol ID 없음을 빈칸 목록으로.
+- 서비스의 폭: 목공소 질문지에 21번(바닥 좌대의 리브 간격·상판 두께, 사람이 올라섰을 때)을 스웨덴어로 더함. 낮은 전시 좌대를 파는 북유럽의 곳과 값.
+- 잠재 고객: 가게·진열(스웨덴 전역) 또는 미술·디자인·건축(덴마크). 리서치 담당에게 횟수 상한을 "넘으면 멈추고 보고"로 줄 것(84회).
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤).
+
 ## 2026-12-26 12:52 UTC (43차)
 
 출발점: 42차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 35차의 커밋에 머물러 있어 첫 시험은 "hint: … integrate the remote changes", `git fetch`·`merge --ff-only` 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 07:36 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 ad8f93d**(state ready, 배포 2026-12-26 07:19:44 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(1066173)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 새 브랜치 `survey`가 보였으나 main이 아님). `npm ci`·테스트·빌드 통과(126 → 132개). 메일 0통.

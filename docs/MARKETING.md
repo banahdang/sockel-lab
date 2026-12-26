@@ -331,7 +331,16 @@
 - **사이트에 필요한 것**(비평 43에서, 이 세그먼트의 길): 견적을 승인할 때 발주 번호·Peppol ID를 적는 칸(43차에 넣음), 견적서의 내부 결재 줄(43차에 넣음), 구성기의 하중 안내 한 줄(44차).
 - 예상 비용: 출처 있는 값 없음.
 
+## 44차 추가: 상업 갤러리, 덴마크 (근거 `docs/research/galleries-denmark-benchmark-products-44.md` A절과 `docs/prospects.csv` P-388 ~ P-401. 적합도는 추정, 모두 보류)
+- **어디서 찾는가**: CHART의 출품 목록(코펜하겐), 관광청의 갤러리 쪽(VisitOdense, VisitAarhus, VisitDenmark), formkraft의 공예·디자인 지도. 이번 14곳: 코펜하겐·보른홀름 5(Nicolai Wallner, Wilson Saplana, SPECTA, Etage Projects, Køppe Contemporary Objects), Odense 3(Nijenkamp, Albert Contemporary, Galschiøt), Ebeltoft 3(Værk, Nørregaard, EA), Aarhus 3(GalleriV58, Lyrum, Charlotte Fogh: 2017년 기사가 근거라 현행 여부 미확인).
+- **무엇을 사는가**: 조각·유리·도자를 올릴 좌대와 낮은 받침(추정). 바닥에 놓는 큰 작품에는 낮고 넓은 좌대(44차에 품목으로 더함: 바닥 좌대).
+- **언제 사는가**: Enter Art Fair 2027은 **8-26 ~ 29**(공식 첫 화면, 본문 열람). CHART 2027은 미게시(2026은 8-27 ~ 30: 지난 해 날짜로 추정하면 8월 말). Copenhagen Gallery Weekend 2027은 찾지 못함, Art Herning은 보지 않음(미확인). 납기 5주(임시값)로 세면 페어용 제안은 6 ~ 7월까지 닿아야 함(추정).
+- **광고 경로**: 대표 메일이 확인된 곳 4(Nicolai Wallner, Wilson Saplana, Nijenkamp, Albert Contemporary), 전화만 4, 대표 경로 미확인 6. 덴마크는 부가세 번호·운임이 정해질 때까지 보류(8차부터의 판단 유지). 광고 집행·접촉 없음.
+- **사이트에 필요한 것**(44차에 갤러리 운영자로 걸으며): 구성기에서 값과 담기 단추가 늘 보일 것(넣음), 청구 메일을 두 번 적지 않을 것(넣음), 바닥 작품용 낮은 좌대(넣음), 덴마크 고객에게는 DKK가 아니라 SEK로 견적한다는 한 줄(덴마크를 열 때).
+- 예상 비용: 출처 있는 값 없음.
+
 ## 다음 차례
+- 44차 뒤: 가게·진열(스웨덴 전역의 남은 곳) 또는 미술·디자인·건축(덴마크). 덴마크 6곳의 대표 경로와 Aarhus 3곳의 현행 여부, CHART·Gallery Weekend 2027 날짜, Konstrundan 2027(ÖSKG), 스코네 1차 후보의 2027 봄 일정 재확인(1월).
 - 43차 뒤: 상업 갤러리(덴마크) 또는 가게·진열(스웨덴 전역의 남은 곳). 43차의 7곳 대표 경로, Konstrundan 2027 날짜(ÖSKG), 스코네 1차 후보의 2027 봄 일정 재확인(1월).
 - 42차 뒤: 공공 전시장(스웨덴 전역의 남은 곳) 또는 상업 갤러리(덴마크), 덴마크 학교 5곳의 대표 경로, Konstrundan 2027을 ÖSKG에서, 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜.
 - 41차 뒤: 대학·학생(덴마크), Konstrundan 2027 날짜를 ÖSKG에서(넘어옴), 1월 말 접촉 전 P-08의 개조 시기와 P-44·P-50의 봄 날짜(넘어옴), 설계자용 한 쪽 소개의 시안(opus), Indicum·Konkret의 대표 메일.
