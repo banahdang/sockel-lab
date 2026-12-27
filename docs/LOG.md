@@ -46,11 +46,15 @@ ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
 11. `TECH48`에서 `#handover-both`를 누르고 "Order sheet for approval (with drawings)" / "Beställningsblad för godkännande (med ritningar)"로 받은 `sockel-order-sheet.html`에 "The quote states two totals: with delivery, and if you collect near Malmö. You choose when you approve." / "Offerten anger två summor: …"이 있음.
 12. 내부: `TECH48&lang=sv`를 채워 보낸 POST의 `orderRecord`에 `"language": "sv"`. 그 기록을 `?order&internal`의 `#record-file`에 올리면 "Quote in Swedish"가 켜져 있고 견적서 파일이 "Offert SK-…"로 시작. 영어로 보낸 기록과 `language`가 없는 옛 기록은 "Quote in English".
 13. `npm test` 148개 통과. 그 가운데 "session 48" 둘(테스트 셋).
-14. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·구성기·`TECH48`·`MIX46`·`ANS46`·`?order&internal`의 가로 넘침 0.
+14. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·구성기·`TECH48`·`MIX46`·`ANS46`·`?order&internal`의 가로 넘침 0. (검수 뒤 고쳐 적음: `?order&internal`은 이 세션이 1280에서만 쟀고, 320에서는 44 px 넘침)
 소스로만 볼 것: `Answer.tsx`의 `#answer-keep` 단추가 `setFresh(true)`를 부름(G5).
 
 ### 검수 결과
-- (검수 대기)
+- **판정: 일부만(사이트의 바뀐 것은 모두 반영됨, 목록 14번의 한 칸이 틀림).** 떠 있는 commit_ref **603cd60**(이 세션의 사이트 커밋과 같음), state ready, 배포 2026-12-27 19:14:44 UTC(검수 에이전트가 Netlify에서 읽음). 그 커밋을 새 폴더에 빌드해(테스트 148개) 1280·390·320, 영어·스웨덴어로 본 **목록 1 ~ 13 모두 있음**, G5는 소스로 있음. 화면 오류 0. 주문서 파일은 실제로 내려받음. **없는 것: 14번 가운데 `?order&internal`의 320 폭 가로 넘침 44 px**(영어·스웨덴어. 파일 칸 `#record-file`·`#overview-files` 탓. 앞 커밋 b2d646c에도 같은 44 px: 이 세션이 만든 것이 아니라 **이 세션이 1280에서만 재고 "넘침 0"이라 적은 것이 틀림**). 나머지 화면의 넘침 0. **이번 세션의 사이트 배포 횟수: 1**. 보고 전문은 `docs/design/verify-48.md`.
+- 배포 주소를 한 번 열어 봄: 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함. 오류: "PROVENANCE_REQUIRED: The permission request for this URL was not answered in time. Do not retry."
+- 다시 푸시하지 않음(판단): 넘침은 내부 화면의 320 폭뿐이고 아래 결함도 가벼워, 배포를 묶으라는 지시(12-24)에 따라 49차의 푸시에 묶음.
+- **목록 밖의 결함 여덟(49차가 먼저)**: D1(중) 승인 기한이 오늘·내일이어도 `#strip-verdict`는 녹색 "In time"(아래 양식은 "within a week" 경고를 냄 → `approvalSoon`이면 판정도 경고색과 그 문장) / D2(중 아래) 배송에서 개막일만 적으면 판정이 무엇을 기준으로 한 것인지 말하지 않음(양식의 `openingOnly` 안내와 맞출 것) / D3(낮음) 똑같은 두 줄에서 윗줄을 지우면 남은 줄의 열림이 뒤바뀜(`lineKey`의 순번이 당겨짐 → 줄마다 고유 id가 맞는 답) / D4(낮음) `#public-body-peppol`을 누른 뒤 초점이 body로(→ Peppol 단추나 조직번호 칸으로) / D5(낮음) 안내와 단추가 `<label>` 안이라 조직번호 칸의 이름이 길어짐(→ label 밖으로, `aria-describedby`) / D6(낮음) `212 000-1124`, 긴 줄표, 16으로 시작하는 12자리에는 안내가 없음 / D7(낮음) 연도를 치는 동안 "date has passed"가 뜸, 수령일도 적었을 때 판정이 어느 날짜 기준인지 / D8(낮음, 전부터) 내부 화면 320 폭 넘침 44 px.
+- 검수가 보지 못한 것: 배포 주소의 화면, 실제 휴대폰·Safari·낭독기, G5의 화면 동작, 스웨덴어 문장의 자연스러움.
 
 막힌 것(오류 문구)
 - 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
@@ -60,7 +64,7 @@ ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
 - Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
 
 다음에 볼 것 (49차)
-- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 위 "검수 결과"의 목록 밖 결함.
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋(603cd60)과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 위 "검수 결과"의 D1 ~ D8(D1·D2·D3부터).
 - 사이트: 가상 고객은 **상업 갤러리 운영자**(일곱째 바퀴), opus 비평을 다시 맡길 것. 비평 47의 5위(개인에게는 파일 묶음을 접거나 보낸 뒤로)·9위("무엇을 올리나" 고르기), H7(320의 DXF 단추), G5를 화면으로.
 - 서비스의 폭: **반입 가능 폭**(가장 좁은 문·승강기)을 묻는 칸과, 조립된 가구가 그 폭을 못 지나면 주문 화면에서 알림(벤치마크 48). 문 폭의 기준값은 지어내지 말고 고객이 적은 값과 가구의 두 작은 치수를 견줄 것.
 - 자동 연계: 지급 일수 0·공차 0을 견적의 빈칸으로 볼지(지금은 통과), 청구서 초안의 "Skickas som: peppol" 낱말, `site.ts`의 값이 있으면 지급 일수·공차 칸을 미리 채우기.
