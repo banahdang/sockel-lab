@@ -891,7 +891,9 @@ export function Order() {
   const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
   const [exactDay, setExactDay] = useState(linkedChoices.exactDay)
   // Session 45: "show the total for collection too", so delivery or collection can be chosen in the quote with both figures in hand.
-  const [lineOpen, setLineOpen] = useState<number[]>([])
+  // Session 47 (verification 46, G1): kept by what the line is, not by its number, so removing a line above does not open another one.
+  const [lineOpen, setLineOpen] = useState<string[]>([])
+  const lineKey = (it: OrderItem) => `${designToQuery(it.design)}|${it.mark ?? ''}`
   const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
   // Session 45: a request sent earlier from this tab; a forgotten piece can be tied to it instead of becoming an unconnected order.
   const [lastRef] = useState(loadLastRef)
@@ -1444,11 +1446,11 @@ export function Order() {
             // Session 44: line buttons name their piece, so a list of five "Remove" buttons is not five identical words to a screen reader.
             const pieceName = `${t.products[product.id].name} ${d.width} × ${d.depth} × ${d.height}`
             return (
-              <article key={`${index}|${designToQuery(d)}`} className={`order-item${lineOpen.includes(index) || item.mark || markOpen.includes(index) ? ' line-open' : ''}`}>
+              <article key={`${index}|${designToQuery(d)}`} className={`order-item${lineOpen.includes(lineKey(item)) || item.mark || markOpen.includes(index) ? ' line-open' : ''}`}>
                 <a className="order-thumb" href={`?${designToQuery(d)}&line=${index + 1}`} aria-label={t.products[product.id].name}>
                   <ProductIcon product={product} />
                 </a>
-                <div className="order-spec">
+                <div className="order-spec" id={`line-spec-${index + 1}`}>
                   <h2>
                     <span className="print-only line-no">{o.lineNo(index + 1)} </span>
                     {t.products[product.id].name}
@@ -1520,11 +1522,14 @@ export function Order() {
                     </p>
                   )}
                   {/* Session 46 (critique 45, no. 9): on a phone a line shows name, size, finish, quantity and price; the rest opens here. */}
-                  <p className="line-more no-print">
-                    <button type="button" className="linklike" id={`line-more-${index + 1}`} aria-expanded={lineOpen.includes(index)} onClick={() => setLineOpen((list) => (list.includes(index) ? list.filter((n) => n !== index) : [...list, index]))}>
-                      {lineOpen.includes(index) ? o.lineLess : o.lineMore}
-                    </button>
-                  </p>
+                  {/* Session 47 (G2, G3): a line that is open anyway (it has a mark) has no button; the button names its piece and points at the line. */}
+                  {!(item.mark || markOpen.includes(index)) && (
+                    <p className="line-more no-print">
+                      <button type="button" className="linklike" id={`line-more-${index + 1}`} aria-expanded={lineOpen.includes(lineKey(item))} aria-controls={`line-spec-${index + 1}`} aria-label={`${lineOpen.includes(lineKey(item)) ? o.lineLess : o.lineMore}: ${pieceName}`} onClick={() => setLineOpen((list) => (list.includes(lineKey(item)) ? list.filter((n) => n !== lineKey(item)) : [...list, lineKey(item)]))}>
+                        {lineOpen.includes(lineKey(item)) ? o.lineLess : o.lineMore}
+                      </button>
+                    </p>
+                  )}
                   <div className="order-actions">
                     <span className="qty">
                       <button type="button" onClick={() => setQty(index, item.qty - 1)} aria-label={`${o.fewer}: ${pieceName}`}>
@@ -1890,28 +1895,24 @@ export function Order() {
           )}
           <h2>{o.handover}</h2>
           <div className="choices">
-            <button type="button" className={handover === 'deliver' ? 'on' : ''} aria-pressed={handover === 'deliver'} onClick={() => setHandover('deliver')}>
+            <button type="button" id="handover-deliver" className={handover === 'deliver' && !bothTotals ? 'on' : ''} aria-pressed={handover === 'deliver' && !bothTotals} onClick={() => { setHandover('deliver'); setBothTotals(false) }}>
               {o.deliver}
             </button>
-            <button type="button" className={handover === 'collect' ? 'on' : ''} aria-pressed={handover === 'collect'} onClick={() => setHandover('collect')}>
+            <button type="button" id="handover-collect" className={handover === 'collect' ? 'on' : ''} aria-pressed={handover === 'collect'} onClick={() => setHandover('collect')}>
               {o.collectBtn}
             </button>
+            {/* Session 47 (critique 47, no. 1): "quote both" is a third choice next to the two, not a tick under the address. */}
+            <button type="button" id="handover-both" className={handover === 'deliver' && bothTotals ? 'on' : ''} aria-pressed={handover === 'deliver' && bothTotals} onClick={() => { setHandover('deliver'); setBothTotals(true) }}>
+              {o.bothBtn}
+            </button>
           </div>
-          <p className="muted small">{handover === 'deliver' ? o.deliverNote : o.collectNote(packing === 'flat')}</p>
+          <p className="muted small" id="handover-note">{handover === 'collect' ? o.collectNote(packing === 'flat') : bothTotals ? o.bothNote : o.deliverNote}</p>
           {handover === 'deliver' && (
             <label>
               {o.delivery}
               <textarea name="deliveryAddress" rows={2} required autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} />
               <span className="field-hint zone-note" aria-live="polite">
                 {zone ? o.zoneFound(zone.postcode, zone.zone) : address.trim() === '' ? o.zoneAsk : o.zoneMissing}
-              </span>
-            </label>
-          )}
-          {handover === 'deliver' && (
-            <label className="check same-line" id="both-totals-line">
-              <input type="checkbox" id="both-totals" checked={bothTotals} onChange={(e) => setBothTotals(e.target.checked)} />
-              <span>
-                {o.bothTotals} <span className="opt">{o.optional}</span>
               </span>
             </label>
           )}

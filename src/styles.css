@@ -2651,3 +2651,19 @@ main select {
 :where(a:visited) {
   color: var(--ink);
 }
+
+/* Session 47 (verification 46, G9): on a phone the size readout sat against the left edge and broke into two lines at 320 px. */
+@media (max-width: 800px) {
+  .readout {
+    left: 12px;
+    right: 12px;
+  }
+  #sets {
+    scroll-margin-top: 250px;
+  }
+}
+@media (max-width: 360px) {
+  .readout {
+    font-size: 11.5px;
+  }
+}

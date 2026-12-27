@@ -2070,12 +2070,30 @@ describe('session 46: delivery or collection chosen on the answer page, what to 
     const csv = pieceScheduleCsv(list, { [list[0].design.finish]: 'Birch; clear "oil"' }, { cube: 'Display cube', table: 'Display table' }, 'en')
     const rows = csv.replace('\ufeff', '').trim().split('\r\n')
     expect(rows).toHaveLength(4)
-    expect(rows[0]).toBe('line;own_mark;piece;width_mm;depth_mm;height_mm;plywood_mm;finish;qty;unit_ex_vat_kr;line_ex_vat_kr;weight_kg_each')
-    expect(rows[1].startsWith('1;A1, hall;Display cube;')).toBe(true)
+    // Session 47: English separates with a comma (a cell with a comma is quoted), Swedish with a semicolon.
+    expect(rows[0]).toBe('line,own_mark,piece,width_mm,depth_mm,height_mm,plywood_mm,finish,qty,unit_ex_vat_kr,line_ex_vat_kr,weight_kg_each')
+    expect(rows[1].startsWith('1,"A1, hall",Display cube,')).toBe(true)
     const unit = quote(list[0].design).priceExVat
-    expect(rows[1]).toContain(';"Birch; clear ""oil""";4;')
-    expect(rows[1]).toContain(`;4;${unit};${unit * 4};`)
-    expect(rows[3]).toContain(`;5;;${unit * 4 + quote(list[1].design).priceExVat};`)
+    expect(rows[1]).toContain(',"Birch; clear ""oil""",4,')
+    expect(rows[1]).toContain(`,4,${unit},${unit * 4},`)
+    expect(rows[3]).toContain(`,5,,${unit * 4 + quote(list[1].design).priceExVat},`)
+    const sv = pieceScheduleCsv(list, { [list[0].design.finish]: 'Björk, klar olja' }, { cube: 'Kub', table: 'Bord' }, 'sv').replace('\ufeff', '').trim().split('\r\n')
+    expect(sv[1].startsWith('1;A1, hall;Kub;')).toBe(true)
+    expect(sv[1]).toContain(';Björk, klar olja;4;')
     expect(pieceScheduleCsv(list, {}, {}, 'sv').split('\r\n')[0]).toContain('egen_markning')
+  })
+})
+
+describe('session 47: "quote both" as a third handover choice, both totals at the top of the answer page', () => {
+  it('has the wording for the third choice and the collection total in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const d = dictFor(lang)
+      expect(d.order.bothBtn.length).toBeGreaterThan(8)
+      expect(d.order.bothNote).toContain('Malmö')
+      expect(d.answer.totalCollectEx('38 350 kr', '47 937,50 kr')).toContain('38 350 kr')
+      expect(d.answer.totalCollectInc('47 937,50 kr')).toContain('47 937,50 kr')
+      expect(d.order.nextSteps(false)[0]).not.toBe(d.order.nextSteps(true)[0])
+    }
   })
 })

@@ -306,6 +306,13 @@ export function Answer() {
             <p className="answer-total" id="answer-total">
               <strong>{totalText}</strong>
               {until && <span> {expired ? a.expired(until) : a.validUntil(until)}</span>}
+              {/* Session 47 (verification 46, G6): a quote with two totals shows both at the top, not only the delivery one. */}
+              {collectTotal !== null && total !== null && (
+                <span id="answer-total-collect">
+                  <br />
+                  {linked.priceInc ? a.totalCollectInc(kr(collectTotal * (1 + costs.vatRate))) : a.totalCollectEx(kr(collectTotal), kr(collectTotal * (1 + costs.vatRate)))}
+                </span>
+              )}
             </p>
           )}
           <fieldset aria-describedby={problem === 'kind' ? 'answer-missing' : undefined}>

@@ -102,6 +102,9 @@ function DimensionInput(props: { label: string; value: number; range: Range; onC
 const internal = new URLSearchParams(window.location.search).has('internal')
 const exempt = brand.vatMode === 'exempt'
 
+// Read when the module loads: the address is rewritten without its hash as soon as the design is known.
+const cameForSets = typeof window !== 'undefined' && window.location.hash === '#sets'
+
 export function Configurator() {
   const { t, lang } = useLang()
   const [design, setDesign] = useState<Design>(() => designFromQuery(window.location.search))
@@ -249,6 +252,12 @@ export function Configurator() {
   // Session 46 (critique 45, no. 8): on a phone the 3D view gives room back once the controls are scrolled.
   // Two thresholds, so the change in height cannot flip the state back and forth.
   const [compact, setCompact] = useState(false)
+  // Session 47 (verification 46, G7): a link ending in #sets lands on the sets once the page has its height (on a phone they sat below the screen).
+  useEffect(() => {
+    if (!cameForSets) return
+    const id = window.setTimeout(() => document.getElementById('sets')?.scrollIntoView({ block: 'start' }), 150)
+    return () => window.clearTimeout(id)
+  }, [])
   useEffect(() => {
     // The browser keeps the content in place when the view shrinks, so the scroll position drops by the
     // difference; the "on" threshold sits that far above the "off" one.

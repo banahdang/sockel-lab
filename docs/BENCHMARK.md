@@ -618,6 +618,23 @@ Sockel에 쓴 것(39차)
 ### 45차 구현 (고객 화면 9건 + 내부 3건, 영어·스웨덴어. 가상 고객: 진열대가 필요한 가게 주인, 여섯째 바퀴. 비평 `docs/design/critique-45.md`)
 세트 × 수량과 세트의 자리, "두 합계" 체크와 견적서의 수령 합계, "Belongs with" 줄, 구역 번호 빼기, "오늘 승인하면" 지우기, 날짜 칸 이름, 가게 탭, 검수 44의 F1 ~ F6. 내부: 작업 지시서·견적 초안의 세 줄.
 
+## 47차 추가: Pickawood (근거 `docs/research/galleries-midsweden-benchmark-liability-47.md` B절. 독일의 맞춤 가구 구성기. 협탁 상품 쪽을 열람, 구성기 화면은 열지 않음. 좌대 업체 아님)
+- 치수: 상품 쪽에 "30 - 600 cm available in the configurator". 값: "£ 348.07 incl. VAT & Delivery"(부가세·배송 포함). 주문: 장바구니와 카드·PayPal. 주문 뒤 제작 전에 "each product is checked by one of our experts".
+- 선택: 조립 서비스("£ 189.00 in shopping cart"), 견본("Order wood samples"), 납기 "Made for you in 8-11 weeks". 수령 없음, 하중 표기 없음.
+- 쓸 것 / 쓴 것: ① 값 옆에 무엇이 포함인지 한 줄 → 47차: 개인용 값 표지에 "before delivery", 첫 화면의 개인용 링크에 "Collect it, or add delivery" ② "제작 전에 사람이 확인" → 이미 있음(승인 전에는 만들지 않음, 도면 승인) ③ 값 근처의 주 단위 납기 → 이미 있음("about 5 weeks": 임시값).
+- 쓰지 않는 것: 배송 포함 값(운임표가 없음).
+
+### 47차 구현 (고객 화면 9건, 영어·스웨덴어. 가상 고객: 졸업 전시를 앞둔 대학생, 여섯째 바퀴. opus 비평 `docs/design/critique-47.md`)
+1. 배송 / 수령 / **"Not sure: quote both"** 세 단추(비평 47의 1위. 주소 칸 밑의 체크를 대신함).
+2. 답 화면 위 상자에 수령 합계도(검수 46의 G6).
+3. 휴대폰 주문 줄의 열림을 줄의 내용으로 보관(G1), 표시 있는 줄은 단추 없음(G2), 단추 이름에 가구 이름과 `aria-controls`(G3).
+4. `#sets`로 끝나는 링크가 휴대폰에서 세트 묶음에 닿음(G7).
+5. 영어 가구 목록 CSV는 쉼표(G8).
+6. 휴대폰 3D 화면의 치수 글자에 좌우 12 px(G9. 320에서는 여전히 두 줄).
+7. 개인용 값 표지 "…, before delivery", 첫 화면 개인용 링크(비평 8위).
+8. 다음 순서 1번 "We e-mail you … You do nothing until then."(비평 3위의 임시안: 며칠인지는 YJ의 값).
+9. 개인의 체크 문장이 "I can cancel free of charge until I approve the drawings."로 시작(비평 4위. 뜻은 그대로, 순서만).
+
 ## 46차 추가: Plinth Supply (근거 `docs/research/students-north-benchmark-refrate-46.md` B절. 캐나다, 맞춤 좌대 상품 쪽을 본문 열람)
 - 구성: 상판 12 ~ 36인치, 높이 12 ~ 42인치(정해진 단계에서 고름: 자유 치수 아님), 마감 흰색·검정 무광, 맞춤 색은 문의, 아크릴 덮개 선택. 재질이 자작 합판인지는 미확인.
 - 값 보이는 법: 고르면 바로 바뀜(CAD / USD). 세금 포함 여부는 쪽에 없음(미확인). 업자 할인 15 %. 장바구니 → 결제, 운임은 결제 단계에서.

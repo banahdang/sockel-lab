@@ -156,18 +156,20 @@ export function pieceScheduleCsv(items: OrderItem[], finishNames: Record<string,
   const head = lang === 'sv'
     ? ['rad', 'egen_markning', 'mobel', 'bredd_mm', 'djup_mm', 'hojd_mm', 'plywood_mm', 'ytbehandling', 'antal', 'a_pris_exkl_moms_kr', 'radsumma_exkl_moms_kr', 'vikt_kg_per_st']
     : ['line', 'own_mark', 'piece', 'width_mm', 'depth_mm', 'height_mm', 'plywood_mm', 'finish', 'qty', 'unit_ex_vat_kr', 'line_ex_vat_kr', 'weight_kg_each']
+  // Session 47 (verification 46, G8): a comma for English, a semicolon for Swedish, so each opens in columns in a spreadsheet set to that language.
+  const sep = lang === 'sv' ? ';' : ','
   const cell = (v: string | number) => {
     const s = String(v)
-    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    return s.includes('"') || s.includes('\n') || s.includes(sep) ? `"${s.replace(/"/g, '""')}"` : s
   }
   const rows = items.map((it, i) => {
     const d = it.design
     const q = quote(d)
-    return [i + 1, cleanMark(it.mark ?? ''), productNames[d.product] ?? d.product, d.width, d.depth, d.height, d.thickness, finishNames[d.finish] ?? d.finish, it.qty, q.priceExVat, q.priceExVat * it.qty, Math.round(q.weightKg)].map(cell).join(';')
+    return [i + 1, cleanMark(it.mark ?? ''), productNames[d.product] ?? d.product, d.width, d.depth, d.height, d.thickness, finishNames[d.finish] ?? d.finish, it.qty, q.priceExVat, q.priceExVat * it.qty, Math.round(q.weightKg)].map(cell).join(sep)
   })
   const total = items.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
-  const foot = [lang === 'sv' ? 'summa före frakt' : 'total before freight', '', '', '', '', '', '', '', items.reduce((n, it) => n + it.qty, 0), '', total, ''].map(cell).join(';')
-  return '\ufeff' + [head.join(';'), ...rows, foot].join('\r\n') + '\r\n'
+  const foot = [lang === 'sv' ? 'summa före frakt' : 'total before freight', '', '', '', '', '', '', '', items.reduce((n, it) => n + it.qty, 0), '', total, ''].map(cell).join(sep)
+  return '\ufeff' + [head.join(sep), ...rows, foot].join('\r\n') + '\r\n'
 }
 
 /** The cutting list of a whole order: one row per distinct part, grain along the length. */

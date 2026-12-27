@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-27 12:52 UTC (47차)
+
+출발점: 46차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "non-fast-forward" 안내, `git fetch` → `merge --ff-only`(1b9fa35) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-27 07:30 UTC)이 저장소(07:45)보다 새롭지 않음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 772a60d**(state ready, 배포 2026-12-27 07:09:47 UTC. 이 세션이 Netlify에서 읽음) = 46차의 사이트 커밋 = 저장소 main의 사이트 코드(1b9fa35는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(144 → 145개). 메일 0통.
+
+평가(46차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(여섯째 바퀴. 5월 졸업전, 자기 돈, 휴대폰, 무마감 포디움 300 × 300 × 900 하나. 첫 화면의 "Paying yourself?" 링크 → 구성기 → 주문 화면. 390·1280·320, 영어·스웨덴어, POST 가로챔). opus 비평 `docs/design/critique-47.md`(캡처 열 장). 찾은 막힘과 고친 것:
+1. **값이 얼마로 끝날지 모름**: 주문 화면은 5 313 kr + 모르는 운임. 두 값을 다 받는 길은 주소 칸 밑의 체크 하나(390에서 y ≈ 2 700)였음(비평 1위) → 배송·수령 옆의 셋째 단추 "Not sure: quote both".
+2. 첫 값(첫 화면 링크, 구성기의 값 표지)이 운임이 빠진 값인 줄 모름(8위) → "…incl. VAT. Collect it, or add delivery →", 값 표지 "Estimated price, incl. 25% VAT, before delivery".
+3. 보내기 바로 위에서 마지막으로 읽는 말이 "cannot be returned"(4위) → 체크 문장이 "I can cancel free of charge until I approve the drawings."로 시작(뜻은 그대로).
+4. 보낸 뒤 견적이 언제 오는지 모름(3위) → 날 수는 YJ의 값이라 적지 않고 "You do nothing until then."만 더함.
+5. 검수 46의 결함: G1(줄을 지우면 다른 줄이 열림) → 열림을 줄의 내용으로 보관 / G2(표시 있는 줄의 죽은 단추) → 단추 없음 / G3 → 단추 이름에 가구 이름, `aria-controls` / G6 → 답 화면 위 상자에 수령 합계 / G7 → `#sets` 링크가 휴대폰에서 세트에 닿음 / G8 → 영어 CSV 쉼표 / G9 → 치수 글자 좌우 12 px.
+하지 않은 것(판단, DIRECTION 표): 비평 2·5·7·9·10위는 48차, 6위(우편번호만)와 체크를 승인 때로 옮기는 것은 하지 않음, G4·G5는 실기기 확인 전에는 손대지 않음. 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 견적이 오는 날 수, 운임의 값, 판매자 정보. 학생에게 남은 것: 날짜 칸이 양식의 아래쪽(390에서 y ≈ 3 100)에 있어 "전시에 맞는가"의 답이 늦음, 양식이 파일·CAD 묶음 뒤(y ≈ 1 675)에서 시작.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 5(고객 화면 9건).
+- 서비스의 폭(나): 고를 수 있는 것 29 / 35 그대로("두 합계"는 45차에 센 것. 찾기 쉬워짐). 품목 7종 그대로. PLAN 9절 47차.
+- 자동 연계(다): AUTOMATION 32절. 새 접수 필드 0, 기록 경로 그대로. 내부 화면을 두 합계 기록으로 걷는 것은 이번에도 하지 않음(테스트만). 조건 6 / 12 그대로.
+- 잠재 고객(라): 439곳(+13: Borås 3, Halmstad 5, Sandviken 1, Uppsala 4의 갤러리. **목록 쪽에서만 확인, 대표 경로 확인 0**, 검색 결과만 2). MARKETING 47차 절. 2027년 행사 날짜는 찾지 못함.
+- 운영(마): OPS 47차 절: 낮은 좌대에 사람이 올라섰을 때의 책임. 자기 이름으로 파는 자도 제조자, 안내는 면책이 아니라 판단 요소(추정), 2024-12-13 뒤의 소비자 제품은 GPSR. 새 법 (2026:1969)의 문구는 민간 사이트의 요약(공식 원문 미대조). 공개 자료 정리, 자문 아님.
+- 벤치마크: Pickawood(값에 부가세·배송 포함, 8 ~ 11주, 제작 전 사람 확인). BENCHMARK 47차 절.
+- 테스트 145개(+1: 셋째 선택과 수령 합계의 글이 두 언어에 있음. 가구 목록 테스트의 기대값을 쉼표와 스웨덴어 세미콜론으로 고침, 체크 문장의 되보이기 문안을 맞춤).
+
+내린 판단(DIRECTION 표에 17줄): 셋째 단추 / 개인의 기본은 그대로 배송 / 답 화면 위의 수령 합계 / 줄의 열림은 내용으로 / 영어 CSV 쉼표(46차 수정) / 체크 문장의 순서 / 체크는 주문 때 그대로 / 날 수 없이 "You do nothing until then" / 값에 "before delivery" / 우편번호만은 하지 않음 / 단가의 öre는 둠 / 비평 2·5·7·9·10위는 48차 / G4·G5는 그대로 / 13곳은 확인용 목록 / 낮은 좌대는 안내 + 표시 + 시험을 목표 / decisions에서 옮길 것 없음 / 46차 판단 유지(구분자만 수정).
+
+### 검수 목록 (47차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`)
+MIX46 = `?order&items=table.1800.900.900.18.birch.oil*1~podium.400.400.1000.18.birch.oil*3~platform.1200.800.150.18.birch.oil*1`
+ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
+PRIV = `?p=podium&w=300&d=300&h=900&t=18&f=raw&vat=inc&buyer=private`
+1. `MIX46`의 "Delivery or collection" / "Leverans eller hämtning" 밑에 단추 셋: `#handover-deliver` "Delivery" / "Leverans", `#handover-collect` "Collection near Malmö (no freight)" / "Hämtning nära Malmö (ingen frakt)", `#handover-both` "Not sure: quote both" / "Osäker: offerera båda". 390에서 셋이 한 줄(각 113 × 68 px), 1280에서 한 줄(각 폭 125 px, x 854 / 985 / 1116). 옛 체크 `#both-totals`는 없음.
+2. 1번에서 `#handover-both`를 누르면 `aria-pressed=true`, `#handover-note`가 "The quote states two totals: with delivery to the address below, and if you collect near Malmö. You choose when you approve. If freight is too much, collect or say no: it costs nothing." / "Offerten anger två summor: …det kostar ingenting.", 주소 칸(`[name=deliveryAddress]`)은 그대로 있음. 단체명·이름·메일·주소를 채워 보내면 보낸 글의 `totalForCollectionToo`가 "yes: state both totals in the quote", 보낸 뒤 화면에 `#done-both-totals`. "Delivery"를 누르고 보내면 "no".
+3. `ANS46`: 위 상자 `#answer-total`에 "Quote total: 41 250 kr excl. VAT (51 562,50 kr incl. VAT). Valid until 2027-01-20." 다음 줄 `#answer-total-collect` "If you collect near Malmö instead: 38 350 kr excl. VAT (47 937,50 kr incl. VAT). You choose below when you approve." / "Om ni hämtar nära Malmö i stället: 38 350 kr exkl. moms (47 937,50 kr inkl. moms). Ni väljer nedan när ni godkänner.". `collect`가 없는 링크(`?answer=SK-20261227-CD34-Q1&total=41250&until=2027-01-20`)에는 없음.
+4. `MIX46`, 390 × 844: 둘째 줄의 `#line-more-2`를 눌러 열고 첫 줄(Display table)의 "Remove"를 누르면, 첫 줄이 된 Podium이 **열린 채**(`.order-item.line-open`)이고 Floor plinth는 닫혀 있음(전에는 반대).
+5. `MIX46`, 390: `#line-more-2`의 `aria-label`이 "Details and drawing: Podium 400 × 400 × 1000"(열면 "Hide details: …") / "Detaljer och ritning: …", `aria-controls="line-spec-2"`(그 id의 요소가 있음). 줄을 열어 "+ Add your own mark"(`#mark-add-1`)로 표시를 적으면 그 줄의 `#line-more-1`은 **없고** 줄은 열려 있음.
+6. `?p=riser&w=400&d=250&h=150&t=18&f=raw#sets`, 390 × 844: 로드 뒤(약 0.2초) `#sets`("Sets")의 위쪽이 화면 y ≈ 250(3D 화면 240 px 바로 밑), `scrollY` ≈ 532. 전에는 y 930(화면 밖). 첫 화면 Shops 탭의 "Three risers as steps"(`#shop-steps`)가 이 주소.
+7. `MIX46`의 "More files…" 안 `#piece-list`: 영어 `sockel-pieces.csv`의 첫 줄 `line,own_mark,piece,…`, 둘째 줄 `1,,Display table,1800,900,900,18,"Birch, clear oil",1,7550,7550,44`. 스웨덴어는 전과 같이 `1;;Utställningsbord;1800;900;900;18;Björk, klar olja;1;7550;7550;44`.
+8. `PRIV`, 390 × 844: 3D 화면의 치수 글자(`.readout`) 왼쪽 12 px, 오른쪽 끝 378 px, 한 줄(높이 29 px). `?p=table&w=1800&d=900&h=900&t=18&f=oil` 320 × 640: 왼쪽 12, 오른쪽 308, 두 줄(58 px), 가로 넘침 0.
+9. `PRIV`: 값 밑의 글이 "Estimated price, incl. 25% VAT, before delivery" / "Uppskattat pris, inkl. 25 % moms, före frakt"(390의 붙은 막대와 값 묶음 두 곳). 첫 화면 `/`의 링크 "Paying yourself? A plinth 300 × 300 × 900 mm is 5 313 kr incl. VAT. Collect it, or add delivery →" / "Betalar du själv? Ett podium 300 × 300 × 900 mm kostar 5 313 kr inkl. moms. Hämta själv, eller lägg till frakt →".
+10. `?order&items=podium.300.300.900.18.birch.raw*1&buyer=private&vat=inc`: 보내기 위의 체크(`[name=consumerAck]`) 글이 "I can cancel free of charge until I approve the drawings. I understand that after that, pieces made to my measurements cannot be returned under the right of withdrawal. The quote states any exception." / "Jag kan avboka utan kostnad tills jag har godkänt ritningarna. …". "What happens next"의 1번이 "We e-mail you a written quote with freight and dates. You do nothing until then." / "Vi mejlar en skriftlig offert med frakt och datum. Ni behöver inte göra något innan dess.".
+11. `npm test` 145개 통과. 그 가운데 "session 47"의 하나.
+12. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·`PRIV`·MIX46·ANS46의 가로 넘침 0.
+
+### 검수 결과
+- 검수 대기(푸시 뒤 검수 에이전트가 채움).
+
+막힌 것(오류 문구)
+- 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
+- 리서치: 열람 실패 1: gallerivillastaden.se "ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched." konstguiden.com은 앞 100,000자만 읽힘. 검색·열람 30 / 30회에서 멈춤.
+- 찾지 못함: 13곳의 대표 메일·매체(11곳), 2027년 konstrunda·아트페어 날짜, 아홉 도시의 새 갤러리, 새 법 (2026:1969)의 공식 원문·면책·공제액, 스웨덴 보험사의 약관, 올라서다 다친 사례.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기·Excel로 보지 못함(Chromium만). 비평은 캡처 열 장으로만(접힌 묶음·오류 상태·보낸 뒤 화면은 보지 못함). 내부 화면(견적 → 답 → 청구서 초안)을 걷지 않음. 스웨덴어 새 문장은 모국어 화자의 검토가 아님. 체크 문장의 순서 바꿈은 법률 검토가 아님. 320 폭의 치수 글자는 여전히 두 줄.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (48차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것.
+- 사이트, 먼저 할 것: 검수 47이 찾은 결함(아래 "검수 결과"). 그다음 비평 47의 2위(날짜 칸을 주문 요약의 시기 상자로), 5위(개인에게는 파일 묶음을 접거나 보낸 뒤로), 9위("무엇을 올리나" 고르기), 46차가 넘긴 자를 것 3·4.
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(일곱째 바퀴).
+- 자동 연계: 내부 화면에서 두 합계 기록으로 견적 → 답 → 청구서 초안까지 화면으로(두 번 넘어옴).
+- 서비스의 폭: 더 튼튼한 사양을 견적서의 따로 한 줄로(목공소 답 뒤), 수량 할인표는 단가표 뒤.
+- 잠재 고객: 미술·디자인·건축(덴마크). 47차 13곳 가운데 적합도 4인 둘의 자기 쪽. 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 다음 항목은 새 법 (2026:1969)의 공식 원문 대조.
+
 ## 2026-12-27 06:52 UTC (46차)
 
 출발점: 45차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 있어 첫 시험은 "non-fast-forward" 안내였고, `git fetch` → `merge --ff-only`(ee7ffc0) 뒤 `git push origin main` → "Everything up-to-date"). **45차는 푸시 뒤 검수·대시보드 게시·보고 없이 끝나 있었음**: LOG에 "검수 결과" 절이 없고 data.json 첫 칸이 "검수 대기", 프로젝트 문서의 갱신 시각(12-26 19:32 UTC)이 저장소(12-27 01:25)보다 옛것 → 저장소가 기준, 복구할 것 없음. **시작할 때 떠 있는 커밋은 ee7ffc0**(state ready, 배포 2026-12-27 01:15:10 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main = 45차의 사이트 커밋. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(140 → 144개). 메일 0통.
