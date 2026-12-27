@@ -618,3 +618,21 @@ export function saveAside(list: OrderItem[]): void {
     // Without storage the pieces can be added back until the page is left.
   }
 }
+
+/** Session 48: whether the "belongs with <ref>" tick was taken off in this tab (kept per reference). */
+const BELONGS_OFF_KEY = 'sockel-belongs-off-v1'
+export function loadBelongs(ref: string): boolean {
+  try {
+    return ref === '' || window.sessionStorage.getItem(BELONGS_OFF_KEY) !== ref
+  } catch {
+    return true
+  }
+}
+export function saveBelongs(ref: string, on: boolean): void {
+  try {
+    if (on) window.sessionStorage.removeItem(BELONGS_OFF_KEY)
+    else if (ref !== '') window.sessionStorage.setItem(BELONGS_OFF_KEY, ref)
+  } catch {
+    /* no storage: the tick starts on */
+  }
+}

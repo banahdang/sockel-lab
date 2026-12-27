@@ -2097,3 +2097,40 @@ describe('session 47: "quote both" as a third handover choice, both totals at th
     }
   })
 })
+
+describe('session 48: public-body numbers offer the e-invoice, the date check under the total, the freight row with two totals', () => {
+  it('reads the first digit 2 as a public body and nothing else', async () => {
+    const { isPublicBodyNumber } = await import('./documents')
+    expect(isPublicBodyNumber('212000-1124')).toBe(true)
+    expect(isPublicBodyNumber(' 2120001124 ')).toBe(true)
+    expect(isPublicBodyNumber('556677-8899')).toBe(false)
+    expect(isPublicBodyNumber('2120')).toBe(false)
+    expect(isPublicBodyNumber('')).toBe(false)
+  })
+  it('has the new wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const d = dictFor(lang)
+      expect(d.order.stripOk('20 January 2027')).toContain('20 January 2027')
+      expect(d.order.stripTight(5)).toContain('5')
+      expect(d.order.stripDate.length).toBeGreaterThan(5)
+      expect(d.order.publicBody.length).toBeGreaterThan(20)
+      expect(d.order.publicBodySwitch).toContain('Peppol')
+      expect(d.order.freightRowBoth).not.toBe(d.order.freightRow)
+      expect(d.order.freightRowValueBoth).not.toBe(d.order.freightRowValue)
+    }
+  })
+})
+
+describe('session 48: the record keeps the language of the request', () => {
+  it('writes the language into the record and reads older records as English', async () => {
+    const { orderRecordJson, readOrderRecord, recordLanguage } = await import('./documents')
+    const items = [{ design: defaultDesign('podium'), qty: 1 }]
+    const base = { ref: 'SK-20261227-AB12', customer: 'organisation' as const, handover: 'collect' as const, packing: 'assembled' as const }
+    const sv = readOrderRecord(orderRecordJson(items, { ...base, language: 'sv' } as never, [], '2026-12-27T10:00:00.000Z'))
+    const old = readOrderRecord(orderRecordJson(items, base as never, [], '2026-12-27T10:00:00.000Z'))
+    if ('error' in sv || 'error' in old) throw new Error('record not read')
+    expect(recordLanguage(sv)).toBe('sv')
+    expect(recordLanguage(old)).toBe('en')
+  })
+})

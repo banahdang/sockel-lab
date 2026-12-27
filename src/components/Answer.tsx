@@ -97,7 +97,7 @@ export function Answer() {
   const collectTotal = total !== null && parsed && parsed.number === linked.quote ? linked.collectTotalExVatKr : null
   const kr = (n: number) => {
     const v = Math.round(n * 100) / 100
-    return `${v.toLocaleString('sv-SE', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f/g, ' ')} kr`
+    return `${v.toLocaleString('sv-SE', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f| /g, '\u00a0')}\u00a0kr`
   }
   const totalText = total === null ? null : linked.priceInc ? a.totalInc(kr(total * (1 + costs.vatRate))) : a.totalEx(kr(total), kr(total * (1 + costs.vatRate)))
   const needsMessage = kind === 'without' || kind === 'change'
@@ -270,6 +270,8 @@ export function Answer() {
                   setSentState(earlier)
                   setEarlier(null)
                   setAgain(false)
+                  // Session 48 (verification 45, G5): the focus follows to the result instead of falling to the page.
+                  setFresh(true)
                 }}
               >
                 {a.againKeep}
@@ -305,7 +307,8 @@ export function Answer() {
           {totalText && (
             <p className="answer-total" id="answer-total">
               <strong>{totalText}</strong>
-              {until && <span> {expired ? a.expired(until) : a.validUntil(until)}</span>}
+              {/* Session 48 (verification 47, H1): amounts and the date do not break at the end of a line on a phone. */}
+              {until && <span> {(expired ? a.expired(until) : a.validUntil(until)).split(until).flatMap((part, i) => (i === 0 ? [part] : [<span key={i} className="nowrap">{until}</span>, part]))}</span>}
               {/* Session 47 (verification 46, G6): a quote with two totals shows both at the top, not only the delivery one. */}
               {collectTotal !== null && total !== null && (
                 <span id="answer-total-collect">

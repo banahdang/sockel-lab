@@ -2,6 +2,71 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-27 18:52 UTC (48차)
+
+출발점: 47차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(eec091b) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-27 13:21 UTC)이 저장소(13:25)보다 새롭지 않음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 b2d646c**(state ready, 배포 2026-12-27 13:05:19 UTC. 이 세션이 Netlify에서 읽음) = 47차의 사이트 커밋 = 저장소 main의 사이트 코드(그 뒤 커밋 셋은 문서만: `git diff b2d646c HEAD -- src index.html public` 빈 결과). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(145 → 148개). 메일 0통.
+
+평가(47차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(일곱째 바퀴. 3월 20일 개막, 포디움 여섯·전시 테이블 하나·바닥 좌대 하나, 배송일지 수령일지 미정, 시의 조직번호와 PO 번호, 스웨덴어. 주문 화면 → 보내기 → **내부 화면에서 견적 → 답 → 완성 → 인도 → 청구서 초안까지**. 1280·390·320, 영어·스웨덴어, POST 가로챔). opus 비평은 이번에 맡기지 않음(검수 47의 결함과 비평 47의 남은 순위가 먼저였음). 찾은 막힘과 고친 것:
+1. **"개막에 맞는가"의 답이 양식의 아래쪽에 있음**(비평 47의 2위. 1280에서 날짜 칸 y ≈ 1 595, 390에서 ≈ 3 100) → 주문 요약의 시기 상자 바로 밑에 날짜 칸 `#strip-deadline`(양식의 날짜 칸과 같은 값). 적으면 그 자리에서 "In time, if the drawings are approved by 13 February 2027." 또는 "Tighter than the usual 5 weeks. …"
+2. **시의 조직번호를 적어도 청구 방식은 PDF 그대로**: 공공 기관은 전자청구서만 받는데(lagen 2018:1277) 화면은 일반 안내 한 줄뿐 → 번호가 2로 시작하면(국가·시·레기온의 번호) 칸 밑에 "This number belongs to a public body. Public bodies in Sweden take e-invoices only. [Switch to e-invoice (Peppol)]". 누르면 Peppol로 바뀜(자동으로 바꾸지는 않음: 판단).
+3. **내부 화면: 스웨덴어로 온 요청의 견적서가 영어로 시작**(관리자가 언어 단추를 기억해야 함. 청구서 초안도 같음) → 기록에 요청의 언어(`choices.language`)를 넣고 견적서·청구서 초안이 그 언어로 시작.
+4. 검수 47의 결함: H1(390에서 금액·날짜가 줄 끝에서 끊김) → 금액에 줄바꿈 없는 공백, 날짜는 `.nowrap` / H2(똑같은 두 줄이 함께 열림) → 열림의 열쇠에 "같은 줄 가운데 몇째" / H3("quote both"인데 요약의 운임 줄이 그대로, 링크가 말없이 수령으로) → 줄의 글 "Freight, or none if you collect: the quote states both totals", 값 "both in the quote", 링크 없음 / H4(320에서 세 단추 89 × 100 px) → 360 px 이하에서 세로로(280 × 44 px) / H5(표시를 적다 만 줄에 접기 단추 없음) → 표시가 비어 있으면 단추가 남아 접힘 / H6 → `role="group"` + `aria-labelledby="handover-title"`. H7(320의 "CAD (DXF)" 둘째 줄)은 그대로(낮음).
+5. 검수 45의 뒤늦은 결함: G1(390 구성기에서 Shift+Tab의 초점이 붙은 3D 화면 밑으로: 이 세션이 다시 재서 39개 가운데 24개가 가려짐) → `scroll-padding-top: 252px`(가려진 것 0, `#sets` 링크는 y 252에 그대로) / G2(Belongs 체크를 푼 것이 새로고침에 되돌아감) → 탭에 보관 / G3(건너뛰기 링크가 체크 줄을 지나침) → 줄을 양식 제목 밑으로 / G5("Keep my earlier answer" 뒤 초점) → `setFresh(true)`(**소스로만, 화면으로 보지 않음**) / G6(주문서 파일에 두 합계의 말이 없음) → 한 줄.
+사이트로 풀 수 없는 막힘(그대로): 하중 수치, 견적이 오는 날 수, 운임의 값, 판매자 정보, 지급 일수·공차의 값. 기술자에게 남은 것: 견적서의 "Peppol ID missing"(조직번호에서 미루어 채우지 않음: 판단), 큰 가구가 문을 지나는지 묻는 칸 없음(벤치마크 48에서 나온 후보, 49차).
+
+내부 화면을 두 합계 기록으로 걸은 결과(두 번 넘어온 일. `docs/AUTOMATION.md` 33절): 견적서에 배송 합계 53 600 kr과 수령 합계 50 700 kr 두 줄, 답 링크에 `&collect=50700`, 답 화면에서 "Vi hämtar nära Malmö"로 승인 → `answerRecord`를 붙여 넣으면 기록이 수령 주문이 되고 Peppol ID가 기록에 남음 → 완성·인도 날짜 → 청구서 초안은 운임 줄 없이 50 700 kr(부가세 포함 63 375 kr), "Er referens: PO 4471", Peppol ID, 지급 30일. **끊긴 곳 없음, 화면 오류 0.** 관리자가 한 일을 셈: 칸 12개(고객 이름·주소 2번, 운임, 완성일, 유효일, 지급 일수, 공차, 답 붙여 넣기, 날짜 2, 청구서 번호·날짜), 파일 올리기 5번, 내려받기 6번, 언어 고르기 2번 → 0번(3번의 고침). 걸으며 본 것: 지급 일수 0·공차 0도 "빈칸 아님"으로 통과함(49차: 0은 묻기), 청구서 초안의 "Skickas som: peppol"은 번역되지 않은 낱말.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 5(고객 화면 13건, 내부 화면 1건).
+- 서비스의 폭(나): 고를 수 있는 것 29 / 35 그대로(새 선택 사양 없음: 날짜 칸은 있던 값의 둘째 자리, 전자청구서 안내는 있던 선택으로 가는 길). 품목 7종 그대로. PLAN 9절 48차.
+- 자동 연계(다): AUTOMATION 33절(내부 화면을 화면으로 걸음, 개입 수를 셈, 기록에 언어). 새 접수 필드 0(`orderRecord` 안의 `choices.language` 하나). 조건 6 / 12 그대로.
+- 잠재 고객(라): 443곳(+4: 덴마크의 전시 설계·시노그래피 스튜디오. 본문으로 업종을 확인한 곳만 넣음, 모두 "보류": 덴마크 판매 조건 전). P-435 Keramikgalleriet의 경로를 고침(Högbo Bruk 공용 창구로 보임: 추정), P-434 Heagård는 여전히 미확인. MARKETING 48차 절. 3daysofdesign 2027 날짜는 찾지 못함.
+- 운영(마): OPS 48차 절: 새 제조물책임법은 **riksdagen 공식 쪽에서 확인**(prop. 2026/27:12, bet. 2026/27:CU4, 2026-11-25 가결, 2027-01-01부터 적용). SFS 번호 "(2026:1969)"와 조문(제조자 정의, 공제액, 면책, 기간, 경과 규정)은 여전히 미확인. 공개 자료 정리, 자문 아님. Riksbank의 referensränta는 12-30 뒤라 이번에 보지 않음.
+- 벤치마크: The Plinth Store(멜버른. **구성기 없는 견적형**이라 구성기 비교는 못 함. 가져올 것: 반입 가능 폭 묻기). BENCHMARK 48차 절.
+- 테스트 148개(+3: 공공 조직번호 판정, 새 문안이 두 언어에 있음, 기록의 언어).
+
+내린 판단(DIRECTION 표에 12줄): 날짜 칸을 요약에 하나 더(같은 값) / 공공 조직번호는 안내 + 한 번 누르기(자동 전환 아님) / 기록에 언어(연락처 아님) / 기록에 이름·주소는 여전히 넣지 않음(32차 유지) / Peppol ID를 조직번호에서 미루어 견적서에 적지 않음 / 초점 여백 252 px / 360 px 이하 세로 단추 / 똑같은 줄의 열쇠 / 약한 단서의 덴마크 6곳은 목록에 넣지 않음 / 반입 폭 칸은 49차 / decisions에서 옮길 것 없음 / 47차 판단 유지.
+
+### 검수 목록 (48차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`)
+MIX46 = `?order&items=table.1800.900.900.18.birch.oil*1~podium.400.400.1000.18.birch.oil*3~platform.1200.800.150.18.birch.oil*1`
+TECH48 = `?order&items=podium.500.500.1000.18.birch.oil*4~podium.400.400.1200.18.birch.oil*2~table.2000.800.900.18.birch.oil*1~platform.1500.1000.200.18.birch.oil*1`
+ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
+1. `TECH48`: 주문 요약의 시기 상자(`#ready-strip`) 바로 밑에 `#strip-date`: 글 "Opening or date needed" / "Öppning eller önskat datum"과 날짜 칸 `#strip-deadline`. 1280에서 x 64, 폭 687, 높이 40 px. 390에서 x 20, 폭 350, 높이 40. 320에서 폭 280, 높이 63(두 줄).
+2. 1번의 칸에 2027-03-20을 적으면 `#strip-verdict`가 "In time, if the drawings are approved by 13 February 2027. The quote confirms the dates." / "Hinner, om ritningarna godkänns senast 13 februari 2027. Offerten bekräftar datumen."(승인 날짜는 보는 날에 따라 달라지지 않음: 필요한 날에서 거꾸로 셈), 양식의 `[name=deadline]` 값도 2027-03-20. 2027-01-15를 적으면 "Tighter than the usual 5 weeks. Send the request anyway and choose "Faster if possible" in the form: the quote says whether the date can be met." / "Snävare än de vanliga 5 veckorna. …"(1월 말 뒤에 검수하면 지난 날짜 안내 "This date has passed. Check the year."가 나옴).
+3. `TECH48`: `#org-number`에 `212000-1124`를 적으면 칸 밑에 `#public-body-hint` "This number belongs to a public body. Public bodies in Sweden take e-invoices only." + 단추 `#public-body-peppol` "Switch to e-invoice (Peppol)" / "Numret tillhör en offentlig organisation. Offentlig sektor i Sverige tar bara emot e-faktura." + "Byt till e-faktura (Peppol)". 누르면 청구 방식의 "E-invoice (Peppol)" / "E-faktura (Peppol)"이 켜지고 안내는 사라짐. `556677-8899`에는 안내 없음.
+4. `ANS46`, 390 × 844: 위 상자 `#answer-total`의 금액("41 250 kr", "51 562,50 kr", "38 350 kr", "47 937,50 kr")과 날짜 "2027-01-20"이 줄 끝에서 끊기지 않음(날짜는 `span.nowrap`). 가로 넘침 0.
+5. `?order&items=podium.400.400.1000.18.birch.oil*2`, 390 × 844: `#line-more-1`을 눌러 열고 "Give each piece its own number"(`#split-1`)를 누르면 똑같은 줄이 둘. `#line-more-1`을 누르면 **첫 줄만** 닫힘(`.order-item.line-open`이 [false, true]. 전에는 둘이 함께).
+6. `MIX46`: `#handover-both`를 누르면 주문 요약의 운임 줄 `#freight-label`이 "Freight, or none if you collect: the quote states both totals" / "Frakt, eller ingen om ni hämtar: offerten anger båda summorna", 값 `#freight-value` "both in the quote" / "båda i offerten", 링크 `#collect-instead`는 **없음**. `#handover-deliver`를 누르면 "Freight" + 링크 "Collect near Malmö instead: no freight"로 돌아옴.
+7. `MIX46`: 세 단추의 묶음 `#handover-choices`에 `role="group"`, `aria-labelledby="handover-title"`(그 id의 h2 "Delivery or collection"). 320 × 640에서 세 단추가 세로로(각 280 × 44 px), 390에서는 한 줄(각 113 × 68 px).
+8. `MIX46`, 390: `#line-more-2`를 눌러 열고 "+ Add your own number or mark"(`#mark-add-2`)를 누른 뒤 아무것도 적지 않으면 `#line-more-2`가 **남아 있고** `aria-expanded="true"`, 누르면 줄이 닫힘.
+9. `?p=podium&w=400&d=400&h=1000&t=18&f=oil`, 390 × 844: 맨 아래로 내린 뒤 패널의 마지막 요소에서 Shift+Tab을 되풀이하면 초점이 놓인 요소의 위쪽이 그때의 3D 화면(`.stage`) 아래 끝보다 위에 있는 일이 없음(이 세션: 39개 가운데 0, 고치기 전 24). `?p=riser&w=400&d=250&h=150&t=18&f=raw#sets`는 로드 뒤 `#sets`의 위쪽이 y ≈ 252.
+10. 한 탭에서 `?order&items=podium.400.400.1000.18.birch.oil*1`을 채워 보낸 뒤(POST 가로챔) `?order&items=riser.400.250.150.18.birch.raw*1`을 열면: 체크 줄 `#belongs-line`("Belongs with SK-…")이 제목 `#order-form-top`("Who is ordering?") **밑에** 있음. 체크를 풀고 새로고침하면 **풀린 채**.
+11. `TECH48`에서 `#handover-both`를 누르고 "Order sheet for approval (with drawings)" / "Beställningsblad för godkännande (med ritningar)"로 받은 `sockel-order-sheet.html`에 "The quote states two totals: with delivery, and if you collect near Malmö. You choose when you approve." / "Offerten anger två summor: …"이 있음.
+12. 내부: `TECH48&lang=sv`를 채워 보낸 POST의 `orderRecord`에 `"language": "sv"`. 그 기록을 `?order&internal`의 `#record-file`에 올리면 "Quote in Swedish"가 켜져 있고 견적서 파일이 "Offert SK-…"로 시작. 영어로 보낸 기록과 `language`가 없는 옛 기록은 "Quote in English".
+13. `npm test` 148개 통과. 그 가운데 "session 48" 둘(테스트 셋).
+14. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·구성기·`TECH48`·`MIX46`·`ANS46`·`?order&internal`의 가로 넘침 0.
+소스로만 볼 것: `Answer.tsx`의 `#answer-keep` 단추가 `setFresh(true)`를 부름(G5).
+
+### 검수 결과
+- (검수 대기)
+
+막힌 것(오류 문구)
+- 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
+- 리서치: 열람 실패 2: meinertz.com "Not fetched: … failed at its site (client_error), and nothing of the page was retrieved." / spantstudio.dk "REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically." 검색·열람 30 / 30회에서 멈춤.
+- 찾지 못함: 덴마크 후보 가운데 본문으로 확인된 것은 4곳뿐(Aarhus·Odense 0), JAC Studios의 대표 메일, 3daysofdesign 2027 날짜, 광고 비용, Heagård의 자체 쪽, 새 법의 SFS 번호와 조문, 구성기가 있는 새 벤치마크.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기·Excel로 보지 못함(Chromium만). opus 비평 없음. G5는 소스로만. 스웨덴어 새 문장은 모국어 화자의 검토가 아님. "2로 시작하면 공공 기관"은 조직번호의 첫 자리 규칙에 기댄 것으로, 교회(församling)도 2로 시작함(안내 문장은 "public body"로 뭉뚱그림). 내부 화면은 1280 폭에서만 걸음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (49차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 위 "검수 결과"의 목록 밖 결함.
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(일곱째 바퀴), opus 비평을 다시 맡길 것. 비평 47의 5위(개인에게는 파일 묶음을 접거나 보낸 뒤로)·9위("무엇을 올리나" 고르기), H7(320의 DXF 단추), G5를 화면으로.
+- 서비스의 폭: **반입 가능 폭**(가장 좁은 문·승강기)을 묻는 칸과, 조립된 가구가 그 폭을 못 지나면 주문 화면에서 알림(벤치마크 48). 문 폭의 기준값은 지어내지 말고 고객이 적은 값과 가구의 두 작은 치수를 견줄 것.
+- 자동 연계: 지급 일수 0·공차 0을 견적의 빈칸으로 볼지(지금은 통과), 청구서 초안의 "Skickas som: peppol" 낱말, `site.ts`의 값이 있으면 지급 일수·공차 칸을 미리 채우기.
+- 잠재 고객: 대학·학생(덴마크는 했으므로 스웨덴 전역의 folkhögskola 미술·공예 과정) 또는 공공 전시장(덴마크). 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 prop. 2026/27:12의 조문(riksdagen.se의 proposition 쪽)을 한 번 열어 제조자 정의·공제액·경과 규정 대조.
+
 ## 2026-12-27 12:52 UTC (47차)
 
 출발점: 46차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "non-fast-forward" 안내, `git fetch` → `merge --ff-only`(1b9fa35) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-27 07:30 UTC)이 저장소(07:45)보다 새롭지 않음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 772a60d**(state ready, 배포 2026-12-27 07:09:47 UTC. 이 세션이 Netlify에서 읽음) = 46차의 사이트 커밋 = 저장소 main의 사이트 코드(1b9fa35는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(144 → 145개). 메일 0통.

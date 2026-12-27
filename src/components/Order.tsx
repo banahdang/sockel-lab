@@ -3,8 +3,8 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, type LinkChoices, type OrderItem } from '../core/cart'
-import { pieceScheduleCsv, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem } from '../core/cart'
+import { pieceScheduleCsv, isPublicBodyNumber, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
@@ -157,7 +157,7 @@ function AfterApproval({ record }: { record: OrderRecord }) {
   // Session 44: the reference the customer gave in the request or with the approval is already in the record; nobody retypes it.
   const [reference, setReference] = useState(() => cleanPieces(typeof record.choices.reference === 'string' ? record.choices.reference : ''))
   const [invNo, setInvNo] = useState('')
-  const [lang, setLang] = useState<Lang>('en')
+  const [lang, setLang] = useState<Lang>(() => recordLanguage(record))
   const save = (r: OrderRecord, tag: string) => download(`sockel-order-${r.ref}-${tag}.json`, `${JSON.stringify(r, null, 2)}\n`, 'application/json')
   if (record.dates.paid)
     return (
@@ -472,6 +472,8 @@ function RecordDesk() {
     } else {
       setRecord(r)
       setError('')
+      // Session 48: the quote starts in the language the customer wrote in, so nobody has to remember to switch it.
+      setQuoteLang(recordLanguage(r))
     }
   }
   const progress = record ? recordProgress(record) : null
@@ -832,6 +834,8 @@ export function Order() {
                 ...(!isPrivate && meta.reference.trim() ? [s.requestRef(meta.reference.trim())] : []),
                 ...(lc.deadline !== '' ? [o.doneChoice.opening(longDate(lc.deadline))] : []),
                 ...(lc.receiveBy !== '' ? [(lc.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(lc.receiveBy))] : []),
+                // Session 48 (verification 45, G6): the sheet that gets approved says that two totals were asked for.
+                ...(lc.handover === 'deliver' && lc.bothTotals ? [o.doneBothTotals] : []),
               ],
             },
             { title: s.terms, lines: o.terms(!isPrivate, brand.paymentDays, brand.toleranceMm, brand.quoteValidDays) },
@@ -893,11 +897,19 @@ export function Order() {
   // Session 45: "show the total for collection too", so delivery or collection can be chosen in the quote with both figures in hand.
   // Session 47 (verification 46, G1): kept by what the line is, not by its number, so removing a line above does not open another one.
   const [lineOpen, setLineOpen] = useState<string[]>([])
-  const lineKey = (it: OrderItem) => `${designToQuery(it.design)}|${it.mark ?? ''}`
+  // Session 48 (verification 47, H2): two lines with the same content open and close apart: the key counts the identical lines before it.
+  const lineKey = (it: OrderItem) => {
+    const base = `${designToQuery(it.design)}|${it.mark ?? ''}`
+    const at = items.indexOf(it)
+    const before = items.slice(0, at < 0 ? 0 : at).filter((x) => `${designToQuery(x.design)}|${x.mark ?? ''}` === base).length
+    return `${base}#${before}`
+  }
   const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
   // Session 45: a request sent earlier from this tab; a forgotten piece can be tied to it instead of becoming an unconnected order.
   const [lastRef] = useState(loadLastRef)
-  const [belongs, setBelongs] = useState(true)
+  // Session 48 (verification 45, G2): an unticked "belongs with" stays unticked over a reload, so a separate order is not tied by accident.
+  const [belongs, setBelongsState] = useState(() => loadBelongs(lastRef))
+  const setBelongs = (v: boolean) => { saveBelongs(lastRef, v); setBelongsState(v) }
   // Session 35: the invoice block is kept for the tab (method, the text per method, organisation, number, reference).
   const [invoiceDraft, setInvoiceDraft] = useState(loadInvoiceDraft)
   useEffect(() => saveInvoiceDraft(invoiceDraft), [invoiceDraft])
@@ -1038,6 +1050,7 @@ export function Order() {
     ...(customer === 'organisation' && invoiceDraft.reference.trim() !== '' ? { reference: cleanPieces(invoiceDraft.reference) } : {}),
     ...(project.trim() !== '' ? { project: cleanPieces(project) } : {}),
     ...(customer === 'organisation' && invoice === 'peppol' && invoiceDraft.to.peppol.trim() === '' ? { peppolMissing: true } : {}),
+    language: lang,
   })
   const reasonsFor = (c: OrderChoices) => manualReasons(c, isoDate(today), brand.leadTimeWeeks, brand.productionPauses)
 
@@ -1523,10 +1536,17 @@ export function Order() {
                   )}
                   {/* Session 46 (critique 45, no. 9): on a phone a line shows name, size, finish, quantity and price; the rest opens here. */}
                   {/* Session 47 (G2, G3): a line that is open anyway (it has a mark) has no button; the button names its piece and points at the line. */}
-                  {!(item.mark || markOpen.includes(index)) && (
+                  {/* Session 48 (verification 47, H5): a line opened for a mark that was left empty can be closed again. */}
+                  {!item.mark && (
                     <p className="line-more no-print">
-                      <button type="button" className="linklike" id={`line-more-${index + 1}`} aria-expanded={lineOpen.includes(lineKey(item))} aria-controls={`line-spec-${index + 1}`} aria-label={`${lineOpen.includes(lineKey(item)) ? o.lineLess : o.lineMore}: ${pieceName}`} onClick={() => setLineOpen((list) => (list.includes(lineKey(item)) ? list.filter((n) => n !== lineKey(item)) : [...list, lineKey(item)]))}>
-                        {lineOpen.includes(lineKey(item)) ? o.lineLess : o.lineMore}
+                      <button type="button" className="linklike" id={`line-more-${index + 1}`} aria-expanded={lineOpen.includes(lineKey(item)) || markOpen.includes(index)} aria-controls={`line-spec-${index + 1}`} aria-label={`${lineOpen.includes(lineKey(item)) || markOpen.includes(index) ? o.lineLess : o.lineMore}: ${pieceName}`} onClick={() => {
+                          const key = lineKey(item)
+                          if (lineOpen.includes(key) || markOpen.includes(index)) {
+                            setLineOpen((list) => list.filter((n) => n !== key))
+                            setMarkOpen((list) => list.filter((n) => n !== index))
+                          } else setLineOpen((list) => [...list, key])
+                        }}>
+                        {lineOpen.includes(lineKey(item)) || markOpen.includes(index) ? o.lineLess : o.lineMore}
                       </button>
                     </p>
                   )}
@@ -1594,8 +1614,9 @@ export function Order() {
               {/* Session 35: freight is a row of the sum, so the total above is not read as the final amount. */}
               <tr id="freight-row" className="freight-row">
                 <td id="freight-label" tabIndex={-1}>
-                  {handover === 'deliver' ? o.freightRow : o.collectRow}
-                  {handover === 'deliver' && (
+                  {handover === 'deliver' ? (bothTotals ? o.freightRowBoth : o.freightRow) : o.collectRow}
+                  {/* Session 48 (verification 47, H3): with "quote both" chosen the row says so and no link silently switches to collection. */}
+                  {handover === 'deliver' && !bothTotals && (
                     <>
                       {' '}
                       <button type="button" className="linklike no-print" id="collect-instead" onClick={() => {
@@ -1608,7 +1629,7 @@ export function Order() {
                     </>
                   )}
                 </td>
-                <td className="num">{handover === 'deliver' ? o.freightRowValue : money(0)}</td>
+                <td className="num" id="freight-value">{handover === 'deliver' ? (bothTotals ? o.freightRowValueBoth : o.freightRowValue) : money(0)}</td>
               </tr>
               {extras.length > 0 && (
                 <tr id="also-row" className="freight-row also-row">
@@ -1642,6 +1663,16 @@ export function Order() {
             )
           )}
           <p className="ready-strip" id="ready-strip">{o.readyStrip(longDate(readyIfToday), handover === 'collect', longDate(isoDate(today)), brand.leadTimeWeeks, speed === 'rush')}</p>
+          {/* Session 48 (critique 47, no. 2): "is it in time for our opening?" is answered next to the total, not far down the form. Same value as the date field in the form. */}
+          <p className="strip-date no-print" id="strip-date">
+            <label htmlFor="strip-deadline">{o.stripDate}</label>
+            <input id="strip-deadline" type="date" min={isoDate(today)} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+            {deadline !== '' && (
+              <span id="strip-verdict" role="status" className={pastDate || tight ? 'strip-warn' : 'strip-ok'}>
+                {pastDate ? o.pastDate : tight ? o.stripTight(brand.leadTimeWeeks) : approval !== '' ? o.stripOk(longDate(approval)) : ''}
+              </span>
+            )}
+          </p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           {/* Session 46 (critique 45, cut 2): the sizes matter when the customer loads a van, so only for collection. */}
           {handling && handover === 'collect' && (
@@ -1775,13 +1806,14 @@ export function Order() {
           </a>
         )}
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
+          <h2 id="order-form-top" tabIndex={-1}>{o.who}</h2>
+          {/* Session 48 (verification 45, G3): under the heading, so the skip link does not jump past a ticked box. */}
           {lastRef !== '' && (
             <label className="check same-line belongs-line" id="belongs-line">
               <input type="checkbox" id="belongs-with" checked={belongs} onChange={(e) => setBelongs(e.target.checked)} />
               <span>{o.belongsWith(lastRef)}</span>
             </label>
           )}
-          <h2 id="order-form-top" tabIndex={-1}>{o.who}</h2>
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
               {o.organisation}
@@ -1824,6 +1856,15 @@ export function Order() {
               <label>
                 {o.orgNumber} {invoice !== 'peppol' && <span className="opt">{o.optional}</span>}
                 <input name="orgNumber" id="org-number" required={invoice === 'peppol'} pattern={invoice === 'peppol' ? '\\s*[0-9]{6}-?[0-9]{4}\\s*' : undefined} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setInvoiceDraft((d) => ({ ...d, orgNumber: e.target.value }))} />
+                {/* Session 48: a number that starts with 2 is a public body (state, municipality, region); they take e-invoices only. One press instead of a returned invoice. */}
+                {invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) && (
+                  <span className="field-hint" id="public-body-hint" role="status">
+                    {o.publicBody}{' '}
+                    <button type="button" className="linklike" id="public-body-peppol" onClick={() => setInvoice('peppol')}>
+                      {o.publicBodySwitch}
+                    </button>
+                  </span>
+                )}
               </label>
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
@@ -1893,8 +1934,8 @@ export function Order() {
               </span>
             </label>
           )}
-          <h2>{o.handover}</h2>
-          <div className="choices">
+          <h2 id="handover-title">{o.handover}</h2>
+          <div className="choices" id="handover-choices" role="group" aria-labelledby="handover-title">
             <button type="button" id="handover-deliver" className={handover === 'deliver' && !bothTotals ? 'on' : ''} aria-pressed={handover === 'deliver' && !bothTotals} onClick={() => { setHandover('deliver'); setBothTotals(false) }}>
               {o.deliver}
             </button>

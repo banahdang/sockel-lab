@@ -63,6 +63,8 @@ export interface OrderChoices {
   project?: string
   /** Session 43. True when an e-invoice over Peppol was chosen and no Peppol ID was given: the quote asks for it and the answer page takes it. */
   peppolMissing?: boolean
+  /** Session 48: the language the customer used; the quote and the invoice draft start in it. Not a contact detail. */
+  language?: 'en' | 'sv'
 }
 
 export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet'
@@ -132,6 +134,15 @@ export function pricedExtras(c: {
 }
 
 /** A Swedish organisation number as a Peppol ID (0007: + ten digits), or '' when the text does not hold exactly ten digits (session 38). */
+/**
+ * Session 48: Swedish organisation numbers whose first digit is 2 belong to the state, municipalities,
+ * regions and parishes (the group number in the first position). These buyers must be invoiced
+ * electronically (lagen 2018:1277), so the order form offers the switch as soon as the number says so.
+ */
+export function isPublicBodyNumber(orgNumber: string): boolean {
+  return /^\s*2[0-9]{5}-?[0-9]{4}\s*$/.test(orgNumber)
+}
+
 export function peppolFromOrgNumber(orgNumber: string): string {
   const digits = orgNumber.replace(/\D/g, '')
   return digits.length === 10 ? `0007:${digits}` : ''
@@ -767,6 +778,9 @@ export interface QuoteAnswers {
   /** Private buyers: whether the 14-day right of withdrawal applies to this order, in words. */
   withdrawal: string
 }
+
+/** Session 48: the language a record was written in, 'en' when the record does not say (older records). */
+export const recordLanguage = (r: OrderRecord): 'en' | 'sv' => (r.choices.language === 'sv' ? 'sv' : 'en')
 
 export const emptyQuoteAnswers = (): QuoteAnswers => ({ amounts: {}, words: {}, customer: '', readyDate: '', validUntil: '', paymentDays: null, paymentText: '', toleranceMm: null, withdrawal: '' })
 

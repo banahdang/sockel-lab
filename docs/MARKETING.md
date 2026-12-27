@@ -365,7 +365,17 @@
 - 사이트에 필요한 것: 없음(갤러리 탭 그대로). 이 13곳은 바로 접촉할 목록이 아니라 "자기 쪽을 열어 매체와 대표 경로를 확인할" 목록.
 - 찾지 못함: Jönköping·Växjö·Sundsvall·Västerås·Örebro·Linköping·Norrköping·Kalmar·Karlstad의 새 상업 갤러리. 열람 실패 1(gallerivillastaden.se, ROBOTS_UNREACHABLE).
 
+## 48차 추가: 미술·디자인·건축 업종, 덴마크의 전시 설계·시노그래피 (근거 `docs/research/dk-design-liability-benchmark-48.md` A절과 `docs/prospects.csv` P-440 ~ P-443)
+- 어디서 찾는가: 박물관의 새 전시 수주 발표(예: detgroennemuseum.dk), 공예·디자인 매체(formkraft.dk). 검색 결과에만 보인 것: TED 공고, dexigner·e-architect의 목록, krak.dk. 업계 협회의 명단은 미확인.
+- 무엇을 사는가: 전시 좌대·전시 테이블·단·모형 받침(모두 추정: 구매 기록은 보지 못함). 설계사는 사는 쪽이 아니라 **치수를 정해 넘기는 쪽**일 수 있음 → 이 사이트의 주문 링크·도면(DXF)·주문서가 맞는 도구.
+- 언제 사는가: 전시 수주 발표 직후(추정). 3daysofdesign 2027 날짜는 찾지 못함(2026 날짜도 이번에 확인 못 함).
+- 광고 경로(모두 추정, 비용 미확인): 전시 설계사에게 설계 링크를 붙인 직접 소개, LinkedIn, 3daysofdesign 기간의 노출, 공예·디자인 매체. 집행하지 않음.
+- 사이트에 필요한 것: 덴마크 판매 조건(부가세·운임)이 먼저. 그 전에는 넷 모두 "보류".
+- 목록: 본문으로 업종을 확인한 4곳만 넣음(Torden & Lynild, JAC Studios, Alba Nowik Production, Stumper & Stykker). 약한 단서 6곳(Rosan Bosch Studio, Chukster Studio, Spant Studio, TL Studio, Snedkersind, Foersom & Hiort-Lorenzen)은 넣지 않고 근거 문서에만 둠. 리서치가 걸러 낸 중복: Kvorning, Spekta, KINN, No Parking, MTAB.
+- 스웨덴 두 곳: P-435 Keramikgalleriet은 info@hogbobruk.se(Högbo Bruk 공용 창구로 보임: 추정), 구상 도자. P-434 Heagård는 자체 쪽을 찾지 못함.
+
 ## 다음 차례
+- 48차 뒤: 대학·학생(스웨덴 전역의 folkhögskola 미술·공예 과정) 또는 공공 전시장(덴마크). JAC Studios의 자체 쪽에서 대표 메일, 3daysofdesign 2027 날짜. 상한 30회.
 - 46차 뒤: 미술·디자인·건축(덴마크) 또는 상업 갤러리(스웨덴 중간 도시). 46차 12곳 가운데 대표 경로 미확인 5곳과 검색 결과만 본 4곳, 2027 봄 전시 날짜(3월에 다시), 스코네 1차 후보의 2027 봄 일정 재확인(1월).
 - 47차 뒤: 미술·디자인·건축(덴마크). 47차 13곳 가운데 적합도 4인 둘(Heagård, Keramikgalleriet)의 자기 쪽부터 열어 대표 경로 확인. 상한 30회.
 - 44차 뒤: 가게·진열(스웨덴 전역의 남은 곳) 또는 미술·디자인·건축(덴마크). 덴마크 6곳의 대표 경로와 Aarhus 3곳의 현행 여부, CHART·Gallery Weekend 2027 날짜, Konstrundan 2027(ÖSKG), 스코네 1차 후보의 2027 봄 일정 재확인(1월).

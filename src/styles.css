@@ -2667,3 +2667,58 @@ main select {
     font-size: 11.5px;
   }
 }
+
+/* Session 48 (verification 47, H1): amounts and dates stay on one line. */
+.nowrap {
+  white-space: nowrap;
+}
+/* Session 48 (verification 47, H4): at 360 px and below three handover buttons side by side were 89 px wide and five lines tall. */
+@media (max-width: 360px) {
+  #handover-choices {
+    flex-direction: column;
+  }
+}
+/* Session 48 (verification 45, G1): on a phone the 3D view is pinned to the top; Shift+Tab moved the focus under it. */
+@media (max-width: 800px) {
+  html:has(.stage) {
+    scroll-padding-top: 252px;
+  }
+  html:has(.stage) #sets {
+    scroll-margin-top: 0;
+  }
+}
+
+/* Session 48: the date check under the timing box of the order summary. */
+.strip-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+.strip-date label {
+  font-weight: 600;
+}
+.strip-date input {
+  width: auto;
+  min-height: 40px;
+  padding: 6px 8px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  font: inherit;
+}
+.strip-date span {
+  flex-basis: 100%;
+}
+.strip-ok {
+  color: #1d5a2b;
+}
+.strip-warn {
+  color: #8a3b00;
+}
+@media (max-width: 360px) {
+  #handover-choices button {
+    min-height: 44px;
+  }
+}
