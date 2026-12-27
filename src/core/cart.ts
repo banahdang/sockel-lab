@@ -311,8 +311,10 @@ export interface OrderDraft {
   heaviest: string
   heaviestOn: string
   accessDetails: string
+  /** Session 46: '' (ask in the quote), 'stronger' or 'leaveOut'. */
+  ifUnsuitable: string
 }
-export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '' })
+export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '', ifUnsuitable: '' })
 export function parseOrderDraft(raw: string | null): OrderDraft {
   const out = emptyOrderDraft()
   if (!raw) return out
@@ -321,6 +323,7 @@ export function parseOrderDraft(raw: string | null): OrderDraft {
     if (!v || typeof v !== 'object') return out
     for (const k of Object.keys(out) as (keyof OrderDraft)[]) if (typeof v[k] === 'string') out[k] = (v[k] as string).slice(0, k === 'notes' ? 4000 : 300)
     if (!/^\d{0,4}$/.test(out.heaviest)) out.heaviest = ''
+    if (!['', 'stronger', 'leaveOut'].includes(out.ifUnsuitable)) out.ifUnsuitable = ''
   } catch {
     return emptyOrderDraft()
   }

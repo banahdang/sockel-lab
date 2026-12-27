@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-27 06:52 UTC (46차)
+
+출발점: 45차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 있어 첫 시험은 "non-fast-forward" 안내였고, `git fetch` → `merge --ff-only`(ee7ffc0) 뒤 `git push origin main` → "Everything up-to-date"). **45차는 푸시 뒤 검수·대시보드 게시·보고 없이 끝나 있었음**: LOG에 "검수 결과" 절이 없고 data.json 첫 칸이 "검수 대기", 프로젝트 문서의 갱신 시각(12-26 19:32 UTC)이 저장소(12-27 01:25)보다 옛것 → 저장소가 기준, 복구할 것 없음. **시작할 때 떠 있는 커밋은 ee7ffc0**(state ready, 배포 2026-12-27 01:15:10 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main = 45차의 사이트 커밋. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(140 → 144개). 메일 0통.
+
+평가(45차, 합계 18): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 3. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(여섯째 바퀴. 말뫼의 사무소, 고객의 쇼룸에 모형용 테이블 1800 × 900 × 900 하나, 포디움 셋, 바닥 좌대 하나. 자기 가구 목록에 줄을 옮기고, 고객이 승인함. 1280·390·320, 영어·스웨덴어, POST 가로챔). opus 비평은 받지 않음(비평 45의 남은 순위를 따름). 찾은 막힘과 고친 것:
+1. **두 합계를 받은 고객이 승인할 때 어느 쪽인지 메시지로 적어야 함**(45차가 넘김: 메시지는 사람이 읽고 기록을 고쳐야 함) → 견적 링크에 `&collect=`, 승인 화면에 `#answer-handover` 단추 둘(필수). 답 기록이 기록을 수령 주문으로 바꾸고 금액에서 운임 줄을 뺌.
+2. **무게를 적어도 "답이 아니오일 수 있다" 뒤가 없음**(비평 45의 4위) → 무게를 적으면 "If a piece does not suit the weight" 선택(기본 견적에서 물음 / 더 튼튼한 사양도 / 그 가구를 뺌).
+3. **주문의 줄을 가구 목록에 손으로 옮겨 적어야 함** → "More files" 아래 "Piece list (CSV)".
+4. 휴대폰: 주문 줄 하나가 423 px(9위) → 274 px("Details and drawing"). 구성기의 3D 화면이 388 px(8위) → 스크롤하면 240 px.
+5. "3 pieces. Largest footprint…"가 배송 주문에도 나옴(자를 것 2) → 수령일 때만.
+6. 색 없는 링크가 브라우저 기본 파랑(첫 화면 셋, 주문 화면 여덟) → 잉크색.
+하지 않은 것(판단, DIRECTION 표): 자를 것 3·4는 47차, 자를 것 5("Public sector:" 줄)는 따르지 않음. 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 견적이 오는 때, 운임의 값, 판매자 정보. 건축 사무소 직원에게 남은 것: 고객 이름으로 된 견적은 "Is someone else placing the order?"의 링크로 넘김(36차), 더 튼튼한 사양의 값은 목공소 답 뒤.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 6.
+- 서비스의 폭(나): 고를 수 있는 것 27 / 33 → **29 / 35**(하중이 맞지 않을 때의 선택, 가구 목록 파일). 품목 7종 그대로. PLAN 9절 46차. 목공소 질문지 21번(바닥 좌대, 스웨덴어. 보내지 않음).
+- 자동 연계(다): AUTOMATION 31절. `applyQuoteReply`가 답의 `handover`를 읽음(고르지 않은 답·합계가 다른 답·두 합계가 없던 견적은 거부). 작업 지시서 "IF A PIECE DOES NOT SUIT THAT WEIGHT". 접수 필드 +3(`ifNotSuitable`, `handover`, `handoverPick`). 조건 6 / 12 그대로.
+- 잠재 고객(라): 426곳(+12: 스웨덴 북부·중부의 학교. 대표 경로 확인 7, 미확인 5. 검색 결과만 4). MARKETING 46차 절. 2027 봄 전시 날짜는 찾지 못함.
+- 운영(마): OPS 46차 절: referensränta 2027 상반기는 12-26 저장본에 없음(2.00 %는 2026 하반기). 공개 자료 정리, 자문 아님.
+- 벤치마크: Plinth Supply(캐나다. 단계 치수, 즉시 값, 하중을 조건과 함께 게시). BENCHMARK 46차 절.
+- 테스트 144개(+4: 답 링크의 수령 합계, 수령으로 승인한 기록, 하중 선택, 가구 목록). 옛 테스트 둘의 기대값에 새 칸(`collectTotalExVatKr`, `ifUnsuitable`)을 더함.
+
+내린 판단(DIRECTION 표에 14줄): 승인 화면의 배송·수령 단추 / 하중 선택 칸 / 휴대폰 주문 줄 접기 / 3D 화면 240 px / 치수 줄은 수령일 때만 / 잉크색 링크 / 가구 목록 CSV / "Public sector:" 줄은 둠 / 자를 것 3·4는 47차 / 45차의 검수를 함께 / 12곳 / 하중을 조건과 함께 적는 것은 시험 뒤 / 29 / 35 / decisions에서 옮길 것 없음.
+
+### 검수 목록 (46차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`, 답 화면의 보내기는 `#answer-send`)
+MIX46 = `?order&items=table.1800.900.900.18.birch.oil*1~podium.400.400.1000.18.birch.oil*3~platform.1200.800.150.18.birch.oil*1`
+ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
+1. `ANS46`에서 "Approve the quote and its drawings"(`input[name=answer][value=approve]`)를 고르면 `#answer-handover`: "The quote states two totals. Which one do you approve?" / "Offerten anger två summor. Vilken godkänner ni?", 줄 둘 "With delivery to our address" 41 250 kr excl. VAT (51 562,50 kr incl. VAT) / "We collect near Malmö (no freight)" 38 350 kr excl. VAT (47 937,50 kr incl. VAT)(스웨덴어 "Med leverans till vår adress" / "Vi hämtar nära Malmö (ingen frakt)"). 다른 답을 고르면 사라짐.
+2. 1번에서 이름·메일·체크를 채우고 둘 가운데 고르지 않으면 보내지지 않음(POST 없음). 수령(`input[name=handoverPick][value=collect]`)을 고르고 보내면 보낸 글의 `handover`가 "collect near Malmö (total ex VAT 38350 kr)", `answerRecord`에 `"handover":"collect","collectTotalExVatKr":38350`. 보낸 뒤 `#answer-done-handover` "Approved for collection near Malmö. The collection day is booked with you when the pieces are ready." / "Godkänt för hämtning nära Malmö. …", `#answer-done-total`은 38 350 kr. 새로고침해도 남음.
+3. `collect`가 없는 답 링크(`?answer=SK-20261227-CD34-Q1&total=41250&until=2027-01-20`)에서는 승인을 골라도 `#answer-handover`가 없음.
+4. `MIX46`: "Go to that field"(`#load-goto`)로 가서 `[name=heaviestObjectKg]`에 60을 적으면 바로 아래 `#if-unsuitable`: "If a piece does not suit the weight" / "Om en möbel inte passar för vikten", 선택 셋 "Ask me in the quote (standard)" / "Quote a stronger version too" / "Leave that piece out"(스웨덴어 "Fråga mig i offerten (standard)" / "Offerera även ett starkare utförande" / "Ta bort den möbeln"). 무게를 지우면 사라짐.
+5. 4번에서 둘째를 고르고 보냄(단체명·이름·메일, 수령): 보낸 글의 `ifNotSuitable`이 "quote a stronger version too", `jobSheet`에 "IF A PIECE DOES NOT SUIT THAT WEIGHT", 보낸 뒤 화면 `#done-if-unsuitable` "If a piece does not suit the weight: quote a stronger version too" / "Om en möbel inte passar för vikten: offerera även ett starkare utförande".
+6. `MIX46`, 390 × 844: 줄마다 `#line-more-1` "Details and drawing" / "Detaljer och ritning"(`aria-expanded=false`). 닫힌 첫 줄(`.order-item`)의 높이 약 274 px(영어) / 250 px(스웨덴어), 누르면 약 423 / 429 px이고 단추가 "Hide details" / "Dölj detaljer". 닫힌 줄에도 치수·마감·수량·값·"Change in 3D"·"Remove"는 보임. 바닥 좌대 줄의 "Use" 줄은 닫혀 있어도 보임. 1280 폭에서는 단추가 없고(`display: none`) 모든 줄이 보임.
+7. `MIX46`, 배송(기본): `.handling-line`("3 pieces. Largest footprint…" / 스웨덴어 같은 줄)이 **없음**. "Collection near Malmö (no freight)"를 누르면 생김.
+8. `MIX46`: 접힌 묶음 "More files: drawings as SVG, piece list for a spreadsheet" / "Fler filer: ritningar som SVG, möbellista för kalkylblad"(`details.order-downloads`) 안 `#piece-list` "Piece list (CSV)" / "Möbellista (CSV)". 누르면 `sockel-pieces.csv`가 받아짐: 머리줄 + 세 줄 + 합계 줄, 둘째 줄 `1;;Display table;1800;900;900;18;Birch, clear oil;1;7550;7550;44`(스웨덴어 `1;;Utställningsbord;…;Björk, klar olja;…`), 끝 줄에 29250.
+9. 구성기 `?p=table&w=1800&d=900&h=900&t=18&f=oil`, 390 × 844: 3D 화면(`.stage`) 높이 약 388 px. 400 px 스크롤하면 240 px(`.app.compact`), 맨 위로 오면 다시 388 px. 1280 폭에서는 바뀌지 않음.
+10. 첫 화면 `/`과 `MIX46`: 보이는 링크(`a`) 가운데 계산된 색이 `rgb(0, 0, 238)`인 것이 0(전에는 첫 화면 "Paying yourself?…", "Three that nest", "Ask for a finish sample first", 주문 화면 "Add another piece"의 품목 링크).
+11. `npm test` 144개 통과. 그 가운데 "session 46"의 넷.
+12. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·`?p=table`·MIX46·ANS46의 가로 넘침 0.
+
+### 검수 결과
+(검수 대기)
+
+막힌 것(오류 문구)
+- 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
+- 리서치: 오류를 낸 열람 없음. 검색·열람 30 / 30회에서 멈춤(두 번째 벤치마크는 열지 못함).
+- 찾지 못함: 2027 봄 전시 날짜(모든 학교), 5곳의 대표 경로, Gävleborg·Västmanland·Örebro län의 새 후보, 2027-01-01부터의 referensränta, Plinth Supply의 세금 표시·재질.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 두 합계 기록의 견적 → 답 → 청구서 초안은 테스트로만 확인(내부 화면을 걷지 않음). opus 비평 없음. 스웨덴어 새 문장은 모국어 화자의 검토가 아님. 3D 화면 높이는 스크롤 위치로 바꿈(실제 손가락 스크롤의 떨림은 보지 못함).
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (47차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 검수·게시·보고의 시간을 남길 것(45차는 푸시에서 끝남).
+- 사이트, 먼저 할 것: 검수 46이 찾은 것(위 "검수 결과"). 그다음 자를 것 3·4("Indicative prices" 상자, DXF·SVG 단추를 한 묶음), 3D 화면 높이가 바뀔 때의 움직임을 손가락 스크롤로(터치 에뮬레이션).
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(여섯째 바퀴), opus 비평을 받을 것.
+- 자동 연계: 내부 화면에서 두 합계 기록으로 견적 → 답 → 청구서 초안까지 화면으로, 답 기록의 `handover`를 견적 초안의 점검 목록에.
+- 서비스의 폭: 더 튼튼한 사양을 견적서의 따로 한 줄로(목공소 답 뒤), 수량 할인표는 단가표 뒤.
+- 잠재 고객: 미술·디자인·건축(덴마크) 또는 상업 갤러리(스웨덴 중간 도시). 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 다음 항목은 낮은 좌대에 사람이 올라섰을 때의 책임.
+
 ## 2026-12-27 00:52 UTC (45차)
 
 출발점: 44차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더는 이번에는 main의 끝(b2765ad)에 있었음. `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 19:31 UTC)은 저장소 data.json(19:32)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 aa67fe6**(state ready, 배포 2026-12-26 19:11:15 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(b2765ad)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(136 → 140개). 메일 0통.

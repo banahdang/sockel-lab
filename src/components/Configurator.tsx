@@ -246,8 +246,21 @@ export function Configurator() {
     }
   }
 
+  // Session 46 (critique 45, no. 8): on a phone the 3D view gives room back once the controls are scrolled.
+  // Two thresholds, so the change in height cannot flip the state back and forth.
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    // The browser keeps the content in place when the view shrinks, so the scroll position drops by the
+    // difference; the "on" threshold sits that far above the "off" one.
+    const onScroll = () => {
+      const delta = Math.round(window.innerHeight * 0.46) - 240
+      setCompact((was) => (delta <= 0 ? false : window.scrollY > delta + 80 ? true : window.scrollY < 24 ? false : was))
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
-    <div className="app">
+    <div className={compact ? 'app compact' : 'app'}>
       <aside className="panel">
         <header>
           <div className="panel-top">

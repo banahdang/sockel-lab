@@ -4,7 +4,7 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, type LinkChoices, type OrderItem } from '../core/cart'
-import { applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { pieceScheduleCsv, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
@@ -891,6 +891,7 @@ export function Order() {
   const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
   const [exactDay, setExactDay] = useState(linkedChoices.exactDay)
   // Session 45: "show the total for collection too", so delivery or collection can be chosen in the quote with both figures in hand.
+  const [lineOpen, setLineOpen] = useState<number[]>([])
   const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
   // Session 45: a request sent earlier from this tab; a forgotten piece can be tied to it instead of becoming an unconnected order.
   const [lastRef] = useState(loadLastRef)
@@ -1026,6 +1027,7 @@ export function Order() {
     matched,
     heaviestObjectKg: Number(heaviest) > 0 ? Number(heaviest) : null,
     heaviestOn: Number(heaviest) > 0 ? draft.heaviestOn.trim() : '',
+    ...(Number(heaviest) > 0 && (draft.ifUnsuitable === 'stronger' || draft.ifUnsuitable === 'leaveOut') ? { ifUnsuitable: draft.ifUnsuitable as 'stronger' | 'leaveOut' } : {}),
     // Only while the field is on screen: a text typed for carry-in is not sent once the standard street-door delivery is chosen again.
     accessDetails: handover === 'deliver' && access !== 'kerb' ? draft.accessDetails.trim() : '',
     deadline,
@@ -1090,6 +1092,7 @@ export function Order() {
     body.set('speed', speed === 'rush' ? 'faster than usual requested, date and price in the quote' : 'usual')
     body.set('receivingHours', handover === 'deliver' && receivingHours.trim() !== '' ? receivingHours.trim() : 'not given')
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
+    body.set('ifNotSuitable', Number(heaviest) > 0 ? (draft.ifUnsuitable === 'stronger' ? 'quote a stronger version too' : draft.ifUnsuitable === 'leaveOut' ? 'leave that piece out' : 'ask me in the quote (standard)') : 'n/a (no weight given)')
     body.set('totalForCollectionToo', handover === 'deliver' && bothTotals ? 'yes: state both totals in the quote' : 'no')
     body.set('belongsWith', lastRef !== '' && belongs ? `${lastRef}: quote both together, one freight line` : 'none')
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
@@ -1219,6 +1222,7 @@ export function Order() {
                 ...(c.speed === 'rush' ? [o.doneRush] : []),
                 ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
                 ...(c.heaviestOn ? [o.doneChoice.heaviestOn(c.heaviestOn)] : []),
+                ...(c.ifUnsuitable ? [o.doneChoice.ifUnsuitable[c.ifUnsuitable]] : []),
                 ...(c.receivingHours ? [o.doneChoice.receivingHours(c.receivingHours)] : []),
                 ...(c.accessDetails ? [o.doneChoice.accessDetails(c.accessDetails)] : []),
                 ...(sent.copyTo ? [o.doneCopyTo(sent.copyTo)] : []),
@@ -1306,6 +1310,7 @@ export function Order() {
               {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
               {sent.choices.heaviestOn && <li id="done-heaviest-on">{o.doneChoice.heaviestOn(sent.choices.heaviestOn)}</li>}
+              {sent.choices.ifUnsuitable && <li id="done-if-unsuitable">{o.doneChoice.ifUnsuitable[sent.choices.ifUnsuitable]}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
               {sent.choices.accessDetails && <li id="done-access-details">{o.doneChoice.accessDetails(sent.choices.accessDetails)}</li>}
               {sent.copyTo && <li id="done-copy-to">{o.doneCopyTo(sent.copyTo)}</li>}
@@ -1439,7 +1444,7 @@ export function Order() {
             // Session 44: line buttons name their piece, so a list of five "Remove" buttons is not five identical words to a screen reader.
             const pieceName = `${t.products[product.id].name} ${d.width} × ${d.depth} × ${d.height}`
             return (
-              <article key={`${index}|${designToQuery(d)}`} className="order-item">
+              <article key={`${index}|${designToQuery(d)}`} className={`order-item${lineOpen.includes(index) || item.mark || markOpen.includes(index) ? ' line-open' : ''}`}>
                 <a className="order-thumb" href={`?${designToQuery(d)}&line=${index + 1}`} aria-label={t.products[product.id].name}>
                   <ProductIcon product={product} />
                 </a>
@@ -1453,14 +1458,14 @@ export function Order() {
                     <dd>
                       {d.width} × {d.depth} × {d.height} mm
                     </dd>
-                    <dt>{o.plywood}</dt>
-                    <dd>{d.thickness} mm</dd>
+                    <dt className="line-detail">{o.plywood}</dt>
+                    <dd className="line-detail">{d.thickness} mm</dd>
                     <dt>{o.finish}</dt>
                     <dd>{t.finishes[finish.id]}</dd>
-                    <dt>{exempt ? o.unit : showInc ? o.unitInc : o.unitEx}</dt>
-                    <dd>{shownUnit(unit)}</dd>
-                    <dt>{o.weight}</dt>
-                    <dd>{o.weightEach(weightKg)}</dd>
+                    <dt className="line-detail">{exempt ? o.unit : showInc ? o.unitInc : o.unitEx}</dt>
+                    <dd className="line-detail">{shownUnit(unit)}</dd>
+                    <dt className="line-detail">{o.weight}</dt>
+                    <dd className="line-detail">{o.weightEach(weightKg)}</dd>
                     {d.product === 'platform' && (
                       <>
                         <dt>{o.useLabel}</dt>
@@ -1496,7 +1501,7 @@ export function Order() {
                       )}
                     </label>
                   ) : (
-                    <p className="mark-add">
+                    <p className="mark-add line-detail">
                       <button type="button" className="linklike" id={`mark-add-${index + 1}`} onClick={() => {
                           setMarkOpen((list) => [...list, index])
                           // Focus once, on opening: `autoFocus` moved the focus again whenever a line was removed (session 32 verification).
@@ -1508,12 +1513,18 @@ export function Order() {
                     </p>
                   )}
                   {item.qty > 1 && canSplitLine(items, index) && (
-                    <p className="mark-add split-line no-print">
+                    <p className="mark-add split-line no-print line-detail">
                       <button type="button" className="linklike" id={`split-${index + 1}`} onClick={() => split(index)}>
                         {o.splitLine}
                       </button>
                     </p>
                   )}
+                  {/* Session 46 (critique 45, no. 9): on a phone a line shows name, size, finish, quantity and price; the rest opens here. */}
+                  <p className="line-more no-print">
+                    <button type="button" className="linklike" id={`line-more-${index + 1}`} aria-expanded={lineOpen.includes(index)} onClick={() => setLineOpen((list) => (list.includes(index) ? list.filter((n) => n !== index) : [...list, index]))}>
+                      {lineOpen.includes(index) ? o.lineLess : o.lineMore}
+                    </button>
+                  </p>
                   <div className="order-actions">
                     <span className="qty">
                       <button type="button" onClick={() => setQty(index, item.qty - 1)} aria-label={`${o.fewer}: ${pieceName}`}>
@@ -1525,7 +1536,7 @@ export function Order() {
                       </button>
                     </span>
                     <a href={`?${designToQuery(d)}&line=${index + 1}`}>{o.view}</a>
-                    <button type="button" className="link" onClick={() => drawing(d, item.mark ?? '')}>
+                    <button type="button" className="link line-detail" onClick={() => drawing(d, item.mark ?? '')}>
                       {o.drawing}
                     </button>
                     <button type="button" className="link" aria-label={`${o.remove}: ${pieceName}`} onClick={() => remove(index)}>
@@ -1627,7 +1638,8 @@ export function Order() {
           )}
           <p className="ready-strip" id="ready-strip">{o.readyStrip(longDate(readyIfToday), handover === 'collect', longDate(isoDate(today)), brand.leadTimeWeeks, speed === 'rush')}</p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
-          {handling && (
+          {/* Session 46 (critique 45, cut 2): the sizes matter when the customer loads a van, so only for collection. */}
+          {handling && handover === 'collect' && (
             <p className="muted small weight-line handling-line">
               {o.handling(
                 handling.pieces,
@@ -1724,6 +1736,11 @@ export function Order() {
             {o.allDrawings}
           </button>
           <p className="muted small no-print drawings-hint">{o.drawingsHint}</p>
+          {/* Session 46: a designer copies the pieces into a furniture schedule; the rows come as a file instead of being retyped. */}
+          <button type="button" className="secondary no-print" id="piece-list" onClick={() => download('sockel-pieces.csv', pieceScheduleCsv(items, t.finishes, Object.fromEntries(products.map((p) => [p.id, t.products[p.id].name])), lang), 'text/csv')}>
+            {o.pieceList}
+          </button>
+          <p className="muted small no-print" id="piece-list-hint">{o.pieceListHint}</p>
           </details>
           <details className="terms no-print">
             <summary>{o.termsTitle}</summary>
@@ -2063,6 +2080,16 @@ export function Order() {
               {o.heaviestOn} <span className="opt">{o.optional}</span>
               <input name="heaviestOn" id="heaviest-on" type="text" maxLength={200} autoComplete="off" value={draft.heaviestOn} onChange={(e) => setDraft((d) => ({ ...d, heaviestOn: e.target.value }))} />
               <span className="field-hint">{o.heaviestOnHint}</span>
+            </label>
+          )}
+          {Number(heaviest) > 0 && (
+            <label>
+              {o.ifUnsuitable}
+              <select id="if-unsuitable" value={draft.ifUnsuitable} onChange={(e) => setDraft((d) => ({ ...d, ifUnsuitable: e.target.value }))}>
+                <option value="">{o.ifUnsuitableOpts.ask}</option>
+                <option value="stronger">{o.ifUnsuitableOpts.stronger}</option>
+                <option value="leaveOut">{o.ifUnsuitableOpts.leaveOut}</option>
+              </select>
             </label>
           )}
           {Number(heaviest) > 0 && (

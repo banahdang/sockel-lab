@@ -1533,7 +1533,7 @@ describe('session 38: extras named under the totals, Peppol ID from the organisa
     const { parseOrderDraft, emptyOrderDraft } = await import('./cart')
     expect(parseOrderDraft(null)).toEqual(emptyOrderDraft())
     expect(parseOrderDraft('not json')).toEqual(emptyOrderDraft())
-    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2' })
+    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '' })
     expect(parseOrderDraft(JSON.stringify({ heaviest: 'abc', notes: 5 }))).toEqual(emptyOrderDraft())
     expect(parseOrderDraft(JSON.stringify({ heaviestOn: 'x'.repeat(500) })).heaviestOn).toHaveLength(300)
   })
@@ -1668,8 +1668,8 @@ describe('session 40: the answer to a quote given on the site', () => {
     for (const bad of ['', 'SK-20261225-AB12', 'SK-20261225-AB12-Q0', 'SP-20261225-AB12-Q1', 'SK-2026-AB12-Q1']) expect(parseQuoteNumber(bad)).toBeNull()
     const query = answerLinkQuery('SK-20261225-AB12-Q1', 24750, '2027-01-20', false, 'sv')
     expect(query).toBe('answer=SK-20261225-AB12-Q1&total=24750&until=2027-01-20&lang=sv')
-    expect(answerFromLink(`?${query}`)).toEqual({ quote: 'SK-20261225-AB12-Q1', totalExVatKr: 24750, validUntil: '2027-01-20', priceInc: false })
-    expect(answerFromLink('?answer=nonsense&total=-5&until=soon')).toEqual({ quote: '', totalExVatKr: null, validUntil: null, priceInc: false })
+    expect(answerFromLink(`?${query}`)).toEqual({ quote: 'SK-20261225-AB12-Q1', totalExVatKr: 24750, validUntil: '2027-01-20', priceInc: false, collectTotalExVatKr: null })
+    expect(answerFromLink('?answer=nonsense&total=-5&until=soon')).toEqual({ quote: '', totalExVatKr: null, validUntil: null, priceInc: false, collectTotalExVatKr: null })
     expect(answerFromLink(`?${answerLinkQuery('SK-20261225-AB12-Q1', 5250, '2027-01-20', true, 'en')}`).priceInc).toBe(true)
   })
 
@@ -2001,5 +2001,81 @@ describe('session 45: sets follow the quantity, two totals, a request that belon
     const rec = readOrderRecord(orderRecordJson(items, base, ['freight'], '2026-12-27T02:00:00.000Z'))
     if ('error' in rec) throw new Error(rec.error)
     expect(quoteDraftHtml(rec, { vatRate: 0.25, seller: null, todayIso: '2026-12-27' })).toContain('id="draft-floor"')
+  })
+})
+
+import { pieceScheduleCsv, markQuoted as markQuoted46 } from './documents'
+import { parseOrderDraft as parseOrderDraft46 } from './cart'
+
+describe('session 46: delivery or collection chosen on the answer page, what to do when a piece does not suit the weight, the piece list', () => {
+  const base: OrderChoices = { ref: 'SK-20261227-GH78', customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'email', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+  const items = [{ design: normalise(defaultDesign('cube')), qty: 4 }]
+  const answers = { ...emptyQuoteAnswers(), customer: 'Kontor Exempel AB', readyDate: '2027-03-01', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30, amounts: { freight: 1200, carryIn: 300, edges: 500 } }
+
+  it('puts the collection total in the answer link and reads it back, never above the delivery total', () => {
+    const query = answerLinkQuery('SK-20261227-GH78-Q1', 17400, '2027-01-20', false, 'en', 15900)
+    expect(query).toBe('answer=SK-20261227-GH78-Q1&total=17400&collect=15900&until=2027-01-20')
+    expect(answerFromLink(`?${query}`).collectTotalExVatKr).toBe(15900)
+    expect(answerFromLink('?answer=SK-20261227-GH78-Q1&total=17400&until=2027-01-20').collectTotalExVatKr).toBeNull()
+    expect(answerFromLink('?answer=SK-20261227-GH78-Q1&total=17400&collect=99999&until=2027-01-20').collectTotalExVatKr).toBeNull()
+    expect(answerFromLink('?answer=SK-20261227-GH78-Q1&collect=15900').collectTotalExVatKr).toBeNull()
+    const rec = readOrderRecord(orderRecordJson(items, { ...base, bothTotals: true }, ['freight', 'carryIn', 'edges'], '2026-12-27T08:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const html = quoteHtml(rec, answers, { vatRate: 0.25, seller: null, todayIso: '2026-12-27', lang: 'en', names: { product: (id: string) => id, finish: (id: string) => id }, siteUrl: 'https://example.test/' })
+    if (typeof html !== 'string') throw new Error(JSON.stringify(html))
+    expect(html).toContain(`&collect=${quoteCollectTotalExVat(rec, answers)}`)
+  })
+
+  it('approves a quote with two totals for collection: the record becomes a collection order without the delivery lines', () => {
+    const rec = readOrderRecord(orderRecordJson(items, { ...base, bothTotals: true }, ['freight', 'carryIn', 'edges'], '2026-12-27T08:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const quoted = markQuoted46(rec, '2026-12-28', 1, answers)
+    const total = quoteTotalExVat(rec, answers)
+    const reply = (extra: object) => {
+      const r = readQuoteReply(quoteReplyJson({ quote: 'SK-20261227-GH78-Q1', answer: 'approve', day: '2027-01-05', name: 'Anna Ex', totalExVatKr: total, message: '', ...extra }))
+      if ('error' in r) throw new Error(r.error)
+      return r
+    }
+    const collected = applyQuoteReply(quoted, reply({ handover: 'collect', collectTotalExVatKr: total - 1500 }), '2027-01-05')
+    if ('error' in collected) throw new Error(collected.error)
+    expect(collected.choices.handover).toBe('collect')
+    expect(collected.choices.bothTotals).toBe(false)
+    expect(collected.quote?.totalExVatKr).toBe(total - 1500)
+    expect(collected.quote?.extras.map((x) => x.reason)).toEqual(['edges'])
+    const delivered = applyQuoteReply(quoted, reply({ handover: 'deliver', collectTotalExVatKr: total - 1500 }), '2027-01-05')
+    if ('error' in delivered) throw new Error(delivered.error)
+    expect(delivered.choices.handover).toBe('deliver')
+    expect(delivered.quote?.totalExVatKr).toBe(total)
+    expect(applyQuoteReply(quoted, reply({}), '2027-01-05')).toHaveProperty('error')
+    expect(applyQuoteReply(quoted, reply({ handover: 'collect', collectTotalExVatKr: total - 99 }), '2027-01-05')).toHaveProperty('error')
+    const plain = readOrderRecord(orderRecordJson(items, base, ['freight'], '2026-12-27T08:00:00.000Z'))
+    if ('error' in plain) throw new Error(plain.error)
+    const plainQuoted = markQuoted46(plain, '2026-12-28', 1, answers)
+    const r = readQuoteReply(quoteReplyJson({ quote: 'SK-20261227-GH78-Q1', answer: 'approve', day: '2027-01-05', name: 'Anna Ex', totalExVatKr: quoteTotalExVat(plain, answers), message: '', handover: 'collect', collectTotalExVatKr: 1 }))
+    if ('error' in r) throw new Error(r.error)
+    expect(applyQuoteReply(plainQuoted, r, '2027-01-05')).toHaveProperty('error')
+  })
+
+  it('tells the workshop what the customer wants if a piece does not suit the weight, and keeps the choice in the draft', () => {
+    expect(workInstruction(items, { ...base, heaviestObjectKg: 60, ifUnsuitable: 'stronger' })).toContain('stronger version to be quoted as well')
+    expect(workInstruction(items, { ...base, heaviestObjectKg: 60, ifUnsuitable: 'leaveOut' })).toContain('left out of the quote')
+    expect(workInstruction(items, { ...base, heaviestObjectKg: 60 })).not.toContain('IF A PIECE DOES NOT SUIT')
+    expect(workInstruction(items, { ...base, ifUnsuitable: 'stronger' })).not.toContain('IF A PIECE DOES NOT SUIT')
+    expect(parseOrderDraft46(JSON.stringify({ heaviest: '60', ifUnsuitable: 'stronger' })).ifUnsuitable).toBe('stronger')
+    expect(parseOrderDraft46(JSON.stringify({ heaviest: '60', ifUnsuitable: 'anything' })).ifUnsuitable).toBe('')
+  })
+
+  it('writes the piece list with the mark, sizes, prices and a total row', () => {
+    const list = [{ design: normalise(defaultDesign('cube')), qty: 4, mark: 'A1, hall' }, { design: normalise(defaultDesign('table')), qty: 1 }]
+    const csv = pieceScheduleCsv(list, { [list[0].design.finish]: 'Birch; clear "oil"' }, { cube: 'Display cube', table: 'Display table' }, 'en')
+    const rows = csv.replace('\ufeff', '').trim().split('\r\n')
+    expect(rows).toHaveLength(4)
+    expect(rows[0]).toBe('line;own_mark;piece;width_mm;depth_mm;height_mm;plywood_mm;finish;qty;unit_ex_vat_kr;line_ex_vat_kr;weight_kg_each')
+    expect(rows[1].startsWith('1;A1, hall;Display cube;')).toBe(true)
+    const unit = quote(list[0].design).priceExVat
+    expect(rows[1]).toContain(';"Birch; clear ""oil""";4;')
+    expect(rows[1]).toContain(`;4;${unit};${unit * 4};`)
+    expect(rows[3]).toContain(`;5;;${unit * 4 + quote(list[1].design).priceExVat};`)
+    expect(pieceScheduleCsv(list, {}, {}, 'sv').split('\r\n')[0]).toContain('egen_markning')
   })
 })

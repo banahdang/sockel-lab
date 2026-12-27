@@ -2616,3 +2616,38 @@ main select {
 #both-totals-line {
   margin-top: 10px;
 }
+
+/* Session 46 (critique 45, no. 8): once the controls are scrolled on a phone, the 3D view keeps 240 px
+   instead of 46 % of the screen. */
+@media (max-width: 800px) {
+  .app.compact {
+    grid-template-rows: min(240px, 46dvh) auto;
+  }
+}
+/* Session 46 (critique 45, no. 9): on a phone an order line shows name, size, finish, quantity and
+   price. Plywood, unit price, weight, the mark, splitting and the drawing open under "Details and drawing".
+   A line with a mark stays open. Print always shows everything. */
+.line-more {
+  display: none;
+  margin: 2px 0 6px;
+}
+@media screen and (max-width: 640px) {
+  .line-more {
+    display: block;
+  }
+  .order-item:not(.line-open) .line-detail {
+    display: none;
+  }
+}
+#answer-handover {
+  margin: 4px 0 14px;
+}
+
+/* Session 46 (critique 45): links that had no colour of their own were browser-default blue. Zero specificity,
+   so every existing rule still wins. */
+:where(a) {
+  color: var(--ink);
+}
+:where(a:visited) {
+  color: var(--ink);
+}

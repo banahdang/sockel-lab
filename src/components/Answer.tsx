@@ -15,7 +15,7 @@ import { Logo } from './Logo'
  */
 const linked = answerFromLink(window.location.search)
 
-type SentAnswer = { quote: string; kind: QuoteReplyKind; name: string; message: string; organisation?: string; reference?: string; peppolId?: string; day?: string; /** Session 44 (E3): the total the customer saw when answering, not whatever a later address carries. */ total?: number | null; inc?: boolean }
+type SentAnswer = { quote: string; kind: QuoteReplyKind; name: string; message: string; organisation?: string; reference?: string; peppolId?: string; day?: string; /** Session 44 (E3): the total the customer saw when answering, not whatever a later address carries. */ total?: number | null; inc?: boolean; /** Session 46: for a quote with two totals, the one approved. */ handover?: 'deliver' | 'collect' }
 /**
  * Session 43: the answer stays for the tab, so a reload shows what was answered instead of an empty form for the same quote.
  * Session 44 (E2, E4): kept per quote number, so answering a second quote does not drop the first, and an answer
@@ -73,6 +73,8 @@ export function Answer() {
   // Session 44 (E5): the two fields under an approval keep what was typed while another answer is tried.
   const [reference, setReference] = useState('')
   const [peppol, setPeppol] = useState('')
+  // Session 46: a quote with two totals asks which one is approved, here instead of in a message.
+  const [handoverPick, setHandoverPick] = useState<'' | 'deliver' | 'collect'>('')
   const [again, setAgain] = useState(false)
   // Session 45 (verification 44, F4, F5): the earlier answer stays stored until a new one is sent, can be kept after all, and lends its name and organisation.
   const [earlier, setEarlier] = useState<SentAnswer | null>(null)
@@ -92,6 +94,7 @@ export function Answer() {
   const total = parsed && parsed.number === linked.quote ? linked.totalExVatKr : null
   const until = parsed && parsed.number === linked.quote ? linked.validUntil : null
   const expired = until !== null && until < today
+  const collectTotal = total !== null && parsed && parsed.number === linked.quote ? linked.collectTotalExVatKr : null
   const kr = (n: number) => {
     const v = Math.round(n * 100) / 100
     return `${v.toLocaleString('sv-SE', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f/g, ' ')} kr`
@@ -141,13 +144,15 @@ export function Answer() {
     const peppolId = withIds ? cleanPieces(peppol) : ''
     body.set('reference', sentReference)
     body.set('peppolId', peppolId)
-    body.set('answerRecord', quoteReplyJson({ quote: parsed.number, answer: kind, day: today, name, totalExVatKr: total, message: said, ...(sentReference ? { reference: sentReference } : {}), ...(peppolId ? { peppolId } : {}) }))
+    const chosen = kind === 'approve' && collectTotal !== null && handoverPick !== '' ? handoverPick : undefined
+    body.set('handover', chosen === undefined ? '' : chosen === 'collect' ? `collect near Malmö (total ex VAT ${collectTotal} kr)` : `delivery (total ex VAT ${total} kr)`)
+    body.set('answerRecord', quoteReplyJson({ quote: parsed.number, answer: kind, day: today, name, totalExVatKr: total, message: said, ...(sentReference ? { reference: sentReference } : {}), ...(peppolId ? { peppolId } : {}), ...(chosen ? { handover: chosen, collectTotalExVatKr: collectTotal } : {}) }))
     if (kind === 'approve') body.delete('message')
     setStatus('sending')
     try {
       const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      setSent({ quote: parsed.number, kind, name, message: said, organisation: String(typed.get('organisation') ?? '').trim(), reference: sentReference, peppolId, day: today, total, inc: linked.priceInc })
+      setSent({ quote: parsed.number, kind, name, message: said, organisation: String(typed.get('organisation') ?? '').trim(), reference: sentReference, peppolId, day: today, total: chosen === 'collect' ? collectTotal : total, inc: linked.priceInc, ...(chosen ? { handover: chosen } : {}) })
       setAgain(false)
       setStatus('editing')
       window.scrollTo(0, 0)
@@ -182,6 +187,7 @@ export function Answer() {
           [a.organisation, sent.organisation ?? ''],
           [a.referenceShort, sent.reference ?? ''],
           [a.peppolShort, sent.peppolId ?? ''],
+          [a.handoverShort, sent.kind === 'approve' && sent.handover ? a.handoverDone[sent.handover] : ''],
           ...(sent.kind === 'approve' && sentTotal !== null ? ([[a.copyTotal, sentInc ? a.copyTotalInc(kr(sentTotal * (1 + costs.vatRate))) : a.copyTotalEx(kr(sentTotal), kr(sentTotal * (1 + costs.vatRate)))]] as [string, string][]) : []),
           [a.kinds[sent.kind].messageLabel ?? a.message, sent.message],
         ],
@@ -201,6 +207,7 @@ export function Answer() {
           <p className="eyebrow">{a.eyebrow}</p>
           <h1 role="status" id="answer-done" tabIndex={-1} ref={doneRef}>{a.kinds[sent.kind].doneHeading}</h1>
           <p className="lede">{a.kinds[sent.kind].done(sent.quote)}</p>
+          {sent.kind === 'approve' && sent.handover && <p id="answer-done-handover">{a.handoverDone[sent.handover]}</p>}
           {sent.kind === 'approve' && sentTotalText && <p id="answer-done-total">{sentTotalText}</p>}
           {sent.message && (
             <p id="answer-done-message">
@@ -364,6 +371,23 @@ export function Answer() {
             {a.organisation} <span className="opt">{a.optional}</span>
             <input name="organisation" autoComplete="organization" defaultValue={earlier?.organisation ?? ''} />
           </label>
+          {kind === 'approve' && collectTotal !== null && total !== null && (
+            <fieldset id="answer-handover">
+              <legend>{a.handoverWhich}</legend>
+              {(['deliver', 'collect'] as const).map((h) => {
+                const n = h === 'deliver' ? total : collectTotal
+                return (
+                  <label key={h} className="sample-finish answer-kind">
+                    <input type="radio" required name="handoverPick" value={h} checked={handoverPick === h} onChange={() => setHandoverPick(h)} />
+                    <span>
+                      {a.handoverOpts[h]}
+                      <small>{linked.priceInc ? a.copyTotalInc(kr(n * (1 + costs.vatRate))) : a.copyTotalEx(kr(n), kr(n * (1 + costs.vatRate)))}</small>
+                    </span>
+                  </label>
+                )
+              })}
+            </fieldset>
+          )}
           {kind === 'approve' && !linked.priceInc && (
             <>
               <label>

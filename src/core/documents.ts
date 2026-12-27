@@ -49,6 +49,8 @@ export interface OrderChoices {
   heaviestObjectKg: number | null
   /** Session 39. Which piece the heaviest object stands on, as typed. '' or absent when not given. */
   heaviestOn?: string
+  /** Session 46. What the customer wants if a piece does not suit the stated weight: a stronger version quoted too, or the piece left out. Absent = ask in the quote (standard). */
+  ifUnsuitable?: 'stronger' | 'leaveOut'
   /** Session 39. Where the pieces end up and the narrowest way in, as typed. '' or absent when not given. Ignored for collection. */
   accessDetails?: string
   /** YYYY-MM-DD or ''. */
@@ -145,6 +147,29 @@ const csvCell = (v: string | number) => {
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
+/**
+ * Session 46. The pieces of an order as rows for a designer's furniture schedule or a budget sheet:
+ * one row per order line, with the customer's own mark, outer sizes, finish, quantity, prices ex VAT
+ * and the calculated weight. Semicolon-separated with a BOM, so Excel in a Swedish locale opens it in columns.
+ */
+export function pieceScheduleCsv(items: OrderItem[], finishNames: Record<string, string>, productNames: Record<string, string>, lang: 'en' | 'sv' = 'en'): string {
+  const head = lang === 'sv'
+    ? ['rad', 'egen_markning', 'mobel', 'bredd_mm', 'djup_mm', 'hojd_mm', 'plywood_mm', 'ytbehandling', 'antal', 'a_pris_exkl_moms_kr', 'radsumma_exkl_moms_kr', 'vikt_kg_per_st']
+    : ['line', 'own_mark', 'piece', 'width_mm', 'depth_mm', 'height_mm', 'plywood_mm', 'finish', 'qty', 'unit_ex_vat_kr', 'line_ex_vat_kr', 'weight_kg_each']
+  const cell = (v: string | number) => {
+    const s = String(v)
+    return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+  }
+  const rows = items.map((it, i) => {
+    const d = it.design
+    const q = quote(d)
+    return [i + 1, cleanMark(it.mark ?? ''), productNames[d.product] ?? d.product, d.width, d.depth, d.height, d.thickness, finishNames[d.finish] ?? d.finish, it.qty, q.priceExVat, q.priceExVat * it.qty, Math.round(q.weightKg)].map(cell).join(';')
+  })
+  const total = items.reduce((n, it) => n + quote(it.design).priceExVat * it.qty, 0)
+  const foot = [lang === 'sv' ? 'summa före frakt' : 'total before freight', '', '', '', '', '', '', '', items.reduce((n, it) => n + it.qty, 0), '', total, ''].map(cell).join(';')
+  return '\ufeff' + [head.join(';'), ...rows, foot].join('\r\n') + '\r\n'
+}
+
 /** The cutting list of a whole order: one row per distinct part, grain along the length. */
 export function cutListCsv(items: OrderItem[]): string {
   const rows = workOrder(items).parts.map((p) =>
@@ -218,6 +243,8 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
     out.push(`- Heaviest object the customer plans: ${c.heaviestObjectKg} kg, ${how}. No load figure has been promised.`)
   }
   if (c.heaviestOn) out.push(`- Heavy objects stand on (customer's words): ${oneLine(c.heaviestOn)}`)
+  if (c.heaviestObjectKg && c.ifUnsuitable === 'stronger') out.push('- IF A PIECE DOES NOT SUIT THAT WEIGHT: the customer asks for a stronger version to be quoted as well (thicker top or extra rib). Say what you would change and what it costs.')
+  if (c.heaviestObjectKg && c.ifUnsuitable === 'leaveOut') out.push('- IF A PIECE DOES NOT SUIT THAT WEIGHT: the customer wants that piece left out of the quote. Say which piece.')
   out.push('- If more sheets are needed than listed, say so before cutting.')
   out.push('')
   out.push('HANDOVER')
@@ -807,8 +834,8 @@ const quoteLabels = {
     totalEx: 'Total ex VAT',
     vat: 'VAT',
     totalInc: 'Total incl. VAT',
-    collectTotal: 'If you collect near Malmö instead (no freight), total ex VAT. Say which you choose when you approve.',
-    collectTotalInc: 'If you collect near Malmö instead (no freight), total incl. VAT. Say which you choose when you approve.',
+    collectTotal: 'If you collect near Malmö instead (no freight), total ex VAT. You choose when you approve.',
+    collectTotalInc: 'If you collect near Malmö instead (no freight), total incl. VAT. You choose when you approve.',
     included: 'included',
     terms: 'Delivery and terms',
     delivered: 'Delivered to the address in your request',
@@ -858,8 +885,8 @@ const quoteLabels = {
     totalEx: 'Summa exkl. moms',
     vat: 'Moms',
     totalInc: 'Summa inkl. moms',
-    collectTotal: 'Om ni hämtar nära Malmö i stället (ingen frakt), summa exkl. moms. Skriv vilket ni väljer när ni godkänner.',
-    collectTotalInc: 'Om du hämtar nära Malmö i stället (ingen frakt), summa inkl. moms. Skriv vilket du väljer när du godkänner.',
+    collectTotal: 'Om ni hämtar nära Malmö i stället (ingen frakt), summa exkl. moms. Ni väljer när ni godkänner.',
+    collectTotalInc: 'Om du hämtar nära Malmö i stället (ingen frakt), summa inkl. moms. Du väljer när du godkänner.',
     included: 'ingår',
     terms: 'Leverans och villkor',
     delivered: 'Levereras till adressen i er förfrågan',
@@ -978,7 +1005,7 @@ ${c.customer === 'private' ? `<li>${l.withdrawal}: ${esc(a.withdrawal.trim())}</
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
 ${c.customer !== 'private' && c.invoice === 'peppol' && c.peppolMissing === true ? `<p id="quote-peppol">${l.peppolMissing}</p>` : ''}
 ${c.customer !== 'private' ? `<div id="internal-approval" style="border:1px solid #111;padding:8px 12px;margin:18px 0;break-inside:avoid"><strong>${l.internalTitle}</strong><p style="margin:14px 0 6px">${l.internal(krOre(total * (1 + o.vatRate)))} <span style="display:inline-block;min-width:260px;border-bottom:1px solid #111">&nbsp;</span></p><small>${l.internalNote}</small></div>` : ''}
-<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang)}`) : l.accept}</p>
+<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang, collectTotal)}`) : l.accept}</p>
 </body></html>\n`
 }
 
@@ -1399,6 +1426,10 @@ export interface QuoteReply {
   reference?: string
   /** Session 43. The Peppol ID given with the approval, for a request that had none. */
   peppolId?: string
+  /** Session 46. For a quote with two totals: which one the customer approves. Absent when the quote had one total. */
+  handover?: 'deliver' | 'collect'
+  /** Session 46. The collection total the link stated, when `handover` is given. */
+  collectTotalExVatKr?: number | null
 }
 
 /** The parts of a quote number such as SK-20261225-AB12-Q2, or null when the text is not one. */
@@ -1408,19 +1439,25 @@ export function parseQuoteNumber(raw: string): { ref: string; revision: number; 
 }
 
 /** The query the quote links to: `answer=<number>&total=<ex VAT>&until=<day>` and `&inc=1` for a private buyer. */
-export function answerLinkQuery(number: string, totalExVatKr: number, validUntil: string, priceInc: boolean, lang: 'en' | 'sv'): string {
-  return `answer=${number}&total=${Math.round(totalExVatKr * 100) / 100}&until=${validUntil}${priceInc ? '&inc=1' : ''}${lang === 'sv' ? '&lang=sv' : ''}`
+export function answerLinkQuery(number: string, totalExVatKr: number, validUntil: string, priceInc: boolean, lang: 'en' | 'sv', collectTotalExVatKr: number | null = null): string {
+  // Session 46: a quote with two totals carries the second one, so the answer page can ask "delivery or collection" instead of a message.
+  const collect = collectTotalExVatKr === null ? '' : `&collect=${Math.round(collectTotalExVatKr * 100) / 100}`
+  return `answer=${number}&total=${Math.round(totalExVatKr * 100) / 100}${collect}&until=${validUntil}${priceInc ? '&inc=1' : ''}${lang === 'sv' ? '&lang=sv' : ''}`
 }
 
 /** What an answer link carries, read defensively: a link typed by hand or cut short gives nulls, never a wrong figure. */
-export function answerFromLink(search: string): { quote: string; totalExVatKr: number | null; validUntil: string | null; priceInc: boolean } {
+export function answerFromLink(search: string): { quote: string; totalExVatKr: number | null; collectTotalExVatKr: number | null; validUntil: string | null; priceInc: boolean } {
   const q = new URLSearchParams(search)
   const total = Number(q.get('total'))
+  const collect = Number(q.get('collect'))
+  const totalOk = /^\d{1,8}(\.\d{1,2})?$/.test(q.get('total') ?? '') && total >= 1 && total < 10_000_000
   const until = q.get('until') ?? ''
   return {
     quote: parseQuoteNumber(q.get('answer') ?? '')?.number ?? '',
     // Session 41 (verification of session 40, V7): a total is kronor with at most two decimals, written plainly.
-    totalExVatKr: /^\d{1,8}(\.\d{1,2})?$/.test(q.get('total') ?? '') && total >= 1 && total < 10_000_000 ? total : null,
+    totalExVatKr: totalOk ? total : null,
+    // Session 46: the second total is only believed next to a valid first one, and collecting never costs more than delivery.
+    collectTotalExVatKr: totalOk && /^\d{1,8}(\.\d{1,2})?$/.test(q.get('collect') ?? '') && collect >= 1 && collect <= total ? collect : null,
     validUntil: isIsoDay(until) ? until : null,
     priceInc: q.get('inc') === '1',
   }
@@ -1452,6 +1489,7 @@ export function readQuoteReply(text: string): QuoteReply | { error: string } {
     message: String(r.message ?? '').slice(0, 2000),
     reference: cleanPieces(typeof r.reference === 'string' ? r.reference : ''),
     peppolId: cleanPieces(typeof r.peppolId === 'string' ? r.peppolId : ''),
+    ...(r.handover === 'deliver' || r.handover === 'collect' ? { handover: r.handover, collectTotalExVatKr: typeof r.collectTotalExVatKr === 'number' && Number.isFinite(r.collectTotalExVatKr) ? r.collectTotalExVatKr : null } : {}),
   }
 }
 
@@ -1470,13 +1508,30 @@ export function applyQuoteReply(r: OrderRecord, reply: QuoteReply, todayIso?: st
     return { error: `The total on the answer (${reply.totalExVatKr} kr) is not the total of the quote in the record (${r.quote.totalExVatKr} kr). Do not approve; ask the customer to answer from the link in the quote.` }
   // The record, not the link, says how long the quote stood: a link with its `until` cut off does not extend it.
   if (r.quote?.validUntil && reply.day > r.quote.validUntil) return { error: `The answer came on ${reply.day}, after the quote stopped being valid (${r.quote.validUntil}). Send a renewed quote; this answer approves nothing.` }
+  // Session 46: a quote with two totals is approved for one of them, chosen on the answer page.
+  const twoTotals = r.choices.handover === 'deliver' && r.choices.bothTotals === true
+  if (reply.handover === 'collect' && !twoTotals) return { error: 'The answer chooses collection, but the quote in the record stated no collection total. Send a revised quote for collection; this answer approves nothing.' }
+  if (twoTotals && !reply.handover) return { error: 'The quote stated two totals (delivery and collection) and the answer does not say which. Ask the customer to answer from the link in the quote; this answer approves nothing.' }
+  const onlyDelivery: ManualReason[] = ['freight', 'carryIn', 'fixedDay']
+  const collectTotal = r.quote ? r.quote.totalExVatKr - r.quote.extras.filter((x) => onlyDelivery.includes(x.reason)).reduce((n, x) => n + x.kr, 0) : null
+  if (reply.handover === 'collect' && collectTotal !== null && typeof reply.collectTotalExVatKr === 'number' && Math.abs(reply.collectTotalExVatKr - collectTotal) > 0.5)
+    return { error: `The collection total on the answer (${reply.collectTotalExVatKr} kr) is not the one of the quote in the record (${collectTotal} kr). Do not approve; ask the customer to answer from the link in the quote.` }
   const approved = markApproved(r, reply.day, reply.quote, todayIso)
   if ('error' in approved) return approved
   // Session 43: what the customer added when approving travels with the record to the invoice draft.
   const choices = { ...approved.choices }
   if (reply.reference) choices.reference = reply.reference
   if (reply.peppolId) choices.peppolMissing = false
-  return { ...approved, choices, ...(reply.peppolId ? { peppolId: reply.peppolId } : {}) }
+  let quote = approved.quote
+  if (twoTotals) {
+    choices.bothTotals = false
+    if (reply.handover === 'collect') {
+      // The record becomes a collection order: the delivery-only lines leave the amounts the invoice draft reads.
+      choices.handover = 'collect'
+      if (quote && collectTotal !== null) quote = { ...quote, extras: quote.extras.filter((x) => !onlyDelivery.includes(x.reason)), totalExVatKr: collectTotal }
+    }
+  }
+  return { ...approved, choices, ...(quote ? { quote } : {}), ...(reply.peppolId ? { peppolId: reply.peppolId } : {}) }
 }
 
 /** The plain-text copy the customer can keep of an answer. */
