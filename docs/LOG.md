@@ -13,7 +13,7 @@
 2. **무게를 적어도 "답이 아니오일 수 있다" 뒤가 없음**(비평 45의 4위) → 무게를 적으면 "If a piece does not suit the weight" 선택(기본 견적에서 물음 / 더 튼튼한 사양도 / 그 가구를 뺌).
 3. **주문의 줄을 가구 목록에 손으로 옮겨 적어야 함** → "More files" 아래 "Piece list (CSV)".
 4. 휴대폰: 주문 줄 하나가 423 px(9위) → 274 px("Details and drawing"). 구성기의 3D 화면이 388 px(8위) → 스크롤하면 240 px.
-5. "3 pieces. Largest footprint…"가 배송 주문에도 나옴(자를 것 2) → 수령일 때만.
+5. "5 pieces. Largest footprint…"가 배송 주문에도 나옴(자를 것 2) → 수령일 때만.
 6. 색 없는 링크가 브라우저 기본 파랑(첫 화면 셋, 주문 화면 여덟) → 잉크색.
 하지 않은 것(판단, DIRECTION 표): 자를 것 3·4는 47차, 자를 것 5("Public sector:" 줄)는 따르지 않음. 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 견적이 오는 때, 운임의 값, 판매자 정보. 건축 사무소 직원에게 남은 것: 고객 이름으로 된 견적은 "Is someone else placing the order?"의 링크로 넘김(36차), 더 튼튼한 사양의 값은 목공소 답 뒤.
 
@@ -34,10 +34,10 @@ ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
 1. `ANS46`에서 "Approve the quote and its drawings"(`input[name=answer][value=approve]`)를 고르면 `#answer-handover`: "The quote states two totals. Which one do you approve?" / "Offerten anger två summor. Vilken godkänner ni?", 줄 둘 "With delivery to our address" 41 250 kr excl. VAT (51 562,50 kr incl. VAT) / "We collect near Malmö (no freight)" 38 350 kr excl. VAT (47 937,50 kr incl. VAT)(스웨덴어 "Med leverans till vår adress" / "Vi hämtar nära Malmö (ingen frakt)"). 다른 답을 고르면 사라짐.
 2. 1번에서 이름·메일·체크를 채우고 둘 가운데 고르지 않으면 보내지지 않음(POST 없음). 수령(`input[name=handoverPick][value=collect]`)을 고르고 보내면 보낸 글의 `handover`가 "collect near Malmö (total ex VAT 38350 kr)", `answerRecord`에 `"handover":"collect","collectTotalExVatKr":38350`. 보낸 뒤 `#answer-done-handover` "Approved for collection near Malmö. The collection day is booked with you when the pieces are ready." / "Godkänt för hämtning nära Malmö. …", `#answer-done-total`은 38 350 kr. 새로고침해도 남음.
 3. `collect`가 없는 답 링크(`?answer=SK-20261227-CD34-Q1&total=41250&until=2027-01-20`)에서는 승인을 골라도 `#answer-handover`가 없음.
-4. `MIX46`: "Go to that field"(`#load-goto`)로 가서 `[name=heaviestObjectKg]`에 60을 적으면 바로 아래 `#if-unsuitable`: "If a piece does not suit the weight" / "Om en möbel inte passar för vikten", 선택 셋 "Ask me in the quote (standard)" / "Quote a stronger version too" / "Leave that piece out"(스웨덴어 "Fråga mig i offerten (standard)" / "Offerera även ett starkare utförande" / "Ta bort den möbeln"). 무게를 지우면 사라짐.
+4. `MIX46`: "Go to that field"(`#load-goto`)로 가서 `[name=heaviestObjectKg]`에 60을 적으면 "Which piece does it stand on?" 칸 다음에 `#if-unsuitable`: "If a piece does not suit the weight" / "Om en möbel inte passar för vikten", 선택 셋 "Ask me in the quote (standard)" / "Quote a stronger version too" / "Leave that piece out"(스웨덴어 "Fråga mig i offerten (standard)" / "Offerera även ett starkare utförande" / "Ta bort den möbeln"). 무게를 지우면 사라짐.
 5. 4번에서 둘째를 고르고 보냄(단체명·이름·메일, 수령): 보낸 글의 `ifNotSuitable`이 "quote a stronger version too", `jobSheet`에 "IF A PIECE DOES NOT SUIT THAT WEIGHT", 보낸 뒤 화면 `#done-if-unsuitable` "If a piece does not suit the weight: quote a stronger version too" / "Om en möbel inte passar för vikten: offerera även ett starkare utförande".
 6. `MIX46`, 390 × 844: 줄마다 `#line-more-1` "Details and drawing" / "Detaljer och ritning"(`aria-expanded=false`). 닫힌 첫 줄(`.order-item`)의 높이 약 274 px(영어) / 250 px(스웨덴어), 누르면 약 423 / 429 px이고 단추가 "Hide details" / "Dölj detaljer". 닫힌 줄에도 치수·마감·수량·값·"Change in 3D"·"Remove"는 보임. 바닥 좌대 줄의 "Use" 줄은 닫혀 있어도 보임. 1280 폭에서는 단추가 없고(`display: none`) 모든 줄이 보임.
-7. `MIX46`, 배송(기본): `.handling-line`("3 pieces. Largest footprint…" / 스웨덴어 같은 줄)이 **없음**. "Collection near Malmö (no freight)"를 누르면 생김.
+7. `MIX46`, 배송(기본): `.handling-line`("5 pieces. Largest footprint…" / 스웨덴어 같은 줄)이 **없음**. "Collection near Malmö (no freight)"를 누르면 생김.
 8. `MIX46`: 접힌 묶음 "More files: drawings as SVG, piece list for a spreadsheet" / "Fler filer: ritningar som SVG, möbellista för kalkylblad"(`details.order-downloads`) 안 `#piece-list` "Piece list (CSV)" / "Möbellista (CSV)". 누르면 `sockel-pieces.csv`가 받아짐: 머리줄 + 세 줄 + 합계 줄, 둘째 줄 `1;;Display table;1800;900;900;18;Birch, clear oil;1;7550;7550;44`(스웨덴어 `1;;Utställningsbord;…;Björk, klar olja;…`), 끝 줄에 29250.
 9. 구성기 `?p=table&w=1800&d=900&h=900&t=18&f=oil`, 390 × 844: 3D 화면(`.stage`) 높이 약 388 px. 400 px 스크롤하면 240 px(`.app.compact`), 맨 위로 오면 다시 388 px. 1280 폭에서는 바뀌지 않음.
 10. 첫 화면 `/`과 `MIX46`: 보이는 링크(`a`) 가운데 계산된 색이 `rgb(0, 0, 238)`인 것이 0(전에는 첫 화면 "Paying yourself?…", "Three that nest", "Ask for a finish sample first", 주문 화면 "Add another piece"의 품목 링크).
@@ -45,7 +45,12 @@ ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
 12. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·`?p=table`·MIX46·ANS46의 가로 넘침 0.
 
 ### 검수 결과
-(검수 대기)
+- **판정: 반영됨.** 떠 있는 commit_ref **772a60d**(이 세션의 사이트 커밋과 같음), state ready, 배포 2026-12-27 07:09:47 UTC(검수 에이전트가 Netlify에서 한 번에 읽음). 그 커밋을 새 폴더에 빌드해(테스트 144개) 1280·390·320, 영어·스웨덴어로 본 **46차 목록 1 ~ 12 모두 있음**. 화면 오류 0, 넘침 0. **이번 세션의 사이트 배포 횟수: 1**. 보고 전문은 `docs/design/verify-46.md`.
+- **45차 목록(그 세션이 검수하지 못한 것)도 같은 빌드에서 봄: 1 ~ 18 가운데 17 있음, 10번은 바뀜(46차: "You choose when you approve")**. 17번의 테스트 수는 지금 144.
+- 배포 주소를 한 번 열어 봄: 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함. 오류: "PROVENANCE_REQUIRED … The permission request for this URL was not answered in time."
+- 목록의 글이 틀린 곳(검수가 찾음, 위를 고쳐 적음): 4번의 선택 칸은 무게 칸 "바로 아래"가 아니라 "Which piece does it stand on?" 칸 다음(약 196 px 아래). 7번의 줄은 "5 pieces"(포디움이 셋이라 다섯 개).
+- **목록 밖의 결함 아홉(47차가 먼저)**: G1 휴대폰에서 줄의 열림이 줄 번호에 묶여, 열린 줄 위의 줄을 지우면 다른 줄이 열림(줄의 고유 값으로 보관) / G2 표시를 적은 줄은 늘 열려 있는데 단추는 "Details and drawing"·`aria-expanded=false`이고 눌러도 변화 없음(그 줄은 단추를 숨김) / G3 접기 단추의 이름이 줄마다 같고 `aria-controls` 없음, 펼친 내용이 단추 위에 생김(가구 이름을 `aria-label`에) / G4 3D 화면의 줄어듦이 브라우저의 scroll anchoring에 기댐: 끄면 148 px 튐, iOS Safari는 미확인(실기기 확인, 필요하면 `scrollBy` 보정) / G5 위로 올릴 때 y < 24에서 화면이 커지며 약 160으로 밀림(해제 때 보정) / G6 두 합계의 답 화면 위 "Quote total"은 배송 금액만 보이고 선택 칸이 연락 칸 뒤(두 합계를 함께 적거나 선택 칸을 위로) / G7(45차의 것) 390에서 "Three risers as steps"가 `#sets`로 가지 않음(y 930. 로드 뒤 `scrollIntoView`) / G8 영어 CSV도 구분자가 `;`라 영어 설정 Excel에서 한 열로 열릴 수 있음(Excel 미확인. 영어는 `,`) / G9 휴대폰 3D 화면의 치수 글자가 왼쪽 끝에 붙고 320에서 두 줄(46차 전부터: 좌우 여백).
+- 검수가 보지 못한 것: 배포 주소의 화면, 실제 휴대폰·Safari·낭독기·Excel, 내부 견적 화면.
 
 막힌 것(오류 문구)
 - 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
@@ -56,7 +61,7 @@ ANS46 = `?answer=SK-20261227-AB12-Q1&total=41250&collect=38350&until=2027-01-20`
 
 다음에 볼 것 (47차)
 - **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 검수·게시·보고의 시간을 남길 것(45차는 푸시에서 끝남).
-- 사이트, 먼저 할 것: 검수 46이 찾은 것(위 "검수 결과"). 그다음 자를 것 3·4("Indicative prices" 상자, DXF·SVG 단추를 한 묶음), 3D 화면 높이가 바뀔 때의 움직임을 손가락 스크롤로(터치 에뮬레이션).
+- 사이트, 먼저 할 것: 검수 46의 G1 ~ G9(위 "검수 결과": G1·G2·G6·G7부터). 그다음 자를 것 3·4("Indicative prices" 상자, DXF·SVG 단추를 한 묶음), 3D 화면 높이가 바뀔 때의 움직임을 손가락 스크롤로(터치 에뮬레이션).
 - 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(여섯째 바퀴), opus 비평을 받을 것.
 - 자동 연계: 내부 화면에서 두 합계 기록으로 견적 → 답 → 청구서 초안까지 화면으로, 답 기록의 `handover`를 견적 초안의 점검 목록에.
 - 서비스의 폭: 더 튼튼한 사양을 견적서의 따로 한 줄로(목공소 답 뒤), 수량 할인표는 단가표 뒤.
