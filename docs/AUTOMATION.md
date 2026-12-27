@@ -300,6 +300,14 @@ S-01(포디움 5개, 직접 수령, 전부 가정)에서 관리자가 직접 쓴
 - **답의 종류별 다음 문서(Q2 초안)**: 닫음(판단). 수정 견적은 지금도 내부 화면에서 같은 기록으로 "Q2"를 만들 수 있고(31차), 무엇을 바꿀지는 고객의 글을 사람이 읽어야 함: 자동으로 열 문서가 없음.
 - 조건 **6 / 12 그대로**. 관리자 개입의 측정값(26회, S-01)도 그대로.
 
+## 30. 45차에 더한 것
+- **이어지는 요청**: 보낸 요청의 번호를 탭에 두고(`sockel-last-ref-v1`), 그 뒤의 요청에 `belongsWith`를 실음(기본 체크). 작업 지시서 맨 위 "BELONGS WITH SK-…: … Quote and build the two together, with one freight line.", 견적 초안의 점검 목록 `#draft-belongs`, 기록의 `choices.belongsWith`. 관리자가 하던 일(두 접수가 같은 고객의 것인지 메일로 확인) 한 번이 없어짐(측정 없음). 사람이 꼭: 두 기록을 한 견적으로 합치는 일은 아직 손으로(기록 합치기는 주문 저장소가 생긴 뒤).
+- **두 합계**: `choices.bothTotals`. 작업 지시서 "TWO TOTALS asked for", 견적 초안 `#draft-both-totals`, 견적서의 `#quote-collect-total`(합계에서 freight·carryIn·fixedDay의 답을 뺀 값을 스스로 계산: `quoteCollectTotalExVat`). 고객의 선택은 승인 화면의 메시지로 옴(단추는 46차 후보).
+- **바닥 좌대의 경고가 종이에**: 작업 지시서 "NOTE, piece N: FLOOR PLINTH for objects only…", 견적 초안 `#draft-floor`, 주문서·사양서의 한 줄. 목공소 질문지 21번(리브 간격, 사람이 올라섰을 때)은 그대로 열려 있음.
+- 접수 양식의 필드 +2(`totalForCollectionToo`, `belongsWith`). index.html에 등록하지 않으면 Netlify Forms가 버리는데, 38차의 테스트가 이번에 그것을 잡음.
+- 닫음(판단): 견적 초안의 빈칸 목록에 "Peppol ID 없음". 견적이 스스로 묻고 승인 화면이 받으므로 견적을 막을 이유가 없음.
+- 조건 6 / 12, 관리자 개입 26회(S-01의 측정값) 그대로.
+
 ## 다음 차례
 - 44차 뒤: 검수 44의 F3(바닥 좌대의 "올라서지 말 것"을 주문서·사양서·작업 지시서에), 견적 초안(내부)에 Peppol ID 없음을 빈칸 목록으로, 떠 있는 판에서 `answer` 양식의 칸이 받아지는지(YJ의 Netlify Forms 화면), 배송·수령 두 합계(42차부터 넘어옴: **45차에 하거나 닫음**).
 - 43차 뒤: 답의 종류별 다음 문서(수정 견적 Q2 초안. 세 번 넘어옴 → **44차에 하거나 닫음**), 청구서 초안이 기록의 `choices.reference`·`peppolId`를 미리 채우게, 견적 초안(내부)에 Peppol ID 없음을 빈칸 목록으로 보이기, 떠 있는 판에서 `answer` 양식의 새 칸(`reference`·`peppolId`)이 받아지는지(YJ의 Netlify Forms 화면), 배송·수령 두 합계.

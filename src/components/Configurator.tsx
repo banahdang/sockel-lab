@@ -1,4 +1,3 @@
-import { readyFrom } from '../core/schedule'
 import { useEffect, useMemo, useState } from 'react'
 import { costs, currency, finishes, joinery, sheet, thicknesses } from '../config/pricing'
 import { brand } from '../config/site'
@@ -153,9 +152,36 @@ export function Configurator() {
   }
 
   const addSetAndReview = (set: DesignSet) => {
-    saveOrder(addSetToOrder(loadOrder(), set))
+    saveOrder(addSetToOrder(loadOrder(), set, qty))
     window.location.assign('?order')
   }
+
+  const setsBlock = editLine === null && setsFor(design).length > 0 && (
+            <div className="presets sets" id="sets">
+              <h2>{t.config.sets}</h2>
+              <div className="preset-list">
+                {setsFor(design).map((s) => (
+                  <button key={s.id} onClick={() => addSetAndReview(s)}>
+                    <b>
+                      {s.id === 'nest'
+                        ? t.config.nestName(s.designs.map((n) => `${n.width} × ${n.depth} × ${n.height}`).join(' / '))
+                        : t.config.setName[s.id](design.width, design.depth, design.height)}
+                    </b>
+                    <span>{qty > 1 ? `${t.config.setTimes(qty, qty * s.designs.length)}: ` : ''}{shown(s.priceExVat * qty)}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="muted small">{product.id === 'riser' ? t.config.setsHintRiser : t.config.setsHint}</p>
+              {product.id === 'riser' && <p className="muted small" id="sets-other">{t.config.setsOther}</p>}
+              {product.id === 'podium' && (
+                <p className="muted small nest-hint">
+                  {setsFor(design).some((s) => s.id === 'nest')
+                    ? t.config.nestHint(NEST_CLEARANCE_MM)
+                    : t.config.nestUnavailable(nestingMinOuter(design.thickness), nestingMinHeight(design.thickness, product.ranges.height.min))}
+                </p>
+              )}
+            </div>
+          )
 
   const downloadDrawing = (format: 'svg' | 'dxf' | 'obj' = 'svg') => {
     const name = t.products[product.id].name
@@ -191,6 +217,7 @@ export function Configurator() {
     if (exempt) rows.push([s.price, money(q.priceExVat)])
     else rows.push([s.priceEx, money(q.priceExVat)], [s.priceInc(costs.vatRate * 100), money(q.priceIncVat)])
     rows.push([s.time, t.config.leadTime(brand.leadTimeWeeks)])
+    if (product.id === 'platform') rows.push([t.order.useLabel, t.order.floorNote])
     const html = specSheetHtml(drawing, {
       heading: `${brand.name} · ${s.heading}`,
       title: `${name} ${sizes}`,
@@ -277,6 +304,7 @@ export function Configurator() {
               <p className="muted small">{t.config.presetsHint}</p>
             </div>
           )}
+          {product.id === 'riser' && setsBlock}
           <DimensionInput
             label={product.id === 'podium' || product.id === 'cabinet' || product.id === 'cube' || product.id === 'riser' || product.id === 'platform' ? t.config.width : t.config.length}
             value={design.width}
@@ -298,31 +326,7 @@ export function Configurator() {
           <p className="muted small measure-hint">{t.config.measure}</p>
           <p className="muted small">{t.config.outOfRange}</p>
           {product.id === 'podium' && <ObjectHeight plinthHeight={design.height} />}
-          {editLine === null && setsFor(design).length > 0 && (
-            <div className="presets sets">
-              <h2>{t.config.sets}</h2>
-              <div className="preset-list">
-                {setsFor(design).map((s) => (
-                  <button key={s.id} onClick={() => addSetAndReview(s)}>
-                    <b>
-                      {s.id === 'nest'
-                        ? t.config.nestName(s.designs.map((n) => `${n.width} × ${n.depth} × ${n.height}`).join(' / '))
-                        : t.config.setName[s.id](design.width, design.depth, design.height)}
-                    </b>
-                    <span>{shown(s.priceExVat)}</span>
-                  </button>
-                ))}
-              </div>
-              <p className="muted small">{product.id === 'riser' ? t.config.setsHintRiser : t.config.setsHint}</p>
-              {product.id === 'podium' && (
-                <p className="muted small nest-hint">
-                  {setsFor(design).some((s) => s.id === 'nest')
-                    ? t.config.nestHint(NEST_CLEARANCE_MM)
-                    : t.config.nestUnavailable(nestingMinOuter(design.thickness), nestingMinHeight(design.thickness, product.ranges.height.min))}
-                </p>
-              )}
-            </div>
-          )}
+          {product.id !== 'riser' && setsBlock}
         </section>
 
         <section>
@@ -396,7 +400,7 @@ export function Configurator() {
           <p className="muted small load-line" id="config-load">{t.config.loadLine}</p>
           <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
           <p className="muted small">
-            {t.config.leadTime(brand.leadTimeWeeks)} {t.config.leadDate(new Date(`${readyFrom(new Date().toISOString().slice(0, 10), brand.leadTimeWeeks)}T00:00:00Z`).toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }))}
+            {t.config.leadTime(brand.leadTimeWeeks)}
           </p>
           <p className="demo">{t.config.demo}</p>
           <div className="qty-row">

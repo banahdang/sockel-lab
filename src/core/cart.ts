@@ -171,6 +171,8 @@ export interface LinkChoices {
   cable: 'none' | 'base' | 'top' | 'hole'
   feet: boolean
   exactDay: boolean
+  /** Session 45: the quote should state the total for collection as well as for delivery. */
+  bothTotals: boolean
   sample: boolean
   matched: boolean
   placement: 'unknown' | 'surface' | 'points'
@@ -188,6 +190,7 @@ export const defaultLinkChoices: LinkChoices = {
   cable: 'none',
   feet: false,
   exactDay: false,
+  bothTotals: false,
   sample: false,
   matched: false,
   placement: 'unknown',
@@ -204,7 +207,7 @@ const LINK_ENUMS = {
   cable: ['none', 'base', 'top', 'hole'],
   placement: ['unknown', 'surface', 'points'],
 } as const
-const LINK_FLAGS = ['exactDay', 'sample', 'matched', 'feet'] as const
+const LINK_FLAGS = ['exactDay', 'sample', 'matched', 'feet', 'bothTotals'] as const
 const LINK_DATES = ['deadline', 'receiveBy'] as const
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
@@ -534,6 +537,30 @@ export function parseSentReceipt<T extends { ref: string; items: unknown[] }>(ra
     return null
   }
 }
+/**
+ * Session 45: the reference of the request last sent from this tab. A piece forgotten in that
+ * request used to become a second order with nothing tying it to the first, so the two were
+ * quoted apart with two freight lines unless the customer wrote to say so.
+ */
+const LAST_REF_KEY = 'sockel-last-ref-v1'
+export const isOrderRef = (s: unknown): s is string => typeof s === 'string' && /^SK-\d{8}-[A-Z0-9]{4}$/.test(s)
+export function loadLastRef(): string {
+  try {
+    const v = window.sessionStorage.getItem(LAST_REF_KEY)
+    return isOrderRef(v) ? v : ''
+  } catch {
+    return ''
+  }
+}
+export function saveLastRef(ref: string | null): void {
+  try {
+    if (ref === null) window.sessionStorage.removeItem(LAST_REF_KEY)
+    else if (isOrderRef(ref)) window.sessionStorage.setItem(LAST_REF_KEY, ref)
+  } catch {
+    /* no storage: the line is simply not offered */
+  }
+}
+
 const SENT_KEY = 'sockel-sent-v1'
 export function loadSentReceipt<T extends { ref: string; items: unknown[] }>(): T | null {
   try {

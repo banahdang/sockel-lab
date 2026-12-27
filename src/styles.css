@@ -2585,3 +2585,34 @@ main select {
 .skip-link:focus {
   left: 8px;
 }
+
+/* Session 45 (verification 44, F1; critique 45): the pinned price bar covered the control the keyboard had just moved to. */
+@media (min-width: 801px) {
+  .panel {
+    scroll-padding-bottom: 96px;
+  }
+}
+@media (max-width: 800px) {
+  html {
+    scroll-padding-bottom: 150px;
+  }
+}
+/* Session 45 (verification 44, F2): between 801 and 1240 px the size readout ran into the scale-figure buttons. */
+@media (min-width: 801px) and (max-width: 1240px) {
+  .readout {
+    top: 60px;
+  }
+}
+@media (min-width: 801px) and (max-width: 900px) {
+  .readout {
+    top: 74px;
+  }
+}
+.belongs-line {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+}
+#both-totals-line {
+  margin-top: 10px;
+}

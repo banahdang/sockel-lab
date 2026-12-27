@@ -7,7 +7,7 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
-import { answerFromLink, answerLinkQuery, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { answerFromLink, answerLinkQuery, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteCollectTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1946,5 +1946,60 @@ describe('session 44', () => {
     expect(html).toContain('Your reference: PO 9')
     const without = invoiceDraftHtml(step(quoted, false), { customer: 'Galleri Exempel AB', vatRate: 0.25, seller: null, todayIso: '2027-02-10', lang: 'sv', names })
     expect(without).toContain('Peppol-ID: saknas i underlaget')
+  })
+})
+
+describe('session 45: sets follow the quantity, two totals, a request that belongs with an earlier one, the floor plinth warning on paper', () => {
+  const names = { product: (id: string) => `P:${id}`, finish: (id: string) => `F:${id}` }
+  const base: OrderChoices = { ref: 'SK-20261227-EF56', customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'email', placement: 'unknown', sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+
+  it('adds two of each height when a riser set is added with quantity 2', () => {
+    const set = setsFor(normalise(defaultDesign('riser')))[0]
+    const two = addSetToOrder([], set, 2)
+    expect(two.map((i) => i.qty)).toEqual([2, 2, 2])
+    expect(two.map((i) => i.design.height)).toEqual([100, 150, 200])
+    expect(addSetToOrder([], set).map((i) => i.qty)).toEqual([1, 1, 1])
+  })
+
+  it('carries "both totals" in the link and prints the collection total on the quote without the delivery-only lines', () => {
+    expect(choicesToLink({ ...defaultLinkChoices, bothTotals: true })).toBe('bothTotals.1')
+    expect(choicesFromLink('?c=bothTotals.1').bothTotals).toBe(true)
+    expect(choicesFromLink('').bothTotals).toBe(false)
+    const rec = readOrderRecord(orderRecordJson([{ design: normalise(defaultDesign('cube')), qty: 4 }], { ...base, bothTotals: true }, ['freight', 'carryIn', 'edges'], '2026-12-27T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    const answers = { ...emptyQuoteAnswers(), customer: 'Butik Exempel AB', readyDate: '2027-03-01', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30, amounts: { freight: 1200, carryIn: 300, edges: 500 } }
+    const total = quoteTotalExVat(rec, answers)
+    expect(quoteCollectTotalExVat(rec, answers)).toBe(total - 1500)
+    const html = quoteHtml(rec, answers, { vatRate: 0.25, seller: null, todayIso: '2026-12-27', lang: 'sv', names })
+    if (typeof html !== 'string') throw new Error(JSON.stringify(html))
+    expect(html).toContain('id="quote-collect-total"')
+    expect(html).toContain('Om ni hämtar nära Malmö i stället')
+    const plain = readOrderRecord(orderRecordJson([{ design: normalise(defaultDesign('cube')), qty: 4 }], base, ['freight'], '2026-12-27T02:00:00.000Z'))
+    if ('error' in plain) throw new Error(plain.error)
+    expect(quoteCollectTotalExVat(plain, answers)).toBeNull()
+    const none = quoteHtml(plain, answers, { vatRate: 0.25, seller: null, todayIso: '2026-12-27', lang: 'en', names })
+    expect(String(none)).not.toContain('quote-collect-total')
+    expect(workInstruction([{ design: normalise(defaultDesign('cube')), qty: 4 }], { ...base, bothTotals: true })).toContain('TWO TOTALS asked for')
+    expect(quoteDraftHtml(rec, { vatRate: 0.25, seller: null, todayIso: '2026-12-27' })).toContain('id="draft-both-totals"')
+  })
+
+  it('names the earlier request on the job sheet and the quote draft', () => {
+    const items = [{ design: normalise(defaultDesign('table')), qty: 1 }]
+    expect(workInstruction(items, { ...base, belongsWith: 'SK-20261227-AB12' })).toContain('BELONGS WITH SK-20261227-AB12')
+    expect(workInstruction(items, base)).not.toContain('BELONGS WITH')
+    const rec = readOrderRecord(orderRecordJson(items, { ...base, belongsWith: 'SK-20261227-AB12' }, ['freight'], '2026-12-27T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    expect(quoteDraftHtml(rec, { vatRate: 0.25, seller: null, todayIso: '2026-12-27' })).toContain('Belongs with SK-20261227-AB12')
+  })
+
+  it('puts "not a stage or a step" on the job sheet and the quote draft when a floor plinth is ordered', () => {
+    const items = [{ design: normalise(defaultDesign('podium')), qty: 1 }, { design: normalise(defaultDesign('platform')), qty: 1 }]
+    const sheet = workInstruction(items, base)
+    expect(sheet).toContain('NOTE, piece 2: FLOOR PLINTH for objects only')
+    expect(sheet).toContain('not a stage or a step')
+    expect(workInstruction([items[0]], base)).not.toContain('FLOOR PLINTH')
+    const rec = readOrderRecord(orderRecordJson(items, base, ['freight'], '2026-12-27T02:00:00.000Z'))
+    if ('error' in rec) throw new Error(rec.error)
+    expect(quoteDraftHtml(rec, { vatRate: 0.25, seller: null, todayIso: '2026-12-27' })).toContain('id="draft-floor"')
   })
 })

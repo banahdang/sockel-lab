@@ -2,6 +2,70 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-27 00:52 UTC (45차)
+
+출발점: 44차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더는 이번에는 main의 끝(b2765ad)에 있었음. `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 19:31 UTC)은 저장소 data.json(19:32)과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 aa67fe6**(state ready, 배포 2026-12-26 19:11:15 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(b2765ad)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(136 → 140개). 메일 0통.
+
+평가(44차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(여섯째 바퀴. 예테보리의 도자·디자인 가게, 봄 재개점 전에 큐브 넷과 받침 여섯(세 높이), 어쩌면 테이블 하나. 발주 번호 없음, PDF 청구, 411 19로 배송. 1280·390, 영어·스웨덴어, POST 가로챔). **opus 비평을 받음**(`docs/design/critique-45.md`: 순위 아홉, 키보드, 자를 것 다섯). 찾은 막힘과 고친 것:
+1. **보낸 뒤 빠뜨린 가구를 담으면 앞 요청과 이어지지 않는 둘째 주문이 됨**(비평 1위: 운임 두 번, 또는 메일) → 양식 맨 위에 "Belongs with SK-…" 줄(기본 체크, 풀 수 있음). 보낸 글·작업 지시서·견적 초안·보낸 뒤 화면에 실림.
+2. **받침 세트가 수량을 무시함**(비평 2위: 수량 2에 세트를 누르면 1 + 1 + 1) → 세트 × 수량, 단추에 "2 sets (6 pieces): 11 200 kr".
+3. **세트가 1280 폭에서 접힌 아래(y 944)에 있음**(비평 3위) → 받침에서는 흔한 치수 바로 아래(y 550). "다른 높이는 하나씩" 한 줄.
+4. **배송이냐 수령이냐를 운임을 모른 채 골라야 함**(비평 5위, 42차부터 넘어온 "두 합계") → 주소 아래 체크 "Show the total for collection near Malmö too", 견적서가 수령 합계 줄을 스스로 적음. 우편번호 안내에서 구역 번호를 뺌.
+5. **얻을 수 없는 날짜**(비평 6위: 구성기의 "Approved today, that would be about 31 January 2027") → 지움. 첫 화면 "Not yet"의 납기 줄을 구성기와 맞춤.
+6. 날짜 칸이 박물관의 말(비평 7위) → "Opening date or date needed".
+7. 키보드: 붙은 막대가 초점을 가림(검수 44의 F1, 비평도 두 폭에서 확인) → `scroll-padding-bottom`.
+하지 않은 것(판단, DIRECTION 표): 하중이 맞지 않을 때의 선택(4위, 46차), "견적을 언제까지" 칸(두지 않음), 날짜 두 칸의 순서(두지 않음), 휴대폰 3D 화면 높이(8위)와 주문 줄 접기(9위)는 46차로, 자를 것 2 ~ 5. 사이트로 풀 수 없는 막힘(그대로): 하중 수치, 견적이 오는 때, 운임의 값, 판매자 정보.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 7. **44차 검수의 결함 F1 ~ F6을 닫음**: F1(막대가 초점을 가림), F2(801 ~ 1240 px에서 치수 줄을 한 줄 아래로, 801 ~ 900은 더 아래), F3(바닥 좌대의 "올라서지 말 것"을 주문 화면의 줄·주문서·사양서·작업 지시서·견적 초안에), F4(고쳐 답할 때 이름·단체를 채움. 메일은 보관하지 않으므로 비어 있음), F5(앞 답은 새 답을 보낸 때에 바뀜, "Keep my earlier answer"), F6(건너뛰기 링크가 첫 Tab). 가게 탭의 글을 줄이고 링크 둘("Three risers as steps", "A floor plinth for the window").
+- 서비스의 폭(나): 고를 수 있는 것 26 / 32 → **27 / 33**("두 합계를 견적에"). 품목 7종 그대로. PLAN 9절 45차.
+- 자동 연계(다): AUTOMATION 30절. 작업 지시서에 "BELONGS WITH", "TWO TOTALS asked for", 바닥 좌대의 NOTE. 견적 초안의 점검 목록에 같은 셋. 견적서의 수령 합계 줄(`quoteCollectTotalExVat`). 접수 양식에 필드 둘(`totalForCollectionToo`, `belongsWith`: index.html에 등록, 38차의 테스트가 빠진 등록을 잡음). 조건 6 / 12 그대로.
+- 잠재 고객(라): 414곳(+13: 스웨덴 중간 도시의 가게. Jönköping 2, Falun 3, Luleå 2, Östersund·Växjö·Borås·Eskilstuna·Visby·Västerås 1씩. 대표 경로 확인 2곳). MARKETING 45차 절.
+- 운영(마): OPS 45차 절: referensränta 2027 상반기는 여전히 미확인(총괄 쪽은 앞부분만 읽혀 "미게시"로 단정하지 않음). 공개 자료 정리, 자문 아님.
+- 벤치마크: Market Stall Co(호주, 합판 좌대 세 개 세트, 수량 할인표. BENCHMARK 45차 절). 북유럽의 공개 값은 찾지 못함.
+- 테스트 140개(+4: 세트 × 수량, 두 합계의 링크·견적서·작업 지시서, 이어진 요청, 바닥 좌대의 경고).
+
+내린 판단(DIRECTION 표에 15줄): 세트가 수량을 따름 / 받침의 세트를 위로 / 두 합계를 함(견적에서 고름) / 이어지는 요청은 기본 체크, 연락 칸은 다시 적음 / 구역 번호를 뺌 / "오늘 승인하면"을 지움 / 날짜 칸 이름 / "견적을 언제까지" 칸은 두지 않음 / 하중의 선택 칸은 46차 / 휴대폰 화면 둘은 46차 / 가게 탭 / Peppol 빈칸은 닫음 / 13곳 / 리서치 상한 / decisions에서 옮길 것 없음.
+
+### 검수 목록 (45차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`, 배송 주소 칸은 `[name=deliveryAddress]`, 구성기의 담기 단추는 `.buybar .primary`)
+MIX = `?order&items=cube.400.350.400.18.birch.domino*4~platform.1200.800.150.18.birch.domino*1`
+ANSWER = `?answer=SK-20261226-AB12-Q1&total=41250&until=2027-01-20`
+1. 받침 `?p=riser&w=400&d=250&h=150&t=18&f=raw`: 묶음 `#sets`("Sets" / "Set")가 흔한 치수 바로 아래(1280 폭에서 위쪽 y 약 550: 전에는 944). 단추 "Three levels: 400 × 250 × 100 / 150 / 200 … 5 600 kr" / "Tre nivåer: …". 아래 `#sets-other` "Follows the quantity you set: quantity 2 adds two of each height. Other heights? Set the height and add risers one by one." / "Följer antalet ni anger: antal 2 ger två av varje höjd. Andra höjder? Ställ in höjden och lägg till en brygga i taget."
+2. 1번에서 수량을 2로(1280: 왼쪽 단 아래쪽의 "+", 390: 아래 막대의 "+") 하면 세트 단추가 "2 sets (6 pieces): 11 200 kr" / "2 set (6 st): 11 200 kr". 누르면 주문 화면에 세 줄, 수량이 각각 2(높이 100·150·200).
+3. 구성기(`?p=cube`)의 값 아래 글에 "Approved today" / "Godkänt i dag"가 **없음**("Planned production time: about 5 weeks from approved drawings. The quote confirms the time for your order."는 있음).
+4. 첫 화면 `/`의 "Shops" / "Butiker" 탭(`#tab-shops` → `#shops`): 글이 "…and a low floor plinth lifts a large piece in the window. … The invoice comes as a PDF by email, with no purchase order." / "…och ett lågt golvpodium lyfter ett större föremål i fönstret. …". 링크 다섯: "Design a riser", `#shop-steps` "Three risers as steps" / "Tre bryggor som trappa", "Or a cube", `#shop-platform` "A floor plinth for the window" / "Ett golvpodium för fönstret"(→ `?p=platform`), 견본.
+5. 첫 화면 "What is settled, and what is not yet"의 "Not yet": "Lead time: the planned production time is shown with the price, and the quote confirms it once the workshop has answered in writing. Freight: stated in the quote." / "Leveranstid: den planerade produktionstiden visas vid priset, …".
+6. `MIX`의 바닥 좌대 줄에 `#floor-note-2`: "Use" / "Användning" 옆 "For objects only. Not a stage or a step: do not stand or walk on it." / "Bara för föremål. Ingen scen och inget trappsteg: stå eller gå inte på det."
+7. `MIX`에서 "Order sheet for approval (with drawings)"(`button.order-sheet`)로 받은 파일에 6번의 문장이 있음. `?p=platform`의 "Drawings and specification sheet" 안 사양서(`button.spec-sheet`) 파일에도 있음.
+8. `MIX`, 배송: 주소 칸에 "Kungsgatan 5, 411 19 Göteborg"를 적으면 `.zone-note`가 "Postcode 411 19 noted. The freight price to it is a separate line in the quote." / "Postnummer 411 19 är noterat. Fraktpriset dit står som en egen rad i offerten."("carrier zone" / "zon … av 12"는 없음).
+9. `MIX`, 배송: 주소 칸 아래 `#both-totals-line` 체크 "Show the total for collection near Malmö too, so I can choose in the quote optional" / "Visa även summan vid hämtning nära Malmö, så väljer jag i offerten valfritt". 수령을 고르면 사라짐. 체크하고 새로고침해도 체크가 남음.
+10. 9번을 체크하고 보냄(단체명·이름·메일·주소): 보낸 글의 `totalForCollectionToo`가 "yes: state both totals in the quote", `jobSheet`에 "TWO TOTALS asked for"와 "NOTE, piece 2: FLOOR PLINTH for objects only". 보낸 뒤 화면에 `#done-both-totals` "The quote states two totals: with delivery, and if you collect near Malmö. You choose when you approve." / "Offerten anger två summor: …".
+11. 10번 뒤 같은 탭에서 `?p=table`의 담기: 주문 화면의 양식 맨 위 `#belongs-line`(1280: x 854, y 136, 폭 388)에 체크된 "Belongs with SK-…, sent earlier from this browser tab: quote both together, with one freight line. Untick if this is a separate order." / "Hör ihop med SK-…, som skickades tidigare från den här fliken: …". 보내면 보낸 글의 `belongsWith`가 "SK-…: quote both together, one freight line", `jobSheet`에 "BELONGS WITH SK-…", 보낸 뒤 화면에 `#done-belongs`. 체크를 풀고 보내면 `belongsWith`가 "none"이고 `#done-belongs`가 없음. 새 탭(보낸 적 없음)에서는 줄이 없음.
+12. `MIX`: 첫 Tab에 `a.skip-link` "Skip to your details" / "Hoppa till era uppgifter"(전에는 다섯째).
+13. 구성기 `?p=podium`, 1280 × 800과 390 × 844: Tab을 70번 누르는 동안 초점이 간 것의 아래쪽이 붙은 막대(`.buybar`)의 위쪽보다 아래에 있는 일이 없음(막대 안의 단추는 뺌).
+14. 구성기 `?p=platform&w=2400&d=1200&h=290`, 폭 801·840·900·901·1000·1240: 인물 줄(`.figure-pick`)과 치수 줄(`.readout`)의 상자가 겹치지 않음(두 언어).
+15. `ANSWER`에서 승인으로 보낸 뒤(이름 "Anna Ex", 단체 "Butik AB") `#answer-again`: 양식의 이름·단체 칸에 앞 값, 메일은 빔. 안내에 "…replaces the one you sent, once you send it. …"와 `#answer-keep` "Keep my earlier answer" / "Behåll mitt tidigare svar". 누르면 앞 답의 화면(`#answer-done`). 고쳐 답하는 도중 새로고침하면 앞 답의 화면(44차의 7번 끝 문장 "새로고침해도 양식"은 이제 반대).
+16. `MIX`의 날짜 칸 이름 "Opening date or date needed" / "Öppningsdatum eller önskat datum".
+17. `npm test` 140개 통과. 그 가운데 "session 45"의 넷.
+18. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·`?p=riser`·`?p=platform`·MIX·ANSWER의 가로 넘침 0.
+
+막힌 것(오류 문구)
+- 리서치: 오류를 낸 열람 없음. finnishdesignshop의 한 쪽은 상품 정보 없음, Riksbank 두 쪽은 앞 100,000자만 읽힘. 검색·열람 30 / 30회에서 멈춤(규칙 지킴. 보조 스크립트 하나를 만들었다 지움).
+- 찾지 못함: 공개 값이 있는 북유럽의 합판 진열 집기 판매자, 스웨덴의 작은 가게가 집기를 사는 방식·예산, 2027-01-01부터의 referensränta, Norrköping·Kalmar·Sundsvall·Gävle·Halmstad의 가게, 13곳 가운데 11곳의 대표 경로(7곳은 검색 결과만 봄: 영업 여부 미확인).
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 견적서의 수령 합계 줄은 테스트로만 확인(내부 보기에서 견적을 만들어 보지 않음). 스웨덴어 새 문장은 모국어 화자의 검토가 아님. "Belongs with" 줄은 같은 탭에서만 보임(다른 기기·다음 날에는 Notes에 적어야 함).
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (46차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 시각은 `date -u`로(알림의 "1:52am"은 UTC가 아님).
+- 사이트, 먼저 할 것: 검수 45가 찾은 것(아래 "검수 결과"). 그다음 비평 45의 남은 순위: 8위(휴대폰 구성기의 3D 화면을 스크롤하면 240 px로), 9위(390 폭 주문 줄을 접기: 지금 5,000 px 넘음), 4위(하중이 맞지 않을 때 "빼기 / 묻기"), 자를 것 2 ~ 5("7 pieces. Largest footprint…"는 수령일 때만, "Indicative prices" 상자, DXF·SVG 단추를 한 묶음, "Public sector:" 줄), 기본 파란 링크(가게 탭·"Add another piece")를 잉크색으로.
+- 사이트: 가상 고객은 **건축·디자인 사무소 직원**(여섯째 바퀴). 옆 길은 푸시 전에 스크립트로, 키보드로도.
+- 자동 연계: 내부 보기에서 `bothTotals`가 든 기록으로 견적을 끝까지 만들어 수령 합계 줄을 눈으로 확인, 승인 화면에서 "배송 / 수령"을 고르는 단추(지금은 메시지에 적음).
+- 서비스의 폭: 수량 할인표(Market Stall Co: 5개부터 5 %)를 둘지는 목공소 단가표가 온 뒤. 목공소 질문지 21번(바닥 좌대)을 스웨덴어로.
+- 잠재 고객: 미술·디자인·건축(덴마크) 또는 대학·학생(스웨덴 북부). 리서치 상한은 이번처럼 "30회, 넘으면 멈춤".
+- 운영: Riksbank의 2027 상반기 referensränta(1월 첫 주에 총괄 쪽을 다시).
+
 ## 2026-12-26 18:52 UTC (44차)
 
 출발점: 43차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 35차의 커밋에 머물러 있어 첫 시험은 "hint: … integrate the remote changes", `git fetch`·`merge --ff-only` 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-26 13:40 UTC)은 저장소 data.json과 같음: 복구할 것 없음. **시작할 때 떠 있는 커밋은 4d67229**(state ready, 배포 2026-12-26 13:16:12 UTC. 이 세션이 Netlify에서 읽음): 저장소 main(75021e0)과 사이트 코드가 같음(그 뒤는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(132 → 136개). 메일 0통.

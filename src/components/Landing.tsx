@@ -307,7 +307,7 @@ export function Landing() {
             <a className="cta" href="?p=riser&w=400&d=250&h=150&t=18&f=raw">
               {t.landing.shopCta}
             </a>{' '}
-            <a href="?p=cube">{t.landing.shopCube}</a> <a href="?sample">{t.landing.gallerySample}</a>
+            <a href="?p=riser&w=400&d=250&h=150&t=18&f=raw#sets" id="shop-steps">{t.landing.shopSteps}</a> <a href="?p=cube">{t.landing.shopCube}</a> <a href="?p=platform" id="shop-platform">{t.landing.shopPlatform}</a> <a href="?sample">{t.landing.gallerySample}</a>
           </p>
         </div>
 

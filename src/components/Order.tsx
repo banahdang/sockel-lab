@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, type LinkChoices, type OrderItem } from '../core/cart'
+import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, type LinkChoices, type OrderItem } from '../core/cart'
 import { applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
@@ -789,6 +789,8 @@ export function Order() {
     if (sheetExtras.length > 0) totals.push([o.alsoPriced, sheetExtras.map((e) => { if (e !== 'cable' || !lc.cable || lc.cable === 'none') return o.extraNames[e]; const full = o.doneChoice.cable(lc.cable, cleanPieces(meta.cablePieces)); return full.charAt(0).toLowerCase() + full.slice(1) }).join('; ')])
     totals.push([s.lead[0], s.lead[1](brand.leadTimeWeeks)])
     totals.push([s.weight, s.weightValue(Math.round(orderWeightKg(list)))])
+    // Session 45 (verification 44, F3): the warning goes with the paper that gets approved, not only the configurator.
+    if (list.some((it) => it.design.product === 'platform')) totals.push([t.products.platform.name, o.floorNote])
     const columns: [string, string, string, string] = [
       s.columns[0],
       s.columns[1],
@@ -888,6 +890,11 @@ export function Order() {
   const setAddress = (v: string) => setContact((c) => ({ ...c, address: v }))
   const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
   const [exactDay, setExactDay] = useState(linkedChoices.exactDay)
+  // Session 45: "show the total for collection too", so delivery or collection can be chosen in the quote with both figures in hand.
+  const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
+  // Session 45: a request sent earlier from this tab; a forgotten piece can be tied to it instead of becoming an unconnected order.
+  const [lastRef] = useState(loadLastRef)
+  const [belongs, setBelongs] = useState(true)
   // Session 35: the invoice block is kept for the tab (method, the text per method, organisation, number, reference).
   const [invoiceDraft, setInvoiceDraft] = useState(loadInvoiceDraft)
   useEffect(() => saveInvoiceDraft(invoiceDraft), [invoiceDraft])
@@ -917,10 +924,10 @@ export function Order() {
   const [dateMoreOpen, setDateMoreOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 900 || linkedChoices.receiveBy !== '' || !!linkedChoices.exactDay)
   /** What an order link carries besides the pieces: the choices as they stand now. */
   function linkChoices(): LinkChoices {
-    return { handover, packing, edges, cable, feet, access, speed, exactDay: handover === 'deliver' && exactDay, sample, matched, placement, deadline, receiveBy }
+    return { handover, packing, edges, cable, feet, access, speed, exactDay: handover === 'deliver' && exactDay, bothTotals: handover === 'deliver' && bothTotals, sample, matched, placement, deadline, receiveBy }
   }
   // Kept for this tab, so a reload or a trip to the 3D view does not reset what was chosen.
-  useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, cable, feet, access, speed, exactDay, sample, matched, placement, deadline, receiveBy])
+  useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, cable, feet, access, speed, exactDay, bothTotals, sample, matched, placement, deadline, receiveBy])
   const changedCount = [packing !== 'assembled', edges !== 'eased', cable !== 'none', feet, Number(heaviest) > 0, matched, sample].filter(Boolean).length
   const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
@@ -1009,6 +1016,8 @@ export function Order() {
     access,
     speed,
     exactDay: handover === 'deliver' && exactDay,
+    bothTotals: handover === 'deliver' && bothTotals,
+    belongsWith: lastRef !== '' && belongs ? lastRef : '',
     address: handover === 'deliver' ? address : '',
     receivingHours: handover === 'deliver' ? receivingHours.trim() : '',
     invoice,
@@ -1081,6 +1090,8 @@ export function Order() {
     body.set('speed', speed === 'rush' ? 'faster than usual requested, date and price in the quote' : 'usual')
     body.set('receivingHours', handover === 'deliver' && receivingHours.trim() !== '' ? receivingHours.trim() : 'not given')
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
+    body.set('totalForCollectionToo', handover === 'deliver' && bothTotals ? 'yes: state both totals in the quote' : 'no')
+    body.set('belongsWith', lastRef !== '' && belongs ? `${lastRef}: quote both together, one freight line` : 'none')
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
     body.set('cableOpening', cable === 'none' ? 'none (standard)' : `${cable === 'hole' ? 'hole in the top only' : cable === 'top' ? 'notch at the floor and hole in the top' : 'notch at the floor'}, ${cleanPieces(cablePieces) || 'every piece'}, price in the quote`)
     body.set('adjustableFeet', feet ? 'requested, price in the quote' : 'no (standard)')
@@ -1112,6 +1123,7 @@ export function Order() {
       const org = customer === 'organisation'
       setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: org ? String(form.get('copyTo') ?? '').trim() : '', email: String(form.get('email') ?? '').trim(), approveBy: approval, admin: { project: project.trim(), organisation: org ? invoiceDraft.organisation.trim() : '', orgNumber: org ? invoiceDraft.orgNumber.trim() : '', reference: org ? invoiceDraft.reference.trim() : '', invoice: org ? invoice : '', invoiceTo: org ? (invoice === 'email' && invoiceSame ? String(form.get('email') ?? '').trim() : invoiceDraft.to[invoice].trim()) : '', address: handover === 'deliver' ? address.trim() : '', notes: notes.trim(), heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces } })
       setJustSent(true)
+      saveLastRef(ref)
       setContact(emptyContactDraft())
       // Session 43 (D6): pieces set aside are not thrown away by sending; they are offered again on the empty order.
       setItems([])
@@ -1194,6 +1206,8 @@ export function Order() {
               lines: [
                 o.doneChoice.handover[c.handover],
                 ...(c.handover === 'deliver' ? [o.doneAccess[c.access ?? 'kerb']] : []),
+                ...(c.handover === 'deliver' && c.bothTotals ? [o.doneBothTotals] : []),
+                ...(c.belongsWith ? [o.doneBelongs(c.belongsWith)] : []),
                 o.doneChoice.packing[c.packing],
                 o.doneChoice.edges[c.edges ?? 'eased'],
                 ...(c.cable && c.cable !== 'none' ? [o.doneChoice.cable(c.cable, c.cablePieces ?? '')] : []),
@@ -1280,6 +1294,8 @@ export function Order() {
               <li>{o.doneChoice.handover[sent.choices.handover]}</li>
               <li>{o.doneChoice.packing[sent.choices.packing]}</li>
               {sent.choices.handover === 'deliver' && <li>{o.doneAccess[sent.choices.access ?? 'kerb']}</li>}
+              {sent.choices.handover === 'deliver' && sent.choices.bothTotals && <li id="done-both-totals">{o.doneBothTotals}</li>}
+              {sent.choices.belongsWith && <li id="done-belongs">{o.doneBelongs(sent.choices.belongsWith)}</li>}
               <li>{o.doneChoice.edges[sent.choices.edges ?? 'eased']}</li>
               {sent.choices.cable && sent.choices.cable !== 'none' && <li>{o.doneChoice.cable(sent.choices.cable, sent.choices.cablePieces ?? '')}</li>}
               {sent.choices.feet && <li>{o.doneChoice.feet}</li>}
@@ -1348,6 +1364,7 @@ export function Order() {
                 access: sent.choices.access ?? 'kerb',
                 speed: sent.choices.speed ?? 'usual',
                 exactDay: !!sent.choices.exactDay,
+                bothTotals: !!sent.choices.bothTotals,
                 sample: sent.choices.sample,
                 matched: sent.choices.matched,
                 placement: sent.choices.placement,
@@ -1395,8 +1412,8 @@ export function Order() {
 
   return (
     <div className="order">
-      {header}
       <a className="skip-link no-print" href="#order-form-top">{o.skipToForm}</a>
+      {header}
       <main className="order-grid">
         <section className="order-items">
           <p className="eyebrow">{o.eyebrow}</p>
@@ -1444,6 +1461,12 @@ export function Order() {
                     <dd>{shownUnit(unit)}</dd>
                     <dt>{o.weight}</dt>
                     <dd>{o.weightEach(weightKg)}</dd>
+                    {d.product === 'platform' && (
+                      <>
+                        <dt>{o.useLabel}</dt>
+                        <dd id={`floor-note-${index + 1}`}>{o.floorNote}</dd>
+                      </>
+                    )}
                     {d.product === 'cabinet' && (
                       <>
                         <dt>{o.shelves}</dt>
@@ -1730,6 +1753,12 @@ export function Order() {
           </a>
         )}
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
+          {lastRef !== '' && (
+            <label className="check same-line belongs-line" id="belongs-line">
+              <input type="checkbox" id="belongs-with" checked={belongs} onChange={(e) => setBelongs(e.target.checked)} />
+              <span>{o.belongsWith(lastRef)}</span>
+            </label>
+          )}
           <h2 id="order-form-top" tabIndex={-1}>{o.who}</h2>
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
@@ -1858,6 +1887,14 @@ export function Order() {
               <textarea name="deliveryAddress" rows={2} required autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} />
               <span className="field-hint zone-note" aria-live="polite">
                 {zone ? o.zoneFound(zone.postcode, zone.zone) : address.trim() === '' ? o.zoneAsk : o.zoneMissing}
+              </span>
+            </label>
+          )}
+          {handover === 'deliver' && (
+            <label className="check same-line" id="both-totals-line">
+              <input type="checkbox" id="both-totals" checked={bothTotals} onChange={(e) => setBothTotals(e.target.checked)} />
+              <span>
+                {o.bothTotals} <span className="opt">{o.optional}</span>
               </span>
             </label>
           )}

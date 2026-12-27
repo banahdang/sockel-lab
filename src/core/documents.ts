@@ -33,6 +33,10 @@ export interface OrderChoices {
   speed?: SpeedId
   /** Session 24. True when the delivery has to arrive on exactly `receiveBy` (a fair's build-up day). Ignored for collection. */
   exactDay?: boolean
+  /** Session 45. The customer wants the total for collection near Malmö stated next to the total with delivery. Ignored for collection. */
+  bothTotals?: boolean
+  /** Session 45. Reference of an earlier request from the same customer that this one belongs with. '' or absent when none. */
+  belongsWith?: string
   /** Session 24. The delivery address as typed, used only to read the postcode and its carrier zone. */
   address?: string
   /** Session 30. When someone is at the address to receive the delivery, as typed (opening hours). '' or absent when not given. Ignored for collection. */
@@ -161,6 +165,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   const out: string[] = []
   out.push(`SOCKEL JOB SHEET ${c.ref}`)
   if (cleanPieces(c.project)) out.push(`PROJECT: ${cleanPieces(c.project)}`)
+  if (c.belongsWith) out.push(`BELONGS WITH ${c.belongsWith}: the customer forgot a piece. Quote and build the two together, with one freight line.`)
   out.push(`${w.pieces} pieces, ${w.panels} panels, ${w.fixings} fixings, about ${orderWeightKg(items)} kg (calculated)`)
   out.push('')
   out.push('PIECES')
@@ -168,6 +173,9 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
     const finish = finishes.find((f) => f.id === it.design.finish)!.label
     out.push(`${i + 1}. ${it.qty} x ${pieceName(it)} mm, ${it.design.thickness} mm birch plywood BB/BB, ${finish}${it.mark ? ` | CUSTOMER'S MARK: ${it.mark} (write it on the label of this piece)` : ''}`)
   })
+  // Session 45 (verification 44, F3): the warning stood in the configurator only.
+  const floor = items.map((it, i) => (it.design.product === 'platform' ? i + 1 : 0)).filter((n) => n > 0)
+  if (floor.length > 0) out.push(`NOTE, piece ${floor.join(', ')}: FLOOR PLINTH for objects only. Sold as "not a stage or a step: do not stand or walk on it". No load figure has been promised.`)
   out.push('')
   out.push('PARTS (mm, face grain along the length)')
   for (const p of w.parts) out.push(`- ${p.piece}: ${p.qty} x ${p.name} ${p.lengthMm} x ${p.widthMm} x ${p.thicknessMm}`)
@@ -222,6 +230,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
     const z = zoneForAddress(c.address ?? '')
     out.push(z ? `- DELIVERY POSTCODE ${z.postcode}: DHL price zone ${z.zone} of 12 (Malmö is zone 2).` : '- DELIVERY POSTCODE not found in the address: ask for it before booking freight.')
   }
+  if (c.handover === 'deliver' && c.bothTotals) out.push('- TWO TOTALS asked for: state the total with delivery AND the total for collection near Malmö in the quote. The customer chooses when approving.')
   if (c.handover === 'deliver' && c.exactDay && c.receiveBy)
     out.push(`- FIXED DAY requested: the delivery must arrive on ${c.receiveBy} exactly (for example a fair's build-up day). Book a delivery window with the carrier.`)
   if (c.speed === 'rush') out.push('- RUSH requested: the customer wants the pieces sooner than the usual time. Answer with the earliest date and the price before anything is promised.')
@@ -699,7 +708,7 @@ ${c.customer === 'private' ? `<li>Right of withdrawal: ${blank} (applies if ever
 </ul>
 <h2>To check before sending</h2>
 <ul><li>${r.standardOrder ? 'Standard choices only: no open questions in the record.' : `${r.openQuestions.length} open question(s): ${esc(r.openQuestions.join(', '))}.`}</li>
-<li>Prices in the record are indicative (calculated by the site). Compare with the workshop's price list.</li></ul>
+<li>Prices in the record are indicative (calculated by the site). Compare with the workshop's price list.</li>${c.handover === 'deliver' && c.bothTotals ? '<li id="draft-both-totals">The customer asked for two totals: with delivery, and for collection near Malmö. The quote prints the second one itself (the total without freight, carry-in and fixed day).</li>' : ''}${c.belongsWith ? `<li id="draft-belongs">Belongs with ${esc(c.belongsWith)}: quote the two together, with one freight line.</li>` : ''}${r.lines.some((x) => x.product === 'platform') ? '<li id="draft-floor">Floor plinth in the order: sold for objects only, not a stage or a step. No load figure has been promised.</li>' : ''}</ul>
 </body></html>\n`
 }
 
@@ -767,6 +776,16 @@ export function quoteTotalExVat(r: OrderRecord, a: QuoteAnswers): number {
   return r.totalExVatKr + r.openQuestions.filter((q) => pricedReasons.includes(q)).reduce((n, q) => n + (a.amounts[q] ?? 0), 0)
 }
 
+/**
+ * Session 45: the total if the customer collects near Malmö instead, ex VAT: the quote's total
+ * without the lines that exist only for a delivery. Null when the customer did not ask for it.
+ */
+export function quoteCollectTotalExVat(r: OrderRecord, a: QuoteAnswers): number | null {
+  if (r.choices.handover !== 'deliver' || r.choices.bothTotals !== true) return null
+  const onlyDelivery: ManualReason[] = ['freight', 'carryIn', 'fixedDay']
+  return quoteTotalExVat(r, a) - r.openQuestions.filter((q) => onlyDelivery.includes(q)).reduce((n, q) => n + (a.amounts[q] ?? 0), 0)
+}
+
 const quoteLabels = {
   en: {
     title: 'Quote',
@@ -788,6 +807,8 @@ const quoteLabels = {
     totalEx: 'Total ex VAT',
     vat: 'VAT',
     totalInc: 'Total incl. VAT',
+    collectTotal: 'If you collect near Malmö instead (no freight), total ex VAT. Say which you choose when you approve.',
+    collectTotalInc: 'If you collect near Malmö instead (no freight), total incl. VAT. Say which you choose when you approve.',
     included: 'included',
     terms: 'Delivery and terms',
     delivered: 'Delivered to the address in your request',
@@ -837,6 +858,8 @@ const quoteLabels = {
     totalEx: 'Summa exkl. moms',
     vat: 'Moms',
     totalInc: 'Summa inkl. moms',
+    collectTotal: 'Om ni hämtar nära Malmö i stället (ingen frakt), summa exkl. moms. Skriv vilket ni väljer när ni godkänner.',
+    collectTotalInc: 'Om du hämtar nära Malmö i stället (ingen frakt), summa inkl. moms. Skriv vilket du väljer när du godkänner.',
     included: 'ingår',
     terms: 'Leverans och villkor',
     delivered: 'Levereras till adressen i er förfrågan',
@@ -913,6 +936,10 @@ export function quoteHtml(
     .join('')
   const worded = r.openQuestions.filter((q) => wordReasons.includes(q))
   const total = quoteTotalExVat(r, a)
+  // Session 45: asked for on the order page ("show the total for collection too"), so the choice is made in the quote, not by e-mail.
+  const collectTotal = quoteCollectTotalExVat(r, a)
+  const collectRow =
+    collectTotal === null ? '' : `<tr id="quote-collect-total"><td colspan="4">${inc ? l.collectTotalInc : l.collectTotal}</td><td class="n">${amount(collectTotal)}</td></tr>`
   const sumRows = inc
     ? `<tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${amount(total)}</strong></td></tr><tr><td colspan="4">${l.ofWhichVat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${amount(total - total / f)}</td></tr>`
     : `<tr><td colspan="4"><strong>${l.totalEx}</strong></td><td class="n"><strong>${kr(total)}</strong></td></tr>${o.vatRate > 0 ? `<tr><td colspan="4">${l.vat} ${Math.round(o.vatRate * 100)} %</td><td class="n">${kr(total * o.vatRate)}</td></tr><tr><td colspan="4"><strong>${l.totalInc}</strong></td><td class="n"><strong>${kr(total * (1 + o.vatRate))}</strong></td></tr>` : ''}`
@@ -934,6 +961,7 @@ ${o.seller ? `<p><strong>${l.seller}</strong><br>${esc(o.seller)}</p>` : ''}
 <tr><td colspan="4">${inc ? l.piecesSumInc : l.piecesSum}</td><td class="n">${amount(r.totalExVatKr)}</td></tr>
 ${priced}
 ${sumRows}
+${collectRow}
 </tbody></table></div>
 <h2>${l.terms}</h2>
 <ul>

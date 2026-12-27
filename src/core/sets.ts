@@ -90,8 +90,9 @@ export function nestingMinHeight(thickness: number, smallest = 300): number {
   return up10(up10(smallest + step) + step)
 }
 
-export function addSetToOrder(items: OrderItem[], set: DesignSet): OrderItem[] {
-  return set.designs.reduce((list, d) => addToOrder(list, d), items)
+/** Session 45: `qty` sets, so quantity 2 and "Three levels" gives six risers (it used to give three). */
+export function addSetToOrder(items: OrderItem[], set: DesignSet, qty = 1): OrderItem[] {
+  return set.designs.reduce((list, d) => addToOrder(list, d, qty), items)
 }
 
 /**

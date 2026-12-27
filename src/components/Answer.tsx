@@ -51,16 +51,6 @@ function saveSentAnswer(v: SentAnswer) {
     // Without storage the page still shows the answer until it is left.
   }
 }
-function dropSentAnswer(quote: string) {
-  try {
-    const store = readStore()
-    delete store.byQuote[quote]
-    if (store.last === quote) store.last = ''
-    window.sessionStorage.setItem(ANSWER_KEY, JSON.stringify(store))
-  } catch {
-    // Nothing to drop.
-  }
-}
 
 export function Answer() {
   const { t, lang } = useLang()
@@ -84,6 +74,8 @@ export function Answer() {
   const [reference, setReference] = useState('')
   const [peppol, setPeppol] = useState('')
   const [again, setAgain] = useState(false)
+  // Session 45 (verification 44, F4, F5): the earlier answer stays stored until a new one is sent, can be kept after all, and lends its name and organisation.
+  const [earlier, setEarlier] = useState<SentAnswer | null>(null)
   const againRef = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (again) againRef.current?.focus()
@@ -233,7 +225,7 @@ export function Answer() {
               className="link"
               id="answer-again"
               onClick={() => {
-                dropSentAnswer(sent.quote)
+                setEarlier(sent)
                 setQuote(sent.quote)
                 setKind(null)
                 setMessage('')
@@ -261,7 +253,21 @@ export function Answer() {
         <p className="lede">{a.lede}</p>
         {again && (
           <p className="warn" id="answer-again-note" role="status" tabIndex={-1} ref={againRef}>
-            {a.againNote}
+            {a.againNote}{' '}
+            {earlier && (
+              <button
+                type="button"
+                className="link"
+                id="answer-keep"
+                onClick={() => {
+                  setSentState(earlier)
+                  setEarlier(null)
+                  setAgain(false)
+                }}
+              >
+                {a.againKeep}
+              </button>
+            )}
           </p>
         )}
         <form className="sample-form answer-form" onSubmit={submit} noValidate={false}>
@@ -342,7 +348,7 @@ export function Answer() {
           )}
           <label>
             {a.name}
-            <input name="name" required autoComplete="name" aria-invalid={problem === 'name' || undefined} onChange={() => problem === 'name' && setProblem(null)} />
+            <input name="name" required autoComplete="name" defaultValue={earlier?.name ?? ''} aria-invalid={problem === 'name' || undefined} onChange={() => problem === 'name' && setProblem(null)} />
             {problem === 'name' && (
               <span className="field-error" id="answer-blank-name" role="alert">
                 {a.blankOnly}
@@ -356,7 +362,7 @@ export function Answer() {
           </label>
           <label>
             {a.organisation} <span className="opt">{a.optional}</span>
-            <input name="organisation" autoComplete="organization" />
+            <input name="organisation" autoComplete="organization" defaultValue={earlier?.organisation ?? ''} />
           </label>
           {kind === 'approve' && !linked.priceInc && (
             <>
