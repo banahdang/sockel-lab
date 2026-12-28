@@ -459,12 +459,14 @@ function RecordOverview() {
 function RecordDesk() {
   const [record, setRecord] = useState<OrderRecord | null>(null)
   const [error, setError] = useState('')
-  const [answers, setAnswers] = useState<QuoteAnswers>(emptyQuoteAnswers)
+  // Session 49: once the payment days and the tolerance are agreed and set in site.ts, the quote form starts with them.
+  const startAnswers = (): QuoteAnswers => ({ ...emptyQuoteAnswers(), paymentDays: brand.paymentDays, toleranceMm: brand.toleranceMm })
+  const [answers, setAnswers] = useState<QuoteAnswers>(startAnswers)
   const [quoteLang, setQuoteLang] = useState<Lang>('en')
   const set = (patch: Partial<QuoteAnswers>) => setAnswers((a) => ({ ...a, ...patch }))
   const num = (v: string) => (v.trim() === '' || !Number.isFinite(Number(v)) ? null : Number(v))
   const load = (text: string) => {
-    setAnswers(emptyQuoteAnswers())
+    setAnswers(startAnswers())
     const r = readOrderRecord(text)
     if ('error' in r) {
       setRecord(null)
@@ -898,13 +900,17 @@ export function Order() {
   // Session 47 (verification 46, G1): kept by what the line is, not by its number, so removing a line above does not open another one.
   const [lineOpen, setLineOpen] = useState<string[]>([])
   // Session 48 (verification 47, H2): two lines with the same content open and close apart: the key counts the identical lines before it.
-  const lineKey = (it: OrderItem) => {
+  const lineKeyIn = (list: OrderItem[], it: OrderItem) => {
     const base = `${designToQuery(it.design)}|${it.mark ?? ''}`
-    const at = items.indexOf(it)
-    const before = items.slice(0, at < 0 ? 0 : at).filter((x) => `${designToQuery(x.design)}|${x.mark ?? ''}` === base).length
+    const at = list.indexOf(it)
+    const before = list.slice(0, at < 0 ? 0 : at).filter((x) => `${designToQuery(x.design)}|${x.mark ?? ''}` === base).length
     return `${base}#${before}`
   }
+  const lineKey = (it: OrderItem) => lineKeyIn(items, it)
   const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
+  // Session 49: the invoice address of a company that collects (no delivery address is asked then), or one that differs from the delivery address.
+  const [invoiceAddress, setInvoiceAddress] = useState('')
+  const [invoiceAddressDiffers, setInvoiceAddressDiffers] = useState(false)
   // Session 45: a request sent earlier from this tab; a forgotten piece can be tied to it instead of becoming an unconnected order.
   const [lastRef] = useState(loadLastRef)
   // Session 48 (verification 45, G2): an unticked "belongs with" stays unticked over a reload, so a separate order is not tied by accident.
@@ -943,6 +949,9 @@ export function Order() {
   }
   // Kept for this tab, so a reload or a trip to the 3D view does not reset what was chosen.
   useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, cable, feet, access, speed, exactDay, bothTotals, sample, matched, placement, deadline, receiveBy])
+  /** Session 49: the narrowest door or lift on the way in, as the customer measured it. No standard door width is assumed. */
+  const narrowestMm = Number(draft.narrowest) >= 300 && Number(draft.narrowest) <= 5000 ? Math.round(Number(draft.narrowest)) : null
+  const tooWide = narrowestMm === null || packing === 'flat' ? [] : items.filter((it) => Math.min(it.design.width, it.design.depth, it.design.height) >= narrowestMm)
   const changedCount = [packing !== 'assembled', edges !== 'eased', cable !== 'none', feet, Number(heaviest) > 0, matched, sample].filter(Boolean).length
   const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
@@ -989,7 +998,9 @@ export function Order() {
   const longDate = (iso: string) =>
     new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' })
   const needed = neededBy(deadline, receiveBy)
-  const pastDate = (deadline !== '' && deadline < isoDate(today)) || (receiveBy !== '' && receiveBy < isoDate(today))
+  /** Session 49 (verification 48, D7): while the year is typed on a keyboard the field passes through 0002, 0020, 0202; no verdict until it is a year. */
+  const yearTyping = (deadline !== '' && deadline < '2000-01-01') || (receiveBy !== '' && receiveBy < '2000-01-01')
+  const pastDate = !yearTyping && ((deadline !== '' && deadline < isoDate(today)) || (receiveBy !== '' && receiveBy < isoDate(today)))
   const tight = !pastDate && needed !== '' && (handover === 'deliver' ? needed <= isoDate(earliest) : needed < isoDate(earliest))
   /** Session 39 (session 38 verification, defect 3): the day works on paper, but the approval day is within a week and the quote has to come first. */
   const approvalSoon = needed !== '' && !tight && approveBy(needed, brand.leadTimeWeeks) <= approvalSoonLimit(isoDate(today))
@@ -1044,6 +1055,7 @@ export function Order() {
     ...(Number(heaviest) > 0 && (draft.ifUnsuitable === 'stronger' || draft.ifUnsuitable === 'leaveOut') ? { ifUnsuitable: draft.ifUnsuitable as 'stronger' | 'leaveOut' } : {}),
     // Only while the field is on screen: a text typed for carry-in is not sent once the standard street-door delivery is chosen again.
     accessDetails: handover === 'deliver' && access !== 'kerb' ? draft.accessDetails.trim() : '',
+    ...(narrowestMm !== null ? { narrowestMm } : {}),
     deadline,
     receiveBy,
     notes,
@@ -1070,6 +1082,10 @@ export function Order() {
     // Session 43: the keyboard used to fall to the page body after a line was removed, with no word that it was gone.
     if (gone) setRemovedNote(`${gone.qty} × ${t.products[gone.design.product].name} ${gone.design.width} × ${gone.design.depth} × ${gone.design.height}`)
     requestAnimationFrame(() => document.getElementById('line-removed')?.focus())
+    // Session 49 (verification 48, D3): the count in the key moves up when an identical line above is removed, so the open lines are keyed again.
+    const wasOpen = items.map((it) => lineOpen.includes(lineKey(it)))
+    const rest = items.filter((_, i) => i !== index)
+    setLineOpen(rest.filter((_, j) => wasOpen[j >= index ? j + 1 : j]).map((it) => lineKeyIn(rest, it)))
     setItems((list) => list.filter((_, i) => i !== index))
     setRawUndo(null)
     setMarkOpen((list) => list.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i)))
@@ -1240,6 +1256,7 @@ export function Order() {
                 ...(c.ifUnsuitable ? [o.doneChoice.ifUnsuitable[c.ifUnsuitable]] : []),
                 ...(c.receivingHours ? [o.doneChoice.receivingHours(c.receivingHours)] : []),
                 ...(c.accessDetails ? [o.doneChoice.accessDetails(c.accessDetails)] : []),
+                ...(c.narrowestMm ? [o.doneChoice.narrowest(c.narrowestMm)] : []),
                 ...(sent.copyTo ? [o.doneCopyTo(sent.copyTo)] : []),
               ],
             },
@@ -1327,6 +1344,7 @@ export function Order() {
               {sent.choices.heaviestOn && <li id="done-heaviest-on">{o.doneChoice.heaviestOn(sent.choices.heaviestOn)}</li>}
               {sent.choices.ifUnsuitable && <li id="done-if-unsuitable">{o.doneChoice.ifUnsuitable[sent.choices.ifUnsuitable]}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
+              {sent.choices.narrowestMm && <li id="done-narrowest">{o.doneChoice.narrowest(sent.choices.narrowestMm)}</li>}
               {sent.choices.accessDetails && <li id="done-access-details">{o.doneChoice.accessDetails(sent.choices.accessDetails)}</li>}
               {sent.copyTo && <li id="done-copy-to">{o.doneCopyTo(sent.copyTo)}</li>}
             </ul>
@@ -1626,6 +1644,14 @@ export function Order() {
                         }}>
                         {o.collectInstead}
                       </button>
+                      {/* Session 49 (critique 49, no. 5): the answer for someone who has not decided is next to the sum too. */}
+                      {' · '}
+                      <button type="button" className="linklike no-print" id="both-instead" onClick={() => {
+                          setBothTotals(true)
+                          requestAnimationFrame(() => document.getElementById('freight-label')?.focus())
+                        }}>
+                        {o.bothInstead}
+                      </button>
                     </>
                   )}
                 </td>
@@ -1667,15 +1693,43 @@ export function Order() {
           <p className="strip-date no-print" id="strip-date">
             <label htmlFor="strip-deadline">{o.stripDate}</label>
             <input id="strip-deadline" type="date" min={isoDate(today)} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
-            {deadline !== '' && (
-              <span id="strip-verdict" role="status" className={pastDate || tight ? 'strip-warn' : 'strip-ok'}>
-                {pastDate ? o.pastDate : tight ? o.stripTight(brand.leadTimeWeeks) : approval !== '' ? o.stripOk(longDate(approval)) : ''}
+            {/* Session 49 (verification 48, D1, D2, D7; critique 49, no. 2): the verdict is green only when a receiving day is known and the approval day is more than a week off. A year still being typed gets no verdict. */}
+            {needed !== '' && !yearTyping && (
+              <span id="strip-verdict" role="status" className={pastDate || tight || approvalSoon ? 'strip-warn' : openingOnly ? 'strip-note' : 'strip-ok'}>
+                {pastDate
+                  ? o.pastDate
+                  : tight
+                    ? o.stripTight(brand.leadTimeWeeks, receiveBy !== '' ? longDate(needed) : '')
+                    : approval === ''
+                      ? ''
+                      : approvalSoon
+                        ? o.stripSoon(longDate(approval))
+                        : openingOnly
+                          ? o.stripOpeningOnly(longDate(approval))
+                          : receiveBy !== ''
+                            ? o.stripOkFor(longDate(needed), longDate(approval))
+                            : o.stripOk(longDate(approval))}
+                {openingOnly && !pastDate && !tight && (
+                  <>
+                    {' '}
+                    <button type="button" className="linklike" id="strip-add-receive" onClick={() => {
+                        setDateMoreOpen(true)
+                        requestAnimationFrame(() => {
+                          const el = document.querySelector<HTMLInputElement>('form [name="receiveBy"]')
+                          el?.scrollIntoView({ block: 'center' })
+                          el?.focus()
+                        })
+                      }}>
+                      {o.stripAddReceive}
+                    </button>
+                  </>
+                )}
               </span>
             )}
           </p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           {/* Session 46 (critique 45, cut 2): the sizes matter when the customer loads a van, so only for collection. */}
-          {handling && handover === 'collect' && (
+          {handling && (handover === 'collect' || bothTotals) && (
             <p className="muted small weight-line handling-line">
               {o.handling(
                 handling.pieces,
@@ -1855,17 +1909,21 @@ export function Order() {
               </label>
               <label>
                 {o.orgNumber} {invoice !== 'peppol' && <span className="opt">{o.optional}</span>}
-                <input name="orgNumber" id="org-number" required={invoice === 'peppol'} pattern={invoice === 'peppol' ? '\\s*[0-9]{6}-?[0-9]{4}\\s*' : undefined} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setInvoiceDraft((d) => ({ ...d, orgNumber: e.target.value }))} />
-                {/* Session 48: a number that starts with 2 is a public body (state, municipality, region); they take e-invoices only. One press instead of a returned invoice. */}
-                {invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) && (
-                  <span className="field-hint" id="public-body-hint" role="status">
-                    {o.publicBody}{' '}
-                    <button type="button" className="linklike" id="public-body-peppol" onClick={() => setInvoice('peppol')}>
-                      {o.publicBodySwitch}
-                    </button>
-                  </span>
-                )}
+                <input name="orgNumber" id="org-number" aria-describedby={invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) ? 'public-body-hint' : undefined} required={invoice === 'peppol'} pattern={invoice === 'peppol' ? '\\s*[0-9]{6}-?[0-9]{4}\\s*' : undefined} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setInvoiceDraft((d) => ({ ...d, orgNumber: e.target.value }))} />
               </label>
+              {/* Session 48: a number that starts with 2 is a public body (state, municipality, region); they take e-invoices only. One press instead of a returned invoice.
+                  Session 49 (verification 48, D4, D5): outside the label so the field keeps its short name; the focus goes to the invoice choice that was switched on. */}
+              {invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) && (
+                <p className="field-hint after-field" id="public-body-hint" role="status">
+                  {o.publicBody}{' '}
+                  <button type="button" className="linklike" id="public-body-peppol" onClick={() => {
+                      setInvoice('peppol')
+                      requestAnimationFrame(() => document.getElementById('invoice-peppol')?.focus())
+                    }}>
+                    {o.publicBodySwitch}
+                  </button>
+                </p>
+              )}
               <label>
                 {o.reference} <span className="opt">{o.optional}</span>
                 <input name="reference" value={invoiceDraft.reference} onChange={(e) => setInvoiceDraft((d) => ({ ...d, reference: e.target.value }))} />
@@ -1948,6 +2006,34 @@ export function Order() {
             </button>
           </div>
           <p className="muted small" id="handover-note">{handover === 'collect' ? o.collectNote(packing === 'flat') : bothTotals ? o.bothNote : o.deliverNote}</p>
+          {/* Session 49 (benchmark 48): the narrowest opening on the way in, compared with the pieces as they are built. Optional; nothing is assumed when it is empty. */}
+          <label className="narrowest">
+            {o.narrowest} <span className="opt">{o.optional}</span>
+            <input name="narrowestMm" id="narrowest-mm" type="number" inputMode="numeric" min={300} max={5000} step={1} value={draft.narrowest} aria-describedby="narrowest-hint" onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value }))} />
+            <span className="field-hint" id="narrowest-hint">{o.narrowestHint}</span>
+          </label>
+          {narrowestMm !== null && (
+            <p className={tooWide.length > 0 ? 'warn' : 'muted small'} id="narrowest-verdict" role="status">
+              {tooWide.length > 0
+                ? o.narrowestTooWide(tooWide.map((it) => `${t.products[it.design.product].name} ${it.design.width} × ${it.design.depth} × ${it.design.height}`).join('; '), narrowestMm)
+                : packing === 'flat'
+                  ? o.narrowestFlat
+                  : o.narrowestOk(narrowestMm)}
+            </p>
+          )}
+          {customer === 'organisation' && handover === 'deliver' && (
+            <label className="check" id="invoice-address-differs-line">
+              <input type="checkbox" id="invoice-address-differs" checked={invoiceAddressDiffers} onChange={(e) => setInvoiceAddressDiffers(e.target.checked)} />
+              <span>{o.invoiceAddressDiffers}</span>
+            </label>
+          )}
+          {customer === 'organisation' && (handover === 'collect' || invoiceAddressDiffers) && (
+            <label>
+              {o.invoiceAddress}
+              <textarea name="invoiceAddress" id="invoice-address" rows={2} required autoComplete="street-address" value={invoiceAddress} onChange={(e) => setInvoiceAddress(e.target.value)} />
+              <span className="field-hint">{o.invoiceAddressHint}</span>
+            </label>
+          )}
           {handover === 'deliver' && (
             <label>
               {o.delivery}

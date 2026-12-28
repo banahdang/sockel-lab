@@ -374,7 +374,15 @@
 - 목록: 본문으로 업종을 확인한 4곳만 넣음(Torden & Lynild, JAC Studios, Alba Nowik Production, Stumper & Stykker). 약한 단서 6곳(Rosan Bosch Studio, Chukster Studio, Spant Studio, TL Studio, Snedkersind, Foersom & Hiort-Lorenzen)은 넣지 않고 근거 문서에만 둠. 리서치가 걸러 낸 중복: Kvorning, Spekta, KINN, No Parking, MTAB.
 - 스웨덴 두 곳: P-435 Keramikgalleriet은 info@hogbobruk.se(Högbo Bruk 공용 창구로 보임: 추정), 구상 도자. P-434 Heagård는 자체 쪽을 찾지 못함.
 
+## 49차 추가: 대학·학생, 스웨덴 전역의 folkhögskola 미술·공예 과정 (근거 `docs/research/folkhogskola-liability-benchmark-49.md` A절과 `docs/prospects.csv` P-444 ~ P-449)
+- 어디서 찾는가: folkhogskola.nu의 과정 목록(조각·도예), 학교의 행사 쪽, 지역 konstförening의 전시 안내. 리서치가 찾은 13곳 가운데 **전시나 대표 경로가 본문으로 확인된 6곳만** 목록에 넣음(449곳). 나머지 7곳(Blekinge, Billströmska, Hjo, Fridhem, Konstskolan Basis, Wik, Birkagården)은 전시 근거가 없거나 검색 제목뿐이라 넣지 않음(판단).
+- 언제 사는가: 확인된 세 전시가 모두 **5월 18 ~ 31일**(2026: Ågesta 5-28 ~ 31, Kävesta 5-23 ~ 24, Åredalen 5-18 ~ 24). 2027 날짜는 한 곳도 공개 전 → 5월 하순으로 **추정**(YJ 지시 12-22의 방법). 5주 제작이면 승인은 4월 중순, 접촉은 3월.
+- 무엇을 사는가: 도예·장신구가 있는 과정은 받침·작은 포디움. **학교가 받침을 어떻게 구하는지(보유·전시장 대여·학생 제작)는 이번에도 미확인**(자료에 없음).
+- 광고 경로와 비용: 새로 확인된 것 없음. 사이트에 필요한 것: 없음(학생 탭과 "함께 주문" 줄이 이미 있음).
+- 제외: Gotlands konstskola는 "마지막 전시"라는 기사 제목이 검색돼 넣지 않음(제목만, 미확인).
+
 ## 다음 차례
+- 49차 뒤: 공공 전시장(덴마크) 또는 가게·진열(덴마크의 남은 곳). 49차 6곳 가운데 대표 경로 미확인 둘(Vårdinge, Åredalen)과 3월에 2027 날짜. 상한 30회.
 - 48차 뒤: 대학·학생(스웨덴 전역의 folkhögskola 미술·공예 과정) 또는 공공 전시장(덴마크). JAC Studios의 자체 쪽에서 대표 메일, 3daysofdesign 2027 날짜. 상한 30회.
 - 46차 뒤: 미술·디자인·건축(덴마크) 또는 상업 갤러리(스웨덴 중간 도시). 46차 12곳 가운데 대표 경로 미확인 5곳과 검색 결과만 본 4곳, 2027 봄 전시 날짜(3월에 다시), 스코네 1차 후보의 2027 봄 일정 재확인(1월).
 - 47차 뒤: 미술·디자인·건축(덴마크). 47차 13곳 가운데 적합도 4인 둘(Heagård, Keramikgalleriet)의 자기 쪽부터 열어 대표 경로 확인. 상한 30회.

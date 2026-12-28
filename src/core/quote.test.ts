@@ -1533,7 +1533,7 @@ describe('session 38: extras named under the totals, Peppol ID from the organisa
     const { parseOrderDraft, emptyOrderDraft } = await import('./cart')
     expect(parseOrderDraft(null)).toEqual(emptyOrderDraft())
     expect(parseOrderDraft('not json')).toEqual(emptyOrderDraft())
-    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '' })
+    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '', narrowest: '' })
     expect(parseOrderDraft(JSON.stringify({ heaviest: 'abc', notes: 5 }))).toEqual(emptyOrderDraft())
     expect(parseOrderDraft(JSON.stringify({ heaviestOn: 'x'.repeat(500) })).heaviestOn).toHaveLength(300)
   })
@@ -2132,5 +2132,54 @@ describe('session 48: the record keeps the language of the request', () => {
     if ('error' in sv || 'error' in old) throw new Error('record not read')
     expect(recordLanguage(sv)).toBe('sv')
     expect(recordLanguage(old)).toBe('en')
+  })
+})
+
+describe('session 49: the date verdict, the narrowest way in, public-body numbers in other spellings, blanks read as blanks', () => {
+  it('reads the common spellings of a public-body number', async () => {
+    const { isPublicBodyNumber } = await import('./documents')
+    for (const n of ['212000-1124', '2120001124', '212 000-1124', '212000 1124', '212000–1124', '162120001124', 'SE212000112401', ' 202100-5489 ']) expect(isPublicBodyNumber(n)).toBe(true)
+    for (const n of ['556677-8899', '165566778899', 'SE556677889901', '2120', '', '21200011245']) expect(isPublicBodyNumber(n)).toBe(false)
+  })
+  it('has the new wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      expect(o.stripSoon('3 January 2027')).toContain('3 January 2027')
+      expect(o.stripOpeningOnly('6 March 2027')).toContain('6 March 2027')
+      expect(o.stripOkFor('1 April 2027', '25 February 2027')).toContain('1 April 2027')
+      expect(o.stripTight(5, '8 January 2027')).toContain('8 January 2027')
+      expect(o.stripTight(5)).not.toContain('undefined')
+      expect(o.narrowestTooWide('Podium 900 × 900 × 1000', 800)).toContain('800')
+      expect(o.narrowestOk(800)).toContain('800')
+      expect(o.doneChoice.narrowest(800)).toContain('800')
+      for (const k of ['stripAddReceive', 'bothInstead', 'narrowest', 'narrowestHint', 'narrowestFlat', 'invoiceAddress', 'invoiceAddressDiffers', 'invoiceAddressHint'] as const) expect(o[k].length).toBeGreaterThan(8)
+      expect(o.doneAfter).not.toMatch(/nothing is charged|inget debiteras/i)
+    }
+  })
+  it('puts the narrowest opening on the job sheet and keeps it in the record and the draft', async () => {
+    const { workInstruction, orderRecordJson, readOrderRecord } = await import('./documents')
+    const { parseOrderDraft } = await import('./cart')
+    const items = [{ design: defaultDesign('podium'), qty: 1 }]
+    const base = { ref: 'SK-20261228-AB12', customer: 'organisation' as const, handover: 'collect' as const, packing: 'assembled' as const }
+    expect(workInstruction(items, { ...base, narrowestMm: 780 } as never)).toContain('NARROWEST DOOR OR LIFT on the way in (customer\'s measure): 780 mm')
+    expect(workInstruction(items, base as never)).not.toContain('NARROWEST')
+    const r = readOrderRecord(orderRecordJson(items, { ...base, narrowestMm: 780 } as never, [], '2026-12-28T01:00:00.000Z'))
+    if ('error' in r) throw new Error(r.error)
+    expect(r.choices.narrowestMm).toBe(780)
+    expect(parseOrderDraft(JSON.stringify({ narrowest: '780' })).narrowest).toBe('780')
+    expect(parseOrderDraft(JSON.stringify({ narrowest: 'wide' })).narrowest).toBe('')
+    expect(parseOrderDraft('{}').narrowest).toBe('')
+  })
+  it('reads payment days 0 and a deviation of 0 mm as not filled in', async () => {
+    const { quoteMissing, emptyQuoteAnswers, orderRecordJson, readOrderRecord } = await import('./documents')
+    const items = [{ design: defaultDesign('podium'), qty: 1 }]
+    const r = readOrderRecord(orderRecordJson(items, { ref: 'SK-20261228-AB12', customer: 'organisation', handover: 'collect', packing: 'assembled' } as never, [], '2026-12-28T01:00:00.000Z'))
+    if ('error' in r) throw new Error(r.error)
+    const zero = quoteMissing(r, { ...emptyQuoteAnswers(), paymentDays: 0, toleranceMm: 0 })
+    expect(zero.some((m) => m.startsWith('Payment days'))).toBe(true)
+    expect(zero.some((m) => m.startsWith('Permitted deviation'))).toBe(true)
+    const set = quoteMissing(r, { ...emptyQuoteAnswers(), paymentDays: 30, toleranceMm: 1 })
+    expect(set.some((m) => m.startsWith('Payment days') || m.startsWith('Permitted deviation'))).toBe(false)
   })
 })

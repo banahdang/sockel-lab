@@ -53,6 +53,8 @@ export interface OrderChoices {
   ifUnsuitable?: 'stronger' | 'leaveOut'
   /** Session 39. Where the pieces end up and the narrowest way in, as typed. '' or absent when not given. Ignored for collection. */
   accessDetails?: string
+  /** Session 49. Narrowest door or lift on the way in, in mm, as the customer measured it. Absent when not given. */
+  narrowestMm?: number
   /** YYYY-MM-DD or ''. */
   deadline: string
   receiveBy: string
@@ -140,7 +142,9 @@ export function pricedExtras(c: {
  * electronically (lagen 2018:1277), so the order form offers the switch as soon as the number says so.
  */
 export function isPublicBodyNumber(orgNumber: string): boolean {
-  return /^\s*2[0-9]{5}-?[0-9]{4}\s*$/.test(orgNumber)
+  // Session 49 (verification 48, D6): spaces, a long dash, the century prefix 16 and the VAT form SE…01 are read as the same number.
+  const d = orgNumber.replace(/[\s\-\u2010-\u2015]/g, '').replace(/^SE(\d{10})01$/i, '$1').replace(/^16(\d{10})$/, '$1')
+  return /^2\d{9}$/.test(d)
 }
 
 export function peppolFromOrgNumber(orgNumber: string): string {
@@ -263,6 +267,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   out.push('HANDOVER')
   out.push(c.handover === 'collect' ? '- Customer collects at the workshop at a booked time.' : '- Carrier collects from the workshop; delivery to the customer.')
   if (c.handover === 'deliver' && c.receivingHours) out.push(`- RECEIVING HOURS given by the customer: ${c.receivingHours}. Put them on the freight booking.`)
+  if (c.narrowestMm) out.push(`- NARROWEST DOOR OR LIFT on the way in (customer's measure): ${c.narrowestMm} mm. Check every assembled piece against it before gluing up; say so if one will not pass.`)
   if (c.handover === 'deliver' && c.accessDetails) out.push(`- WAY IN as described by the customer: ${oneLine(c.accessDetails)}. Pass it to the carrier with the booking.`)
   if (c.handover === 'deliver' && c.access && c.access !== 'kerb')
     out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
@@ -809,8 +814,8 @@ export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string,
     if (a.withdrawal.trim() === '') out.push('Right of withdrawal')
     // Session 38: a private buyer must be told who the seller is before the contract (lagen om distansavtal 2 kap. 2 §), so no quote without it.
     if (seller === null) out.push('Seller details for a private buyer (name, organisation number, address, phone, e-mail in site.ts)')
-  } else if (a.paymentDays === null || !Number.isInteger(a.paymentDays) || a.paymentDays < 0) out.push('Payment days')
-  if (a.toleranceMm === null || !Number.isFinite(a.toleranceMm) || a.toleranceMm < 0) out.push('Permitted deviation (mm)')
+  } else if (a.paymentDays === null || !Number.isInteger(a.paymentDays) || a.paymentDays <= 0) out.push('Payment days (0 is read as not filled in)')
+  if (a.toleranceMm === null || !Number.isFinite(a.toleranceMm) || a.toleranceMm <= 0) out.push('Permitted deviation (mm; 0 is read as not filled in)')
   return out
 }
 
@@ -1153,6 +1158,7 @@ const invoiceLabels = {
     peppolBlank: 'Peppol ID: not in the record. Ask the customer before sending.',
     yourRef: 'Your reference',
     how: 'Sent as',
+    howWords: { email: 'PDF by e-mail', peppol: 'e-invoice (Peppol)', portal: 'supplier portal', post: 'paper by post' } as Record<string, string>,
     toPay: 'To pay, incl. VAT',
     customer: 'Customer',
     seller: 'Seller',
@@ -1182,6 +1188,7 @@ const invoiceLabels = {
     peppolBlank: 'Peppol-ID: saknas i underlaget. Fråga kunden före utskick.',
     yourRef: 'Er referens',
     how: 'Skickas som',
+    howWords: { email: 'PDF med e-post', peppol: 'e-faktura (Peppol)', portal: 'leverantörsportal', post: 'papper med post' } as Record<string, string>,
     toPay: 'Att betala, inkl. moms',
     customer: 'Kund',
     seller: 'Säljare',
@@ -1240,7 +1247,7 @@ export function invoiceDraftHtml(
     ...(r.approvedQuote ? [`${l.quote}: ${esc(r.approvedQuote)}`] : []),
     ...(o.reference?.trim() ? [`${l.yourRef}: ${esc(o.reference.trim())}`] : []),
     // A private buyer is never asked for an invoice method: the record's value is only the form's default (session 35).
-    ...(r.choices.invoice && !priv ? [`${l.how}: ${esc(String(r.choices.invoice))}`] : []),
+    ...(r.choices.invoice && !priv ? [`${l.how}: ${esc(l.howWords[String(r.choices.invoice)] ?? String(r.choices.invoice))}`] : []),
     // Session 44: the Peppol ID given with the approval (or its absence) is on the draft, so the invoice is not sent to a guess.
     ...(!priv && r.choices.invoice === 'peppol' ? [r.peppolId ? `<span id="invoice-peppol-id">Peppol ID: ${esc(r.peppolId)}</span>` : r.choices.peppolMissing === true ? `<em id="invoice-peppol-id">${l.peppolBlank}</em>` : ''].filter(Boolean) : []),
   ]

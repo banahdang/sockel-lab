@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-28 00:52 UTC (49차)
+
+출발점: 48차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(edddfac) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-27 20:40 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 603cd60**(state ready, 배포 2026-12-27 19:14:44 UTC. 이 세션이 Netlify에서 읽음) = 48차의 사이트 커밋 = 저장소 main의 사이트 코드. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(148 → 152개). 메일 0통.
+
+평가(48차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(일곱째 바퀴. 말뫼의 작은 갤러리, 4월 10일 개막, 포디움 다섯·진열 받침 셋 = 33 000 kr 부가세 별도, AB, PDF 청구, 배송일지 밴으로 수령일지 미정. 첫 화면 → 구성기 → 주문 → 보내기 → 보낸 뒤 → 답하는 쪽. 1280·390, 영어·스웨덴어, POST 가로챔). **opus 비평을 다시 맡김**(`docs/design/critique-49.md`, 순위 10). 찾은 막힘과 고친 것:
+1. **녹색 "In time"이 여유 0일을 안심시킴**(비평 2위 = 검수 48의 D1·D2): 개막 4월 10일만 적으면 "3월 6일까지 승인하면 맞는다"가 녹색인데, 3월 6일 + 5주가 개막 당일이고 그것도 작업장을 떠나는 날 기준 → 받을 수 있는 날을 모르는 동안은 **녹색을 쓰지 않음**: "Counted to the day the pieces leave the workshop: drawings approved by 6 March 2027. Delivery and setting up come after that." + 링크 "Add the latest day you can receive them"(누르면 접힌 날짜 묶음이 열리고 그 칸에 초점). 받는 날을 적으면 "In time for 6 April 2027, if …"(어느 날짜 기준인지 문장에: D7). 승인일이 한 주 안이면 경고색 "Possible on paper, but …"(D1). 연도를 치는 동안(0202 등)에는 판정 없음(D7).
+2. **밴이냐 배송이냐를 합계 옆에서 정할 수 없음**(비평 5위): 운임 줄에 둘째 링크 "Not sure? Quote both". 두 합계를 고르면 밴에 싣는 치수 줄(가구 수, 가장 큰 바닥, 가장 높은 것)이 배송 상태에서도 보임.
+3. **수령 + PDF 청구면 회사 주소를 어디에서도 묻지 않음**(비평 6위. 관리자가 메일로 물어야 했음) → 단체가 수령을 고르면 "Company address for the invoice"(필수), 배송이면 체크 "The invoice address is not the delivery address"를 켰을 때만.
+4. **"nothing is charged, before you approve"가 승인하면 바로 청구된다는 말로 읽힘**(비평 7위) → 보낸 뒤 첫 문단: "Nothing is built before you approve them. You pay by invoice after you have the pieces; the quote states how many days you have."
+5. **큰 가구가 문을 지나는지 묻는 곳이 없음**(48차에서 넘어온 후보) → 배송·수령 단추 밑에 "Narrowest door or lift on the way in, in mm"(선택). 적으면 조립된 가구의 세 변이 모두 그 폭 이상인 것을 이름으로 알림, 아니면 "Every piece has at least one side under 800 mm. Turning room and the height of the opening are not checked." 보낸 뒤 화면·기록·작업 지시서에 실림.
+6. 검수 48의 나머지: D3(똑같은 두 줄에서 윗줄을 지우면 열림이 뒤바뀜) → 지울 때 열린 줄의 열쇠를 다시 매김 / D4(전환 단추 뒤 초점이 body로) → 켜진 "E-invoice (Peppol)" 단추로 / D5(안내가 label 안) → 밖으로, `aria-describedby` / D6(`212 000-1124`, 긴 줄표, `16…`, `SE…01`) → 같은 번호로 읽음 / D8(내부 화면 320 폭 넘침 44 px) → 0.
+사이트로 풀 수 없는 막힘(그대로): **보낸 뒤 언제 답이 오는지와 물을 곳**(비평 1위: 견적이 오는 날 수와 판매자 메일은 YJ의 값, 자동 메일은 외부 서비스), 하중 수치(비평 3위의 뿌리), 운임의 값. 이번에 하지 않은 비평 항목: 3·4·8·9·10위(PLAN 9절 49차에 까닭).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 6(고객 화면 12건, 내부 화면 3건).
+- 서비스의 폭(나): 고를 수 있는 것 **29 / 35 → 31 / 37**(반입 폭, 다른 청구 주소). 품목 7종 그대로. PLAN 9절 49차.
+- 자동 연계(다): AUTOMATION 34절: 지급 일수 0·공차 0을 견적의 빈칸으로, `site.ts`에 값이 있으면 견적 칸을 미리 채움, 청구서 초안의 "Skickas som: e-faktura (Peppol)", 접수 필드 둘(`narrowestMm`, `invoiceAddress`), 작업 지시서의 반입 폭 줄. 조건 6 / 12 그대로.
+- 잠재 고객(라): **449곳**(+6: 스웨덴의 folkhögskola·예비 미술학교. 리서치의 13곳 가운데 전시나 대표 경로가 본문으로 확인된 6곳만). 확인된 세 전시가 5월 18 ~ 31일, 2027 날짜는 공개 전(5월 하순으로 추정). MARKETING 49차 절.
+- 운영(마): OPS 49차 절: 새 제조물책임법 **SFS 2026:1969**의 조문을 비공식 사이트(lagen.se)에서 읽음: 이름을 붙여 파는 쪽이 제조자, 업무용으로만 쓰인 재산의 손해는 빠짐, 3년·10년·25년, 옛 법은 시행 전에 나온 제품에. **공제액 3 500 kr이 없어졌는지는 미확인, 공식 게시본은 열지 못함.** 공개 자료 정리, 자문 아님.
+- 벤치마크: ArtDisplay(미국. 구성기 없는 문의형, 가져올 것 없음). BENCHMARK 49차 절.
+- 테스트 152개(+4: 공공 번호의 여러 표기, 새 문안이 두 언어에, 반입 폭이 작업 지시서·기록·보관에, 0은 빈칸).
+
+내린 판단(DIRECTION 표에 11줄): 받는 날을 모르면 녹색을 쓰지 않음 / 반입 폭은 고객이 잰 값만, "지나간다"고 말하지 않음, 납작 포장은 견주지 않음 / 청구 주소는 수령이면 필수 / 청구 주소를 기록에는 넣지 않음(32차 유지) / 0은 빈칸 / 운임 줄에 둘째 링크 / 치수 줄은 "둘 다"에서도 / 리서치의 약한 7곳은 넣지 않음 / 비평 1위는 사이트만으로는 하지 않음(자동 메일은 외부 서비스, 날 수는 YJ의 값) / 비평 3·4위는 50차 / 48차 판단 유지.
+
+### 검수 목록 (49차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`)
+GAL49 = `?order&items=podium.400.400.1000.18.birch.oil*3~podium.500.500.900.18.birch.oil*2~riser.400.250.150.18.birch.oil*3`
+1. `GAL49`: `#strip-deadline`에 2027-04-10을 적으면 `#strip-verdict`의 class가 **`strip-note`**(녹색 `strip-ok` 아님), 글 "Counted to the day the pieces leave the workshop: drawings approved by 6 March 2027. Delivery and setting up come after that." / "Räknat till dagen då möblerna lämnar verkstaden: ritningarna godkända senast 6 mars 2027. Leverans och uppställning kommer efter det." + 단추 `#strip-add-receive` "Add the latest day you can receive them" / "Ange sista dag ni kan ta emot dem". `#strip-date`는 1280에서 x 64, 687 × 103 px, 390에서 x 20, 350 × 137, 320에서 280 × 177.
+2. 1번의 단추를 누르면 초점이 `form [name="receiveBy"]`로. 그 칸에 2027-04-06을 적으면 판정이 `strip-ok` "In time for 6 April 2027, if the drawings are approved by 2 March 2027. The quote confirms the dates." / "Hinner till 6 april 2027, om ritningarna godkänns senast 2 mars 2027. Offerten bekräftar datumen."
+3. 2번의 칸에 **오늘 + 38일**을 적으면 `strip-warn` "Possible on paper, but the drawings would have to be approved by …, within a week from today, and the quote has to reach you first. …" / "Möjligt på papperet, men …". 2027-01-08이면 `strip-warn` "For 8 January 2027: tighter than the usual 5 weeks. …" / "Till 8 januari 2027: snävare än …"(1월 8일 뒤에 검수하면 지난 날짜 안내). 받는 날을 비우고 `#strip-deadline`에 0202-04-10을 넣으면 `#strip-verdict`가 **없음**.
+4. `GAL49`: 합계 표의 운임 줄에 링크 둘: `#collect-instead` "Collect near Malmö instead: no freight"와 `#both-instead` "Not sure? Quote both" / "Osäker? Offerera båda". 둘째를 누르면 `#freight-value`가 "both in the quote" / "båda i offerten", `#handover-both`의 `aria-pressed="true"`, `.handling-line`("8 pieces. Largest footprint 500 × 500 mm …")이 보이고, 초점은 `#freight-label`.
+5. `GAL49`: `#handover-note` 밑에 `#narrowest-mm`(글 "Narrowest door or lift on the way in, in mm" / "Smalaste dörr eller hiss på vägen in, i mm", 선택). 800을 적으면 `#narrowest-verdict`(class `muted small`) "Every piece has at least one side under 800 mm. Turning room and the height of the opening are not checked." / "Varje möbel har minst en sida under 800 mm. …". 380을 적으면 class `warn` "Will not pass 380 mm assembled: Podium 400 × 400 × 1000; Podium 500 × 500 × 900 mm. …" / "Går inte genom 380 mm monterad: …"(받침 400 × 250 × 150은 이름에 없음).
+6. `GAL49`: `#org-number`에 `212 000-1124`, `162120001124`를 적어도 `#public-body-hint`가 나옴(`556677-8899`에는 없음). 안내는 label **밖**(칸의 label 글은 "Organisation number optional"뿐, 칸에 `aria-describedby="public-body-hint"`). `#public-body-peppol`에서 Enter를 누르면 초점이 `#invoice-peppol`(`aria-pressed="true"`).
+7. `GAL49`(단체, 배송): 체크 줄 `#invoice-address-differs-line` "The invoice address is not the delivery address" / "Fakturaadressen är en annan än leveransadressen", 칸 `#invoice-address`는 없음. `#handover-collect`를 누르면 `#invoice-address`("Company address for the invoice" / "Företagets adress för fakturan")가 **필수**로 나오고 체크 줄은 사라짐.
+8. 7번에서 주소·이름·메일·회사 이름을 채우고 5번의 380을 둔 채 보내면: POST에 `narrowestMm=380`, `invoiceAddress=…`, `orderRecord` 안에 `"narrowestMm": 380`. 보낸 뒤 화면에 `#done-narrowest` "Narrowest door or lift on the way in: 380 mm" / "Smalaste dörr eller hiss på vägen in: 380 mm", 첫 문단에 "You pay by invoice after you have the pieces" / "Ni betalar mot faktura efter att ni har fått möblerna"가 있고 "nothing is charged" / "inget debiteras"는 **없음**.
+9. `?order&items=podium.400.400.1000.18.birch.oil*1~podium.400.400.1000.18.birch.oil*1`, 390 × 844: `#line-more-2`로 둘째 줄만 열고 첫 줄을 Remove → 남은 줄이 **열린 채**([false,true] → [true]). 첫 줄만 열고 첫 줄을 Remove → 남은 줄은 **닫힌 채**([true,false] → [false]).
+10. `?order&internal`, 320 × 640, 두 언어: 가로 넘침 **0**(전에는 44 px).
+11. 내부(테스트로 확인, 화면으로는 보지 않음): 견적 칸의 지급 일수 0·공차 0이면 빈칸 목록에 "Payment days (0 is read as not filled in)", "Permitted deviation (mm; 0 is read as not filled in)". 청구서 초안의 줄 "Sent as: e-invoice (Peppol)" / "Skickas som: e-faktura (Peppol)"는 **소스로만**(`documents.ts`의 `howWords`).
+12. `npm test` 152개 통과. 그 가운데 "session 49" 묶음 하나(테스트 넷).
+13. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·구성기·`GAL49`·보낸 뒤·답하는 쪽·`?order&internal`의 가로 넘침 0(이 세션이 세 폭 모두에서 잼).
+
+### 검수 결과
+(검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
+- 셸 명령이 두 번 "This is not a judgement against Bash. Repeat the identical Bash call once now"로 되돌아옴 → 같은 명령을 한 번 더 하니 통과.
+- 리서치: 열람 실패 3: regionblekinge.se `"error_type":"SERVER_ERROR"` / folkhogskola.nu의 Blekinge 쪽 "failed at its site (client_error)" / regeringen.se의 법안 PDF `"error_type":"PROVENANCE_REQUIRED" … "The permission request for this URL was not answered in time. Do not retry."` 검색·열람 30 / 30회에서 멈춤.
+- 찾지 못함: 2027 학생 전시 날짜(0곳), 학교가 받침을 구하는 방식, 공제액 3 500 kr의 삭제 여부, SFS 2026:1969의 공식 게시본, 값이 바로 나오는 새 좌대 구성기(두 번째).
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기·Excel로 보지 못함(Chromium만). 스웨덴어 새 문장은 모국어 화자의 검토가 아님. 내부 화면의 0·낱말 고침은 테스트·소스로만. G5(48차)는 여전히 소스로만. H7(320의 DXF 단추)과 비평 47의 5·9위는 손대지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (50차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 위 "검수 결과"의 목록 밖 결함.
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(일곱째 바퀴). 비평 49의 4위(답하는 쪽에 무엇을 승인하는지: 가구 목록·날짜. 견적 링크에 실을 것), 3위(무거운 전시물 칸의 자리: 하중 수치 없이), 내부 화면의 0·낱말을 화면으로, G5를 화면으로.
+- 서비스의 폭: 반입 폭을 구성기에서도(큰 가구를 짜는 순간에) 보일지, 승강기의 깊이(둘째 치수)까지 견줄지.
+- 자동 연계: 접수 내용의 `invoiceAddress`를 견적 초안의 고객 칸으로 옮기는 길(기록 밖), 고객 이름·주소를 한 번만 적기.
+- 잠재 고객: 공공 전시장(덴마크) 또는 가게·진열(덴마크의 남은 곳). 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법의 공식 게시본에서 공제액·면책만 대조하고 닫음.
+
 ## 2026-12-27 18:52 UTC (48차)
 
 출발점: 47차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(eec091b) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-27 13:21 UTC)이 저장소(13:25)보다 새롭지 않음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 b2d646c**(state ready, 배포 2026-12-27 13:05:19 UTC. 이 세션이 Netlify에서 읽음) = 47차의 사이트 커밋 = 저장소 main의 사이트 코드(그 뒤 커밋 셋은 문서만: `git diff b2d646c HEAD -- src index.html public` 빈 결과). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(145 → 148개). 메일 0통.

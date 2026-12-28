@@ -2717,6 +2717,27 @@ main select {
 .strip-warn {
   color: #8a3b00;
 }
+/* Session 49: a verdict that is neither yes nor no (only an opening date is known). */
+.strip-note {
+  color: var(--ink, #111);
+}
+.strip-date .strip-note,
+.strip-date .strip-warn,
+.strip-date .strip-ok {
+  flex-basis: 100%;
+}
+.field-hint.after-field {
+  display: block;
+  margin: -8px 0 14px;
+}
+.narrowest input {
+  max-width: 160px;
+}
+/* Session 49 (verification 48, D8): the file fields pushed the internal view 44 px wider than a 320 px screen. */
+.record-desk input[type='file'] {
+  max-width: 100%;
+  min-width: 0;
+}
 @media (max-width: 360px) {
   #handover-choices button {
     min-height: 44px;
