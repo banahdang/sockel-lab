@@ -38,6 +38,16 @@ const linkedNote = linked ? noteFromLink(window.location.search) : null
 // Session 42: what this browser had in its own order before a link replaced it.
 const asideAtLoad = linked ? setAsideOrder(loadOrder(), linked, loadAside()) : []
 if (asideAtLoad.length > 0) saveAside(asideAtLoad)
+// Session 52 (verification 52, V1): a link opened while a sent request was being changed moves that reference to its own key,
+// so the unanswered question survives a reload or a visit to another page and is never read as "replaces".
+const ASK_KEY = 'sockel-replace-ask-v1'
+const SKIP_KEY = 'sockel-sample-skip-v1'
+const ssGet = (k: string) => { try { return window.sessionStorage.getItem(k) ?? '' } catch { return '' } }
+const ssSet = (k: string, v: string) => { try { if (v === '') window.sessionStorage.removeItem(k); else window.sessionStorage.setItem(k, v) } catch { /* no storage */ } }
+if (linked && loadReplaces() !== '') {
+  ssSet(ASK_KEY, loadReplaces())
+  saveReplaces(null)
+}
 const linkedHasChoices = linked !== null && new URLSearchParams(window.location.search).has('c')
 
 /** Hands a generated text file to the browser as a download. */
@@ -918,13 +928,16 @@ export function Order() {
   const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
   // Session 50 (critique 50, no. 1): a sent request opened again to be changed; the new one names the one it replaces.
   // Session 52 (verification 51, D2): an order opened from a link while a sent request was being changed does not replace it silently: the page asks.
-  const [replaces, setReplaces] = useState(() => (linked ? '' : loadReplaces()))
-  const [replaceAsk, setReplaceAsk] = useState(() => (linked ? loadReplaces() : ''))
+  const [replaces, setReplaces] = useState(loadReplaces)
+  const [replaceAsk, setReplaceAskState] = useState(() => (/^SK-[0-9A-Z-]+$/.test(ssGet(ASK_KEY)) ? ssGet(ASK_KEY) : ''))
+  const setReplaceAsk = (v: string) => { ssSet(ASK_KEY, v); setReplaceAskState(v) }
   // Session 52 (verification 51, D1): withdrawing the old request from the emptied order.
   const [emptyWithdraw, setEmptyWithdraw] = useState<'idle' | 'sending' | 'failed' | 'done'>('idle')
   const [emptyWithdrawn, setEmptyWithdrawn] = useState('')
   // Session 52: with more than one finish in the order, the customer says which finishes the sample is of.
-  const [sampleSkip, setSampleSkip] = useState<string[]>([])
+  // Verification 52, V3: kept for the tab, so an unticked finish stays unticked over a reload or a change of the request.
+  const [sampleSkip, setSampleSkipState] = useState<string[]>(() => ssGet(SKIP_KEY).split(',').filter((f) => /^[a-z]+$/.test(f)))
+  const setSampleSkip = (f: (sk: string[]) => string[]) => setSampleSkipState((sk) => { const next = f(sk); ssSet(SKIP_KEY, next.join(',')); return next })
   const contactSnap = useRef<ReturnType<typeof emptyContactDraft> | null>(null)
   const [withdraw, setWithdraw] = useState<'idle' | 'ask' | 'sending' | 'failed'>('idle')
   // Session 49: the invoice address of a company that collects (no delivery address is asked then), or one that differs from the delivery address.
@@ -1018,6 +1031,14 @@ export function Order() {
   useEffect(() => saveOrder(items), [items])
   // Session 52 (verification 51, D1): an emptied order keeps the request it was changing (session 51 dropped it silently,
   // which left the old request alive without a word). The empty page says so and offers to withdraw or keep it.
+  // Verification 52, V1 (K): the linked order emptied before the question was answered: the empty page asks about the old request instead.
+  useEffect(() => {
+    if (items.length === 0 && replaceAsk !== '') {
+      saveReplaces(replaceAsk)
+      setReplaces(replaceAsk)
+      setReplaceAsk('')
+    }
+  }, [items.length, replaceAsk])
   const withdrawOld = async (ref: string) => {
     setEmptyWithdraw('sending')
     const body = new URLSearchParams()
@@ -1117,7 +1138,7 @@ export function Order() {
     speed,
     exactDay: handover === 'deliver' && exactDay,
     bothTotals: handover === 'deliver' && bothTotals,
-    belongsWith: lastRef !== '' && belongs && lastRef !== replaces ? lastRef : '',
+    belongsWith: lastRef !== '' && belongs && lastRef !== replaces && lastRef !== replaceAsk ? lastRef : '',
     ...(replaces !== '' ? { replaces } : {}),
     ...((handover === 'collect' || bothTotals) && draft.collectionTimes.trim() !== '' ? { collectionTimes: cleanPieces(draft.collectionTimes, 120) } : {}),
     address: handover === 'deliver' ? address : '',
@@ -1202,7 +1223,7 @@ export function Order() {
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('ifNotSuitable', Number(heaviest) > 0 ? (draft.ifUnsuitable === 'stronger' ? 'quote a stronger version too' : draft.ifUnsuitable === 'leaveOut' ? 'leave that piece out' : 'ask me in the quote (standard)') : 'n/a (no weight given)')
     body.set('totalForCollectionToo', handover === 'deliver' && bothTotals ? 'yes: state both totals in the quote' : 'no')
-    body.set('belongsWith', lastRef !== '' && belongs && lastRef !== replaces ? `${lastRef}: quote both together, one freight line` : 'none')
+    body.set('belongsWith', lastRef !== '' && belongs && lastRef !== replaces && lastRef !== replaceAsk ? `${lastRef}: quote both together, one freight line` : 'none')
     body.set('replaces', replaces !== '' ? `${replaces}: changed by the customer before the quote, drop that request` : 'none')
     body.set('collectionTimes', (handover === 'collect' || bothTotals) && draft.collectionTimes.trim() !== '' ? draft.collectionTimes.trim() : 'not given')
     if (narrowestBad) body.set('narrowestRaw', `not compared: "${draft.narrowest.trim()}" is outside 300-5000 mm`)
@@ -1241,6 +1262,8 @@ export function Order() {
       contactSnap.current = contact
       saveReplaces(null)
       setReplaces('')
+      setReplaceAsk('')
+      ssSet(SKIP_KEY, '')
       setContact(emptyContactDraft())
       // Session 43 (D6): pieces set aside are not thrown away by sending; they are offered again on the empty order.
       setItems([])
@@ -1351,6 +1374,8 @@ export function Order() {
         saveLastRef(c.belongsWith)
         saveBelongs(c.belongsWith, true)
       }
+      ssSet(SKIP_KEY, c.sampleFinishes?.length ? [...new Set(sent.items.map((it) => it.design.finish as string))].filter((f) => !c.sampleFinishes!.includes(f)).join(',') : '')
+      ssSet(ASK_KEY, '')
       saveReplaces(sent.ref)
       saveSentReceipt(null)
       window.location.assign(`?order&lang=${lang}`)
@@ -2100,7 +2125,7 @@ export function Order() {
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
           <h2 id="order-form-top" tabIndex={-1}>{o.who}</h2>
           {/* Session 48 (verification 45, G3): under the heading, so the skip link does not jump past a ticked box. */}
-          {lastRef !== '' && lastRef !== replaces && (
+          {lastRef !== '' && lastRef !== replaces && lastRef !== replaceAsk && (
             <label className="check same-line belongs-line" id="belongs-line">
               <input type="checkbox" id="belongs-with" checked={belongs} onChange={(e) => setBelongs(e.target.checked)} />
               <span>{o.belongsWith(lastRef)}</span>
