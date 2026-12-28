@@ -2474,6 +2474,11 @@ details.handoff-together[open] summary {
 #freight-label:focus {
   outline: none;
 }
+/* Session 50 (verification 49, E9): the row the keyboard lands on after "Quote both" shows it. */
+#freight-label:focus-visible {
+  outline: 2px solid var(--ink, #1c1b19);
+  outline-offset: 2px;
+}
 
 /* Session 42 */
 main input,
@@ -2730,8 +2735,37 @@ main select {
   display: block;
   margin: -8px 0 14px;
 }
-.narrowest input {
+.narrowest-input {
   max-width: 160px;
+}
+/* Session 50 (critique 50, nos. 1, 4, 8) */
+.van-line {
+  margin: 10px 0 4px;
+  font-size: 14px;
+  color: var(--ink);
+}
+.order-form label[for='collection-times'] {
+  margin-bottom: 0;
+}
+.replaces-line {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+  font-size: 14px;
+}
+/* Session 50 (verification 49, E9): a label whose field and hint follow it outside the label, so the field's name is the label text alone. */
+.order-form label.narrowest,
+.order-form label[for='invoice-address'] {
+  margin-bottom: 0;
+}
+.order-form .narrowest-input,
+.order-form #invoice-address {
+  display: block;
+  margin-top: 6px;
+}
+.order-form .field-hint.below {
+  margin: 4px 0 14px;
 }
 /* Session 49 (verification 48, D8): the file fields pushed the internal view 44 px wider than a 320 px screen. */
 .record-desk input[type='file'] {

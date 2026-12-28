@@ -313,10 +313,12 @@ export interface OrderDraft {
   accessDetails: string
   /** Session 49: narrowest door or lift in mm, as typed. '' when not given. */
   narrowest: string
+  /** Session 50 (critique 50, no. 4): which days and times the customer can collect, as typed. */
+  collectionTimes: string
   /** Session 46: '' (ask in the quote), 'stronger' or 'leaveOut'. */
   ifUnsuitable: string
 }
-export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '', ifUnsuitable: '', narrowest: '' })
+export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '', ifUnsuitable: '', narrowest: '', collectionTimes: '' })
 export function parseOrderDraft(raw: string | null): OrderDraft {
   const out = emptyOrderDraft()
   if (!raw) return out
@@ -325,7 +327,7 @@ export function parseOrderDraft(raw: string | null): OrderDraft {
     if (!v || typeof v !== 'object') return out
     for (const k of Object.keys(out) as (keyof OrderDraft)[]) if (typeof v[k] === 'string') out[k] = (v[k] as string).slice(0, k === 'notes' ? 4000 : 300)
     if (!/^\d{0,4}$/.test(out.heaviest)) out.heaviest = ''
-    if (!/^\d{0,4}$/.test(out.narrowest)) out.narrowest = ''
+    if (!/^[\d.,]{0,7}$/.test(out.narrowest)) out.narrowest = ''
     if (!['', 'stronger', 'leaveOut'].includes(out.ifUnsuitable)) out.ifUnsuitable = ''
   } catch {
     return emptyOrderDraft()
@@ -490,8 +492,11 @@ export interface ContactDraft {
   address: string
   /** Session 43: the second address for the quote was the one field a reload emptied. */
   copyTo: string
+  /** Session 50 (verification 49, E3): the invoice address and its tick were the fields a reload emptied. */
+  invoiceAddress: string
+  invoiceAddressDiffers: boolean
 }
-export const emptyContactDraft = (): ContactDraft => ({ name: '', email: '', phone: '', address: '', copyTo: '' })
+export const emptyContactDraft = (): ContactDraft => ({ name: '', email: '', phone: '', address: '', copyTo: '', invoiceAddress: '', invoiceAddressDiffers: false })
 export function parseContactDraft(raw: string | null): ContactDraft {
   const out = emptyContactDraft()
   if (!raw) return out
@@ -504,6 +509,8 @@ export function parseContactDraft(raw: string | null): ContactDraft {
     out.phone = text(v.phone, 60)
     out.address = text(v.address, 400)
     out.copyTo = text(v.copyTo, 200)
+    out.invoiceAddress = text(v.invoiceAddress, 400)
+    out.invoiceAddressDiffers = v.invoiceAddressDiffers === true
   } catch {
     // An unreadable draft is an empty one.
   }
@@ -519,7 +526,7 @@ export function loadContactDraft(): ContactDraft {
 }
 export function saveContactDraft(d: ContactDraft): void {
   try {
-    if (d.name === '' && d.email === '' && d.phone === '' && d.address === '' && d.copyTo === '') window.sessionStorage.removeItem(CONTACT_KEY)
+    if (d.name === '' && d.email === '' && d.phone === '' && d.address === '' && d.copyTo === '' && d.invoiceAddress === '' && !d.invoiceAddressDiffers) window.sessionStorage.removeItem(CONTACT_KEY)
     else window.sessionStorage.setItem(CONTACT_KEY, JSON.stringify(d))
   } catch {
     // Without storage the fields still hold for this page view.
@@ -564,6 +571,25 @@ export function saveLastRef(ref: string | null): void {
     else if (isOrderRef(ref)) window.sessionStorage.setItem(LAST_REF_KEY, ref)
   } catch {
     /* no storage: the line is simply not offered */
+  }
+}
+
+/** Session 50 (critique 50, no. 1): the reference of a sent request that the open one replaces. Kept for the tab. */
+const REPLACES_KEY = 'sockel-replaces-v1'
+export function loadReplaces(): string {
+  try {
+    const v = window.sessionStorage.getItem(REPLACES_KEY)
+    return isOrderRef(v) ? v : ''
+  } catch {
+    return ''
+  }
+}
+export function saveReplaces(ref: string | null): void {
+  try {
+    if (ref === null) window.sessionStorage.removeItem(REPLACES_KEY)
+    else if (isOrderRef(ref)) window.sessionStorage.setItem(REPLACES_KEY, ref)
+  } catch {
+    /* no storage: the request is then sent as a new one */
   }
 }
 

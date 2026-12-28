@@ -381,7 +381,15 @@
 - 광고 경로와 비용: 새로 확인된 것 없음. 사이트에 필요한 것: 없음(학생 탭과 "함께 주문" 줄이 이미 있음).
 - 제외: Gotlands konstskola는 "마지막 전시"라는 기사 제목이 검색돼 넣지 않음(제목만, 미확인).
 
+## 50차 추가: 공공 전시장, 덴마크 (근거 `docs/research/dk-venues-benchmark-liability-50.md` A절과 `docs/prospects.csv` P-450 ~ P-454)
+- 어디서 찾는가: BKF의 쿤스트할·전시 건물 목록(bkf.dk)과 "Kunsthaller i Danmark" 회원 목록(PDF)이 출발점. 이번에 자체 쪽을 본문으로 본 5곳만 넣음(Sophienholm, Rudolph Tegners Museum, Thorvaldsens Museum, Guldagergaard/Claytopia, CLAY). 모두 "보류"(덴마크 판매 조건 전).
+- 무엇을 사는가(추정): 도자 전시가 되풀이되는 두 곳(Claytopia, CLAY)이 좌대·진열 받침과 가장 가까움. 조각 미술관 둘은 상설 위주라 교체 수요 미확인.
+- 언제: 3daysofdesign 2027-06-09 ~ 11(공식 쪽 본문 열람). CHART 2027-08-26 ~ 29는 비공식 매체의 검색 결과뿐(미확인). Charlottenborg Forårsudstillingen 2027 미확인.
+- 광고 경로·비용: 새로 확인한 것 없음.
+- 넣지 않은 후보(51차에 자체 쪽부터): Kunsthal Kongegaarden(Korsør), Den Frie, Gl. Holtegård, Rønnebæksholm, Kunsthal 44Møen, Munkeruphus.
+
 ## 다음 차례
+- 50차 뒤: 덴마크 공공 전시장의 남은 넷(Kongegaarden, Den Frie, Gl. Holtegård, Rønnebæksholm: 자체 쪽이 열리는지부터) 또는 가게·진열(덴마크의 남은 곳). CHART 2027의 공식 날짜. 상한 30회.
 - 49차 뒤: 공공 전시장(덴마크) 또는 가게·진열(덴마크의 남은 곳). 49차 6곳 가운데 대표 경로 미확인 둘(Vårdinge, Åredalen)과 3월에 2027 날짜. 상한 30회.
 - 48차 뒤: 대학·학생(스웨덴 전역의 folkhögskola 미술·공예 과정) 또는 공공 전시장(덴마크). JAC Studios의 자체 쪽에서 대표 메일, 3daysofdesign 2027 날짜. 상한 30회.
 - 46차 뒤: 미술·디자인·건축(덴마크) 또는 상업 갤러리(스웨덴 중간 도시). 46차 12곳 가운데 대표 경로 미확인 5곳과 검색 결과만 본 4곳, 2027 봄 전시 날짜(3월에 다시), 스코네 1차 후보의 2027 봄 일정 재확인(1월).

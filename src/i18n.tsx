@@ -14,7 +14,7 @@ const en = {
     claim: 'A better standard for exhibitions.',
     lede: 'Podiums, benches, cabinets and tables in plywood, built to your measurements. Set the size, see the price, send the request.',
     cta: 'Start a design',
-    heroPrivate: (price: string) => `Paying yourself? A plinth 300 × 300 × 900 mm is ${price} incl. VAT. Collect it, or add delivery →`,
+    heroPrivate: (price: string) => `Example: a plinth 300 × 300 × 900 mm is ${price} incl. VAT. Collect it, or add delivery →`,
     heroAlt: 'Plywood book display wall and plinth in a reading corner',
     slides: {
       label: 'Examples of the pieces',
@@ -461,7 +461,7 @@ const en = {
     matchedHint:
       'Standard is BB/BB as graded, with no matching between faces. Matching usually takes more sheets, so it has its own price. Tick it and the quote states that price as a separate line before you approve anything.',
     printMatched: 'Requested in this summary: colour and grain matched between the faces of each piece. The price for that is a separate line in the quote and is not in the totals above.',
-    notesHint: 'A size outside the limits, a sketch you want to send, or anything else the form does not cover: write it here and we answer in the quote.',
+    notesHint: 'A size outside the limits, or anything else the form does not cover: describe it here in words and sizes, and we answer in the quote. Files cannot be attached here.',
     heaviestObject: 'Heaviest object you plan to place on a piece (kg)',
     heaviestObjectHint:
       'The pieces are not load tested yet, so we give no load figure. If you tell us the weight, we check the build against it and answer in the quote.',
@@ -640,6 +640,7 @@ const en = {
       reference: (ref: string) => `Reference on the invoice: ${ref}`,
       invoice: (method: string, to: string, peppol: boolean) => `Invoice: ${method}${to ? `, ${to}` : peppol ? ', ID not given yet (you can give it when you approve the quote)' : ''}`,
       deliverTo: (address: string) => `Deliver to: ${address}`,
+      invoiceAddress: (address: string) => `Invoice address: ${address}`,
       notes: (text: string) => `Your notes: ${text}`,
     },
     lineRemoved: (piece: string) => `Line removed: ${piece}.`,
@@ -647,6 +648,26 @@ const en = {
     loadGoto: 'Go to that field',
     doneNew: 'Start a new order (this page then shows the empty order)',
     pastDate: 'This date has passed. Check the year.',
+    pastDateOf: (which: 'opening' | 'receive', day: string, collect: boolean) =>
+      `${which === 'opening' ? 'The opening date' : collect ? 'The latest day to collect' : 'The latest day to receive the pieces'}, ${day}, has passed. Check the year.`,
+    stripReceiveAfterOpening: (receive: string, opening: string, collect: boolean) =>
+      `The latest day to ${collect ? 'collect' : 'receive'} the pieces, ${receive}, is after the opening, ${opening}. Check the two dates.`,
+    stripCollectOpeningOnly: (day: string, by: string) =>
+      `In time: ready to collect by ${day} if you approve the drawings by ${by}. The quote confirms the dates. Is that day an opening?`,
+    stripAddCollect: 'Add the latest day you can collect, to leave days for setting up',
+    collectionTimes: 'Which days and times can you collect?',
+    collectionTimesHint: 'For example "Mondays, or weekdays before 10". The quote suggests a time from this.',
+    narrowestCm: (typed: string) => `${typed} looks like centimetres.`,
+    narrowestUseMm: (mm: number) => `Use ${mm} mm`,
+    narrowestNotChecked: (typed: string) => `Narrowest door or lift: not compared, "${typed}" is outside 300–5000 mm`,
+    doneChange: 'Something wrong? Change the request',
+    doneChangeHint: (ref: string) => `Your pieces and choices open again. The new request replaces ${ref}.`,
+    doneReplaces: (ref: string) => `Replaces ${ref}: that request is dropped.`,
+    replacesLine: (ref: string) => `You are changing ${ref}. When you send, this request replaces it. Check your contact details and the text fields.`,
+    replacesCancel: 'Send it as a separate request instead',
+    stripLeaves: (day: string, by: string) =>
+      `The pieces leave the workshop by ${day} if the drawings are approved by ${by}. The carrier's days come after that and the quote gives them, so approve earlier than that day.`,
+    narrowestRange: 'Give the clear opening in whole millimetres, from 300 to 5000 (90 cm is 900). The request can be sent without it.',
     stripDate: 'Opening or date needed',
     stripOk: (by: string) => `In time, if the drawings are approved by ${by}. The quote confirms the dates.`,
     stripSoon: (by: string) => `Possible on paper, but the drawings would have to be approved by ${by}, within a week from today, and the quote has to reach you first. Send the request now and choose "Faster if possible" in the form.`,
@@ -660,7 +681,7 @@ const en = {
     narrowestOk: (mm: number) => `Every piece has at least one side under ${mm} mm. Turning room and the height of the opening are not checked.`,
     narrowestFlat: 'Flat-packed pieces come as panels, so the opening is not compared.',
     invoiceAddressDiffers: 'The invoice address is not the delivery address',
-    invoiceAddress: 'Company address for the invoice',
+    invoiceAddress: 'Invoice address',
     invoiceAddressHint: 'It goes on the quote and the invoice.',
     stripTight: (weeks: number, day: string = '') => `${day ? `For ${day}: tighter` : 'Tighter'} than the usual ${weeks} weeks. Send the request anyway and choose "Faster if possible" in the form: the quote says whether the date can be met.`,
     publicBody: 'This number belongs to a public body. Public bodies in Sweden take e-invoices only.',
@@ -843,6 +864,8 @@ const en = {
       sample: 'Finish sample first',
       opening: (date: string) => `Opening or date needed: ${date}`,
       receiveBy: (date: string) => `Latest day to receive: ${date}`,
+      collectBy: (date: string) => `Latest day to collect: ${date}`,
+      collectionTimes: (text: string) => `Can collect: ${text}`,
       heaviest: (kg: string) => `Heaviest object: ${kg} kg`,
       heaviestOn: (text: string) => `It stands on: ${text}`,
       ifUnsuitable: { stronger: 'If a piece does not suit the weight: quote a stronger version too', leaveOut: 'If a piece does not suit the weight: leave that piece out' } as Record<'stronger' | 'leaveOut', string>,
@@ -859,6 +882,8 @@ const en = {
       sample: string
       opening: (date: string) => string
       receiveBy: (date: string) => string
+      collectBy: (date: string) => string
+      collectionTimes: (text: string) => string
       heaviest: (kg: string) => string
       heaviestOn: (text: string) => string
       ifUnsuitable: Record<'stronger' | 'leaveOut', string>
@@ -883,6 +908,7 @@ const en = {
       pause: 'Whether the summer closure affects your dates',
       rush: 'Whether the pieces can be made sooner, the date and the price',
       fixedDay: 'The price of a delivery booked for one exact day',
+      wayIn: 'Whether the pieces that do not pass your narrowest opening can be made or packed another way',
     } as Record<string, string>,
     consumerAcked: 'You ticked: "I can cancel free of charge until I approve the drawings. I understand that after that, pieces made to my measurements cannot be returned under the right of withdrawal. The quote states any exception."',
     doneNextTitle: 'What happens next',
@@ -913,7 +939,7 @@ const sv: Dict = {
     claim: 'En bättre standard för utställningar.',
     lede: 'Podier, bänkar, skåp och bord i plywood, byggda efter dina mått. Ange storlek, se priset, skicka förfrågan.',
     cta: 'Börja designa',
-    heroPrivate: (price) => `Betalar du själv? Ett podium 300 × 300 × 900 mm kostar ${price} inkl. moms. Hämta själv, eller lägg till frakt →`,
+    heroPrivate: (price) => `Exempel: ett podium 300 × 300 × 900 mm kostar ${price} inkl. moms. Hämta själv, eller lägg till frakt →`,
     heroAlt: 'Bokvägg och podium i plywood i en läshörna',
     slides: {
       label: 'Exempel på möblerna',
@@ -1360,7 +1386,7 @@ const sv: Dict = {
     matchedHint:
       'Standard är BB/BB som den är sorterad, utan matchning mellan sidorna. Matchning kräver oftast fler skivor och har därför ett eget pris. Kryssa i så anger offerten det priset på en egen rad innan ni godkänner något.',
     printMatched: 'Önskat i den här sammanställningen: färg och ådring matchas mellan sidorna på varje möbel. Priset för det står på en egen rad i offerten och ingår inte i summorna ovan.',
-    notesHint: 'Ett mått utanför gränserna, en skiss ni vill skicka eller något annat som formuläret inte täcker: skriv det här så svarar vi i offerten.',
+    notesHint: 'Ett mått utanför gränserna eller något annat som formuläret inte täcker: beskriv det här med ord och mått, så svarar vi i offerten. Filer går inte att bifoga här.',
     heaviestObject: 'Tyngsta föremål som ska stå på en möbel (kg)',
     heaviestObjectHint:
       'Möblerna är inte belastningsprovade än, så vi anger ingen siffra. Om ni anger vikten kontrollerar vi konstruktionen mot den och svarar i offerten.',
@@ -1538,6 +1564,7 @@ const sv: Dict = {
       reference: (ref) => `Referens på fakturan: ${ref}`,
       invoice: (method, to, peppol) => `Faktura: ${method}${to ? `, ${to}` : peppol ? ', ID saknas än (kan anges när offerten godkänns)' : ''}`,
       deliverTo: (address) => `Leveransadress: ${address}`,
+      invoiceAddress: (address) => `Fakturaadress: ${address}`,
       notes: (text) => `Ert meddelande: ${text}`,
     },
     lineRemoved: (piece) => `Raden togs bort: ${piece}.`,
@@ -1545,6 +1572,26 @@ const sv: Dict = {
     loadGoto: 'Gå till fältet',
     doneNew: 'Börja en ny beställning (sidan visar då den tomma beställningen)',
     pastDate: 'Datumet har passerat. Kontrollera årtalet.',
+    pastDateOf: (which, day, collect) =>
+      `${which === 'opening' ? 'Öppningsdatumet' : collect ? 'Sista dag för hämtning' : 'Sista dag att ta emot möblerna'}, ${day}, har passerat. Kontrollera årtalet.`,
+    stripReceiveAfterOpening: (receive, opening, collect) =>
+      `Sista dag att ${collect ? 'hämta' : 'ta emot'} möblerna, ${receive}, ligger efter öppningen, ${opening}. Kontrollera de två datumen.`,
+    stripCollectOpeningOnly: (day, by) =>
+      `Hinner: klart att hämta senast ${day} om ni godkänner ritningarna senast ${by}. Offerten bekräftar datumen. Är den dagen en öppning?`,
+    stripAddCollect: 'Ange sista dag ni kan hämta, så finns dagar för uppställning',
+    collectionTimes: 'Vilka dagar och tider kan ni hämta?',
+    collectionTimesHint: 'Till exempel ”måndagar, eller vardagar före kl. 10”. Offerten föreslår en tid utifrån det.',
+    narrowestCm: (typed) => `${typed} ser ut som centimeter.`,
+    narrowestUseMm: (mm) => `Använd ${mm} mm`,
+    narrowestNotChecked: (typed) => `Smalaste dörr eller hiss: inte jämfört, ”${typed}” ligger utanför 300–5000 mm`,
+    doneChange: 'Blev något fel? Ändra förfrågan',
+    doneChangeHint: (ref) => `Möblerna och valen öppnas igen. Den nya förfrågan ersätter ${ref}.`,
+    doneReplaces: (ref) => `Ersätter ${ref}: den förfrågan stryks.`,
+    replacesLine: (ref) => `Ni ändrar ${ref}. När ni skickar ersätter den här förfrågan den. Kontrollera kontaktuppgifterna och textfälten.`,
+    replacesCancel: 'Skicka som en separat förfrågan i stället',
+    stripLeaves: (day, by) =>
+      `Möblerna lämnar verkstaden senast ${day} om ritningarna godkänns senast ${by}. Fraktdagarna kommer efter det och anges i offerten, så godkänn tidigare än den dagen.`,
+    narrowestRange: 'Ange den fria öppningen i hela millimeter, från 300 till 5000 (90 cm är 900). Förfrågan kan skickas utan måttet.',
     stripDate: 'Öppning eller önskat datum',
     stripOk: (by) => `Hinner, om ritningarna godkänns senast ${by}. Offerten bekräftar datumen.`,
     stripSoon: (by) => `Möjligt på papperet, men ritningarna måste godkännas senast ${by}, inom en vecka från i dag, och offerten ska hinna fram först. Skicka förfrågan nu och välj ”Snabbare om möjligt” i formuläret.`,
@@ -1558,7 +1605,7 @@ const sv: Dict = {
     narrowestOk: (mm) => `Varje möbel har minst en sida under ${mm} mm. Svängrum och öppningens höjd kontrolleras inte.`,
     narrowestFlat: 'Platta paket kommer som skivor, så öppningen jämförs inte.',
     invoiceAddressDiffers: 'Fakturaadressen är en annan än leveransadressen',
-    invoiceAddress: 'Företagets adress för fakturan',
+    invoiceAddress: 'Fakturaadress',
     invoiceAddressHint: 'Den står på offerten och fakturan.',
     stripTight: (weeks, day = '') => `${day ? `Till ${day}: snävare` : 'Snävare'} än de vanliga ${weeks} veckorna. Skicka förfrågan ändå och välj ”Snabbare om möjligt” i formuläret: offerten svarar på om datumet går att hålla.`,
     publicBody: 'Numret tillhör en offentlig organisation. Offentlig sektor i Sverige tar bara emot e-faktura.',
@@ -1741,6 +1788,8 @@ freight: ['Frakt', 'ingår inte, anges i offerten'],
       sample: 'Ytprov först',
       opening: (date) => `Öppningsdatum eller önskat datum: ${date}`,
       receiveBy: (date) => `Sista dag att ta emot: ${date}`,
+      collectBy: (date) => `Sista dag för hämtning: ${date}`,
+      collectionTimes: (text) => `Kan hämta: ${text}`,
       heaviest: (kg) => `Tyngsta föremål: ${kg} kg`,
       heaviestOn: (text) => `Det ska stå på: ${text}`,
       ifUnsuitable: { stronger: 'Om en möbel inte passar för vikten: offerera även ett starkare utförande', leaveOut: 'Om en möbel inte passar för vikten: ta bort den möbeln' },
@@ -1765,6 +1814,7 @@ freight: ['Frakt', 'ingår inte, anges i offerten'],
       pause: 'Om sommarstängningen påverkar de angivna datumen',
       rush: 'Om möblerna kan göras snabbare, datum och pris',
       fixedDay: 'Priset för leverans bokad till en exakt dag',
+      wayIn: 'Om möblerna som inte går genom er smalaste öppning kan göras eller packas på annat sätt',
     },
     consumerAcked: 'Du kryssade i: "Jag kan avboka utan kostnad tills jag har godkänt ritningarna. Jag förstår att möbler som tillverkats efter mina mått därefter inte kan lämnas tillbaka med ångerrätt. Offerten anger eventuella undantag."',
     doneNextTitle: 'Vad händer nu',

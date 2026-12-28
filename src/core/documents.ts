@@ -5,7 +5,7 @@ import type { AccessId, CableId, EdgeId, InvoiceId, PackingId, PlacementId, Spee
 import { productById } from '../products'
 import { cleanMark, type OrderItem } from './cart'
 import { normalise, quote } from './quote'
-import { approveBy, neededBy, pauseWithin } from './schedule'
+import { approveBy, leaveBy, neededBy, pauseWithin } from './schedule'
 import { orderRecordLines, orderWeightKg } from './sets'
 import { workOrder } from './workorder'
 
@@ -37,6 +37,10 @@ export interface OrderChoices {
   bothTotals?: boolean
   /** Session 45. Reference of an earlier request from the same customer that this one belongs with. '' or absent when none. */
   belongsWith?: string
+  /** Session 50. Reference of the customer's own earlier request that this one replaces (they changed it before the quote). '' or absent when none. */
+  replaces?: string
+  /** Session 50. Days and times the customer can collect, as typed. '' or absent when not given. Only for collection or "quote both". */
+  collectionTimes?: string
   /** Session 24. The delivery address as typed, used only to read the postcode and its carrier zone. */
   address?: string
   /** Session 30. When someone is at the address to receive the delivery, as typed (opening hours). '' or absent when not given. Ignored for collection. */
@@ -69,7 +73,7 @@ export interface OrderChoices {
   language?: 'en' | 'sv'
 }
 
-export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet'
+export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet' | 'wayIn'
 
 /**
  * Why this order cannot be confirmed from the standing price list alone. Each reason is one
@@ -85,6 +89,10 @@ export function manualReasons(
   todayIso: string,
   leadTimeWeeks: number,
   pauses: { from: string; to: string }[] = [],
+  /** Session 50 (verification 49, E2): the pieces as built, to compare with the narrowest opening the customer measured. */
+  pieces: { width: number; depth: number; height: number }[] = [],
+  /** Session 50 (E1): the carrier's working days, when known (site.ts); a delivery is then counted back from the day the pieces leave. */
+  transitWorkingDays: number | null = null,
 ): ManualReason[] {
   const reasons: ManualReason[] = []
   if (c.handover === 'deliver') reasons.push('freight')
@@ -97,13 +105,16 @@ export function manualReasons(
   if (c.heaviestObjectKg !== null && c.heaviestObjectKg > 0) reasons.push('load')
   if (c.sample) reasons.push('sample')
   if (c.notes.trim() !== '') reasons.push('notes')
-  const needed = neededBy(c.deadline, c.receiveBy)
+  const neededRaw = neededBy(c.deadline, c.receiveBy)
+  const needed = c.handover === 'deliver' && c.receiveBy !== '' && neededRaw === c.receiveBy && transitWorkingDays !== null ? leaveBy(c.receiveBy, transitWorkingDays) : neededRaw
   // Session 38: for a delivery the day counted back from is the day the pieces leave the workshop, so the same day is already too late.
   // Session 39 (session 38 verification, defect 3): an approval day within a week is tight as well, because the quote and the drawings have to arrive first.
   if (needed !== '' && approveBy(needed, leadTimeWeeks) <= approvalSoonLimit(todayIso)) reasons.push('tight')
   if (needed !== '' && pauseWithin(todayIso, needed, pauses)) reasons.push('pause')
   if (c.speed === 'rush') reasons.push('rush')
   if (c.handover === 'deliver' && c.exactDay && c.receiveBy !== '') reasons.push('fixedDay')
+  // Session 50 (E2): a piece whose every side is at least the opening was warned about on the page and then sent as "standard choices only".
+  if (c.narrowestMm && c.packing !== 'flat' && pieces.some((p) => Math.min(p.width, p.depth, p.height) >= (c.narrowestMm ?? 0))) reasons.push('wayIn')
   return reasons
 }
 
@@ -207,6 +218,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   const out: string[] = []
   out.push(`SOCKEL JOB SHEET ${c.ref}`)
   if (cleanPieces(c.project)) out.push(`PROJECT: ${cleanPieces(c.project)}`)
+  if (c.replaces) out.push(`REPLACES ${c.replaces}: the customer changed the request before the quote. Drop ${c.replaces} and quote this one only.`)
   if (c.belongsWith) out.push(`BELONGS WITH ${c.belongsWith}: the customer forgot a piece. Quote and build the two together, with one freight line.`)
   out.push(`${w.pieces} pieces, ${w.panels} panels, ${w.fixings} fixings, about ${orderWeightKg(items)} kg (calculated)`)
   out.push('')
@@ -266,8 +278,14 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   out.push('')
   out.push('HANDOVER')
   out.push(c.handover === 'collect' ? '- Customer collects at the workshop at a booked time.' : '- Carrier collects from the workshop; delivery to the customer.')
+  if (c.collectionTimes) out.push(`- CAN COLLECT (customer's words): ${oneLine(c.collectionTimes)}. Suggest the collection time from this.`)
   if (c.handover === 'deliver' && c.receivingHours) out.push(`- RECEIVING HOURS given by the customer: ${c.receivingHours}. Put them on the freight booking.`)
-  if (c.narrowestMm) out.push(`- NARROWEST DOOR OR LIFT on the way in (customer's measure): ${c.narrowestMm} mm. Check every assembled piece against it before gluing up; say so if one will not pass.`)
+  if (c.narrowestMm)
+    out.push(
+      c.packing === 'flat'
+        ? `- NARROWEST DOOR OR LIFT on the way in (customer's measure): ${c.narrowestMm} mm. The order is flat-packed: check the largest panel and the longest package against it; say so if one will not pass.`
+        : `- NARROWEST DOOR OR LIFT on the way in (customer's measure): ${c.narrowestMm} mm. Check every assembled piece against it before gluing up; say so if one will not pass.`,
+    )
   if (c.handover === 'deliver' && c.accessDetails) out.push(`- WAY IN as described by the customer: ${oneLine(c.accessDetails)}. Pass it to the carrier with the booking.`)
   if (c.handover === 'deliver' && c.access && c.access !== 'kerb')
     out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
@@ -699,6 +717,7 @@ const quoteBlank: Record<ManualReason, string> = {
   pause: 'A production pause falls before the date: confirm with the workshop',
   rush: 'Faster than usual: date and price from the workshop',
   fixedDay: 'Delivery on an exact day (carrier quote)',
+  wayIn: 'A piece does not pass the narrowest opening the customer measured: answer in words (another size, flat-packed, or built in two parts)',
 }
 
 /**
@@ -759,7 +778,7 @@ ${c.customer === 'private' ? `<li>Right of withdrawal: ${blank} (applies if ever
 
 /** Open questions answered with a price (0 kr means "no charge") and those answered in words (session 30). */
 export const pricedReasons: ManualReason[] = ['freight', 'carryIn', 'flatPack', 'edges', 'matched', 'cable', 'feet', 'sample', 'rush', 'fixedDay']
-export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause']
+export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause', 'wayIn']
 
 /**
  * What the person writing the quote fills in for one order (session 30): exactly the blanks
@@ -884,7 +903,7 @@ const quoteLabels = {
     internalNote: 'This signature is not sent to Sockel. The order is placed on the page linked below.',
     accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
     acceptOnSite: (url: string) => `To answer this quote (approve, ask for a change or decline), open <a href="${url}">${url}</a>. A written reply with the quote number works as well. Nothing is built until the quote and its drawings are approved.`,
-    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date' } as Record<ManualReason, string>,
+    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date', wayIn: 'The way in' } as Record<ManualReason, string>,
   },
   sv: {
     title: 'Offert',
@@ -935,7 +954,7 @@ const quoteLabels = {
     internalNote: 'Underskriften skickas inte till Sockel. Beställningen görs på sidan som länkas nedan.',
     accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
     acceptOnSite: (url: string) => `Svara på offerten (godkänn, be om en ändring eller tacka nej) här: <a href="${url}">${url}</a>. Ett skriftligt svar med offertnumret går också bra. Inget byggs förrän offerten och ritningarna är godkända.`,
-    reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum' } as Record<ManualReason, string>,
+    reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum', wayIn: 'Vägen in' } as Record<ManualReason, string>,
   },
 }
 

@@ -1533,7 +1533,7 @@ describe('session 38: extras named under the totals, Peppol ID from the organisa
     const { parseOrderDraft, emptyOrderDraft } = await import('./cart')
     expect(parseOrderDraft(null)).toEqual(emptyOrderDraft())
     expect(parseOrderDraft('not json')).toEqual(emptyOrderDraft())
-    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '', narrowest: '' })
+    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '', narrowest: '', collectionTimes: '' })
     expect(parseOrderDraft(JSON.stringify({ heaviest: 'abc', notes: 5 }))).toEqual(emptyOrderDraft())
     expect(parseOrderDraft(JSON.stringify({ heaviestOn: 'x'.repeat(500) })).heaviestOn).toHaveLength(300)
   })
@@ -1776,7 +1776,7 @@ describe('session 42', () => {
   it('reads the contact fields kept for the tab and nothing of the wrong shape', () => {
     expect(parseContactDraft(null)).toEqual(emptyContactDraft())
     expect(parseContactDraft('{')).toEqual(emptyContactDraft())
-    expect(parseContactDraft(JSON.stringify({ name: 'Anna', email: 5, phone: 'x'.repeat(100), address: 'Storgatan 1' }))).toEqual({ name: 'Anna', email: '', phone: 'x'.repeat(60), address: 'Storgatan 1', copyTo: '' })
+    expect(parseContactDraft(JSON.stringify({ name: 'Anna', email: 5, phone: 'x'.repeat(100), address: 'Storgatan 1' }))).toEqual({ name: 'Anna', email: '', phone: 'x'.repeat(60), address: 'Storgatan 1', copyTo: '', invoiceAddress: '', invoiceAddressDiffers: false })
   })
   it('takes back a sent receipt only with a reference of our shape and at least one line', () => {
     const ok = { ref: 'SK-20261226-AB12', items: [{ qty: 1 }], total: 4250 }
@@ -2181,5 +2181,61 @@ describe('session 49: the date verdict, the narrowest way in, public-body number
     expect(zero.some((m) => m.startsWith('Permitted deviation'))).toBe(true)
     const set = quoteMissing(r, { ...emptyQuoteAnswers(), paymentDays: 30, toleranceMm: 1 })
     expect(set.some((m) => m.startsWith('Payment days') || m.startsWith('Permitted deviation'))).toBe(false)
+  })
+})
+
+describe('session 50: a way in that does not pass is a question for the quote, carrier days, the invoice address kept, a changed request', () => {
+  const base50 = { ref: 'SK-20261228-AB12', customer: 'organisation' as const, handover: 'collect' as const, packing: 'assembled' as const, invoice: 'email' as const, placement: 'unknown' as const, sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+  const table = { width: 1600, depth: 700, height: 900 }
+  const cube = { width: 400, depth: 350, height: 400 }
+  it('asks the quote when a piece has no side under the opening, and not when flat-packed or when it passes', async () => {
+    const { manualReasons: mr, wordReasons: wr } = await import('./documents')
+    expect(mr({ ...base50, narrowestMm: 380 }, '2026-12-28', 5, [], [table, cube])).toEqual(['wayIn'])
+    expect(mr({ ...base50, narrowestMm: 380 }, '2026-12-28', 5, [], [cube])).toEqual([])
+    expect(mr({ ...base50, narrowestMm: 380, packing: 'flat' }, '2026-12-28', 5, [], [table])).toEqual(['flatPack'])
+    expect(mr({ ...base50, narrowestMm: 380 }, '2026-12-28', 5)).toEqual([])
+    expect(wr).toContain('wayIn')
+  })
+  it('counts a delivery back from the day the pieces leave when the carrier days are known', async () => {
+    const { leaveBy } = await import('./schedule')
+    const { manualReasons: mr } = await import('./documents')
+    // Tuesday 30 March 2027 follows Easter Monday (29 March) and Good Friday (26 March): two working days back are 25 and 24 March.
+    expect(leaveBy('2027-03-30', 2)).toBe('2027-03-24')
+    expect(leaveBy('2027-04-06', 3)).toBe('2027-04-01')
+    expect(leaveBy('2027-04-06', 0)).toBe('2027-04-06')
+    expect(leaveBy('junk', 3)).toBe('')
+    expect(brand.transitWorkingDays).toBe(null)
+    const deliver = { ...base50, handover: 'deliver' as const, receiveBy: '2027-02-10' }
+    expect(mr(deliver, '2026-12-28', 5)).toEqual(['freight'])
+    expect(mr(deliver, '2026-12-28', 5, [], [], 5)).toEqual(['freight', 'tight'])
+  })
+  it('keeps the invoice address and its tick with the contact fields', () => {
+    expect(parseContactDraft(JSON.stringify({ invoiceAddress: 'Butiksgatan 3', invoiceAddressDiffers: true })).invoiceAddress).toBe('Butiksgatan 3')
+    expect(parseContactDraft(JSON.stringify({ invoiceAddressDiffers: 'yes' })).invoiceAddressDiffers).toBe(false)
+  })
+  it('writes the flat-pack wording, the replaced request and the collection times on the job sheet', async () => {
+    const { workInstruction: wi } = await import('./documents')
+    const items = addToOrder([], defaultDesign(products[0].id), 1)
+    const flat = wi(items, { ...base50, packing: 'flat', narrowestMm: 800 })
+    expect(flat).toContain('largest panel')
+    expect(flat).not.toContain('before gluing up')
+    const changed = wi(items, { ...base50, narrowestMm: 800, replaces: 'SK-20261228-ZZ99', collectionTimes: 'Mondays' })
+    expect(changed).toContain('REPLACES SK-20261228-ZZ99')
+    expect(changed).toContain('CAN COLLECT')
+    expect(changed).toContain('before gluing up')
+  })
+  it('has the new wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      expect(o.stripLeaves('6 April 2027', '2 March 2027')).toContain('2 March 2027')
+      expect(o.pastDateOf('receive', '1 December 2026', false)).toContain('1 December 2026')
+      expect(o.stripReceiveAfterOpening('30 April 2027', '10 April 2027', true)).toContain('10 April 2027')
+      expect(o.doneChangeHint('SK-20261228-AB12')).toContain('SK-20261228-AB12')
+      expect(o.narrowestNotChecked('90')).toContain('90')
+      expect(o.reasons.wayIn.length).toBeGreaterThan(10)
+      expect(o.notesHint).not.toMatch(/sketch|skiss/)
+      expect(dictFor(lang).landing.heroPrivate('5 313 kr')).not.toMatch(/Paying yourself|Betalar du själv/)
+    }
   })
 })

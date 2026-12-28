@@ -32,6 +32,13 @@ export const brand = {
    * `quoteValidDays` above is the third.
    */
   paymentDays: null as number | null,
+  /**
+   * Working days the carrier needs from the workshop to the customer's door (session 50). The carrier's
+   * to give, so null until then: a delivery is then never called "in time" on the order page, only
+   * "leaves the workshop by". With a number, the approval day is counted back from the receiving day
+   * less these days and the green verdict returns.
+   */
+  transitWorkingDays: null as number | null,
   toleranceMm: null as number | null,
   /**
    * Who the seller is (session 27). A private buyer has to be told this before ordering

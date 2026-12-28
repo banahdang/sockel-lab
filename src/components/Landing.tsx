@@ -206,7 +206,7 @@ export function Landing() {
             {t.landing.cta}
           </a>
           <p className="hero-cta-private">
-            <a href={`?${STUDENT_PLINTH}&vat=inc&buyer=private`} id="hero-private">
+            <a href={`?${STUDENT_PLINTH}&vat=inc`} id="hero-private">
               {t.landing.heroPrivate(studentPrice)}
             </a>
           </p>

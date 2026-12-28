@@ -109,3 +109,23 @@ export function readyFrom(fromIso: string, leadTimeWeeks: number): string {
   if (!Number.isFinite(from)) return ''
   return new Date(from + leadTimeWeeks * 7 * DAY_MS).toISOString().slice(0, 10)
 }
+
+/**
+ * Session 50 (verification 49, E1): the day the pieces have to leave the workshop to be at the door on
+ * `receiveIso`, counting back `transitWorkingDays` working days (weekends and Swedish non-working days skipped).
+ */
+export function leaveBy(receiveIso: string, transitWorkingDays: number): string {
+  let t = Date.parse(`${receiveIso}T00:00:00Z`)
+  if (!Number.isFinite(t)) return ''
+  let left = Math.max(0, Math.round(transitWorkingDays))
+  const off = (ms: number) => {
+    const d = new Date(ms)
+    const iso = d.toISOString().slice(0, 10)
+    return d.getUTCDay() === 0 || d.getUTCDay() === 6 || swedishNonWorkingDays(d.getUTCFullYear()).includes(iso)
+  }
+  while (left > 0) {
+    t -= DAY_MS
+    if (!off(t)) left -= 1
+  }
+  return new Date(t).toISOString().slice(0, 10)
+}

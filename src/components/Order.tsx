@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem } from '../core/cart'
+import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, orderToLink, choicesToLink, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem } from '../core/cart'
 import { pieceScheduleCsv, isPublicBodyNumber, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
-import { approveBy, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
+import { approveBy, leaveBy, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { loadBuyer, saveBuyer, useVatView } from '../core/vatview'
@@ -835,7 +835,7 @@ export function Order() {
                 ...(!isPrivate && meta.organisation.trim() ? [s.requestOrg(meta.organisation.trim())] : []),
                 ...(!isPrivate && meta.reference.trim() ? [s.requestRef(meta.reference.trim())] : []),
                 ...(lc.deadline !== '' ? [o.doneChoice.opening(longDate(lc.deadline))] : []),
-                ...(lc.receiveBy !== '' ? [(lc.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(lc.receiveBy))] : []),
+                ...(lc.receiveBy !== '' ? [(lc.exactDay ? o.doneExactDay : lc.handover === 'collect' ? o.doneChoice.collectBy : o.doneChoice.receiveBy)(longDate(lc.receiveBy))] : []),
                 // Session 48 (verification 45, G6): the sheet that gets approved says that two totals were asked for.
                 ...(lc.handover === 'deliver' && lc.bothTotals ? [o.doneBothTotals] : []),
               ],
@@ -908,9 +908,15 @@ export function Order() {
   }
   const lineKey = (it: OrderItem) => lineKeyIn(items, it)
   const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
+  // Session 50 (critique 50, no. 1): a sent request opened again to be changed; the new one names the one it replaces.
+  const [replaces, setReplaces] = useState(loadReplaces)
+  const contactSnap = useRef<ReturnType<typeof emptyContactDraft> | null>(null)
   // Session 49: the invoice address of a company that collects (no delivery address is asked then), or one that differs from the delivery address.
-  const [invoiceAddress, setInvoiceAddress] = useState('')
-  const [invoiceAddressDiffers, setInvoiceAddressDiffers] = useState(false)
+  // Session 50 (verification 49, E3): both are kept with the other contact fields, so a reload does not empty them.
+  const invoiceAddress = contact.invoiceAddress
+  const setInvoiceAddress = (v: string) => setContact((c) => ({ ...c, invoiceAddress: v }))
+  const invoiceAddressDiffers = contact.invoiceAddressDiffers
+  const setInvoiceAddressDiffers = (v: boolean) => setContact((c) => ({ ...c, invoiceAddressDiffers: v }))
   // Session 45: a request sent earlier from this tab; a forgotten piece can be tied to it instead of becoming an unconnected order.
   const [lastRef] = useState(loadLastRef)
   // Session 48 (verification 45, G2): an unticked "belongs with" stays unticked over a reload, so a separate order is not tied by accident.
@@ -950,14 +956,16 @@ export function Order() {
   // Kept for this tab, so a reload or a trip to the 3D view does not reset what was chosen.
   useEffect(() => saveChoices(linkChoices()), [handover, packing, edges, cable, feet, access, speed, exactDay, bothTotals, sample, matched, placement, deadline, receiveBy])
   /** Session 49: the narrowest door or lift on the way in, as the customer measured it. No standard door width is assumed. */
-  const narrowestMm = Number(draft.narrowest) >= 300 && Number(draft.narrowest) <= 5000 ? Math.round(Number(draft.narrowest)) : null
+  // Session 50 (verification 49, E7): only a whole number of millimetres from 300 to 5000 is compared; anything else gets a line under the field and does not block sending.
+  const narrowestMm = /^\d+$/.test(draft.narrowest.trim()) && Number(draft.narrowest) >= 300 && Number(draft.narrowest) <= 5000 ? Number(draft.narrowest) : null
+  const narrowestBad = draft.narrowest.trim() !== '' && narrowestMm === null
   const tooWide = narrowestMm === null || packing === 'flat' ? [] : items.filter((it) => Math.min(it.design.width, it.design.depth, it.design.height) >= narrowestMm)
   const changedCount = [packing !== 'assembled', edges !== 'eased', cable !== 'none', feet, Number(heaviest) > 0, matched, sample].filter(Boolean).length
   const termLines = o.terms(customer === 'organisation', brand.paymentDays, brand.toleranceMm, brand.quoteValidDays)
   /** null = follow the customer type: private buyers see prices incl. VAT, organisations excl. */
   const [vatView, setVatView] = useVatView()
   const [status, setStatus] = useState<'editing' | 'sending' | 'failed'>('editing')
-  type Sent = { ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[]; copyTo: string; email?: string; approveBy?: string; /** Session 43: what the administration asks about, and what the order sheet needs after the fields are emptied. Absent in a receipt kept from before. */ admin?: { project: string; organisation: string; orgNumber: string; reference: string; invoice: string; invoiceTo: string; address: string; notes: string; heaviest: string; cablePieces: string } }
+  type Sent = { ref: string; items: OrderItem[]; total: number; inc: boolean; choices: OrderChoices; reasons: ManualReason[]; copyTo: string; email?: string; approveBy?: string; /** Session 43: what the administration asks about, and what the order sheet needs after the fields are emptied. Absent in a receipt kept from before. */ admin?: { project: string; organisation: string; orgNumber: string; reference: string; invoice: string; invoiceTo: string; address: string; invoiceAddress?: string; narrowestRaw?: string; notes: string; heaviest: string; cablePieces: string } }
   // Session 42: the receipt of the last request comes back after a reload, as long as no new order has been started.
   const [sent, setSentState] = useState<Sent | null>(() => (linked || loadOrder().length > 0 ? null : loadSentReceipt<Sent>()))
   const setSent = (v: Sent | null) => {
@@ -997,7 +1005,9 @@ export function Order() {
   const earliest = new Date(today.getTime() + brand.leadTimeWeeks * 7 * 24 * 3600 * 1000)
   const longDate = (iso: string) =>
     new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' })
-  const needed = neededBy(deadline, receiveBy)
+  const neededRaw = neededBy(deadline, receiveBy)
+  // Session 50 (E1): with the carrier's days known, a delivery is counted back from the day the pieces have to leave the workshop.
+  const needed = handover === 'deliver' && receiveBy !== '' && neededRaw === receiveBy && brand.transitWorkingDays !== null ? leaveBy(receiveBy, brand.transitWorkingDays) : neededRaw
   /** Session 49 (verification 48, D7): while the year is typed on a keyboard the field passes through 0002, 0020, 0202; no verdict until it is a year. */
   const yearTyping = (deadline !== '' && deadline < '2000-01-01') || (receiveBy !== '' && receiveBy < '2000-01-01')
   const pastDate = !yearTyping && ((deadline !== '' && deadline < isoDate(today)) || (receiveBy !== '' && receiveBy < isoDate(today)))
@@ -1006,6 +1016,11 @@ export function Order() {
   const approvalSoon = needed !== '' && !tight && approveBy(needed, brand.leadTimeWeeks) <= approvalSoonLimit(isoDate(today))
   /** Session 38: a delivery with an opening date but no latest receiving day is counted to the day the pieces leave the workshop. */
   const openingOnly = handover === 'deliver' && deadline !== '' && receiveBy === ''
+  /** Session 50 (verification 49, E5): a collection counted to the opening day itself leaves no day for collecting and setting up. */
+  const collectOpeningOnly = handover === 'collect' && deadline !== '' && receiveBy === ''
+  /** Session 50 (E1): for a delivery the receiving day is the day the pieces leave the workshop until the carrier's days are known (site.ts). */
+  const transitKnown = brand.transitWorkingDays !== null
+  const leavesOnly = handover === 'deliver' && receiveBy !== '' && !transitKnown
   /** Session 39: an exact delivery day without its date was sent as "no" without a word. Now the date is required while the box is ticked. */
   const exactNeedsDate = handover === 'deliver' && exactDay && receiveBy === ''
   const exactOnDayOff = handover === 'deliver' && exactDay && receiveBy !== '' && ([0, 6].includes(new Date(`${receiveBy}T00:00:00Z`).getUTCDay()) || swedishNonWorkingDays(Number(receiveBy.slice(0, 4))).includes(receiveBy))
@@ -1043,7 +1058,9 @@ export function Order() {
     speed,
     exactDay: handover === 'deliver' && exactDay,
     bothTotals: handover === 'deliver' && bothTotals,
-    belongsWith: lastRef !== '' && belongs ? lastRef : '',
+    belongsWith: lastRef !== '' && belongs && lastRef !== replaces ? lastRef : '',
+    ...(replaces !== '' ? { replaces } : {}),
+    ...((handover === 'collect' || bothTotals) && draft.collectionTimes.trim() !== '' ? { collectionTimes: cleanPieces(draft.collectionTimes) } : {}),
     address: handover === 'deliver' ? address : '',
     receivingHours: handover === 'deliver' ? receivingHours.trim() : '',
     invoice,
@@ -1064,7 +1081,7 @@ export function Order() {
     ...(customer === 'organisation' && invoice === 'peppol' && invoiceDraft.to.peppol.trim() === '' ? { peppolMissing: true } : {}),
     language: lang,
   })
-  const reasonsFor = (c: OrderChoices) => manualReasons(c, isoDate(today), brand.leadTimeWeeks, brand.productionPauses)
+  const reasonsFor = (c: OrderChoices) => manualReasons(c, isoDate(today), brand.leadTimeWeeks, brand.productionPauses, items.map((it) => it.design), brand.transitWorkingDays)
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
@@ -1125,7 +1142,10 @@ export function Order() {
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('ifNotSuitable', Number(heaviest) > 0 ? (draft.ifUnsuitable === 'stronger' ? 'quote a stronger version too' : draft.ifUnsuitable === 'leaveOut' ? 'leave that piece out' : 'ask me in the quote (standard)') : 'n/a (no weight given)')
     body.set('totalForCollectionToo', handover === 'deliver' && bothTotals ? 'yes: state both totals in the quote' : 'no')
-    body.set('belongsWith', lastRef !== '' && belongs ? `${lastRef}: quote both together, one freight line` : 'none')
+    body.set('belongsWith', lastRef !== '' && belongs && lastRef !== replaces ? `${lastRef}: quote both together, one freight line` : 'none')
+    body.set('replaces', replaces !== '' ? `${replaces}: changed by the customer before the quote, drop that request` : 'none')
+    body.set('collectionTimes', (handover === 'collect' || bothTotals) && draft.collectionTimes.trim() !== '' ? draft.collectionTimes.trim() : 'not given')
+    if (narrowestBad) body.set('narrowestRaw', `not compared: "${draft.narrowest.trim()}" is outside 300-5000 mm`)
     body.set('edges', edges === 'eased' ? 'eased (standard)' : `${edges}, price in the quote`)
     body.set('cableOpening', cable === 'none' ? 'none (standard)' : `${cable === 'hole' ? 'hole in the top only' : cable === 'top' ? 'notch at the floor and hole in the top' : 'notch at the floor'}, ${cleanPieces(cablePieces) || 'every piece'}, price in the quote`)
     body.set('adjustableFeet', feet ? 'requested, price in the quote' : 'no (standard)')
@@ -1155,9 +1175,12 @@ export function Order() {
       })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const org = customer === 'organisation'
-      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: org ? String(form.get('copyTo') ?? '').trim() : '', email: String(form.get('email') ?? '').trim(), approveBy: approval, admin: { project: project.trim(), organisation: org ? invoiceDraft.organisation.trim() : '', orgNumber: org ? invoiceDraft.orgNumber.trim() : '', reference: org ? invoiceDraft.reference.trim() : '', invoice: org ? invoice : '', invoiceTo: org ? (invoice === 'email' && invoiceSame ? String(form.get('email') ?? '').trim() : invoiceDraft.to[invoice].trim()) : '', address: handover === 'deliver' ? address.trim() : '', notes: notes.trim(), heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces } })
+      setSent({ ref, items, total: subtotal, inc: showInc, choices, reasons, copyTo: org ? String(form.get('copyTo') ?? '').trim() : '', email: String(form.get('email') ?? '').trim(), approveBy: approval, admin: { project: project.trim(), organisation: org ? invoiceDraft.organisation.trim() : '', orgNumber: org ? invoiceDraft.orgNumber.trim() : '', reference: org ? invoiceDraft.reference.trim() : '', invoice: org ? invoice : '', invoiceTo: org ? (invoice === 'email' && invoiceSame ? String(form.get('email') ?? '').trim() : invoiceDraft.to[invoice].trim()) : '', address: handover === 'deliver' ? address.trim() : '', invoiceAddress: org && (handover === 'collect' || invoiceAddressDiffers) ? invoiceAddress.trim() : '', notes: notes.trim(), narrowestRaw: narrowestBad ? draft.narrowest.trim() : '', heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces } })
       setJustSent(true)
       saveLastRef(ref)
+      contactSnap.current = contact
+      saveReplaces(null)
+      setReplaces('')
       setContact(emptyContactDraft())
       // Session 43 (D6): pieces set aside are not thrown away by sending; they are offered again on the empty order.
       setItems([])
@@ -1201,15 +1224,30 @@ export function Order() {
     </p>
   )
 
+  const vanLines = (list: OrderItem[]): string[] => {
+    const h = handlingSummary(list)
+    return h ? [o.weightTotal(orderWeightKg(list)), o.handling(h.pieces, `${h.largestBase.width} × ${h.largestBase.depth}`, h.largestBase.height, h.tallest.height, `${h.tallest.width} × ${h.tallest.depth}`, h.heaviestKg)] : []
+  }
+
   if (sent) {
     const c = sent.choices
     const ad = sent.admin
+    const changeSent = () => {
+      // The text fields come back from what was sent; contact details only if this page view still has them.
+      if (contactSnap.current) saveContactDraft(contactSnap.current)
+      saveOrderDraft({ notes: c.notes, heaviest: c.heaviestObjectKg ? String(c.heaviestObjectKg) : '', heaviestOn: c.heaviestOn ?? '', accessDetails: c.accessDetails ?? '', ifUnsuitable: c.ifUnsuitable ?? '', narrowest: c.narrowestMm ? String(c.narrowestMm) : '', collectionTimes: c.collectionTimes ?? '' })
+      saveReplaces(sent.ref)
+      saveSentReceipt(null)
+      const link = choicesToLink({ handover: c.handover, packing: c.packing, edges: c.edges ?? 'eased', access: c.access ?? 'kerb', speed: c.speed ?? 'usual', cable: c.cable ?? 'none', feet: !!c.feet, exactDay: !!c.exactDay, bothTotals: !!c.bothTotals, sample: c.sample, matched: c.matched, placement: c.placement, deadline: c.deadline, receiveBy: c.receiveBy })
+      window.location.assign(`?order&items=${orderToLink(sent.items)}${link ? `&c=${link}` : ''}&lang=${lang}`)
+    }
     const adminLines = ad
       ? [
           ...(ad.project ? [o.doneAdmin.project(ad.project)] : []),
           ...(ad.organisation ? [o.doneAdmin.orderedBy(ad.organisation, ad.orgNumber)] : []),
           ...(ad.reference ? [o.doneAdmin.reference(ad.reference)] : []),
           ...(ad.invoice ? [o.doneAdmin.invoice(o.invoiceOpts[ad.invoice] ?? ad.invoice, ad.invoiceTo, ad.invoice === 'peppol')] : []),
+          ...(ad.invoiceAddress ? [o.doneAdmin.invoiceAddress(ad.invoiceAddress.replace(/\s*\n\s*/g, ', '))] : []),
           ...(ad.address ? [o.doneAdmin.deliverTo(ad.address.replace(/\s*\n\s*/g, ', '))] : []),
           ...(ad.notes ? [o.doneAdmin.notes(ad.notes)] : []),
         ]
@@ -1242,6 +1280,10 @@ export function Order() {
                 ...(c.handover === 'deliver' ? [o.doneAccess[c.access ?? 'kerb']] : []),
                 ...(c.handover === 'deliver' && c.bothTotals ? [o.doneBothTotals] : []),
                 ...(c.belongsWith ? [o.doneBelongs(c.belongsWith)] : []),
+                ...(c.replaces ? [o.doneReplaces(c.replaces)] : []),
+                ...(c.collectionTimes ? [o.doneChoice.collectionTimes(c.collectionTimes)] : []),
+                ...(ad?.narrowestRaw ? [o.narrowestNotChecked(ad.narrowestRaw)] : []),
+                ...(c.handover === 'collect' || c.bothTotals ? vanLines(sent.items) : []),
                 o.doneChoice.packing[c.packing],
                 o.doneChoice.edges[c.edges ?? 'eased'],
                 ...(c.cable && c.cable !== 'none' ? [o.doneChoice.cable(c.cable, c.cablePieces ?? '')] : []),
@@ -1249,7 +1291,7 @@ export function Order() {
                 ...(c.matched ? [o.doneChoice.matched] : []),
                 ...(c.sample ? [o.doneChoice.sample] : []),
                 ...(c.deadline !== '' ? [o.doneChoice.opening(longDate(c.deadline))] : []),
-                ...(c.receiveBy !== '' ? [(c.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(c.receiveBy))] : []),
+                ...(c.receiveBy !== '' ? [(c.exactDay ? o.doneExactDay : c.handover === 'collect' ? o.doneChoice.collectBy : o.doneChoice.receiveBy)(longDate(c.receiveBy))] : []),
                 ...(c.speed === 'rush' ? [o.doneRush] : []),
                 ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
                 ...(c.heaviestOn ? [o.doneChoice.heaviestOn(c.heaviestOn)] : []),
@@ -1284,6 +1326,13 @@ export function Order() {
             <button type="button" className="linklike no-print" id="done-copy-top" onClick={downloadCopy}>
               {o.copy}
             </button>
+          </p>
+          {/* Session 50 (critique 50, no. 1): a mistake seen after sending can be put right without an e-mail: the pieces and choices open again and the new request names this one. */}
+          <p id="done-change" className="no-print">
+            <button type="button" className="linklike" id="done-change-btn" onClick={changeSent}>
+              {o.doneChange}
+            </button>{' '}
+            <span className="muted">{o.doneChangeHint(sent.ref)}</span>
           </p>
           {sent.approveBy ? <p id="done-approve-by">{o.doneApproveBy(new Date(`${sent.approveBy}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), sent.choices.handover === 'deliver')}</p> : null}
           <p className="muted">
@@ -1332,19 +1381,23 @@ export function Order() {
               {sent.choices.handover === 'deliver' && <li>{o.doneAccess[sent.choices.access ?? 'kerb']}</li>}
               {sent.choices.handover === 'deliver' && sent.choices.bothTotals && <li id="done-both-totals">{o.doneBothTotals}</li>}
               {sent.choices.belongsWith && <li id="done-belongs">{o.doneBelongs(sent.choices.belongsWith)}</li>}
+              {sent.choices.replaces && <li id="done-replaces">{o.doneReplaces(sent.choices.replaces)}</li>}
+              {sent.choices.collectionTimes && <li id="done-collection-times">{o.doneChoice.collectionTimes(sent.choices.collectionTimes)}</li>}
+              {(sent.choices.handover === 'collect' || sent.choices.bothTotals) && vanLines(sent.items).map((line, i) => <li key={line} id={i === 0 ? 'done-van' : undefined}>{line}</li>)}
               <li>{o.doneChoice.edges[sent.choices.edges ?? 'eased']}</li>
               {sent.choices.cable && sent.choices.cable !== 'none' && <li>{o.doneChoice.cable(sent.choices.cable, sent.choices.cablePieces ?? '')}</li>}
               {sent.choices.feet && <li>{o.doneChoice.feet}</li>}
               {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
               {sent.choices.sample && <li>{o.doneChoice.sample}</li>}
               {sent.choices.deadline !== '' && <li>{o.doneChoice.opening(longDate(sent.choices.deadline))}</li>}
-              {sent.choices.receiveBy !== '' && <li>{(sent.choices.exactDay ? o.doneExactDay : o.doneChoice.receiveBy)(longDate(sent.choices.receiveBy))}</li>}
+              {sent.choices.receiveBy !== '' && <li>{(sent.choices.exactDay ? o.doneExactDay : sent.choices.handover === 'collect' ? o.doneChoice.collectBy : o.doneChoice.receiveBy)(longDate(sent.choices.receiveBy))}</li>}
               {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
               {sent.choices.heaviestOn && <li id="done-heaviest-on">{o.doneChoice.heaviestOn(sent.choices.heaviestOn)}</li>}
               {sent.choices.ifUnsuitable && <li id="done-if-unsuitable">{o.doneChoice.ifUnsuitable[sent.choices.ifUnsuitable]}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
               {sent.choices.narrowestMm && <li id="done-narrowest">{o.doneChoice.narrowest(sent.choices.narrowestMm)}</li>}
+              {ad?.narrowestRaw && <li id="done-narrowest-raw">{o.narrowestNotChecked(ad.narrowestRaw)}</li>}
               {sent.choices.accessDetails && <li id="done-access-details">{o.doneChoice.accessDetails(sent.choices.accessDetails)}</li>}
               {sent.copyTo && <li id="done-copy-to">{o.doneCopyTo(sent.copyTo)}</li>}
             </ul>
@@ -1695,9 +1748,11 @@ export function Order() {
             <input id="strip-deadline" type="date" min={isoDate(today)} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
             {/* Session 49 (verification 48, D1, D2, D7; critique 49, no. 2): the verdict is green only when a receiving day is known and the approval day is more than a week off. A year still being typed gets no verdict. */}
             {needed !== '' && !yearTyping && (
-              <span id="strip-verdict" role="status" className={pastDate || tight || approvalSoon ? 'strip-warn' : openingOnly ? 'strip-note' : 'strip-ok'}>
+              <span id="strip-verdict" role="status" className={pastDate || receiveAfterOpening || tight || approvalSoon ? 'strip-warn' : openingOnly || leavesOnly ? 'strip-note' : 'strip-ok'}>
                 {pastDate
-                  ? o.pastDate
+                  ? o.pastDateOf(receiveBy !== '' && receiveBy < isoDate(today) ? 'receive' : 'opening', longDate(receiveBy !== '' && receiveBy < isoDate(today) ? receiveBy : deadline), handover === 'collect')
+                  : receiveAfterOpening
+                    ? o.stripReceiveAfterOpening(longDate(receiveBy), longDate(deadline), handover === 'collect')
                   : tight
                     ? o.stripTight(brand.leadTimeWeeks, receiveBy !== '' ? longDate(needed) : '')
                     : approval === ''
@@ -1706,21 +1761,26 @@ export function Order() {
                         ? o.stripSoon(longDate(approval))
                         : openingOnly
                           ? o.stripOpeningOnly(longDate(approval))
+                          : collectOpeningOnly
+                            ? o.stripCollectOpeningOnly(longDate(deadline), longDate(approval))
+                          : leavesOnly
+                            ? o.stripLeaves(longDate(receiveBy), longDate(approval))
                           : receiveBy !== ''
-                            ? o.stripOkFor(longDate(needed), longDate(approval))
+                            ? o.stripOkFor(longDate(neededRaw), longDate(approval))
                             : o.stripOk(longDate(approval))}
-                {openingOnly && !pastDate && !tight && (
+                {(openingOnly || collectOpeningOnly) && !pastDate && !tight && (
                   <>
                     {' '}
                     <button type="button" className="linklike" id="strip-add-receive" onClick={() => {
                         setDateMoreOpen(true)
-                        requestAnimationFrame(() => {
+                        // Session 50: for a collection the group is closed until this click, so wait for it to open before moving the focus.
+                        window.setTimeout(() => {
                           const el = document.querySelector<HTMLInputElement>('form [name="receiveBy"]')
                           el?.scrollIntoView({ block: 'center' })
                           el?.focus()
-                        })
+                        }, 80)
                       }}>
-                      {o.stripAddReceive}
+                      {collectOpeningOnly ? o.stripAddCollect : o.stripAddReceive}
                     </button>
                   </>
                 )}
@@ -1862,11 +1922,19 @@ export function Order() {
         <form className="order-form" onSubmit={submit} onInput={(e) => guardBlank(e.target)}>
           <h2 id="order-form-top" tabIndex={-1}>{o.who}</h2>
           {/* Session 48 (verification 45, G3): under the heading, so the skip link does not jump past a ticked box. */}
-          {lastRef !== '' && (
+          {lastRef !== '' && lastRef !== replaces && (
             <label className="check same-line belongs-line" id="belongs-line">
               <input type="checkbox" id="belongs-with" checked={belongs} onChange={(e) => setBelongs(e.target.checked)} />
               <span>{o.belongsWith(lastRef)}</span>
             </label>
+          )}
+          {replaces !== '' && (
+            <p className="replaces-line" id="replaces-line" role="status">
+              {o.replacesLine(replaces)}{' '}
+              <button type="button" className="linklike" id="replaces-cancel" onClick={() => { saveReplaces(null); setReplaces('') }}>
+                {o.replacesCancel}
+              </button>
+            </p>
           )}
           <div className="choices">
             <button type="button" className={customer === 'organisation' ? 'on' : ''} aria-pressed={customer === 'organisation'} onClick={() => setCustomer('organisation')}>
@@ -2006,12 +2074,39 @@ export function Order() {
             </button>
           </div>
           <p className="muted small" id="handover-note">{handover === 'collect' ? o.collectNote(packing === 'flat') : bothTotals ? o.bothNote : o.deliverNote}</p>
+          {/* Session 50 (critique 50, nos. 4 and 8): for a collection, the figures for the van next to the choice, and when the customer can come. */}
+          {(handover === 'collect' || bothTotals) && handling && (
+            <p className="van-line" id="van-line">{vanLines(items).join(' ')}</p>
+          )}
+          {(handover === 'collect' || bothTotals) && (
+            <>
+              <label htmlFor="collection-times">{o.collectionTimes} <span className="opt">{o.optional}</span></label>
+              <input id="collection-times" type="text" maxLength={120} aria-describedby="collection-times-hint" value={draft.collectionTimes} onChange={(e) => setDraft((d) => ({ ...d, collectionTimes: e.target.value }))} />
+              <p className="field-hint below" id="collection-times-hint">{o.collectionTimesHint}</p>
+            </>
+          )}
           {/* Session 49 (benchmark 48): the narrowest opening on the way in, compared with the pieces as they are built. Optional; nothing is assumed when it is empty. */}
-          <label className="narrowest">
+          <label className="narrowest" htmlFor="narrowest-mm">
             {o.narrowest} <span className="opt">{o.optional}</span>
-            <input name="narrowestMm" id="narrowest-mm" type="number" inputMode="numeric" min={300} max={5000} step={1} value={draft.narrowest} aria-describedby="narrowest-hint" onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value }))} />
-            <span className="field-hint" id="narrowest-hint">{o.narrowestHint}</span>
           </label>
+          {/* Session 50 (verification 49, E7, E9): the hint is outside the label, and a value outside 300 to 5000 mm is explained under the field instead of blocking the send button. Only a usable value is sent. */}
+          <input className="narrowest-input" id="narrowest-mm" type="text" inputMode="numeric" value={draft.narrowest} aria-describedby={narrowestBad ? 'narrowest-range narrowest-hint' : 'narrowest-hint'} aria-invalid={narrowestBad || undefined} onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value.slice(0, 7) }))} />
+          {narrowestMm !== null && <input type="hidden" name="narrowestMm" value={narrowestMm} />}
+          <p className="field-hint below" id="narrowest-hint">{o.narrowestHint}</p>
+          {narrowestBad && (
+            <p className="warn" id="narrowest-range" role="status">
+              {/* Session 50 (critique 50, no. 6): a figure that reads as centimetres is put right with one press; otherwise the request says it was not compared. */}
+              {/^\d+$/.test(draft.narrowest.trim()) && Number(draft.narrowest) >= 30 && Number(draft.narrowest) <= 299 ? (
+                <>
+                  {o.narrowestCm(draft.narrowest.trim())}{' '}
+                  <button type="button" className="linklike" id="narrowest-use-mm" onClick={() => { setDraft((d) => ({ ...d, narrowest: String(Number(d.narrowest) * 10) })); document.getElementById('narrowest-mm')?.focus() }}>
+                    {o.narrowestUseMm(Number(draft.narrowest) * 10)}
+                  </button>{' '}
+                </>
+              ) : null}
+              {o.narrowestRange}
+            </p>
+          )}
           {narrowestMm !== null && (
             <p className={tooWide.length > 0 ? 'warn' : 'muted small'} id="narrowest-verdict" role="status">
               {tooWide.length > 0
@@ -2028,11 +2123,11 @@ export function Order() {
             </label>
           )}
           {customer === 'organisation' && (handover === 'collect' || invoiceAddressDiffers) && (
-            <label>
-              {o.invoiceAddress}
-              <textarea name="invoiceAddress" id="invoice-address" rows={2} required autoComplete="street-address" value={invoiceAddress} onChange={(e) => setInvoiceAddress(e.target.value)} />
-              <span className="field-hint">{o.invoiceAddressHint}</span>
-            </label>
+            <>
+              <label htmlFor="invoice-address">{o.invoiceAddress}</label>
+              <textarea name="invoiceAddress" id="invoice-address" rows={2} required autoComplete="street-address" aria-describedby="invoice-address-hint" value={invoiceAddress} onChange={(e) => setInvoiceAddress(e.target.value)} />
+              <p className="field-hint below" id="invoice-address-hint">{o.invoiceAddressHint}</p>
+            </>
           )}
           {handover === 'deliver' && (
             <label>
@@ -2118,7 +2213,7 @@ export function Order() {
           {openingOnly && <p className="warn" id="opening-only">{o.openingOnly}</p>}
           {receiveAfterOpening && <p className="warn">{o.receiveAfterOpening}</p>}
           {installDays > 0 && <p className="muted small">{o.installDays(installDays)}</p>}
-          {pastDate && <p className="warn" id="past-date" role="alert">{o.pastDate}</p>}
+          {pastDate && <p className="warn" id="past-date" role="alert">{o.pastDateOf(receivePast ? 'receive' : 'opening', longDate(receivePast ? receiveBy : deadline), handover === 'collect')}</p>}
           <p className={tight ? 'warn' : 'muted small'}>
             {tight ? o.tight(brand.leadTimeWeeks) : o.usual(brand.leadTimeWeeks)}
           </p>

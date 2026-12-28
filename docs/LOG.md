@@ -2,6 +2,71 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-28 06:52 UTC (50차)
+
+출발점: 49차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(49d25b6) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-28 01:40 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 21e2147**(state ready, 배포 2026-12-28 01:12:33 UTC. 이 세션이 Netlify에서 읽음) = 49차의 사이트 커밋 = 저장소 main의 사이트 코드(그 뒤 커밋 49d25b6은 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(152 → 157개). 메일 0통.
+
+평가(49차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(일곱째 바퀴. 룬드의 도자기·디자인 가게, 회사, 큐브 셋·받침 넷·전시 테이블 하나 = 25 850 kr 부가세 별도, 빌린 밴으로 수령, 개막일 없음 "3월에". 첫 화면 → 구성기 → 주문 → 보내기 → 보낸 뒤 → 답하는 쪽. 1280·390·320, 영어·스웨덴어, POST 가로챔). **opus 비평**(`docs/design/critique-50.md`, 순위 10). 찾은 막힘과 고친 것:
+1. **보낸 뒤 틀린 것을 알아도 고칠 길이 없음**(비평 1위. FAQ는 "승인 전까지 바꿀 수 있다"는데 화면에는 인쇄·사본·"새 주문"뿐) → 보낸 뒤 화면에 "Something wrong? Change the request": 가구·선택·글 칸이 다시 열리고, 다시 보내면 `replaces=SK-…`가 접수 내용·기록·작업 지시서("REPLACES SK-…: drop that request")에 실림. 양식 위에 "You are changing SK-…" 띠와 "Send it as a separate request instead".
+2. **첫 화면의 "Paying yourself?" 링크가 자기 돈으로 사는 회사를 개인 구매자로 바꿈**(비평 2위: `buyer=private`가 탭에 남아 회사 칸이 사라지고 소비자 조건이 나옴) → 링크에서 `buyer=private`를 빼고 글을 "Example: a plinth …"로. 학생 탭의 링크는 그대로.
+3. **수령을 고르면 언제 올 수 있는지 말할 칸이 없음**(비평 4위) → "Which days and times can you collect?"(선택. 수령·"둘 다"에서). 접수 내용 `collectionTimes`, 기록, 작업 지시서("CAN COLLECT …"), 보낸 뒤 화면·사본.
+4. **밴에 필요한 숫자가 수령 단추에서 1 600 px 위에 작게, 보낸 뒤에는 없음**(비평 8위) → 수령 단추 밑에 무게·가장 큰 것·가장 무거운 것 한 문단(`#van-line`, 14 px 본문색), 보낸 뒤 화면(`#done-van`)과 사본에도.
+5. **문 폭에 90(cm)을 적고 보내면 말없이 버려짐**(비평 6위. 이 세션의 E7 고침이 만든 틈) → 30 ~ 299면 "90 looks like centimetres. [Use 900 mm]". 고치지 않고 보내면 `narrowestRaw`로 실리고 보낸 뒤 화면·사본에 "not compared, "90" is outside 300–5000 mm".
+6. **개막일이 없는 손님에게 날짜 답이 "개막일" 이야기**(비평 7위) → 수령은 날짜 하나로 답함: "In time: ready to collect by 15 March 2027 if you approve the drawings by 8 February 2027. … Is that day an opening?" + 링크(둘째 날짜는 권유).
+7. "보내고 싶은 스케치"(비평 10위: 파일을 붙일 곳이 없음) → Notes 안내를 "describe it here in words and sizes … Files cannot be attached here."
+8. 검수 49의 결함: **E1**(배송에서 받는 날을 적으면 여유 0일이 녹색) → 운송 일수를 모르는 동안 배송은 녹색을 쓰지 않음("The pieces leave the workshop by 6 April 2027 if … The carrier's days come after that …"), 받는 날이 개막보다 늦으면 경고. `site.ts`에 `transitWorkingDays: null`(값이 오면 그만큼 거꾸로 세고 녹색이 돌아옴) / **E2**(못 지나는 가구가 "표준 선택뿐") → 새 사유 `wayIn`: 접수 내용·기록의 `openQuestions`·보낸 뒤 "The quote will answer"·견적의 빈칸 / **E3** 청구 주소와 체크를 탭에 보관 / **E4** 보낸 뒤 화면·사본에 "Invoice address: …" / **E5** → 위 6(녹색은 두되 문장이 그날이 개막이면 날을 더 적으라고 함: 판단) / **E6** 지난 날짜 안내가 어느 칸의 어느 날인지 말함 / **E7** 범위 밖 값은 칸 밑 한 줄, 보내기를 막지 않음, 정수만 견줌 / **E8** 납작 포장이면 작업 지시서가 "largest panel"로 / **E9** 안내를 label 밖으로(반입 폭·청구 주소), `#freight-label:focus-visible` 윤곽 / **E10** "Invoice address" / "Fakturaadress". 수령일 때 보낸 뒤의 "Latest day to receive" → "Latest day to collect".
+사이트로 풀 수 없는 막힘(그대로): 하중 수치, 판매자 연락처, 운임과 운송 일수의 값, 견적이 오는 날 수. 이번에 하지 않은 비평 항목: 3위(선택 사양을 가구마다), 5위(쌓기·벽 고정 안 됨을 제목 밑으로), 9위(첫 화면의 가게용 한 줄)와 "작은 것" 여덟(PLAN 9절 50차에 까닭).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 8(고객 화면 17건, 작업 지시서 3줄).
+- 서비스의 폭(나): 고를 수 있는 것 **31 / 37 → 33 / 39**(수령할 수 있는 요일·시간, 보낸 요청 고치기). 품목 7종 그대로. PLAN 9절 50차.
+- 자동 연계(다): AUTOMATION 35절: 새 사유 `wayIn`(견적의 말로 답하는 빈칸), 접수 필드 셋(`replaces`, `collectionTimes`, `narrowestRaw`), 작업 지시서 세 줄, `transitWorkingDays` 자리값. 조건 6 / 12 그대로.
+- 잠재 고객(라): **454곳**(+5: 덴마크의 공공 전시장. 리서치의 11곳 가운데 자체 쪽을 본문으로 본 5곳만, 모두 "보류"). 3daysofdesign 2027은 6월 9 ~ 11일(공식 쪽 본문), CHART 8월 26 ~ 29일은 비공식 매체의 검색 결과뿐(미확인). MARKETING 50차 절.
+- 운영(마): OPS 50차 절: 정부 법안 prop. 2026/27:12(riksdagen 공식 자료)에서 **공제액 3 500 kr을 새 법에 옮기지 않는다는 취지**와 면책 8개 호(3 kap. 5 §)의 앞부분을 읽음. 공포본 SFS 2026:1969와 의회 수정 여부는 여전히 미확인. 공개 자료 정리, 자문 아님.
+- 벤치마크: Puffin Plastics(영국, 아크릴 좌대. 치수 계산기 + 장바구니, 치수에 따라 두께 자동). BENCHMARK 50차 절.
+- 테스트 157개(+5: `wayIn`, 운송 일수와 `leaveBy`, 청구 주소 보관, 작업 지시서의 세 줄, 새 문안이 두 언어에).
+
+내린 판단(DIRECTION 표에 10줄): 배송은 운송 일수를 모르는 동안 녹색을 쓰지 않음 / 수령은 날짜 하나로 "In time"(검수 49의 E5와 달리 녹색을 둠) / 운송 일수는 지어내지 않고 자리값 / 못 지나는 가구는 견적의 질문 / 보낸 요청은 고객이 스스로 고침(취소 단추는 51차) / 첫 화면 링크는 구매자 유형을 바꾸지 않음 / 범위 밖 반입 폭은 보내기를 막지 않음 / Thorvaldsens의 전화는 적지 않음 / 리서치의 약한 6곳은 넣지 않음 / 비평 3·5·9위는 51차.
+
+### 검수 목록 (50차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`)
+SHOP50 = `?order&items=cube.400.350.400.18.birch.oil*3~riser.400.250.150.18.birch.oil*4~table.1600.700.900.18.birch.oil*1`
+1. `SHOP50`(배송): `#strip-deadline`에 2027-04-10 → `#strip-verdict` class `strip-note`(49차 그대로). `#strip-add-receive`를 누르고 `#receive-by`에 2027-04-06 → class **`strip-note`**(녹색 아님), 글 "The pieces leave the workshop by 6 April 2027 if the drawings are approved by 2 March 2027. The carrier's days come after that and the quote gives them, so approve earlier than that day." / "Möblerna lämnar verkstaden senast 6 april 2027 om ritningarna godkänns senast 2 mars 2027. Fraktdagarna kommer efter det och anges i offerten, så godkänn tidigare än den dagen."
+2. 1번에서 `#receive-by`를 2027-04-30으로 → `strip-warn` "The latest day to receive the pieces, 30 April 2027, is after the opening, 10 April 2027. Check the two dates." / "Sista dag att ta emot möblerna, 30 april 2027, ligger efter öppningen, 10 april 2027. Kontrollera de två datumen." `#receive-by`를 2026-12-01로 → `strip-warn`과 `#past-date` 둘 다 "The latest day to receive the pieces, 1 December 2026, has passed. Check the year." / "Sista dag att ta emot möblerna, 1 december 2026, har passerat. Kontrollera årtalet."
+3. `SHOP50`: `#handover-collect`를 누르고 `#strip-deadline`에 2027-03-15(받는 날 비움) → class `strip-ok`, "In time: ready to collect by 15 March 2027 if you approve the drawings by 8 February 2027. The quote confirms the dates. Is that day an opening?" / "Hinner: klart att hämta senast 15 mars 2027 om ni godkänner ritningarna senast 8 februari 2027. Offerten bekräftar datumen. Är den dagen en öppning?" + 단추 `#strip-add-receive` "Add the latest day you can collect, to leave days for setting up" / "Ange sista dag ni kan hämta, så finns dagar för uppställning". 누르면 초점이 `#receive-by`(전에는 수령에서 초점이 옮겨 가지 않음).
+4. `SHOP50`, 수령: `#handover-note` 밑에 `#van-line`("Calculated weight of the order: about 66 kg. … 8 pieces. Largest footprint 1600 × 700 mm (900 mm high). … Heaviest single piece about 33 kg." / "Beräknad vikt för beställningen: cirka 66 kg. … 8 möbler. …"). 1280에서 x 854, 388 × 102 px, 390에서 x 20, 350 × 102, 320에서 280 × 136. 그 밑에 칸 `#collection-times`(label "Which days and times can you collect? optional" / "Vilka dagar och tider kan ni hämta? valfritt"; 1280에서 388 × 41, 390에서 350 × 42). 배송에서는 둘 다 없음, `#handover-both`에서는 둘 다 있음.
+5. `SHOP50`: `#narrowest-mm`(이제 `type="text"`, 폭 160 px, label 글은 "Narrowest door or lift on the way in, in mm optional"뿐, 안내 `#narrowest-hint`는 label 밖)에 90 → `#narrowest-range`(class `warn`) "90 looks like centimetres." + 단추 `#narrowest-use-mm` "Use 900 mm" / "90 ser ut som centimeter." + "Använd 900 mm", 이어서 "Give the clear opening in whole millimetres, from 300 to 5000 (90 cm is 900). The request can be sent without it." 단추를 누르면 칸이 900, `#narrowest-verdict` "Every piece has at least one side under 900 mm. …". 0·299·5001·800.5에는 `#narrowest-range`만(단추 없음: 0과 5001과 800.5), `#narrowest-verdict` 없음. **보내기는 막히지 않음.**
+6. `SHOP50`, 수령, 단체, `#narrowest-mm` 380, `#collection-times` "Mondays", 이름·메일·회사 이름·`#invoice-address`를 채워 보내면: POST에 `manualReasons=wayIn`, `orderRecord.openQuestions`가 `["wayIn"]`, `collectionTimes=Mondays`, `replaces=none`, `jobSheet`에 "CAN COLLECT". 보낸 뒤 화면의 "The quote will answer" / "Offerten svarar på"에 "Whether the pieces that do not pass your narrowest opening can be made or packed another way" / "Om möblerna som inte går genom er smalaste öppning kan göras eller packas på annat sätt", "Invoice and delivery"에 "Invoice address: …" / "Fakturaadress: …", "Your choices"에 `#done-collection-times` "Can collect: Mondays" / "Kan hämta: Mondays", `#done-van`(무게 줄), "Latest day to collect" 표기(받는 날을 적었을 때). `#done-copy-top`으로 받은 사본(.txt)에 "kg", "Mondays", 청구 주소가 있음.
+7. 6번에서 380 대신 90을 둔 채 보내면: POST에 `narrowestMm`이 없고 `narrowestRaw=not compared: "90" is outside 300-5000 mm`, 보낸 뒤 `#done-narrowest-raw` "Narrowest door or lift: not compared, "90" is outside 300–5000 mm" / "Smalaste dörr eller hiss: inte jämfört, ”90” ligger utanför 300–5000 mm".
+8. 보낸 뒤 화면: `#done-email` 밑에 `#done-change`(1280에서 x 64, 632 × 60, 390에서 350 × 80), 단추 `#done-change-btn` "Something wrong? Change the request" / "Blev något fel? Ändra förfrågan"(295 × 40), 글 "Your pieces and choices open again. The new request replaces SK-…." / "Möblerna och valen öppnas igen. Den nya förfrågan ersätter SK-….". 누르면 주문 화면이 열리고: 주문 줄 3, `#handover-collect`의 `aria-pressed="true"`, 날짜·`#collection-times`·이름·메일이 그대로(회사 이름은 다시 적어야 함), 양식 위 `#replaces-line` "You are changing SK-…. When you send, this request replaces it. Check your contact details and the text fields." / "Ni ändrar SK-…. När ni skickar ersätter den här förfrågan den. Kontrollera kontaktuppgifterna och textfälten." + 단추 `#replaces-cancel` "Send it as a separate request instead" / "Skicka som en separat förfrågan i stället", `#belongs-line`은 **없음**.
+9. 8번에서 다시 보내면: POST에 `replaces=SK-…: changed by the customer before the quote, drop that request`, `belongsWith=none`, `orderRecord.choices.replaces`가 그 번호, `jobSheet` 첫머리에 "REPLACES SK-…". 보낸 뒤 `#done-replaces` "Replaces SK-…: that request is dropped." / "Ersätter SK-…: den förfrågan stryks.". `#replaces-cancel`을 누르고 보내면 `replaces=none`.
+10. `SHOP50`, 단체, 배송: `#invoice-address-differs`를 켜고 `#invoice-address`(label 글은 "Invoice address" / "Fakturaadress"뿐, `aria-describedby="invoice-address-hint"`)에 주소를 적고 새로고침 → 체크와 주소가 **남아 있음**.
+11. 첫 화면: `#hero-private`의 글 "Example: a plinth 300 × 300 × 900 mm is 5 313 kr incl. VAT. Collect it, or add delivery →" / "Exempel: ett podium 300 × 300 × 900 mm kostar 5 313 kr inkl. moms. Hämta själv, eller lägg till frakt →", href에 `buyer=private`가 **없음**(`&vat=inc`는 있음). 새 탭에서 그 링크 → 담기 → `?order`: "Who is ordering?"에서 켜진 단추는 "Company or organisation" / "Företag eller organisation".
+12. `SHOP50`: Notes 안내 "A size outside the limits, or anything else the form does not cover: describe it here in words and sizes, and we answer in the quote. Files cannot be attached here." / "Ett mått utanför gränserna eller något annat som formuläret inte täcker: beskriv det här med ord och mått, så svarar vi i offerten. Filer går inte att bifoga här."
+13. `?order&items=cube.400.350.400.18.birch.oil*3`, 1280: `#both-instead`에 초점을 두고 Enter → 초점 `#freight-label`, 윤곽 2 px solid(전에는 없음).
+14. 내부(테스트로 확인): 납작 포장 + 반입 폭이면 작업 지시서에 "largest panel"이 있고 "before gluing up"이 없음. `brand.transitWorkingDays`는 null.
+15. `npm test` 157개 통과. 그 가운데 "session 50" 묶음 하나(테스트 다섯).
+16. 화면 오류 0, 1280·390·320 폭과 두 언어에서 첫 화면·`SHOP50`(수령)·보낸 뒤·고치려고 다시 연 주문의 가로 넘침 0(이 세션이 세 폭 모두에서 잼. 답하는 쪽과 `?order&internal`은 이번에 바꾸지 않아 다시 재지 않음).
+
+### 검수 결과
+VERIFY_PLACEHOLDER
+
+막힌 것(오류 문구)
+- 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
+- 리서치: 열람 실패 4(denfrie.dk, glholtegaard.dk, roennebaeksholm.dk, kongegaarden.dk): "PROVENANCE_REQUIRED: The permission request for this URL was not answered in time. Do not retry. …" 검색·열람 30 / 30회에서 멈춤. 덴마크 전시장은 목표 10 ~ 14곳에 5곳.
+- 찾지 못함: SFS 2026:1969 공포본, 의회가 법안을 고쳤는지, Forårsudstillingen 2027 날짜, CHART 2027의 공식 날짜, 벤치마크의 값·부가세 표시·하중.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 스웨덴어 새 문장은 모국어 화자의 검토가 아님(비평이 "Displaybrygga"와 du/ni 섞임을 원어민에게 물으라고 함: 손대지 않음). 고친 요청을 다시 열 때 회사 이름·조직번호·PO는 돌아오지 않음(띠가 확인하라고 말함). 내부 화면에서 `wayIn` 빈칸은 테스트·소스로만.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (51차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 위 "검수 결과"의 목록 밖 결함.
+- 사이트: 가상 고객은 **건축·디자인 사무소 직원**(일곱째 바퀴). 비평 50의 3위(발·납작 포장·모서리·결 맞춤을 가구마다: 주문 줄의 체크), 5위(큐브의 "쌓기·벽 고정 안 됨"을 제목 밑과 주문 줄로), 9위(첫 화면의 가게용 한 줄과 "How ordering works"), 1위의 나머지(보낸 요청 **취소** 단추, 다시 열 때 회사 이름·PO), "작은 것"(수령이면 "any freight" 빼기, 공공 안내 줄, 날짜 표기).
+- 서비스의 폭: 견본을 마감이 섞인 주문에서 어느 마감인지 고르기.
+- 자동 연계: 내부 화면이 `replaces` 기록을 올리면 옛 기록을 닫으라고 말하기, `invoiceAddress`를 견적 초안의 고객 칸으로.
+- 잠재 고객: 덴마크 공공 전시장의 남은 넷(Kongegaarden, Den Frie, Gl. Holtegård, Rønnebæksholm: 자체 쪽부터) 또는 가게·진열(덴마크). 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 공포본이 나오면 9 §의 삭제만 대조하고 닫음.
+
 ## 2026-12-28 00:52 UTC (49차)
 
 출발점: 48차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(edddfac) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-27 20:40 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 603cd60**(state ready, 배포 2026-12-27 19:14:44 UTC. 이 세션이 Netlify에서 읽음) = 48차의 사이트 커밋 = 저장소 main의 사이트 코드. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(148 → 152개). 메일 0통.
