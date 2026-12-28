@@ -2805,3 +2805,10 @@ main select {
 .order-total .freight-row td.num {
   padding-top: 18px;
 }
+
+/* Session 52: the finishes of the sample, and the question strips of a changed request. */
+.sample-finishes { border: 0; padding: 0; margin: 0.25rem 0 0.75rem 1.75rem; }
+.sample-finishes legend { font-size: 0.875rem; padding: 0; margin-bottom: 0.25rem; }
+.replaces-line p { margin: 0 0 0.5rem; }
+.replaces-line p:last-child { margin-bottom: 0; }
+.replaces-line button { margin-bottom: 0.25rem; }

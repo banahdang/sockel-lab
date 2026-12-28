@@ -2,6 +2,59 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-28 18:52 UTC (52차)
+
+출발점: 51차 항목의 "다음에 볼 것"과 검수 51의 목록 밖 결함 아홉(D1 ~ D9). **푸시 권한 통과**(`git push origin main` → "Everything up-to-date". 작업 폴더는 이미 492f11a = origin/main). 프로젝트 문서의 갱신(12-28 13:20 UTC)이 저장소(13:22)와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 cb951cd**(state ready, 배포 2026-12-28 13:05:00 UTC. 이 세션이 Netlify에서 읽음) = 51차의 사이트 커밋 = 저장소 main의 사이트 코드(그 뒤 두 커밋은 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(161 → 164개). 메일 0통.
+
+평가(51차, 합계 20): 근거 4 / 사업 진전 4 / 사이트·자료 3 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(일곱째 바퀴. 개인 구매자, 무마감 포디움 둘 + 투명 오일 받침 셋, 직접 수령, 견본을 먼저, 보낸 뒤 고치다가 비우고, 다른 가구를 담고, 옛 요청을 철회하거나 남기고, 고치는 중에 친구가 준 주문 링크를 엶. 첫 화면 → 주문 → 보내기 → 고치기 → 비우기 → 큐브 담기 → 철회/유지 → 링크 열기 → 보내기. 1280 영어·390 스웨덴어·320 영어, POST 가로챔. 스크립트 `docs/design/walk-52.cjs`, 화면 `docs/design/empty-1280-en-52.png`, `ask-390-sv-52.png`, `sample-1280-en-52.png`). **opus 비평은 이번에도 없음**(51차가 다시 하라고 했으나 검수 51의 결함 아홉이 먼저였음: 53차에 반드시). 찾은 막힘과 고친 것:
+1. **고치는 중에 주문을 비우면 "대체"가 말없이 풀려 옛 요청이 살아 있음**(검수 51의 D1, 51차의 F3 고침이 만든 틈) → 비워도 대체는 남고, 빈 화면이 "SK-…는 보낸 그대로 우리에게 있다. 지금 더하는 것이 그것을 대체한다"고 말하며 두 단추를 줌: "Withdraw SK-… instead"(그 자리에서 철회를 보냄) / "Keep SK-…: what I add next is a separate order". 다른 가구를 담아 돌아오면 "고치는 중" 띠가 그대로 있음.
+2. **고치는 중에 같은 탭에서 주문 링크를 열면 그 링크의 주문이 옛 요청을 말없이 대체함**(D2) → 링크로 연 주문은 대체하지 않고 맨 위에서 물음: "Should it replace SK-…?" 예 / 아니오. 답하지 않고 보내면 따로 가는 요청(옛 것은 그대로: 잃는 것이 없는 쪽).
+3. **문 폭 칸이 7자에서 잘려 "1 200 mm"가 "1 200 m"이 됨**(D3) → 16자, "millimeter"·"millimetres"도 읽음.
+4. **마감이 섞인 주문에서 견본이 어느 마감인지 말할 수 없음**(51차의 "다음에 볼 것") → 견본을 고르고 주문에 마감이 둘 이상이면 마감마다 체크 칸(모두 켜짐). 접수·보낸 뒤 화면·기록에 실림.
+5. D5: 철회를 보내는 동안 "Change the request"가 눌리지 않음 / D8: 철회가 실패하면 초점이 철회 단추로.
+6. D4(이 세션이 봄): 링크 주문을 "아니오, 따로"로 답하면 옛 요청과의 "함께 견적"도 꺼짐(그만두기와 같은 규칙).
+사이트로 풀 수 없는 막힘(그대로): 하중 수치, 판매자 연락처, 견본의 값과 우편료, 수령 장소의 주소, 견적이 오는 날 수. 이 고객이 메일 없이 끝내지 못하는 곳: 견본 값(견적에서), 수령 장소(견적에서). 하지 않은 것: D6(기록 표의 이중 대체), D7(견주지 못한 문 폭의 원문이 고치기에서 사라짐), D9(철회가 기록 표에 없음), 벽 사이 가구의 "여유를 빼라" 한 줄, opus 비평.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 6(고객 화면 7건).
+- 서비스의 폭(나): 고를 수 있는 것 **34 / 40 → 35 / 41**(견본의 마감 고르기). 품목 7종 그대로. PLAN 9절 52차.
+- 자동 연계(다): AUTOMATION 37절: 빈 화면에서 보낸 철회의 접수 꼴(51차의 철회와 같은 필드, 메일·구매자 유형 없음), 접수의 `sample` 필드가 마감 이름을 실음, 기록의 `choices.sampleFinishes`. 조건 6 / 12 그대로.
+- 잠재 고객(라): **471곳**(+7: 스웨덴 중간 도시의 미술·디자인·건축. 리서치의 9곳 가운데 7곳. 적합도 2 ~ 3뿐, 전시 설계 전문은 새로 찾지 못함). MARKETING 52차 절.
+- 운영(마): 다루지 않음(Riksbank의 referensränta는 12-30 뒤).
+- 벤치마크: **새 곳 없음**. 리서치가 낸 Plinth Supply는 46차에 이미 본 곳(리서치가 "BENCHMARK에 없음"이라 적었으나 틀림: 문서에 두 번 나옴). 이번에 다시 읽힌 것만 BENCHMARK 52차 절에 적음.
+- 테스트 164개(+3: 긴 문 폭 보관, 기록의 견본 마감, 새 문안이 두 언어에. 51차의 테스트 한 줄은 16자에 맞춤).
+
+내린 판단(DIRECTION 표에 7줄): 비운 주문도 대체를 유지하고 화면이 묻는다(51차 판단의 수정) / 링크 주문은 묻고, 답이 없으면 따로 / 견본 마감은 체크 칸, 값은 그대로 견적에서 / 비평 50의 3위(선택 사양을 가구마다)는 닫음 / 리서치 9곳 가운데 7곳만 / Plinth Supply는 새 벤치마크로 세지 않음 / D6·D7·D9는 낮음으로 남김.
+
+### 검수 목록 (52차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 개인 구매자는 이름·메일·`#consumer-ack`·`#handover-collect`로 보낼 수 있음)
+STU52 = `?order&items=podium.400.400.1000.18.raw.oil*2~riser.300.300.200.18.birch.oil*3&buyer=private`
+1. `STU52`: `#narrowest-mm`에 `1 200 mm` → 칸에 그대로 `1 200 mm`(전에는 `1 200 m`), `#narrowest-verdict` "Every piece has at least one side under 1200 mm. …" / "Varje möbel har minst en sida under 1200 mm. …". ` 1200 mm`, `800 millimeter`도 판정이 나옴. `80 cm`는 전처럼 `#narrowest-range` + "Use 800 mm".
+2. `STU52`: 선택 사양 묶음을 펴고 견본("Send me a finish sample before I approve" / "Skicka ett ytprov innan jag godkänner")을 체크 → 그 밑 `#sample-finishes`: "Your order has more than one finish. A sample of which?" / "Beställningen har mer än en ytbehandling. Ytprov av vilken?", 체크 칸 `#sample-finish-raw` "Birch, unfinished (sanded)" / "Björk, obehandlad (slipad)"와 `#sample-finish-birch` "Birch, clear oil" / "Björk, klar olja", 둘 다 켜짐(1280에서 x 882, 360 × 104, 390에서 x 48, 322 × 104). 둘 다 끄면 `#sample-none` "No finish is ticked: the quote asks which one." 마감이 하나뿐인 주문(`?order&items=cube.400.350.400.18.birch.oil*1`)에는 `#sample-finishes` 없음.
+3. 2번에서 `#sample-finish-raw`를 끄고 보냄 → POST `sample=requested: Birch, clear oil. Price in the quote`, 보낸 뒤 `#done-sample` "Finish sample first: Birch, clear oil" / "Ytprov först: Björk, klar olja".
+4. 보낸 뒤 `#done-change-btn` → 줄마다 Remove / "Ta bort"로 비움 → 빈 화면에 `#empty-replaces`(1280에서 x 64, y 372, 632 × 135, 390에서 350 × 158): "SK-… is still with us as you sent it. What you add next replaces it when you send." / "SK-… ligger kvar hos oss som ni skickade den. Det ni lägger till nu ersätter den när ni skickar.", 단추 `#empty-withdraw` "Withdraw SK-… instead" / "Dra tillbaka SK-… i stället", `#empty-keep` "Keep SK-…: what I add next is a separate order" / "Behåll SK-…: det jag lägger till nu är en separat beställning". `sessionStorage`의 `sockel-replaces-v1`이 그 번호로 **남아 있음**(51차에는 지워짐).
+5. 4번 뒤 `?p=cube`에서 "Add to order" → `?order`: `#replaces-top` "You are changing SK-…" 있음. 보내면 `replaces=SK-…: changed by the customer before the quote, drop that request`.
+6. 4번의 빈 화면에서 `#empty-withdraw` → POST: `form-name=order`, `orderRef=SK-…`, `replaces=SK-…: WITHDRAWN by the customer before the quote. Drop that request; nothing replaces it.`, `items=none: withdrawal of SK-…`. 화면: `#empty-withdrawn` "SK-… is withdrawn. No quote will be written for it and nothing is owed."(초점이 그 줄), `#empty-replaces` 사라짐, `sockel-replaces-v1` 없음.
+7. 4번의 빈 화면에서 `#empty-keep`에 초점을 두고 Enter → `#empty-kept` "SK-… stays as you sent it. This is a separate order." / "SK-… ligger kvar som ni skickade den. Det här är en separat beställning."(초점이 그 줄), `sockel-replaces-v1` 없음.
+8. `STU52`를 보냄 → `#done-change-btn` → 같은 탭에서 `?order&items=podium.500.500.900.18.birch.oil*2&buyer=private` → `#replaces-ask`(1280에서 x 64, y 358, 687 × 91, 390에서 350 × 152): "You were changing SK-…, and this order was opened from a link. Should it replace SK-…?" / "Ni höll på att ändra SK-…, och den här beställningen öppnades från en länk. Ska den ersätta SK-…?", 단추 `#replaces-ask-yes` "Yes, it replaces SK-…" / "Ja, den ersätter SK-…", `#replaces-ask-no` "No, SK-… stays as sent" / "Nej, SK-… ligger kvar som den skickades". 이때 `#replaces-top`·`#replaces-line`은 **없음**.
+9. 8번에서 "Yes" → `#replaces-ask` 사라지고 `#replaces-top`(초점), 보내면 `replaces=SK-…: changed by the customer before the quote, drop that request`. "No" → `#replaces-kept` "SK-… stays as you sent it. This is a separate order."(초점), 보내면 `replaces=none`, `belongsWith=none`(`#belongs-with` 체크 안 됨). 답하지 않고 보내면 `replaces=none`.
+10. 보낸 뒤 화면에서 철회를 보내는 동안(`#done-withdraw-yes`를 누르고 응답 전) `#done-change-btn`이 `disabled`. 철회가 500으로 실패하면 초점이 `#done-withdraw-btn`.
+11. `npm test` 164개 통과. 그 가운데 "session 52" 묶음 하나(테스트 셋).
+12. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어의 첫 화면·`STU52`·빈 화면·링크 질문 화면, 320 영어의 `STU52`(이 세션이 잼. 답하는 쪽·내부 화면은 바꾸지 않아 재지 않음).
+
+막힌 것(오류 문구)
+- 리서치: 열람 실패 1(hilkecollection.se/tjanster: `{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}`). 웹 호출 29 / 30. 찾지 못함: Linköping·Västerås·Umeå·Gävle·Halmstad의 새 후보, 중간 도시의 전시 설계 전문 스튜디오, 새 벤치마크(낸 곳이 이미 본 곳).
+- 이 세션의 한계: opus 비평 없음(두 세션째). 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 스웨덴어 새 문장 아홉은 원어민 검토가 아님. 10번(철회 중의 단추, 실패 뒤 초점)은 소스로만 보고 화면으로 걷지 않음(검수에 맡김). 빈 화면의 철회는 메일 주소 없이 감(그 화면은 메일을 모름: 접수에서는 번호로 찾음). 운영(마)은 다루지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (53차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 아래 "검수 결과"의 목록 밖 결함.
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(여덟째 바퀴). **opus 비평을 반드시**(두 세션 걸렀음: 캡처를 주고 순위를 받음). D6·D7·D9, 벽 사이 가구의 "잰 폭에서 여유를 빼라" 한 줄.
+- 자동 연계: 견적 뒤의 철회와 답하는 쪽의 "거절"을 맞추기, 기록 책상(한 건)에도 `replaces` 줄, 철회를 기록 표에(D9).
+- 잠재 고객: 스코네 1차 후보의 2027 봄 일정 재확인(P-08·P-44·P-50). 미술·디자인·건축의 중간 도시는 수확이 낮아 닫음. 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 공포본이 나오면 9 §의 삭제만 대조하고 닫음.
+
 ## 2026-12-28 12:52 UTC (51차)
 
 출발점: 50차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(d08b699) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-28 07:35 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 8c72f30**(state ready, 배포 2026-12-28 07:16:25 UTC. 이 세션이 Netlify에서 읽음) = 50차의 사이트 커밋 = 저장소 main의 사이트 코드(그 뒤 커밋 d08b699는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 가지가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(157 → 161개). 메일 0통.

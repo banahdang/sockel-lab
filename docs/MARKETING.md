@@ -396,6 +396,12 @@
 - 넣지 않은 것: NORDLYS(Odense, 기념품·옷 비중), Nichen(Helsingør, 파는 물건이 분명하지 않음), Mylund(Brønderslev). Helsingør 가이드의 넷(Atelier Grato, Nordiska Raum, Witzke Design, Igen i brug)은 쪽을 열지 않아 다음 후보.
 - 리서치는 상한 28회를 한 번 넘김(29회, 에이전트의 집계 실수).
 
+## 52차 추가: 미술·디자인·건축 업종, 스웨덴 중간 도시 (근거 `docs/research/prospects-benchmark-52.md` 일 1과 `docs/prospects.csv` P-465 ~ P-471)
+- 어디서 찾는가: 도시 이름 + "inredningsarkitekt"·"arkitektkontor"·"utställningsdesign" 검색. Karlstad·Uppsala·Jönköping·Borås·Växjö에서 6곳, 스톡홀름권의 전시 제작사 1곳(Independent Dekor: 좌대를 직접 만든다고 적음).
+- 무엇을 사는가: 쪽에서 확인된 것은 인테리어·세트 디자인·기업 가구 납품뿐. 전시 좌대를 설계에 넣는 곳은 이번에 없음(적합도 2 ~ 3, 모두 추정).
+- 판단: 이 세그먼트의 중간 도시는 수확이 낮아 닫음. 전시 설계·제작 스튜디오는 33·48차의 스톡홀름·말뫼·덴마크 목록이 중심.
+- 광고 경로·비용: 새로 확인한 것 없음.
+
 ## 다음 차례
 - 51차 뒤: 덴마크는 다섯 세그먼트를 한 번씩 돎(84곳, 모두 보류). 다음은 스웨덴으로 돌아가 **1월 말 접촉 전 스코네 1차 후보의 2027 봄 일정 재확인**(P-08·P-44·P-50, 1월에), 또는 미술·디자인·건축(스웨덴 중간 도시). 덴마크 공공 전시장의 남은 넷은 자체 쪽이 두 번 열리지 않아 닫음(판단). 상한 30회.
 - 50차 뒤: 덴마크 공공 전시장의 남은 넷(Kongegaarden, Den Frie, Gl. Holtegård, Rønnebæksholm: 자체 쪽이 열리는지부터) 또는 가게·진열(덴마크의 남은 곳). CHART 2027의 공식 날짜. 상한 30회.

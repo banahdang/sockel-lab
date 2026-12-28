@@ -917,7 +917,14 @@ export function Order() {
   const lineKey = (it: OrderItem) => lineKeyIn(items, it)
   const [bothTotals, setBothTotals] = useState(linkedChoices.bothTotals)
   // Session 50 (critique 50, no. 1): a sent request opened again to be changed; the new one names the one it replaces.
-  const [replaces, setReplaces] = useState(loadReplaces)
+  // Session 52 (verification 51, D2): an order opened from a link while a sent request was being changed does not replace it silently: the page asks.
+  const [replaces, setReplaces] = useState(() => (linked ? '' : loadReplaces()))
+  const [replaceAsk, setReplaceAsk] = useState(() => (linked ? loadReplaces() : ''))
+  // Session 52 (verification 51, D1): withdrawing the old request from the emptied order.
+  const [emptyWithdraw, setEmptyWithdraw] = useState<'idle' | 'sending' | 'failed' | 'done'>('idle')
+  const [emptyWithdrawn, setEmptyWithdrawn] = useState('')
+  // Session 52: with more than one finish in the order, the customer says which finishes the sample is of.
+  const [sampleSkip, setSampleSkip] = useState<string[]>([])
   const contactSnap = useRef<ReturnType<typeof emptyContactDraft> | null>(null)
   const [withdraw, setWithdraw] = useState<'idle' | 'ask' | 'sending' | 'failed'>('idle')
   // Session 49: the invoice address of a company that collects (no delivery address is asked then), or one that differs from the delivery address.
@@ -933,8 +940,10 @@ export function Order() {
   const setBelongs = (v: boolean) => { saveBelongs(lastRef, v); setBelongsState(v) }
   // Session 51 (verification 50, F1, F9): giving up the change must not leave the new request tied to the old one
   // ("quote both together" would order the same pieces twice), and the keyboard stays in the form.
+  const [keptNote, setKeptNote] = useState('')
   const stopReplacing = () => {
     if (lastRef === replaces) setBelongs(false)
+    setKeptNote(replaces)
     saveReplaces(null)
     setReplaces('')
     requestAnimationFrame(() => document.getElementById('order-form-top')?.focus())
@@ -976,7 +985,7 @@ export function Order() {
   // Session 50 (verification 49, E7): only a whole number of millimetres from 300 to 5000 is compared; anything else gets a line under the field and does not block sending.
   // Session 51 (verification 50, F7): " 800 ", "800 mm" and "1 200" are read as millimetres; "80 cm" is offered as 800 mm like a bare 80.
   const narrowestKey = draft.narrowest.trim().toLowerCase().replace(/\s+/g, '')
-  const narrowestDigits = narrowestKey.replace(/mm$/, '')
+  const narrowestDigits = narrowestKey.replace(/(mm|millimeter|millimetre|millimetres|millimetrar)$/, '')
   const narrowestMm = /^\d+$/.test(narrowestDigits) && Number(narrowestDigits) >= 300 && Number(narrowestDigits) <= 5000 ? Number(narrowestDigits) : null
   const narrowestFromCm = /^\d{1,3}cm$/.test(narrowestKey) && Number(narrowestKey.slice(0, -2)) >= 30 && Number(narrowestKey.slice(0, -2)) <= 500 ? Number(narrowestKey.slice(0, -2)) * 10 : /^\d+$/.test(narrowestKey) && Number(narrowestKey) >= 30 && Number(narrowestKey) <= 299 ? Number(narrowestKey) * 10 : null
   const narrowestBad = draft.narrowest.trim() !== '' && narrowestMm === null
@@ -1007,15 +1016,34 @@ export function Order() {
     document.title = `${o.title} | ${brand.name}`
   }, [o.title])
   useEffect(() => saveOrder(items), [items])
-  // Session 51 (verification 50, F3): an emptied order is no longer a change of the sent request; what is built next is a new one.
-  useEffect(() => {
-    if (items.length === 0 && replaces !== '') {
-      if (lastRef === replaces) setBelongs(false)
+  // Session 52 (verification 51, D1): an emptied order keeps the request it was changing (session 51 dropped it silently,
+  // which left the old request alive without a word). The empty page says so and offers to withdraw or keep it.
+  const withdrawOld = async (ref: string) => {
+    setEmptyWithdraw('sending')
+    const body = new URLSearchParams()
+    body.set('form-name', 'order')
+    body.set('orderRef', ref)
+    body.set('language', lang)
+    body.set('replaces', `${ref}: WITHDRAWN by the customer before the quote. Drop that request; nothing replaces it.`)
+    body.set('items', `none: withdrawal of ${ref}`)
+    body.set('jobSheet', `WITHDRAWAL of ${ref}. No quote is to be written.`)
+    try {
+      const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      if (loadLastRef() === ref) saveLastRef(null)
       saveReplaces(null)
       setReplaces('')
+      setEmptyWithdrawn(ref)
+      setEmptyWithdraw('done')
+      requestAnimationFrame(() => document.getElementById('empty-withdrawn')?.focus())
+    } catch {
+      setEmptyWithdraw('failed')
+      requestAnimationFrame(() => document.getElementById('empty-withdraw')?.focus())
     }
-  }, [items.length, replaces])
+  }
 
+  const orderFinishes = [...new Set(items.map((it) => it.design.finish as string))]
+  const sampleFinishes = sample && orderFinishes.length > 1 ? orderFinishes.filter((f) => !sampleSkip.includes(f)) : []
   const lines = useMemo(
     () =>
       items.map((item) => {
@@ -1097,6 +1125,7 @@ export function Order() {
     invoice,
     placement,
     sample,
+    ...(sampleFinishes.length > 0 ? { sampleFinishes } : {}),
     matched,
     heaviestObjectKg: Number(heaviest) > 0 ? Number(heaviest) : null,
     heaviestOn: Number(heaviest) > 0 ? draft.heaviestOn.trim() : '',
@@ -1183,7 +1212,7 @@ export function Order() {
     body.set('invoiceMethod', customer === 'organisation' ? invoice : 'n/a (private)')
     if (customer === 'organisation' && invoice === 'peppol' && invoiceDraft.to.peppol.trim() === '') body.set('invoiceTo', 'Peppol ID missing: ask for it in the quote')
     body.set('placement', placement)
-    body.set('sample', sample ? 'requested, price in the quote' : 'no')
+    body.set('sample', sample ? (sampleFinishes.length > 0 ? `requested: ${sampleFinishes.map((f) => dictFor('en').finishes[f] ?? f).join('; ')}. Price in the quote` : 'requested, price in the quote') : 'no')
     body.set('consumerNotice', customer === 'private' ? 'shown and acknowledged' : 'n/a (organisation)')
     body.set('manualReasons', reasons.length === 0 ? 'none (standard choices only)' : reasons.join(', '))
     body.set('jobSheet', workInstruction(items, choices))
@@ -1283,6 +1312,7 @@ export function Order() {
         requestAnimationFrame(() => document.getElementById('order-done-heading')?.focus())
       } catch {
         setWithdraw('failed')
+        requestAnimationFrame(() => document.getElementById('done-withdraw-btn')?.focus())
       }
     }
     if (sent.withdrawn)
@@ -1373,7 +1403,7 @@ export function Order() {
                 ...(c.cable && c.cable !== 'none' ? [o.doneChoice.cable(c.cable, c.cablePieces ?? '')] : []),
                 ...(c.feet ? [o.doneChoice.feet] : []),
                 ...(c.matched ? [o.doneChoice.matched] : []),
-                ...(c.sample ? [o.doneChoice.sample] : []),
+                ...(c.sample ? [c.sampleFinishes?.length ? `${o.doneChoice.sample}: ${c.sampleFinishes.map((f) => t.finishes[f] ?? f).join('; ')}` : o.doneChoice.sample] : []),
                 ...(c.deadline !== '' ? [o.doneChoice.opening(longDate(c.deadline))] : []),
                 ...(c.receiveBy !== '' ? [(c.exactDay ? o.doneExactDay : c.handover === 'collect' ? o.doneChoice.collectBy : o.doneChoice.receiveBy)(longDate(c.receiveBy))] : []),
                 ...(c.speed === 'rush' ? [o.doneRush] : []),
@@ -1413,7 +1443,7 @@ export function Order() {
           </p>
           {/* Session 50 (critique 50, no. 1): a mistake seen after sending can be put right without an e-mail: the pieces and choices open again and the new request names this one. */}
           <p id="done-change" className="no-print">
-            <button type="button" className="linklike" id="done-change-btn" onClick={changeSent}>
+            <button type="button" className="linklike" id="done-change-btn" disabled={withdraw === 'sending'} onClick={changeSent}>
               {o.doneChange}
             </button>{' '}
             <span className="muted">{o.doneChangeHint(sent.ref)}</span>
@@ -1494,7 +1524,7 @@ export function Order() {
               {sent.choices.cable && sent.choices.cable !== 'none' && <li>{o.doneChoice.cable(sent.choices.cable, sent.choices.cablePieces ?? '')}</li>}
               {sent.choices.feet && <li>{o.doneChoice.feet}</li>}
               {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
-              {sent.choices.sample && <li>{o.doneChoice.sample}</li>}
+              {sent.choices.sample && <li id="done-sample">{o.doneChoice.sample}{sent.choices.sampleFinishes?.length ? `: ${sent.choices.sampleFinishes.map((f) => t.finishes[f] ?? f).join('; ')}` : ''}</li>}
               {sent.choices.deadline !== '' && <li>{o.doneChoice.opening(longDate(sent.choices.deadline))}</li>}
               {sent.choices.receiveBy !== '' && <li>{(sent.choices.exactDay ? o.doneExactDay : sent.choices.handover === 'collect' ? o.doneChoice.collectBy : o.doneChoice.receiveBy)(longDate(sent.choices.receiveBy))}</li>}
               {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
@@ -1592,6 +1622,22 @@ export function Order() {
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.emptyHeading}</h1>
           <p className="lede">{o.emptyText}</p>
+          {replaces !== '' && (
+            <div className="replaces-line" id="empty-replaces" role="status">
+              <p>{o.emptyReplaces(replaces)}</p>
+              <p>
+                <button type="button" className="ghost" id="empty-withdraw" disabled={emptyWithdraw === 'sending'} onClick={() => withdrawOld(replaces)}>
+                  {emptyWithdraw === 'sending' ? o.withdrawSending : o.emptyWithdraw(replaces)}
+                </button>{' '}
+                <button type="button" className="linklike" id="empty-keep" disabled={emptyWithdraw === 'sending'} onClick={() => { stopReplacing(); requestAnimationFrame(() => document.getElementById('empty-kept')?.focus()) }}>
+                  {o.emptyKeep(replaces)}
+                </button>
+              </p>
+              {emptyWithdraw === 'failed' && <p className="field-error" role="alert">{o.withdrawFailed}</p>}
+            </div>
+          )}
+          {emptyWithdrawn !== '' && <p className="replaces-line" id="empty-withdrawn" role="status" tabIndex={-1}>{o.withdrawnLine(emptyWithdrawn)}</p>}
+          {keptNote !== '' && replaces === '' && <p className="muted small" id="empty-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
           {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{o.lineRemoved(removedNote)}</p>}
           {asideNote}
           <a className="cta" href="/#pieces">
@@ -1618,11 +1664,25 @@ export function Order() {
           {asideNote}
           {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{o.lineRemoved(removedNote)}</p>}
           {replaces !== '' && items.length > 0 && (
-            <p className="replaces-line no-print" id="replaces-top" role="status">
+            <p className="replaces-line no-print" id="replaces-top" role="status" tabIndex={-1}>
               {o.replacesTop(replaces)}{' '}
               <a href="#order-form-top" className="goto-form">{o.gotoForm}</a>
             </p>
           )}
+          {replaceAsk !== '' && (
+            <div className="replaces-line no-print" id="replaces-ask" role="group" aria-label={o.replaceAsk(replaceAsk)}>
+              <p>{o.replaceAsk(replaceAsk)}</p>
+              <p>
+                <button type="button" className="ghost" id="replaces-ask-yes" onClick={() => { saveReplaces(replaceAsk); setReplaces(replaceAsk); setReplaceAsk(''); requestAnimationFrame(() => document.getElementById('replaces-top')?.focus()) }}>
+                  {o.replaceAskYes(replaceAsk)}
+                </button>{' '}
+                <button type="button" className="ghost" id="replaces-ask-no" onClick={() => { if (lastRef === replaceAsk) setBelongs(false); saveReplaces(null); setKeptNote(replaceAsk); setReplaceAsk(''); requestAnimationFrame(() => document.getElementById('replaces-kept')?.focus()) }}>
+                  {o.replaceAskNo(replaceAsk)}
+                </button>
+              </p>
+            </div>
+          )}
+          {keptNote !== '' && replaces === '' && replaceAsk === '' && <p className="muted small no-print" id="replaces-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
           {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => setProject('')}>{o.orderLinkProjectClear}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
@@ -2208,7 +2268,7 @@ export function Order() {
             {o.narrowest} <span className="opt">{o.optional}</span>
           </label>
           {/* Session 50 (verification 49, E7, E9): the hint is outside the label, and a value outside 300 to 5000 mm is explained under the field instead of blocking the send button. Only a usable value is sent. */}
-          <input className="narrowest-input" id="narrowest-mm" type="text" inputMode="numeric" value={draft.narrowest} aria-describedby={narrowestBad ? 'narrowest-range narrowest-hint' : 'narrowest-hint'} aria-invalid={narrowestBad || undefined} onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value.slice(0, 7) }))} />
+          <input className="narrowest-input" id="narrowest-mm" type="text" inputMode="numeric" value={draft.narrowest} aria-describedby={narrowestBad ? 'narrowest-range narrowest-hint' : 'narrowest-hint'} aria-invalid={narrowestBad || undefined} onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value.slice(0, 16) }))} />
           {narrowestMm !== null && <input type="hidden" name="narrowestMm" value={narrowestMm} />}
           <p className="field-hint below" id="narrowest-hint">{o.narrowestHint}</p>
           {narrowestBad && (
@@ -2463,6 +2523,18 @@ export function Order() {
           <p className="field-hint matched-hint">
             {o.sampleHint} <a href="?sample">{t.sample.orderLink}</a>
           </p>
+          {sample && orderFinishes.length > 1 && (
+            <fieldset className="sample-finishes" id="sample-finishes">
+              <legend>{o.sampleWhich}</legend>
+              {orderFinishes.map((f) => (
+                <label className="check" key={f}>
+                  <input type="checkbox" id={`sample-finish-${f}`} checked={!sampleSkip.includes(f)} onChange={(e) => setSampleSkip((sk) => (e.target.checked ? sk.filter((x) => x !== f) : [...sk, f]))} />
+                  <span>{t.finishes[f] ?? f}</span>
+                </label>
+              ))}
+              {sampleFinishes.length === 0 && <p className="field-hint" id="sample-none" role="status">{o.sampleNone}</p>}
+            </fieldset>
+          )}
           </details>
 
           <label>

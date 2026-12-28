@@ -2256,7 +2256,7 @@ describe('session 51: a changed request is dropped on the desk, door widths as t
   })
   it('keeps a door width as typed over a reload and cuts only markup and length', () => {
     for (const v of [' 800 ', '80 cm', '1000 mm', '1 200', '800,5']) expect(parseOrderDraft46(JSON.stringify({ narrowest: v })).narrowest).toBe(v)
-    expect(parseOrderDraft46(JSON.stringify({ narrowest: '<b>900</b> and much more text' })).narrowest).toBe('b900/b and m')
+    expect(parseOrderDraft46(JSON.stringify({ narrowest: '<b>900</b> and much more text' })).narrowest).toBe('b900/b and much ')
   })
   it('keeps 120 characters of the collection times where 80 was the cut', () => {
     const long = 'Vardagar 8-11 utom den 2 april, och helst inte fredagar; ring innan ni säger en tid tack, vi har stängt lunch 12-13 SLUT'
@@ -2273,6 +2273,26 @@ describe('session 51: a changed request is dropped on the desk, door widths as t
       expect(o.withdrawAsk('SK-20261228-AAAA')).toContain('SK-20261228-AAAA')
       expect(o.cubeNote).toMatch(/stacking|stapling/)
       expect(o.stripSameDay.length).toBeGreaterThan(20)
+    }
+  })
+})
+
+describe('session 52: an emptied or linked order does not drop the changed request silently, long door widths, sample finishes', () => {
+  it('keeps a door width with its unit and spaces (verification 51, D3)', () => {
+    for (const v of ['1 200 mm', ' 1200 mm', '800 millimeter']) expect(parseOrderDraft46(JSON.stringify({ narrowest: v })).narrowest).toBe(v)
+  })
+  it('carries the finishes of the sample in the order record', () => {
+    const c = { customer: 'private' as const, handover: 'collect' as const, packing: 'assembled' as const, invoice: 'email' as const, placement: 'unknown' as const, sample: true, sampleFinishes: ['birch', 'raw'], matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+    const rec = JSON.parse(orderRecordJson(addToOrder([], defaultDesign(products[0].id), 1), { ...c, ref: 'SK-20261228-CCCC' } as never, [], '2026-12-28T20:00:00.000Z'))
+    expect(JSON.stringify(rec)).toContain('"sampleFinishes":["birch","raw"]')
+  })
+  it('has the new wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      for (const f of [o.emptyReplaces, o.emptyWithdraw, o.emptyKeep, o.emptyKept, o.replaceAsk, o.replaceAskYes, o.replaceAskNo]) expect(f('SK-20261228-AAAA')).toContain('SK-20261228-AAAA')
+      expect(o.sampleWhich.length).toBeGreaterThan(20)
+      expect(o.sampleNone.length).toBeGreaterThan(20)
     }
   })
 })

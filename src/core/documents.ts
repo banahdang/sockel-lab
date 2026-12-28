@@ -48,6 +48,8 @@ export interface OrderChoices {
   invoice: InvoiceId
   placement: PlacementId
   sample: boolean
+  /** Session 52: which finishes the sample is of, when the order holds more than one. Absent: the finish of the order. */
+  sampleFinishes?: string[]
   matched: boolean
   /** null when the customer gave none. */
   heaviestObjectKg: number | null

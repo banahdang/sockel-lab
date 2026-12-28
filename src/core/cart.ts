@@ -328,7 +328,7 @@ export function parseOrderDraft(raw: string | null): OrderDraft {
     for (const k of Object.keys(out) as (keyof OrderDraft)[]) if (typeof v[k] === 'string') out[k] = (v[k] as string).slice(0, k === 'notes' ? 4000 : 300)
     if (!/^\d{0,4}$/.test(out.heaviest)) out.heaviest = ''
     // Session 51 (verification 50, F7): what was typed is kept as typed (" 800 ", "80 cm", "1 200"); only markup and length are cut. The form says what it makes of it.
-    out.narrowest = out.narrowest.replace(/[<>\r\n\t]/g, '').slice(0, 12)
+    out.narrowest = out.narrowest.replace(/[<>\r\n\t]/g, '').slice(0, 16)
     if (!['', 'stronger', 'leaveOut'].includes(out.ifUnsuitable)) out.ifUnsuitable = ''
   } catch {
     return emptyOrderDraft()
