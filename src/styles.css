@@ -2777,3 +2777,31 @@ main select {
     min-height: 44px;
   }
 }
+
+/* Session 51: a use limit under the product name (cube: no stacking, no wall fixing). Body colour, 14 px. */
+.use-note {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+#done-withdraw {
+  margin-top: 4px;
+}
+#replaces-top {
+  margin: 8px 0 12px;
+}
+.overview-table tr.replaced th,
+.overview-table tr.replaced td {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.overview-table tr.replaced td[data-label='Waits for'] {
+  text-decoration: none;
+}
+/* Session 51 (walk as an architecture office): the freight value used to float in the middle of a three-line cell, next to nothing. It now sits on the first line, level with the word "Freight". */
+.order-total .freight-row td {
+  vertical-align: top;
+}
+.order-total .freight-row td.num {
+  padding-top: 18px;
+}

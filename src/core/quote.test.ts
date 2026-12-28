@@ -2168,7 +2168,7 @@ describe('session 49: the date verdict, the narrowest way in, public-body number
     if ('error' in r) throw new Error(r.error)
     expect(r.choices.narrowestMm).toBe(780)
     expect(parseOrderDraft(JSON.stringify({ narrowest: '780' })).narrowest).toBe('780')
-    expect(parseOrderDraft(JSON.stringify({ narrowest: 'wide' })).narrowest).toBe('')
+    expect(parseOrderDraft(JSON.stringify({ narrowest: 'wide' })).narrowest).toBe('wide') // session 51 (F7): kept as typed; the form says it was not compared
     expect(parseOrderDraft('{}').narrowest).toBe('')
   })
   it('reads payment days 0 and a deviation of 0 mm as not filled in', async () => {
@@ -2236,6 +2236,43 @@ describe('session 50: a way in that does not pass is a question for the quote, c
       expect(o.reasons.wayIn.length).toBeGreaterThan(10)
       expect(o.notesHint).not.toMatch(/sketch|skiss/)
       expect(dictFor(lang).landing.heroPrivate('5 313 kr')).not.toMatch(/Paying yourself|Betalar du själv/)
+    }
+  })
+})
+
+describe('session 51: a changed request is dropped on the desk, door widths as typed, collection times kept whole', () => {
+  const c51 = { customer: 'organisation' as const, handover: 'collect' as const, packing: 'assembled' as const, invoice: 'email' as const, placement: 'unknown' as const, sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+  const line = addToOrder([], defaultDesign(products[0].id), 1)
+  it('marks the replaced record, leaves it out of the waiting counts and says what to drop', () => {
+    const oldRec = orderRecordJson(line, { ...c51, ref: 'SK-20261228-AAAA' }, [], '2026-12-28T10:00:00.000Z')
+    const newRec = orderRecordJson(line, { ...c51, ref: 'SK-20261228-BBBB', replaces: 'SK-20261228-AAAA' }, [], '2026-12-28T11:00:00.000Z')
+    const both = recordOverview([{ name: 'a.json', text: oldRec }, { name: 'b.json', text: newRec }], '2026-12-28')
+    expect(both.rows.find((r) => r.ref === 'SK-20261228-AAAA')!.replacedBy).toBe('SK-20261228-BBBB')
+    expect(both.waiting).toEqual({ replaced: 1, quoted: 1 })
+    expect(both.toDrop).toEqual([{ old: 'SK-20261228-AAAA', by: 'SK-20261228-BBBB', present: true, quoted: false }])
+    const alone = recordOverview([{ name: 'b.json', text: newRec }], '2026-12-28')
+    expect(alone.toDrop).toEqual([{ old: 'SK-20261228-AAAA', by: 'SK-20261228-BBBB', present: false, quoted: false }])
+    expect(recordOverview([{ name: 'a.json', text: oldRec }], '2026-12-28').toDrop).toEqual([])
+  })
+  it('keeps a door width as typed over a reload and cuts only markup and length', () => {
+    for (const v of [' 800 ', '80 cm', '1000 mm', '1 200', '800,5']) expect(parseOrderDraft46(JSON.stringify({ narrowest: v })).narrowest).toBe(v)
+    expect(parseOrderDraft46(JSON.stringify({ narrowest: '<b>900</b> and much more text' })).narrowest).toBe('b900/b and m')
+  })
+  it('keeps 120 characters of the collection times where 80 was the cut', () => {
+    const long = 'Vardagar 8-11 utom den 2 april, och helst inte fredagar; ring innan ni säger en tid tack, vi har stängt lunch 12-13 SLUT'
+    expect(long.length).toBeGreaterThan(80)
+    expect(cleanPieces(long, 120)).toBe(long)
+    expect(cleanPieces(long).length).toBe(80)
+  })
+  it('has the new wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      expect(o.replacesTop('SK-20261228-AAAA')).toContain('SK-20261228-AAAA')
+      expect(o.withdrawnLine('SK-20261228-AAAA')).toContain('SK-20261228-AAAA')
+      expect(o.withdrawAsk('SK-20261228-AAAA')).toContain('SK-20261228-AAAA')
+      expect(o.cubeNote).toMatch(/stacking|stapling/)
+      expect(o.stripSameDay.length).toBeGreaterThan(20)
     }
   })
 })

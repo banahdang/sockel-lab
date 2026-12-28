@@ -2,6 +2,68 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-28 12:52 UTC (51차)
+
+출발점: 50차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(d08b699) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-28 07:35 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 8c72f30**(state ready, 배포 2026-12-28 07:16:25 UTC. 이 세션이 Netlify에서 읽음) = 50차의 사이트 커밋 = 저장소 main의 사이트 코드(그 뒤 커밋 d08b699는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 가지가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(157 → 161개). 메일 0통.
+
+평가(50차, 합계 20): 근거 4 / 사업 진전 4 / 사이트·자료 3 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(일곱째 바퀴. 말뫼의 설계 사무소, 회사, 전시 테이블 하나·포디움 넷·큐브 둘 = 35 200 kr 부가세 별도, Peppol 청구와 PO 번호, 사무실로 배송, 문 폭을 "80 cm"로 잼, 보낸 뒤 고치고, 다른 주문은 철회. 첫 화면 → 구성기(큐브) → 주문 → 보내기 → 보낸 뒤 → 고치기 → 다시 보내기 → 그만두기 → 철회. 1280·390·320, 영어·스웨덴어, POST 가로챔. 스크립트와 화면은 `docs/design/`의 `order-1280-en.png`, `sent-390-sv.png`, `reopened-390-sv.png`, `withdraw-ask-1280-en.png`). opus 비평은 이번에 없음(50차 비평의 남은 순위와 검수 50의 결함 열이 출발점). 찾은 막힘과 고친 것:
+1. **고쳐 보낸 요청이 청구 방식을 Peppol → PDF로 되돌리고 조직번호·PO·받는 시간·케이블 대상·프로젝트를 잃음**(검수 50의 F2, 높음. 공공·기업 구매자에게는 청구서가 반려되는 길) → 다시 열 때 링크가 아니라 탭의 저장소로 되돌림: 보낸 그대로 돌아옴(이 세션이 1280·390에서 확인: 조직 이름·556677-8899·PO-77·Peppol 눌림·"Weekdays 8-11"·개막일). 40줄 상한도 사라짐(F8). 다시 연 화면은 더는 "링크에서 연 주문"이라 말하지 않음(F6).
+2. **고치기를 그만두면 옛 요청과 "함께 견적"이 체크된 채 감**(F1, 높음: 같은 가구를 두 번) → 그만두면 체크가 꺼지고 초점은 양식 제목으로(F9). 주문을 비우면 `replaces`가 지워짐(F3).
+3. **"고치는 중"이라는 띠가 390 폭에서 2 432 px 아래**(F6) → 주문 요약 제목 밑에 `#replaces-top` 한 줄(390에서 y 200)과 양식으로 가는 링크.
+4. **보낸 요청을 그만두려면 메일뿐**(비평 50의 1위의 나머지) → 보낸 뒤 화면에 "Withdraw the request": 한 번 되묻고 보냄. 철회된 화면("Request withdrawn")은 새로고침해도 남고 같은 가구를 새 주문으로 여는 단추가 있음.
+5. **문 폭에 "80 cm"·" 800 "·"1 200"을 적으면 새로고침에 사라지거나 읽히지 않음**(F7) → 적은 그대로 보관, " 800 "·"800 mm"·"1 200"은 mm로 읽고 "80 cm"는 "Use 800 mm" 단추.
+6. **큐브를 쌓거나 벽에 걸 생각으로 담음**(비평 50의 5위: 그 말이 패널 맨 끝 12.5 px) → 구성기 제목 밑 한 줄, 주문 줄의 "Use", 주문서·사양서.
+7. **운임 줄의 "in the quote"가 세 줄짜리 칸의 가운데에 떠 있음**(이 세션이 1280에서 봄: 값이 어느 줄의 것인지 읽히지 않음) → 값이 첫 줄("Freight")과 같은 높이.
+8. 그 밖의 검수 50 결함: **F4** 수령 가능 시간이 120자 그대로 작업 지시서·보낸 뒤 화면에 / **F5** "함께" 보낸 요청을 고치면 그 연결이 남음 / **F10** 수령에서 받는 날 = 개막일이면 녹색이 아니라 중립색 + "That is the opening day itself: no day is left for setting up."
+사이트로 풀 수 없는 막힘(그대로): 하중 수치, 판매자 연락처, 운임과 운송 일수의 값, 견적이 오는 날 수. 이 고객이 메일 없이 끝내지 못하는 곳: 포디움 넷에 모형 무게를 물을 때의 하중 답(견적에서), 승강기까지의 반입 값(견적에서). 이번에 하지 않은 것: 비평 50의 3위(선택 사양을 가구마다: 52차에 하거나 닫음), 9위, "작은 것" 여덟, 견본의 마감 고르기.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 8(고객 화면 12건).
+- 서비스의 폭(나): 고를 수 있는 것 **33 / 39 → 34 / 40**(보낸 요청의 철회). 품목 7종 그대로. PLAN 9절 51차.
+- 자동 연계(다): AUTOMATION 36절: 여러 기록의 표가 대체된 요청을 지운 글씨로 보이고 "drop SK-…, do not quote it"를 말함(옛 것이 이미 견적 단계면 붉은 줄), 철회의 접수 꼴(새 필드 없음), 수령 시간 120자. 조건 6 / 12 그대로.
+- 잠재 고객(라): **464곳**(+10: 덴마크의 가게·진열. 리서치의 12곳 가운데 10곳, 모두 "보류". 출처는 관광청 쪽 본문, 자체 사이트는 Designmuseum 숍 하나). MARKETING 51차 절.
+- 운영(마): 이번에 다루지 않음(Riksbank의 referensränta는 12-30 뒤라 52차 이후).
+- 벤치마크: 새 곳 없음. 전에 본 두 곳의 다른 쪽(Tylko의 제품 쪽, Opmaatzagen의 사이드보드 쪽)만 읽음. BENCHMARK 51차 절.
+- 테스트 161개(+4: 기록 표의 대체 표시, 문 폭 보관, 120자, 새 문안이 두 언어에. 49차의 테스트 한 줄은 새 보관 방식에 맞춤).
+
+내린 판단(DIRECTION 표에 9줄): 다시 여는 요청은 저장소로 되돌림 / 그만두면 "함께 견적"도 끔 / 철회는 화면에서, 새 양식 없이 / 수령의 같은 날은 녹색 아님(50차 판단의 수정) / 문 폭은 적은 그대로 보관 / 청구 주소는 기록에 싣지 않음(50차의 다음 일을 닫음) / 덴마크 가게는 10곳만, 가게 이름의 gmail은 대표 경로 / 덴마크 공공 전시장의 남은 넷은 닫음 / 비평 3위는 52차에 하거나 닫음.
+
+### 검수 목록 (51차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 마지막 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`)
+ARCH51 = `?order&items=table.1600.700.900.18.birch.oil*1~podium.400.400.1000.18.birch.oil*4~cube.400.350.400.18.birch.oil*2`
+1. `?p=cube`: 제목 밑에 `#cube-use-note` "Stands on a floor, counter or table. Not for stacking or fixing to a wall: that is not tested." / "Står på golv, disk eller bord. Inte för stapling eller väggmontering: det är inte testat." 1280에서 x 28, y 322, 343 × 34 px, 390에서 x 20, 350 × 34.
+2. `ARCH51`: 큐브 줄의 "Use" / 스웨덴어 같은 자리의 `[id^="cube-note-"]`에 같은 문장(1280에서 x 312, 342 × 34). 테이블·포디움 줄에는 없음.
+3. `ARCH51`, 1280: `#freight-value`("in the quote")의 글이 `#freight-label`의 첫 줄과 같은 높이(칸의 위쪽 맞춤, 전에는 93 px 칸의 가운데).
+4. `ARCH51`: `#narrowest-mm`에 `80 cm` → `#narrowest-range` "80 cm looks like centimetres." + 단추 `#narrowest-use-mm` "Use 800 mm" / "80 cm ser ut som centimeter." + "Använd 800 mm". 누르면 칸이 800, `#narrowest-verdict` "Every piece has at least one side under 800 mm. …". ` 800 `(앞뒤 빈칸), `800 mm`, `1 200`에는 바로 `#narrowest-verdict`. ` 800 `을 적고 새로고침 → 칸에 그대로 남음(전에는 빈칸).
+5. `ARCH51`, 단체: 회사 이름, `#org-number` 556677-8899, `reference` PO-77, `#invoice-peppol`(+ `invoiceTo` 0007:5566778899), 이름·메일, 배송 주소, `receivingHours` "Weekdays 8-11", `deadline` 2027-04-10으로 보냄 → 보낸 뒤 화면에 `#done-change`(1280에서 x 64, 632 × 60)와 그 밑 `#done-withdraw`(632 × 40, 390에서 350 × 60): 단추 `#done-withdraw-btn` "Withdraw the request" / "Dra tillbaka förfrågan", 글 "No quote is written and nothing is owed." / "Ingen offert skrivs och ingenting ska betalas."
+6. 5번에서 `#done-change-btn` → 주소는 `?order&lang=…`(items·c 없음), 주문 줄 3, **회사 이름·556677-8899·PO-77이 칸에 있고 `#invoice-peppol`의 `aria-pressed="true"`, 받는 시간 "Weekdays 8-11", 개막일 2027-04-10**. `.link-loaded` 없음. 주문 요약 제목 밑 `#replaces-top` "You are changing SK-…: this order replaces it when you send." / "Ni ändrar SK-…: den här beställningen ersätter den när ni skickar." + "Go to the order form" 링크(1280에서 x 64, y 244, 687 × 39, 390에서 y 200, 350 × 77). 양식의 `#replaces-line`은 그대로. 다시 보내면 POST에 `replaces=SK-…: changed by the customer before the quote, drop that request`, `invoiceMethod=peppol`, `reference=PO-77`, `orgNumber=556677-8899`, `receivingHours=Weekdays 8-11`.
+7. 6번의 다시 연 화면에서 `#replaces-cancel`에 초점을 두고 Enter → `#replaces-line`·`#replaces-top` 사라짐, 초점 `#order-form-top`, `#belongs-with`가 **체크되지 않음**. 보내면 `replaces=none`, `belongsWith=none`.
+8. 보낸 뒤 → `#done-change-btn` → 줄마다 Remove로 주문을 비움 → `sessionStorage`의 `sockel-replaces-v1`이 없음. 이어서 다른 가구를 담아 `?order`를 열면 `#replaces-top` 없음, `#belongs-with` 체크 안 됨.
+9. `?order&items=cube.400.350.400.18.birch.oil*1&buyer=private`, 수령, `#collection-times`에 118자("…SLUT"으로 끝나는 글)로 보냄 → POST의 `jobSheet`와 보낸 뒤 `#done-collection-times`에 "SLUT"까지 있음(전에는 80자에서 잘림).
+10. 9번의 보낸 뒤 화면: `#done-withdraw-btn` → 초점 `#done-withdraw-yes`, 글 "Withdraw SK-…?" / "Dra tillbaka SK-…?", 단추 "Yes, withdraw it" / "Ja, dra tillbaka den", "No, keep it" / "Nej, behåll den". "No" → 초점 `#done-withdraw-btn`. "Yes" → POST: `form-name=order`, `orderRef=SK-…`, `replaces=SK-…: WITHDRAWN by the customer before the quote. Drop that request; nothing replaces it.`, `items=none: withdrawal of SK-…`, `jobSheet=WITHDRAWAL of SK-…. No quote is to be written.` 화면: h1 "Request withdrawn" / "Förfrågan är tillbakadragen", `#withdrawn-line` "SK-… is withdrawn. No quote will be written for it and nothing is owed." / "SK-… är tillbakadragen. Ingen offert skrivs för den och ingenting ska betalas.", 단추 `#withdrawn-again` "Open the same pieces as a new order" / "Öppna samma möbler som en ny beställning". 새로고침해도 남음. `sessionStorage`의 `sockel-last-ref-v1`이 없음.
+11. `?order&items=cube.400.350.400.18.birch.oil*3`: `#handover-collect`, `#strip-deadline` 2027-04-10, `#strip-add-receive`를 누르고 `#receive-by` 2027-04-10 → `#strip-verdict` class **`strip-note`**(녹색 아님), "In time for 10 April 2027, if the drawings are approved by 6 March 2027. The quote confirms the dates. That is the opening day itself: no day is left for setting up." / "… Det är själva öppningsdagen: ingen dag blir över för uppställning." 받는 날을 2027-04-08로 → `strip-ok`, 끝 문장 없음.
+12. 내부 `?order&internal`(1280): "Overview of several order records"의 `#overview-files`에 기록 둘(옛 것과, `choices.replaces`가 옛 번호인 새 것)을 올리면 표 위에 `#drop-SK-옛` "SK-새 replaces SK-옛: drop SK-옛, do not quote it.", 옛 줄의 "Waits for"가 "nothing: replaced by SK-새"(줄은 지운 글씨), `#overview-count`에 "replaced by the customer 1". 새 것만 올리면 "the file of SK-옛 is not among these. …". (기록 파일은 주문 화면의 내부 단추나 접수 내용의 `orderRecord`에서. 테스트로도 확인.)
+13. `npm test` 161개 통과. 그 가운데 "session 51" 묶음 하나(테스트 넷).
+14. 화면 오류 0, 1280·390·320 폭에서 첫 화면·`?p=cube`·`ARCH51`·보낸 뒤·고치려고 다시 연 주문·철회된 화면의 가로 넘침 0(이 세션이 1280 영어, 390 스웨덴어, 320 영어로 잼. 답하는 쪽은 이번에 바꾸지 않아 다시 재지 않음. 내부 화면은 재지 않음).
+
+### 검수 결과
+(검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 첫 푸시 시험(작업 폴더가 옛 커밋): "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → fetch 뒤 통과.
+- 리서치: 열람 실패 1(visitaalborg.com의 한 쪽: "REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically."). 상한 28회를 한 번 넘김(29회). 벤치마크는 새 곳을 찾지 못함(Tylko의 쪽은 본문이 얇아 구성기·값·주문 방식 미확인).
+- 찾지 못함: 덴마크 가게가 받침을 쓰거나 사는지(어느 쪽에도 없음), 10곳의 현재 영업 여부, 3곳의 대표 경로.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). opus 비평 없음. 스웨덴어 새 문장(철회 14줄 등)은 모국어 화자의 검토가 아님. 내부 화면의 12번은 테스트와 소스로만 보고 화면으로 올려 보지 않음(검수에 맡김). 고치려고 다시 열 때 이름·메일·주소는 그 화면을 새로고침한 뒤에는 돌아오지 않음(탭에 보관하지 않는 값, 띠가 확인하라고 말함). 철회 뒤 실제 Netlify Forms에 어떻게 보이는지는 볼 수 없음. 운영(마)은 다루지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (52차)
+- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋과 같은지. 작업 폴더는 `git fetch` 뒤에 푸시를 시험할 것. 아래 "검수 결과"의 목록 밖 결함.
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(일곱째 바퀴, opus 비평을 다시). 비평 50의 3위(발·납작 포장·모서리·결 맞춤을 가구마다: **이번에 하거나 닫음**), 견본을 마감이 섞인 주문에서 어느 마감인지 고르기, 벽 사이에 놓는 가구의 "잰 폭에서 여유를 빼라" 한 줄(벤치마크 51).
+- 자동 연계: 견적 뒤의 철회와 답하는 쪽의 "거절"을 맞추기, 기록 책상(한 건)에도 `replaces` 줄.
+- 잠재 고객: 스코네 1차 후보의 2027 봄 일정 재확인(P-08·P-44·P-50) 또는 미술·디자인·건축(스웨덴 중간 도시). 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 공포본이 나오면 9 §의 삭제만 대조하고 닫음.
+
 ## 2026-12-28 06:52 UTC (50차)
 
 출발점: 49차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 b2765ad에 머물러 첫 시험은 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again.", `git fetch` → `merge --ff-only`(49d25b6) 뒤 `git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-28 01:40 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 21e2147**(state ready, 배포 2026-12-28 01:12:33 UTC. 이 세션이 Netlify에서 읽음) = 49차의 사이트 커밋 = 저장소 main의 사이트 코드(그 뒤 커밋 49d25b6은 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(152 → 157개). 메일 0통.

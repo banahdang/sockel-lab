@@ -221,6 +221,7 @@ export function Configurator() {
     else rows.push([s.priceEx, money(q.priceExVat)], [s.priceInc(costs.vatRate * 100), money(q.priceIncVat)])
     rows.push([s.time, t.config.leadTime(brand.leadTimeWeeks)])
     if (product.id === 'platform') rows.push([t.order.useLabel, t.order.floorNote])
+    if (product.id === 'cube') rows.push([t.order.useLabel, t.order.cubeNote])
     const html = specSheetHtml(drawing, {
       heading: `${brand.name} · ${s.heading}`,
       title: `${name} ${sizes}`,
@@ -299,6 +300,8 @@ export function Configurator() {
           </nav>
           <h1>{t.products[product.id].name}</h1>
           <p className="muted">{t.products[product.id].tagline}</p>
+          {/* Session 51 (critique 50, no. 5): what the cube is not for stands under its name, above the price, not as the last sentence of the panel. */}
+          {product.id === 'cube' && <p className="use-note" id="cube-use-note">{t.order.cubeNote}</p>}
         </header>
 
         <section>

@@ -388,7 +388,16 @@
 - 광고 경로·비용: 새로 확인한 것 없음.
 - 넣지 않은 후보(51차에 자체 쪽부터): Kunsthal Kongegaarden(Korsør), Den Frie, Gl. Holtegård, Rønnebæksholm, Kunsthal 44Møen, Munkeruphus.
 
+## 51차 추가: 가게·진열, 덴마크 (근거 `docs/research/shops-dk-benchmark-51.md` A절과 `docs/prospects.csv` P-455 ~ P-464)
+- 어디서 찾는가: VisitDenmark·VisitAarhus·VisitOdense·VisitCopenhagen의 가게 쪽(공예·도자·유리로 찾음). 자체 사이트를 읽은 곳은 Designmuseum의 숍 하나뿐이고 나머지는 관광청 쪽의 글. 10곳을 넣음(Aarhus 2, Odense 2, Aalborg 1, Roskilde 2, København 2, Helsingør 1), 모두 "보류"(덴마크 판매 조건 전).
+- 무엇을 사는가(추정): 어느 쪽에서도 받침을 쓰거나 산다는 말은 읽지 못함. 적합도는 놓는 물건(도자·유리 단품, 여러 작가의 공동 진열)으로 본 추정. 공동 매장 둘(Art Wares, Formhuset)과 단품 도자 갤러리(Nordiske Unika)가 큐브·받침과 가장 가까움.
+- 언제: 새로 확인한 날짜 없음(CHART 2027의 공식 날짜는 이번에 찾지 않음).
+- 광고 경로·비용: 새로 확인한 것 없음. 관광청의 가게 쪽은 가게가 스스로 올리는 목록이 아니라 광고 경로로 쓰지 않음(판단).
+- 넣지 않은 것: NORDLYS(Odense, 기념품·옷 비중), Nichen(Helsingør, 파는 물건이 분명하지 않음), Mylund(Brønderslev). Helsingør 가이드의 넷(Atelier Grato, Nordiska Raum, Witzke Design, Igen i brug)은 쪽을 열지 않아 다음 후보.
+- 리서치는 상한 28회를 한 번 넘김(29회, 에이전트의 집계 실수).
+
 ## 다음 차례
+- 51차 뒤: 덴마크는 다섯 세그먼트를 한 번씩 돎(84곳, 모두 보류). 다음은 스웨덴으로 돌아가 **1월 말 접촉 전 스코네 1차 후보의 2027 봄 일정 재확인**(P-08·P-44·P-50, 1월에), 또는 미술·디자인·건축(스웨덴 중간 도시). 덴마크 공공 전시장의 남은 넷은 자체 쪽이 두 번 열리지 않아 닫음(판단). 상한 30회.
 - 50차 뒤: 덴마크 공공 전시장의 남은 넷(Kongegaarden, Den Frie, Gl. Holtegård, Rønnebæksholm: 자체 쪽이 열리는지부터) 또는 가게·진열(덴마크의 남은 곳). CHART 2027의 공식 날짜. 상한 30회.
 - 49차 뒤: 공공 전시장(덴마크) 또는 가게·진열(덴마크의 남은 곳). 49차 6곳 가운데 대표 경로 미확인 둘(Vårdinge, Åredalen)과 3월에 2027 날짜. 상한 30회.
 - 48차 뒤: 대학·학생(스웨덴 전역의 folkhögskola 미술·공예 과정) 또는 공공 전시장(덴마크). JAC Studios의 자체 쪽에서 대표 메일, 3daysofdesign 2027 날짜. 상한 30회.

@@ -1314,7 +1314,7 @@ export function invoiceRowsTsv(r: OrderRecord, o: { vatRate: number; lang: 'en' 
 }
 
 /** Which pieces an order-wide extra applies to, as the customer typed it: one line, no markup, 80 characters. */
-export const cleanPieces = (s: string | null | undefined) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
+export const cleanPieces = (s: string | null | undefined, max = 80) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
 
 /** The day an invoiced record falls due: invoice day plus the quote's payment days. null when the quote set no number of days. */
 export function dueDate(r: OrderRecord): string | null {
@@ -1394,7 +1394,7 @@ export function markPaid(r: OrderRecord, dayIso: string, todayIso?: string): Ord
  * Two files of the same order: the one that has come furthest stands.
  */
 export function recordOverview(texts: { name: string; text: string }[], todayIso: string) {
-  const rows: { ref: string; file: string; next: string | null; lastStage: string; lastDate: string; totalExVatKr: number; due: string | null; overdue: boolean }[] = []
+  const rows: { ref: string; file: string; next: string | null; lastStage: string; lastDate: string; totalExVatKr: number; due: string | null; overdue: boolean; replaces: string; replacedBy: string }[] = []
   const refused: { file: string; error: string }[] = []
   for (const t of texts) {
     const r = readOrderRecord(t.text)
@@ -1406,16 +1406,28 @@ export function recordOverview(texts: { name: string; text: string }[], todayIso
     const reached = p.stages.filter((s) => s.date !== null)
     const last = reached[reached.length - 1]
     const due = r.dates.paid ? null : dueDate(r)
-    const row = { ref: r.ref, file: t.name, next: p.next, lastStage: last?.id ?? 'draft', lastDate: last?.date?.slice(0, 10) ?? '', totalExVatKr: r.quote?.totalExVatKr ?? r.totalExVatKr, due, overdue: due !== null && due < todayIso }
+    const row = { ref: r.ref, file: t.name, next: p.next, lastStage: last?.id ?? 'draft', lastDate: last?.date?.slice(0, 10) ?? '', totalExVatKr: r.quote?.totalExVatKr ?? r.totalExVatKr, due, overdue: due !== null && due < todayIso, replaces: typeof r.choices.replaces === 'string' ? r.choices.replaces : '', replacedBy: '' }
     const same = rows.findIndex((x) => x.ref === r.ref)
     const rank = (n: string | null) => (n === null ? recordStages.length : recordStages.indexOf(n as (typeof recordStages)[number]))
     if (same < 0) rows.push(row)
     else if (rank(row.next) > rank(rows[same].next)) rows[same] = row
   }
   rows.sort((a, b) => a.ref.localeCompare(b.ref))
+  // Session 51: a request the customer changed names the one it replaces. The old one is not work to do:
+  // it is marked, left out of the waiting counts, and the desk is told to drop it (or that its file is not among these).
+  const toDrop: { old: string; by: string; present: boolean; quoted: boolean }[] = []
+  for (const row of rows) {
+    if (row.replaces === '' || row.replaces === row.ref) continue
+    const old = rows.find((x) => x.ref === row.replaces)
+    if (old) old.replacedBy = row.ref
+    toDrop.push({ old: row.replaces, by: row.ref, present: !!old, quoted: !!old && old.lastStage !== 'draft' && old.lastStage !== 'received' })
+  }
   const waiting: Record<string, number> = {}
-  for (const row of rows) waiting[row.next ?? 'closed'] = (waiting[row.next ?? 'closed'] ?? 0) + 1
-  return { rows, refused, waiting }
+  for (const row of rows) {
+    const k = row.replacedBy !== '' ? 'replaced' : (row.next ?? 'closed')
+    waiting[k] = (waiting[k] ?? 0) + 1
+  }
+  return { rows, refused, waiting, toDrop }
 }
 
 /** The record after the invoice went out (session 32): the accounting program's number is kept with the day. */
