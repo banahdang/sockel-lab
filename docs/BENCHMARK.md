@@ -681,7 +681,22 @@ Sockel에 쓴 것(39차)
 - 이번 열람(제품 쪽의 요약 응답, 구성기를 눌러 보지 못함)에서 읽힌 것: 즉시가와 "Add to cart", 제작 3 ~ 4주와 "Order 4 weeks ahead", 맞춤품 반품·교환 불가, 취소·변경 규정은 쪽에 없음. 46차 기록과 다른 점은 찾지 못함.
 - Sockel에 쓸 것: 없음(개막일에서 거꾸로 세는 날짜는 3차부터, 덮개는 26차에 두지 않기로 함, 하중 수치는 시험 전이라 싣지 않음). 주문 뒤의 변경·철회를 화면에서 받는 곳은 지금까지 본 곳 가운데 없음(Sockel의 50 ~ 52차 기능은 견줄 곳이 없음: 미확인인 곳 포함).
 
+## 53차 추가: Just Plinths, Bespoke MDF (총괄이 직접 엶, 요약 열람 2026-12-29. 리서치의 벤치마크는 0곳: 연 한 곳 exhibitionplinths.co.uk가 빈 쪽)
+| | Just Plinths (just-plinths.co.uk, 영국) | Bespoke MDF (bespokemdf.com/product-category/plinths/, 영국) |
+| --- | --- | --- |
+| 파는 것 | 칠한 MDF 좌대 여러 꼴(plain, capped, stepped, heavy duty, LED, secure, kiosk, cable port) | 300·400·500 mm 전시 좌대 묶음, 원형, 진열장 달린 좌대, 수납 좌대, 납작 포장 접이식 |
+| 치수와 값 | "Custom sizes and styles". 값이 바로 나오는 도구는 쪽에 없음 | 높이는 메뉴에서 고름, 값은 범위로 표시("Select options"). 맞춤 치수의 값이 바로 바뀌는지는 미확인 |
+| 부가세 | 미확인(등록 번호만) | 미확인(등록 번호만) |
+| 주문 | 장바구니 아이콘 + PayPal 링크 + "request a quote" 양식 | "Add to basket"(예: Standard Bridal Podium £188.65)와 "Your Quote"가 함께. 후기에 WhatsApp 주문 |
+| 선택 | 마감 "MATT or SATIN … GLOSS … or unpainted", RAL 색, 바퀴, 문·선반, LED. 조립해서 보냄 | "Any Colour", 납작 포장 품목 하나, "Free UK mainland delivery" |
+| 하중 | "weight-bearing capacity can be customised"(수치 없음) | "Holds up to 100KG of evenly spread weight" |
+| 납기·변경·반입 | "significantly faster", 변경·취소·반입은 미확인 | "Fast Bespoke Production", 후기에 10일. 변경·취소·반입은 미확인 |
+- Sockel이 이미 나은 것: 치수를 넣으면 값이 바로 나옴(두 곳 모두 쪽에서 확인되지 않음), 부가세 표시, 보낸 요청의 변경·철회, 반입 폭 견줌.
+- 따라 할 것: 없음(이번에는). Bespoke MDF의 "100KG" 같은 수치는 시험 전에는 적지 않음(절대 규칙). 두 곳 모두 **쓰임을 묻지 않음**: Sockel은 53차에 벤치의 쓰임을 물음.
+- 다음 후보(검색 요약만): displaypro.co.uk/collections/pedestals-plinths, ostermann.eu의 made-to-measure.
+
 ## 다음 차례
+- 53차 뒤: 리서치에 벤치마크용 호출을 먼저 떼어 줄 것. 다음은 **주문 상태를 로그인 없이 보여 주는 곳**(51차에서 넘어옴) 또는 displaypro의 좌대 쪽.
 - 51차 뒤: 새 곳을 찾지 못함(본 곳의 다른 쪽 둘). 구성기를 찾는 검색은 세 번 헛돌았으므로 다음은 **주문 상태 쪽을 로그인 없이 보여 주는 곳**(주문 번호 + 메일로 여는 꼴)의 화면 하나로 좁힘.
 - 50차 뒤: 구성기가 있는 곳 하나를 봄(아크릴). 다음은 **선택 사양을 가구마다 고르게 하는 곳**(장바구니 줄마다 옵션)의 화면 하나: 비평 50의 3위를 구현하기 전에.
 - 49차 뒤: 구성기가 있는 곳을 찾지 못한 지 두 번째. 다음은 좌대가 아니라 **맞춤 선반·상자 구성기**(가격·장바구니·배송 표시)를 한 곳.
