@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { brand } from '../config/site'
 import { costs } from '../config/pricing'
-import { answerFromLink, cleanPieces, parseQuoteNumber, quoteReplyJson, quoteReplyText, todayInSweden, type QuoteReplyKind } from '../core/documents'
+import { answerFromLink, answerSummaryFromLink, cleanPieces, parseQuoteNumber, quoteReplyJson, quoteReplyText, todayInSweden, type QuoteReplyKind } from '../core/documents'
 import { LangSwitch, useLang } from '../i18n'
 import { Logo } from './Logo'
 
@@ -14,6 +14,8 @@ import { Logo } from './Logo'
  * with a small record (`answerRecord`) the internal view reads to mark the order approved.
  */
 const linked = answerFromLink(window.location.search)
+// Session 55 (critique 54, no. 1): what the quote says besides its total, as far as the link carries it.
+const linkedSummary = linked.totalExVatKr === null ? null : answerSummaryFromLink(window.location.search)
 
 type SentAnswer = { quote: string; kind: QuoteReplyKind; name: string; message: string; organisation?: string; reference?: string; peppolId?: string; day?: string; /** Session 44 (E3): the total the customer saw when answering, not whatever a later address carries. */ total?: number | null; inc?: boolean; /** Session 46: for a quote with two totals, the one approved. */ handover?: 'deliver' | 'collect' }
 /**
@@ -100,6 +102,8 @@ export function Answer() {
     return `${v.toLocaleString('sv-SE', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\u00a0|\u202f| /g, '\u00a0')}\u00a0kr`
   }
   const totalText = total === null ? null : linked.priceInc ? a.totalInc(kr(total * (1 + costs.vatRate))) : a.totalEx(kr(total), kr(total * (1 + costs.vatRate)))
+  // Only for the quote the link was made for, like the total.
+  const summary = total !== null ? linkedSummary : null
   const needsMessage = kind === 'without' || kind === 'change'
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -317,6 +321,28 @@ export function Answer() {
                 </span>
               )}
             </p>
+          )}
+          {summary && (
+            <div className="answer-summary" id="answer-summary">
+              <h2>{a.summaryTitle}</h2>
+              <ul>
+                <li id="answer-summary-pieces">{a.summaryPieces(summary.pieces)}</li>
+                <li id="answer-summary-handover">
+                  {summary.handover === 'collect'
+                    ? a.summaryCollect
+                    : summary.freightExVatKr === null
+                      ? a.summaryDeliver
+                      : summary.freightExVatKr === 0
+                        ? a.summaryFreightIncluded
+                        : a.summaryFreight(linked.priceInc ? kr(summary.freightExVatKr * (1 + costs.vatRate)) : kr(summary.freightExVatKr), linked.priceInc)}
+                </li>
+                <li id="answer-summary-ready">
+                  {(summary.handover === 'collect' ? a.summaryReadyCollect(summary.readyDate) : a.summaryReady(summary.readyDate)).split(summary.readyDate).flatMap((part, i) => (i === 0 ? [part] : [<span key={i} className="nowrap">{summary.readyDate}</span>, part]))}
+                </li>
+                {summary.paymentDays !== null && <li id="answer-summary-pay">{a.summaryPay(summary.paymentDays)}</li>}
+              </ul>
+              <p className="muted small">{a.summaryNote}</p>
+            </div>
           )}
           <fieldset aria-describedby={problem === 'kind' ? 'answer-missing' : undefined}>
             <legend>{a.which}</legend>

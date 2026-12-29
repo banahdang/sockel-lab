@@ -1074,7 +1074,7 @@ ${c.benchUse === 'objects' ? `<li id="quote-bench-use">${l.benchObjects}</li>` :
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
 ${c.customer !== 'private' && c.invoice === 'peppol' && c.peppolMissing === true ? `<p id="quote-peppol">${l.peppolMissing}</p>` : ''}
 ${c.customer !== 'private' ? `<div id="internal-approval" style="border:1px solid #111;padding:8px 12px;margin:18px 0;break-inside:avoid"><strong>${l.internalTitle}</strong><p style="margin:14px 0 6px">${l.internal(krOre(total * (1 + o.vatRate)))} <span style="display:inline-block;min-width:260px;border-bottom:1px solid #111">&nbsp;</span></p><small>${l.internalNote}</small></div>` : ''}
-<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang, collectTotal)}`) : l.accept}</p>
+<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang, collectTotal, { pieces: r.lines.reduce((sum, x) => sum + x.qty, 0), handover: c.handover === 'collect' ? 'collect' : 'deliver', freightExVatKr: c.handover !== 'collect' && r.openQuestions.includes('freight') && Number.isFinite(a.amounts.freight) ? a.amounts.freight! : null, readyDate: a.readyDate, paymentDays: c.customer === 'private' ? null : a.paymentDays })}`) : l.accept}</p>
 </body></html>\n`
 }
 
@@ -1566,10 +1566,33 @@ export function parseQuoteNumber(raw: string): { ref: string; revision: number; 
 }
 
 /** The query the quote links to: `answer=<number>&total=<ex VAT>&until=<day>` and `&inc=1` for a private buyer. */
-export function answerLinkQuery(number: string, totalExVatKr: number, validUntil: string, priceInc: boolean, lang: 'en' | 'sv', collectTotalExVatKr: number | null = null): string {
+export function answerLinkQuery(number: string, totalExVatKr: number, validUntil: string, priceInc: boolean, lang: 'en' | 'sv', collectTotalExVatKr: number | null = null, summary: AnswerSummary | null = null): string {
+  // Session 55 (critique 54, no. 1): the link also says what is approved (pieces, freight, ready day, payment days), so the answer page shows more than a total.
+  const sum = summary === null ? '' : `&n=${summary.pieces}&ho=${summary.handover === 'collect' ? 'c' : 'd'}${summary.freightExVatKr === null ? '' : `&fr=${Math.round(summary.freightExVatKr * 100) / 100}`}&rd=${summary.readyDate}${summary.paymentDays === null ? '' : `&pd=${summary.paymentDays}`}`
   // Session 46: a quote with two totals carries the second one, so the answer page can ask "delivery or collection" instead of a message.
   const collect = collectTotalExVatKr === null ? '' : `&collect=${Math.round(collectTotalExVatKr * 100) / 100}`
-  return `answer=${number}&total=${Math.round(totalExVatKr * 100) / 100}${collect}&until=${validUntil}${priceInc ? '&inc=1' : ''}${lang === 'sv' ? '&lang=sv' : ''}`
+  return `answer=${number}&total=${Math.round(totalExVatKr * 100) / 100}${collect}&until=${validUntil}${priceInc ? '&inc=1' : ''}${sum}${lang === 'sv' ? '&lang=sv' : ''}`
+}
+
+/** Session 55. What a quote says besides its total, short enough for a link: shown on the answer page as a reminder, the quote file decides. */
+export type AnswerSummary = { pieces: number; handover: 'deliver' | 'collect'; /** Freight line of the quote, ex VAT. Null when collected or when the quote had no freight line. */ freightExVatKr: number | null; readyDate: string; /** Null for a private buyer (paid as the quote words it). */ paymentDays: number | null }
+
+/** The summary an answer link carries, or null when the link has none or any part of it is not plainly written (then nothing is shown rather than half). */
+export function answerSummaryFromLink(search: string): AnswerSummary | null {
+  const q = new URLSearchParams(search)
+  if (!parseQuoteNumber(q.get('answer') ?? '')) return null
+  const n = q.get('n') ?? ''
+  const ho = q.get('ho') ?? ''
+  const rd = q.get('rd') ?? ''
+  const fr = q.get('fr')
+  const pd = q.get('pd')
+  if (!/^[1-9]\d{0,3}$/.test(n) || (ho !== 'c' && ho !== 'd') || !isIsoDay(rd)) return null
+  if (fr !== null && (!/^\d{1,7}(\.\d{1,2})?$/.test(fr) || ho === 'c')) return null
+  if (pd !== null && !/^[1-9]\d{0,2}$/.test(pd)) return null
+  // A freight line can never be the whole total or more.
+  const total = Number(q.get('total'))
+  if (fr !== null && !(Number(fr) < total)) return null
+  return { pieces: Number(n), handover: ho === 'c' ? 'collect' : 'deliver', freightExVatKr: fr === null ? null : Number(fr), readyDate: rd, paymentDays: pd === null ? null : Number(pd) }
 }
 
 /** What an answer link carries, read defensively: a link typed by hand or cut short gives nulls, never a wrong figure. */

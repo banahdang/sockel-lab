@@ -7,7 +7,7 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
-import { answerFromLink, answerLinkQuery, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteCollectTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { answerFromLink, answerLinkQuery, answerSummaryFromLink, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteCollectTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1712,7 +1712,7 @@ describe('session 40: the answer to a quote given on the site', () => {
     const names = { product: (id: string) => id, finish: (id: string) => id }
     const base = { vatRate: 0.25, seller: null, todayIso: '2026-12-24', names }
     const withLink = quoteHtml(rec, a, { ...base, lang: 'sv', siteUrl: 'https://example.test/' })
-    expect(withLink).toContain(`href="https://example.test/?answer=${rec.ref}-Q1&total=${rec.totalExVatKr}&until=2027-01-15&lang=sv"`)
+    expect(withLink).toContain(`href="https://example.test/?answer=${rec.ref}-Q1&total=${rec.totalExVatKr}&until=2027-01-15&n=1&ho=c&rd=2027-02-01&pd=30&lang=sv"`)
     expect(withLink).toContain('Svara på offerten')
     const without = quoteHtml(rec, a, { ...base, lang: 'en' })
     expect(without).toContain('To accept, reply in writing with the quote number.')
@@ -2459,5 +2459,46 @@ describe('session 54: pieces that travel again', () => {
       expect(o.travelOpts.no.length).toBeGreaterThan(1)
       expect(d.answer.kinds.approve.hint).toMatch(/order|beställning/)
     }
+  })
+  describe('session 55', () => {
+    it('carries what the quote says in the answer link, and shows nothing when any part is not plainly written', () => {
+      const q = answerLinkQuery('SK-20261229-AB12-Q1', 28450, '2027-01-20', false, 'en', null, { pieces: 8, handover: 'deliver', freightExVatKr: 1200, readyDate: '2027-02-12', paymentDays: 30 })
+      expect(q).toBe('answer=SK-20261229-AB12-Q1&total=28450&until=2027-01-20&n=8&ho=d&fr=1200&rd=2027-02-12&pd=30')
+      expect(answerSummaryFromLink(`?${q}`)).toEqual({ pieces: 8, handover: 'deliver', freightExVatKr: 1200, readyDate: '2027-02-12', paymentDays: 30 })
+      // the older reading of the link is unchanged by the new parts
+      expect(answerFromLink(`?${q}`)).toEqual({ quote: 'SK-20261229-AB12-Q1', totalExVatKr: 28450, validUntil: '2027-01-20', priceInc: false, collectTotalExVatKr: null })
+      // a private buyer collecting: no freight, no payment days
+      const c = answerLinkQuery('SK-20261229-AB12-Q1', 5250, '2027-01-20', true, 'sv', null, { pieces: 1, handover: 'collect', freightExVatKr: null, readyDate: '2027-02-12', paymentDays: null })
+      expect(c).toBe('answer=SK-20261229-AB12-Q1&total=5250&until=2027-01-20&inc=1&n=1&ho=c&rd=2027-02-12&lang=sv')
+      expect(answerSummaryFromLink(`?${c}`)).toEqual({ pieces: 1, handover: 'collect', freightExVatKr: null, readyDate: '2027-02-12', paymentDays: null })
+      // links from before session 55 and links cut or typed by hand give no summary
+      const base = '?answer=SK-20261229-AB12-Q1&total=28450&until=2027-01-20'
+      for (const bad of ['', '&n=8', '&n=0&ho=d&rd=2027-02-12', '&n=8&ho=x&rd=2027-02-12', '&n=8&ho=d&rd=2027-99-99', '&n=8&ho=d&rd=2027-02-12&fr=-5', '&n=8&ho=c&rd=2027-02-12&fr=1200', '&n=8&ho=d&rd=2027-02-12&fr=28450', '&n=8&ho=d&rd=2027-02-12&pd=0', '&n=1e3&ho=d&rd=2027-02-12']) expect(answerSummaryFromLink(base + bad)).toBeNull()
+      expect(answerSummaryFromLink('?answer=nonsense&total=28450&n=8&ho=d&rd=2027-02-12')).toBeNull()
+    })
+
+    it('puts the summary on the link of a delivered quote with a freight line', () => {
+      const design = defaultDesign('riser')
+      const rec = readOrderRecord(orderRecordJson([{ design, qty: 6 }, { design: defaultDesign('cube'), qty: 2 }], { ref: 'SK-20261229-AB12', customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'email', placement: 'floor', matched: false, sample: false, deadline: '2027-04-20', receiveBy: '', notes: '', address: 'Storgatan 1, 211 34 Malmö' } as unknown as OrderChoices, ['freight'], '2026-12-29T12:00:00.000Z'))
+      if ('error' in rec) throw new Error(rec.error)
+      const a = { ...emptyQuoteAnswers(), customer: 'Butik AB\nGatan 2', amounts: { freight: 950 }, readyDate: '2027-02-12', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30 }
+      const html = quoteHtml(rec, a, { vatRate: 0.25, seller: null, todayIso: '2026-12-29', lang: 'en', siteUrl: 'https://example.test/', names: { product: (id: string) => id, finish: (id: string) => id } })
+      if (typeof html !== 'string') throw new Error(JSON.stringify(html))
+      expect(html).toContain(`&until=2027-01-20&n=8&ho=d&fr=950&rd=2027-02-12&pd=30"`)
+      const href = /href="[^"]*\?([^"]+)"/.exec(html)![1]
+      expect(answerSummaryFromLink(`?${href}`)).toEqual({ pieces: 8, handover: 'deliver', freightExVatKr: 950, readyDate: '2027-02-12', paymentDays: 30 })
+    })
+
+    it('has the new wording in both languages', async () => {
+      const { dictFor } = await import('../i18n')
+      for (const d of [dictFor('en'), dictFor('sv')]) {
+        expect(d.answer.summaryPieces(1)).not.toBe(d.answer.summaryPieces(3))
+        expect(d.answer.summaryFreight('1 200 kr', false)).toContain('1 200 kr')
+        expect(d.answer.summaryReady('2027-02-12')).toContain('2027-02-12')
+        expect(d.answer.summaryPay(30)).toContain('30')
+        expect(d.order.linkCut(45, 40)).toMatch(/45.*40/)
+        expect(d.order.quoteByAfter('19 January 2027')).toContain('19 January 2027')
+      }
+    })
   })
 })

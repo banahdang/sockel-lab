@@ -3,7 +3,7 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
+import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, LINK_MAX_LINES, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
 import { pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
@@ -1003,7 +1003,7 @@ export function Order() {
   // Session 54 (verification 53, W1): the format check reads the number the way the public-body check does ("212 000-1124", a long dash, 16…, SE…01),
   // so a number that switched the invoice to Peppol can never be the thing that stops the form.
   /** What is wrong with the organisation number, or '' (only asked for under Peppol, where the field is required). */
-  const orgNumberProblem = (v: string, required: boolean): string => (!required ? '' : blankOnly(v) ? (v === '' ? '' : o.blankOnly) : orgNumberDigits(v) === '' ? o.orgNumberFormat : '')
+  const orgNumberProblem = (v: string, required: boolean): string => (!required || v === '' ? '' : blankOnly(v) ? o.blankOnly : orgNumberDigits(v) === '' ? o.orgNumberFormat : '')
   useEffect(() => {
     const el = document.getElementById('org-number')
     if (el instanceof HTMLInputElement) el.setCustomValidity(orgNumberProblem(invoiceDraft.orgNumber, invoice === 'peppol'))
@@ -1158,6 +1158,8 @@ export function Order() {
   // Session 43 (D2): a day that has passed gets no approval day beside its warning.
   const approval = needed !== '' && !tight && !pastDate ? approveBy(needed, brand.leadTimeWeeks) : ''
   /** Session 54: a quote day that has passed is shown as such and not sent. */
+  // Session 55 (verification 54, D5): while a year is being typed (0002, 0020, 0202) the field is not yet a day, so nothing is said about it.
+  const quoteByTyping = draft.quoteBy !== '' && draft.quoteBy < '2000-01-01'
   const quoteByOk = draft.quoteBy !== '' && draft.quoteBy >= isoDate(today)
   /** Session 43 (D8): a past latest day blocked the send button from inside a closed group. */
   const receivePast = receiveBy !== '' && receiveBy < isoDate(today)
@@ -1540,6 +1542,8 @@ export function Order() {
             </button>{' '}
             <span className="muted small">{o.doneLinkHint}</span>
           </p>
+          {/* Session 55 (verification 54, D2): a link reads a limited number of lines; a longer request says so instead of opening short. */}
+          {sent.items.length > LINK_MAX_LINES && <p className="warn no-print" id="done-link-cut" role="status">{o.linkCut(sent.items.length, LINK_MAX_LINES)}</p>}
           {/* Session 50 (critique 50, no. 1): a mistake seen after sending can be put right without an e-mail: the pieces and choices open again and the new request names this one. */}
           <p id="done-change" className="no-print">
             <button type="button" className="linklike" id="done-change-btn" disabled={withdraw === 'sending'} onClick={changeSent}>
@@ -2134,6 +2138,7 @@ export function Order() {
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
+              {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCut(items.length, LINK_MAX_LINES)}</p>}
             </details>
           ) : linked ? null : (
             <details className="handoff handoff-together no-print" id="handoff">
@@ -2149,6 +2154,7 @@ export function Order() {
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
+              {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCut(items.length, LINK_MAX_LINES)}</p>}
               <p className="muted small">{o.orderLinkHint}</p>
             </details>
           )}
@@ -2554,8 +2560,10 @@ export function Order() {
             {o.quoteByField} <span className="opt">{o.optional}</span>
             <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => setDraft((d) => ({ ...d, quoteBy: e.target.value }))} />
           </label>
-          {draft.quoteBy !== '' && !quoteByOk ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
+          {draft.quoteBy !== '' && !quoteByOk && !quoteByTyping ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
           {quoteByOk && approval !== '' && draft.quoteBy > approval ? <p className="warn" id="quote-by-late" role="status">{o.quoteByLate(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
+          {/* Session 55 (verification 54, D4): without an approve-by day (a tight or undated order) a quote wanted after the day the pieces are needed still gets a word. */}
+          {quoteByOk && approval === '' && needed !== '' && !pastDate && !yearTyping && draft.quoteBy > needed ? <p className="warn" id="quote-by-after" role="status">{o.quoteByAfter(new Date(`${needed}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
           <p className="field-hint" id="quote-by-hint">{o.quoteByHint}</p>
 
           {/* Session 54 (critique 54, no. 8): pieces that go on to a fair or another venue: asked in the open, answered in the quote. */}
