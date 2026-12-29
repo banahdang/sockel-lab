@@ -2,6 +2,64 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-29 06:52 UTC (54차)
+
+출발점: 53차 항목의 "다음에 볼 것"과 검수 53이 남긴 W1 ~ W6. **푸시 권한 통과**(`git push origin main` → "Everything up-to-date". 작업 폴더가 492f11a에 머물러 있어 먼저 f6fcffb로 빨리 감기). 프로젝트 문서의 갱신(12-29 01:25 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 09c22d6**(state ready, 배포 2026-12-29 01:12:56 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main의 사이트 코드(그 뒤 커밋 f6fcffb는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(170 → 178개). 메일 0통. 푸시한 사이트 커밋: **774923b**.
+
+평가(53차, 합계 21): 근거 4 / 사업 진전 4 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 53차의 판단은 `picked: true`(다시 연 요청의 청구 방식을 "손으로 고름"으로 되살림) 하나만 폐기, 나머지 유지.
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(여덟째 바퀴. 포디움 350 × 350 × 1100 다섯, 진열 받침 300 × 300 × 100 셋, 무마감 벤치 하나 = 35 450 kr. 유한회사 556000-0000, 배송, 개막 2027-03-13, 나중에 아트페어로 옮길 수 있음. 첫 화면 → 구성기 → 주문 → 보내기 → 보낸 뒤 → 링크 복사 → 깨끗한 브라우저에서 링크 열기 → 고치기 → 견적에 답하는 쪽. 1280 영어·390 스웨덴어·320 영어, POST 가로챔. 스크립트 `docs/design/walk-54.cjs`, `walk-54b.cjs`, 화면 `docs/design/quoteby-1280-en-54.png`, `travel-390-sv-54.png`). **opus 비평을 받음**(`docs/design/critique-54.md`: 순위 여덟, 답 쪽 `?answer`를 처음 봄). 찾은 막힘과 고친 것:
+1. **견적이 언제 오는지 어디에도 없음**(비평 53의 4위. 값은 YJ만 앎) → 날짜 묶음 끝에 "When do you need the quote?": 날짜 칸 하나(바람이며 약속 아님). 지난 날은 경고하고 보내지 않음. 승인 기한보다 늦은 날이면 "That is after 29 January 2027, the day the quote has to be approved by to keep your date."
+2. **보낸 요청이 그 탭에만 있음**(비평 53의 4위) → 보낸 뒤 화면에 "Copy a link to these pieces": 가구와 선택만 든 링크(이름·메일·주소·상태 없음). 깨끗한 브라우저에서 열어 아홉 점과 개막일이 그대로임을 봄.
+3. **아트페어로 다시 옮길 가구를 묻는 곳이 없음**(비평 54의 8위) → 접힌 묶음 위에 "Will the pieces travel again, for example to a fair?": No / Yes: quote packaging to use again / Yes: quote flat-packed too. 값과 가능 여부는 견적이 글로 답함.
+4. **답 쪽의 배송·수령 선택이 연락 칸 뒤에 나타나고 승인이 주문이라는 말이 없음**(비평 54의 4위) → 선택을 승인 바로 밑으로, 승인의 설명을 "This is your order, everything as quoted."
+5. **민간 회사에게 "Public sector: choose E-invoice (Peppol)…" 줄이 보임**(이 세션이 화면에서 봄) → 2로 시작하지 않는 열 자리 번호를 적으면 그 줄이 사라짐.
+6. 검수 53의 결함 여섯: **W1** 띄어 쓴 번호·긴 줄표·`SE…01`·`16…`이 Peppol 전환 뒤에도 형식 검사를 지남(잘못된 번호는 "Ten digits, for example 212000-0000. Spaces, 16… in front and SE…01 are read too."로 막음). **W2** 다시 연 요청에서 번호를 민간으로 고치면 PDF로 돌아옴. **W3** 받는 날 단추는 제작 5주 뒤의 날만 권함. **W6** 개막이 제작 기간보다 가까우면 보낸 뒤 화면에 한 줄. **W4·W5** 아래 자동 연계.
+사이트로 풀 수 없는 막힘(그대로): 견적이 실제로 오는 날 수, 운임과 운송 일수, 하중 수치, 판매자 정보, 재사용 포장의 값. 이 고객이 메일 없이 끝내지 못하는 곳(비평 54의 4절): 답 쪽에서 무엇을 승인하는지(합계만 보임), 승인이 접수됐는지의 확인, 운송 일수가 0일로 읽히는 날짜 문장, 파손 신고의 길. 하지 않은 것: 비평 54의 1 ~ 3위(답 쪽의 요약·접수 확인·줄별 빼기: 합쳐 열 시간 남짓), 5위(날짜 문장 하나로), 6위(벤치 쓰임의 기본값 없애기), 7위(주문 번호로 여는 쪽), 비평 53의 7위 나머지(가구별 통과 치수)·벽 사이 여유 한 줄.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 6(고객 화면 10건 + 내부 3건).
+- 서비스의 폭(나): 고를 수 있는 것 **36 / 42 → 38 / 44**(견적을 받고 싶은 날, 다시 옮길 가구). 품목 7종 그대로(운반용 포장을 품목으로 두는 안은 ROI를 내지 않음: 입력이 전부 가정). PLAN 9절 54차.
+- 자동 연계(다): AUTOMATION 39절: 접수 필드 `quoteWantedBy`·`travelAgain`, 견적 사유 `reuse`, 작업 지시서의 "TRAVEL AGAIN" 줄, 기록 책상의 `#record-quote-by`, 고객용 견적서의 `#quote-bench-use`, 조직번호를 읽는 곳 하나(`orgNumberDigits`), 기록 표의 W4·W5. 견적 뒤의 철회는 닫음(판단). 조건 6 / 12 그대로.
+- 잠재 고객(라): **488곳**(+10: Småland·Halland·Kalmar län의 공공 전시장, P-479 ~ P-488. 적합도 2 ~ 4, 모두 추정, 요약 열람). **열 곳 모두 2027 일정 미확인**, 대표 경로는 여섯 곳 미확인. Blekinge 0곳. MARKETING 54차 절.
+- 운영(마): 다루지 않음(Riksbank의 2027 상반기 referensränta는 12-30 뒤라 55차에).
+- 벤치마크: 2곳(**Tailor-made, Really Well Made**: 요약 열람, 둘 다 약함. 구현할 것 없음). BENCHMARK 54차 절.
+- 테스트 178개(+8. 옛 테스트 두 줄은 새 칸과 `SE…01` 읽기에 맞춤).
+
+내린 판단(DIRECTION 표에 9줄): 견적을 받고 싶은 날은 고객이 고르고 약속하지 않음 / 링크에는 가구와 선택만 / 다시 옮길 가구는 견적의 질문으로, 대여·회수는 두지 않음 / 조직번호는 한 가지로 읽음(38차의 "SE…01은 읽지 않음" 폐기) / 다시 연 요청의 청구 방식은 보낸 그대로(53차 폐기) / 견적 뒤의 철회는 만들지 않고 닫음(답 쪽의 "거절"이 그 길) / 답 쪽의 승인은 "주문", 배송·수령은 바로 밑. 비평 54의 1 ~ 3위는 55차 / 민간 번호에는 공공 안내를 숨김 / 전시장 10곳은 요약 열람으로 넣고 벤치마크에서 구현할 것 없음.
+
+### 검수 목록 (54차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 단체 구매자는 `input[name=organisation]`·`input[name=name]`·`input[name=email]`·`textarea[name=deliveryAddress]`를 채우면 보낼 수 있음)
+GAL54 = `?order&items=podium.350.350.1100.18.birch.domino*5~riser.300.300.100.18.birch.domino*3~bench.1200.400.450.18.raw.domino*1`
+1. `GAL54`: 날짜 묶음("When do you need them?") 끝에 `#quote-by-title` "When do you need the quote?" / "När behövs offerten?", 날짜 칸 `#quote-by`(라벨 "Quote wanted by" / "Offerten önskas senast"), 안내 `#quote-by-hint` "For example before a meeting that decides the purchase. This is your wish, not a promised day. Leave it empty if no day matters." / "Till exempel före ett möte där köpet beslutas. …"(칸은 1280에서 x 854, 388 × 43, 390에서 350 × 44, 320에서 280 × 44).
+2. 1번에서 `#quote-by`에 `2026-12-01` → `#quote-by-past` "That day has already passed, so it is not sent. Pick a later day or empty the field." / "Den dagen har redan passerat, så den skickas inte med. …". `input[name=deadline]`에 `2027-03-13`, `#receive-quick-7`("A week before (Fri 5 March)")을 누른 뒤 `#quote-by`에 `2027-03-01` → `#quote-by-late` "That is after 29 January 2027, the day the quote has to be approved by to keep your date." / "Det är efter den 29 januari 2027, …". `2027-01-15`면 두 줄 모두 없음. 새로고침해도 날짜가 남음.
+3. 2번(`2027-01-15`)으로 보냄 → POST `quoteWantedBy=2027-01-15 (the customer's wish, nothing was promised)`, `orderRecord`의 choices에 `quoteBy`, 보낸 뒤 `#done-quote-by` "Quote wanted by 15 January 2027 (your wish, not a promised day)" / "Offerten önskas senast 15 januari 2027 (ett önskemål, inget utlovat datum)". 비우고 보내면 `quoteWantedBy=no special day`, 그 줄 없음. `#done-change-btn`으로 다시 열면 날짜가 돌아옴.
+4. 보낸 뒤 화면: `#done-link`에 단추 `#done-link-btn` "Copy a link to these pieces" / "Kopiera en länk till möblerna"와 글 "Opens the same pieces on another device. It carries no name or address and does not show the status of the request." / "Öppnar samma möbler på en annan enhet. …"(1280에서 x 64, 632 × 62, 단추 204 × 40. 390에서 350 × 84). 누르면 단추가 "Link copied" / "Länken är kopierad", 클립보드의 링크는 `?order&items=…&c=…`이고 이름·메일·주소가 없음. 그 링크를 새 브라우저에서 열면 같은 아홉 점과 개막일 2027-03-13, 이름 칸은 빔.
+5. `GAL54`: "More choices" 묶음 **위**에 `#travel-title` "Will the pieces travel again, for example to a fair?" / "Ska möblerna flyttas igen, till exempel till en mässa?", 단추 `#travel-no` "No" / "Nej"(처음에 눌림), `#travel-packaging` "Yes: quote packaging to use again" / "Ja: offerera emballage att använda igen", `#travel-flat` "Yes: quote flat-packed too" / "Ja: offerera även platt paket"(`#travel-choices` 1280·390에서 한 줄 388 × 68·350 × 68, 320에서 280 × 84). `#travel-note`가 선택을 따라 바뀜. 벤치가 없는 주문(`?order&items=cube.400.350.400.18.birch.domino*1`)에도 있음(벤치 물음은 없음). 새로고침해도 선택이 남음.
+6. 5번에서 `#travel-flat`으로 보냄 → POST `travelAgain=yes: quote reusable packaging and the pieces flat-packed too`, `manualReasons`에 `reuse`, `jobSheet`에 "TRAVEL AGAIN", 보낸 뒤 `#done-travel` "The pieces will travel again: reusable packaging and a flat-packed build are quoted" / "Möblerna ska flyttas igen: återanvändbart emballage och platt paket offereras", "The quote will answer"에 "Whether the pieces can be packed to travel again, and what that costs." / "Om möblerna kan packas för att flyttas igen, och vad det kostar.". 고르지 않으면 `travelAgain=no`. `#done-change-btn`으로 다시 열면 선택이 돌아옴.
+7. 답 쪽 `?answer=SK-20261229-AB12-Q1&total=28450&collect=27250&until=2027-01-20`(스웨덴어는 `&lang=sv`): 승인 선택의 설명이 "This is your order, everything as quoted." / "Det här är er beställning, allt enligt offerten.". 승인(`input[name=answer][value=approve]`)을 고르면 `#answer-handover`(배송·수령 두 합계)가 네 답 **바로 밑, 이름 칸 위**에 나타남(1280에서 x 64, 512 × 151. 390에서 350 × 205).
+8. W1: `GAL54`의 `#org-number`에 `212 000-1124`, `212000–1124`(긴 줄표), `SE212000112401`, `162120001124`를 차례로(청구 방식을 손으로 고르지 않은 새 탭에서) → 매번 `#invoice-peppol`이 눌리고 `document.getElementById('org-number').checkValidity()`가 true, 보내기가 됨(POST `invoiceMethod=peppol`). Peppol을 고른 채 `2120`이면 유효하지 않고 글은 "Ten digits, for example 212000-0000. Spaces, 16… in front and SE…01 are read too." / "Tio siffror, till exempel 212000-0000. Mellanslag, 16… framför och SE…01 läses också."
+9. W2: 공공 번호로 Peppol이 된 채 보낸 뒤 `#done-change-btn` → `#invoice-peppol`이 눌려 있고 `#public-body-auto`가 보임 → 번호를 `556000-0000`으로 고치면 `#invoice-email`이 눌리고 `#public-body-auto` 없음.
+10. W3·W6: `GAL54`에서 `input[name=deadline]`에 오늘 + 21일 → `#receive-quick` 없음. 그대로(받는 날 비움, 배송) 보내면 보낸 뒤 화면에 `#done-opening-tight` "Your opening date is closer than the usual 5 weeks of making and no latest receiving day was given. The quote says whether the date can be kept. Nothing is promised before that." / "Öppningsdatumet ligger närmare än de vanliga 5 veckornas tillverkning …"(1280에서 x 64, 632 × 58), `#done-approve-by` 없음.
+11. `GAL54`: 조직번호가 비면 `#public-hint`("Public sector: choose E-invoice (Peppol). …")가 보임, `556000-0000`을 적으면 **사라짐**, `212000-1124`면 보임.
+12. 내부 화면 `?order&internal`: 3번의 `orderRecord`를 `#record-paste`에 붙이면 `#record-quote-by` "The customer asks for the quote by 2027-01-15 (a wish, nothing was promised)."
+13. `npm test` 178개 통과. 그 가운데 "session 54" 묶음 둘(테스트 여덟): 조직번호 읽기, 견적 날의 보관과 기록, 견적서의 `quote-bench-use`(벤치를 "물건만"이라 한 기록에서 영어·스웨덴어), 서로 대체하는 기록 둘(W4: `toDrop` 빔)과 철회된 경쟁(W5: 경고 없음), 받는 날의 하한, `reuse` 사유와 작업 지시서, 새 문안이 두 언어에.
+14. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, 구성기(`?p=podium&w=350&d=350&h=1100&t=18&f=oil`), `GAL54`(빈 것·채운 것), 보낸 뒤 화면, 답 쪽(이 세션이 잼).
+
+### 검수 결과
+- (검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 리서치: 열람 실패 1(https://www.vidamuseum.com/ : `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings."}`), 본문을 읽지 못한 쪽 1(en.oland.se의 Lilla Hallen 쪽: `REDIRECT DETECTED ... Status: 302 Found`). 웹 호출 30 / 30. 모든 열람이 요약 열람. 찾지 못함: 열 곳의 2027 일정, Blekinge의 새 전시장, 값이 바로 나오는 새 맞춤 구성기, 답이 오는 때를 적는 곳.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 스웨덴어 새 문장 열여섯은 원어민 검토가 아님. 비평은 답 쪽을 아무것도 고르지 않은 화면으로만 봄(고른 뒤·보낸 뒤는 소스로). 고객용 견적서의 새 줄과 기록 표의 W4·W5는 테스트로만 봄(화면으로 걷지 않음). 운영(마)은 다루지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (55차)
+- **먼저**: 떠 있는 커밋이 이번 사이트 커밋인지. 검수 54가 남긴 결함.
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(여덟째 바퀴). 비평 54의 1 ~ 3위(답 쪽: 승인 링크에 가구 수·운임·준비되는 날·지급 일수를 실어 요약 보이기, 답한 뒤 같은 링크를 다시 열면 읽기 전용, "빼고 승인"의 이름과 줄별 선택), 5위(날짜 문장을 왼쪽·오른쪽·보낸 뒤에서 하나로), 6위(벤치 쓰임의 기본값: 하거나 닫음).
+- 자동 연계: `answerLinkQuery`·`answerFromLink`에 요약 값 싣기, 견적서에 "승인 기한" 줄을 둘지.
+- 잠재 고객: 가게·진열(스웨덴 남부의 남은 업종) 또는 54차 10곳의 자체 사이트를 열어 대표 경로·일정 메우기. 리서치에 벤치마크용 8회를 먼저(답 쪽이 무엇을 보여 주는지 한 곳). 상한 30회.
+- 운영: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음).
+
 ## 2026-12-29 00:52 UTC (53차)
 
 출발점: 52차 항목의 "다음에 볼 것"과 검수 52가 남긴 V4·V5, 검수 51의 D6·D7·D9. **푸시 권한 통과**(`git push origin main` → "Everything up-to-date". 작업 폴더가 492f11a에 머물러 있어 먼저 ba2f0e5로 빨리 감기). 프로젝트 문서의 갱신(12-28 19:12 UTC)이 저장소와 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 103a666**(state ready, 배포 2026-12-28 19:08:02 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main의 사이트 코드(그 뒤 커밋은 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(164 → 170개). 메일 0통. 푸시한 사이트 커밋: **09c22d6**.

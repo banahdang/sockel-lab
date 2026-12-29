@@ -409,7 +409,17 @@
 - **스코네 1차 후보의 일정**: Lunds konsthall의 개보수는 **2027년 가을 착수 예정**("förhoppningsvis", 공사 중 휴관, lund.se 본문) → 2027 봄·여름 접촉은 유효하나 가을 이후 수요는 없음(추정). Helsingborgs konsthall은 자체 연락 쪽에 납품 문의 창구가 없어 시 대표 창구가 맞음. Höganäs는 일정 쪽이 세 번째 열리지 않음: YJ가 직접 열거나 접촉 때 물음. **세 곳 모두 2027년 4 ~ 9월 개막일은 미확인.**
 - 달력의 추정(지난 두 해의 꼴, 추정): Lunds konsthall의 여름 전시는 5월 말 ~ 6월 초 개막 → 가구가 필요하면 승인은 4월 중순 전(5주 + 운송).
 
+## 54차 추가: 공공 전시장, Småland·Halland·Kalmar län (근거 `docs/research/venues-south-benchmark-54.md` B절. 모두 요약 열람)
+- 더한 곳 10(P-479 ~ P-488): Virserums Konsthall, Kungsbacka konsthall, Varbergs konsthall, Ljungbergmuseet, Österängens Konsthall, Eksjö museum, Västerviks museum, Döderhultarmuseet, Vida Museum & Konsthall, Ölands Museum Himmelsberga. 적합도 2 ~ 4, 모두 추정.
+- 어디서 찾는가: 지역 관광 쪽(visitsmaland.se, oland.se, naturkartan.se)의 전시장 목록. 여기에는 전시장 자체의 대표 메일이 드물고 관광 안내소 번호가 실림: 대표 경로는 여섯 곳이 미확인, 둘은 제3자 쪽의 주소(현행 여부 미확인).
+- 언제 사는가: **열 곳 모두 2027 전시·개막 날짜를 읽지 못함.** 추정할 지난해 날짜도 이번에는 읽지 못해 달력에 넣지 않음.
+- 무엇을 사는가: Virserum은 나무·공예 주제라 합판 좌대와 맞음(추정). Västervik·Döderhultarmuseet는 상설 위주일 수 있어 낮게 둠.
+- 운임: 모두 스코네 밖이라 팔레트 운임 확인 뒤(2 ~ 3차 후보).
+- 찾지 못함: Blekinge의 새 전시장 0곳, Karlskrona·Olofström·Nybro·Tranås·Vetlanda·Älmhult의 전시장.
+- 갤러리 세그먼트(이번에 걸어 본 고객)의 사이트 요건에 더한 것: 아트페어로 다시 옮길 가구를 묻는 선택지(재사용 포장·납작 포장은 견적에서). 광고 문안에 쓸 수 있는 말은 "ask for packaging you can use again"까지이고, 값·가능 여부는 적지 않음.
+
 ## 다음 차례
+- 54차 뒤: 다음은 **가게·진열(스웨덴 남부의 남은 업종: 꽃집·안경점·보석점 밖)** 또는 54차 10곳의 자체 사이트를 열어 대표 경로와 2027 일정 메우기(여섯 곳이 미확인). 관광 쪽 목록은 연락처가 얇으니 전시장 자체 사이트를 먼저 열 것.
 - 53차 뒤: 경매사 갈래는 접촉 때 묻기 전까지 닫음. 다음은 **가게·진열(스웨덴 남부의 남은 곳: 꽃집·안경점·장신구점처럼 받침을 쓰는 업종)** 또는 Småland·Blekinge의 공공 전시장 일정. Höganäs 일정 쪽은 더 열지 않음(세 번 실패). 상한 30회, 벤치마크에 6회를 먼저 떼어 둘 것(53차는 일정에 16회를 써서 벤치마크가 0곳).
 - 51차 뒤: 덴마크는 다섯 세그먼트를 한 번씩 돎(84곳, 모두 보류). 다음은 스웨덴으로 돌아가 **1월 말 접촉 전 스코네 1차 후보의 2027 봄 일정 재확인**(P-08·P-44·P-50, 1월에), 또는 미술·디자인·건축(스웨덴 중간 도시). 덴마크 공공 전시장의 남은 넷은 자체 쪽이 두 번 열리지 않아 닫음(판단). 상한 30회.
 - 50차 뒤: 덴마크 공공 전시장의 남은 넷(Kongegaarden, Den Frie, Gl. Holtegård, Rønnebæksholm: 자체 쪽이 열리는지부터) 또는 가게·진열(덴마크의 남은 곳). CHART 2027의 공식 날짜. 상한 30회.
