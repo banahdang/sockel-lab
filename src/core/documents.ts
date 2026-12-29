@@ -57,6 +57,8 @@ export interface OrderChoices {
   heaviestOn?: string
   /** Session 46. What the customer wants if a piece does not suit the stated weight: a stronger version quoted too, or the piece left out. Absent = ask in the quote (standard). */
   ifUnsuitable?: 'stronger' | 'leaveOut'
+  /** Session 53. What the benches in the order are for, when the customer said: visitors sit on them, or objects only. Absent = not decided. */
+  benchUse?: 'seat' | 'objects'
   /** Session 39. Where the pieces end up and the narrowest way in, as typed. '' or absent when not given. Ignored for collection. */
   accessDetails?: string
   /** Session 49. Narrowest door or lift on the way in, in mm, as the customer measured it. Absent when not given. */
@@ -75,7 +77,7 @@ export interface OrderChoices {
   language?: 'en' | 'sv'
 }
 
-export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet' | 'wayIn'
+export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet' | 'wayIn' | 'seating'
 
 /**
  * Why this order cannot be confirmed from the standing price list alone. Each reason is one
@@ -117,6 +119,8 @@ export function manualReasons(
   if (c.handover === 'deliver' && c.exactDay && c.receiveBy !== '') reasons.push('fixedDay')
   // Session 50 (E2): a piece whose every side is at least the opening was warned about on the page and then sent as "standard choices only".
   if (c.narrowestMm && c.packing !== 'flat' && pieces.some((p) => Math.min(p.width, p.depth, p.height) >= (c.narrowestMm ?? 0))) reasons.push('wayIn')
+  // Session 53: public seating is a yes or no the quote has to give in words; there is no load figure to point to.
+  if (c.benchUse === 'seat') reasons.push('seating')
   return reasons
 }
 
@@ -276,6 +280,8 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   if (c.heaviestOn) out.push(`- Heavy objects stand on (customer's words): ${oneLine(c.heaviestOn)}`)
   if (c.heaviestObjectKg && c.ifUnsuitable === 'stronger') out.push('- IF A PIECE DOES NOT SUIT THAT WEIGHT: the customer asks for a stronger version to be quoted as well (thicker top or extra rib). Say what you would change and what it costs.')
   if (c.heaviestObjectKg && c.ifUnsuitable === 'leaveOut') out.push('- IF A PIECE DOES NOT SUIT THAT WEIGHT: the customer wants that piece left out of the quote. Say which piece.')
+  if (c.benchUse === 'seat') out.push('- BENCH USE: visitors will sit on the benches (public seating). No load figure has been promised. Say whether this build suits seating and what you would change if it does not.')
+  if (c.benchUse === 'objects') out.push('- BENCH USE: objects only, the customer says nobody sits on them.')
   out.push('- If more sheets are needed than listed, say so before cutting.')
   out.push('')
   out.push('HANDOVER')
@@ -720,6 +726,7 @@ const quoteBlank: Record<ManualReason, string> = {
   rush: 'Faster than usual: date and price from the workshop',
   fixedDay: 'Delivery on an exact day (carrier quote)',
   wayIn: 'A piece does not pass the narrowest opening the customer measured: answer in words (another size, flat-packed, or built in two parts)',
+  seating: 'Visitors will sit on the benches: answer yes or no in words, no load figure until the load test',
 }
 
 /**
@@ -780,7 +787,7 @@ ${c.customer === 'private' ? `<li>Right of withdrawal: ${blank} (applies if ever
 
 /** Open questions answered with a price (0 kr means "no charge") and those answered in words (session 30). */
 export const pricedReasons: ManualReason[] = ['freight', 'carryIn', 'flatPack', 'edges', 'matched', 'cable', 'feet', 'sample', 'rush', 'fixedDay']
-export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause', 'wayIn']
+export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause', 'wayIn', 'seating']
 
 /**
  * What the person writing the quote fills in for one order (session 30): exactly the blanks
@@ -905,7 +912,7 @@ const quoteLabels = {
     internalNote: 'This signature is not sent to Sockel. The order is placed on the page linked below.',
     accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
     acceptOnSite: (url: string) => `To answer this quote (approve, ask for a change or decline), open <a href="${url}">${url}</a>. A written reply with the quote number works as well. Nothing is built until the quote and its drawings are approved.`,
-    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date', wayIn: 'The way in' } as Record<ManualReason, string>,
+    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date', wayIn: 'The way in', seating: 'Seating on the benches' } as Record<ManualReason, string>,
   },
   sv: {
     title: 'Offert',
@@ -956,7 +963,7 @@ const quoteLabels = {
     internalNote: 'Underskriften skickas inte till Sockel. Beställningen görs på sidan som länkas nedan.',
     accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
     acceptOnSite: (url: string) => `Svara på offerten (godkänn, be om en ändring eller tacka nej) här: <a href="${url}">${url}</a>. Ett skriftligt svar med offertnumret går också bra. Inget byggs förrän offerten och ritningarna är godkända.`,
-    reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum', wayIn: 'Vägen in' } as Record<ManualReason, string>,
+    reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum', wayIn: 'Vägen in', seating: 'Sittplats på bänkarna' } as Record<ManualReason, string>,
   },
 }
 
@@ -1396,9 +1403,16 @@ export function markPaid(r: OrderRecord, dayIso: string, todayIso?: string): Ord
  * Two files of the same order: the one that has come furthest stands.
  */
 export function recordOverview(texts: { name: string; text: string }[], todayIso: string) {
-  const rows: { ref: string; file: string; next: string | null; lastStage: string; lastDate: string; totalExVatKr: number; due: string | null; overdue: boolean; replaces: string; replacedBy: string }[] = []
+  const rows: { ref: string; file: string; next: string | null; lastStage: string; lastDate: string; totalExVatKr: number; due: string | null; overdue: boolean; replaces: string; replacedBy: string; withdrawn: boolean }[] = []
   const refused: { file: string; error: string }[] = []
+  // Session 53 (verification 51, D9): a withdrawal sent from the site carries a small note in its orderRecord field. Put among the records it marks that request as withdrawn.
+  const withdrawnRefs: string[] = []
   for (const t of texts) {
+    const w = readWithdrawalNote(t.text)
+    if (w !== null) {
+      if (!withdrawnRefs.includes(w)) withdrawnRefs.push(w)
+      continue
+    }
     const r = readOrderRecord(t.text)
     if ('error' in r) {
       refused.push({ file: t.name, error: r.error })
@@ -1408,7 +1422,7 @@ export function recordOverview(texts: { name: string; text: string }[], todayIso
     const reached = p.stages.filter((s) => s.date !== null)
     const last = reached[reached.length - 1]
     const due = r.dates.paid ? null : dueDate(r)
-    const row = { ref: r.ref, file: t.name, next: p.next, lastStage: last?.id ?? 'draft', lastDate: last?.date?.slice(0, 10) ?? '', totalExVatKr: r.quote?.totalExVatKr ?? r.totalExVatKr, due, overdue: due !== null && due < todayIso, replaces: typeof r.choices.replaces === 'string' ? r.choices.replaces : '', replacedBy: '' }
+    const row = { ref: r.ref, file: t.name, next: p.next, lastStage: last?.id ?? 'draft', lastDate: last?.date?.slice(0, 10) ?? '', totalExVatKr: r.quote?.totalExVatKr ?? r.totalExVatKr, due, overdue: due !== null && due < todayIso, replaces: typeof r.choices.replaces === 'string' ? r.choices.replaces : '', replacedBy: '', withdrawn: false }
     const same = rows.findIndex((x) => x.ref === r.ref)
     const rank = (n: string | null) => (n === null ? recordStages.length : recordStages.indexOf(n as (typeof recordStages)[number]))
     if (same < 0) rows.push(row)
@@ -1424,12 +1438,41 @@ export function recordOverview(texts: { name: string; text: string }[], todayIso
     if (old) old.replacedBy = row.ref
     toDrop.push({ old: row.replaces, by: row.ref, present: !!old, quoted: !!old && old.lastStage !== 'draft' && old.lastStage !== 'received' })
   }
+  // Session 53 (verification 51, D6): two requests that replace the same one, or two that replace each other, cannot both be right. Say so instead of counting both or neither.
+  const conflicts: string[] = []
+  const byOld = new Map<string, string[]>()
+  for (const d of toDrop) byOld.set(d.old, [...(byOld.get(d.old) ?? []), d.by])
+  for (const [old, by] of byOld) if (by.length > 1) conflicts.push(`${by.join(' and ')} both replace ${old}: only one of them can be the customer's last word. Compare their dates and ask the customer if it is not clear.`)
+  for (const row of rows) {
+    const other = rows.find((x) => x.ref === row.replaces)
+    if (other && other.replaces === row.ref && row.ref < other.ref) conflicts.push(`${row.ref} and ${other.ref} replace each other: one of the files is wrong. Neither is dropped until that is cleared up.`)
+  }
+  const withdrawals: { ref: string; present: boolean; quoted: boolean }[] = []
+  for (const ref of withdrawnRefs) {
+    const row = rows.find((x) => x.ref === ref)
+    if (row) row.withdrawn = true
+    withdrawals.push({ ref, present: !!row, quoted: !!row && row.lastStage !== 'draft' && row.lastStage !== 'received' })
+  }
   const waiting: Record<string, number> = {}
   for (const row of rows) {
-    const k = row.replacedBy !== '' ? 'replaced' : (row.next ?? 'closed')
+    const k = row.withdrawn ? 'withdrawn' : row.replacedBy !== '' ? 'replaced' : (row.next ?? 'closed')
     waiting[k] = (waiting[k] ?? 0) + 1
   }
-  return { rows, refused, waiting, toDrop }
+  return { rows, refused, waiting, toDrop, conflicts, withdrawals }
+}
+
+/** Session 53: the note a withdrawal carries in place of an order record. Kept tiny on purpose: the reference and the day. */
+export function withdrawalNoteJson(ref: string, createdIso: string): string {
+  return JSON.stringify({ sockelWithdrawal: ref, created: createdIso })
+}
+/** The reference a withdrawal note names, or null when the text is not such a note. */
+export function readWithdrawalNote(text: string): string | null {
+  try {
+    const v = JSON.parse(text) as { sockelWithdrawal?: unknown } | null
+    return v && typeof v === 'object' && typeof v.sockelWithdrawal === 'string' && /^SK-\d{8}-[A-Z0-9]{4}$/.test(v.sockelWithdrawal) ? v.sockelWithdrawal : null
+  } catch {
+    return null
+  }
 }
 
 /** The record after the invoice went out (session 32): the accounting program's number is kept with the day. */

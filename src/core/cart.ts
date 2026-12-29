@@ -317,8 +317,10 @@ export interface OrderDraft {
   collectionTimes: string
   /** Session 46: '' (ask in the quote), 'stronger' or 'leaveOut'. */
   ifUnsuitable: string
+  /** Session 53 (critique 53, no. 3): what the benches are for: '' (not decided), 'seat' or 'objects'. */
+  benchUse: string
 }
-export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '', ifUnsuitable: '', narrowest: '', collectionTimes: '' })
+export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '', ifUnsuitable: '', narrowest: '', collectionTimes: '', benchUse: '' })
 export function parseOrderDraft(raw: string | null): OrderDraft {
   const out = emptyOrderDraft()
   if (!raw) return out
@@ -328,8 +330,9 @@ export function parseOrderDraft(raw: string | null): OrderDraft {
     for (const k of Object.keys(out) as (keyof OrderDraft)[]) if (typeof v[k] === 'string') out[k] = (v[k] as string).slice(0, k === 'notes' ? 4000 : 300)
     if (!/^\d{0,4}$/.test(out.heaviest)) out.heaviest = ''
     // Session 51 (verification 50, F7): what was typed is kept as typed (" 800 ", "80 cm", "1 200"); only markup and length are cut. The form says what it makes of it.
-    out.narrowest = out.narrowest.replace(/[<>\r\n\t]/g, '').slice(0, 16)
+    out.narrowest = out.narrowest.replace(/[<>\r\n\t]/g, '').slice(0, 24)
     if (!['', 'stronger', 'leaveOut'].includes(out.ifUnsuitable)) out.ifUnsuitable = ''
+    if (!['', 'seat', 'objects'].includes(out.benchUse)) out.benchUse = ''
   } catch {
     return emptyOrderDraft()
   }
@@ -441,8 +444,12 @@ export interface InvoiceDraft {
   reference: string
   /** Session 42: "send the invoice to the contact e-mail", kept with the draft so a reload does not untick it. */
   same: boolean
+  /** Session 53: the customer chose the method by hand; a public body's number then no longer switches it. */
+  picked: boolean
+  /** Session 53: the page switched to Peppol because the organisation number is a public body's. Shown with a way back. */
+  auto: boolean
 }
-export const emptyInvoiceDraft = (): InvoiceDraft => ({ method: 'email', to: { email: '', peppol: '', portal: '', post: '' }, organisation: '', orgNumber: '', reference: '', same: true })
+export const emptyInvoiceDraft = (): InvoiceDraft => ({ method: 'email', to: { email: '', peppol: '', portal: '', post: '' }, organisation: '', orgNumber: '', reference: '', same: true, picked: false, auto: false })
 
 /** Reads a stored draft; anything missing or of the wrong type falls back to the empty value. */
 export function parseInvoiceDraft(raw: string | null): InvoiceDraft {
@@ -459,6 +466,8 @@ export function parseInvoiceDraft(raw: string | null): InvoiceDraft {
     // Session 44: "same address" is the default; a draft that says otherwise, or an older one with an invoice address typed, keeps its own.
     out.same = typeof v.same === 'boolean' ? v.same : out.to.email.trim() === ''
     out.reference = text(v.reference, 120)
+    out.picked = v.picked === true
+    out.auto = v.auto === true && out.method === 'peppol'
   } catch {
     // unreadable: start empty
   }

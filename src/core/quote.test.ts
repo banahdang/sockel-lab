@@ -1533,7 +1533,7 @@ describe('session 38: extras named under the totals, Peppol ID from the organisa
     const { parseOrderDraft, emptyOrderDraft } = await import('./cart')
     expect(parseOrderDraft(null)).toEqual(emptyOrderDraft())
     expect(parseOrderDraft('not json')).toEqual(emptyOrderDraft())
-    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '', narrowest: '', collectionTimes: '' })
+    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '', narrowest: '', collectionTimes: '', benchUse: '' })
     expect(parseOrderDraft(JSON.stringify({ heaviest: 'abc', notes: 5 }))).toEqual(emptyOrderDraft())
     expect(parseOrderDraft(JSON.stringify({ heaviestOn: 'x'.repeat(500) })).heaviestOn).toHaveLength(300)
   })
@@ -2256,7 +2256,7 @@ describe('session 51: a changed request is dropped on the desk, door widths as t
   })
   it('keeps a door width as typed over a reload and cuts only markup and length', () => {
     for (const v of [' 800 ', '80 cm', '1000 mm', '1 200', '800,5']) expect(parseOrderDraft46(JSON.stringify({ narrowest: v })).narrowest).toBe(v)
-    expect(parseOrderDraft46(JSON.stringify({ narrowest: '<b>900</b> and much more text' })).narrowest).toBe('b900/b and much ')
+    expect(parseOrderDraft46(JSON.stringify({ narrowest: '<b>900</b> and much more text' })).narrowest).toBe('b900/b and much more tex')
   })
   it('keeps 120 characters of the collection times where 80 was the cut', () => {
     const long = 'Vardagar 8-11 utom den 2 april, och helst inte fredagar; ring innan ni säger en tid tack, vi har stängt lunch 12-13 SLUT'
@@ -2293,6 +2293,69 @@ describe('session 52: an emptied or linked order does not drop the changed reque
       for (const f of [o.emptyReplaces, o.emptyWithdraw, o.emptyKeep, o.emptyKept, o.replaceAsk, o.replaceAskYes, o.replaceAskNo]) expect(f('SK-20261228-AAAA')).toContain('SK-20261228-AAAA')
       expect(o.sampleWhich.length).toBeGreaterThan(20)
       expect(o.sampleNone.length).toBeGreaterThan(20)
+    }
+  })
+})
+
+describe('session 53: public seating, the invoice route of a public body, the day to receive, withdrawals in the record table', () => {
+  const seatChoices = { customer: 'organisation' as const, handover: 'collect' as const, packing: 'assembled' as const, invoice: 'peppol' as const, placement: 'unknown' as const, sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+  it('makes public seating a question the quote answers, and tells the workshop', () => {
+    const today = '2026-12-29'
+    expect(manualReasons({ ...seatChoices, benchUse: 'seat' } as never, today, 5)).toContain('seating')
+    expect(manualReasons({ ...seatChoices, benchUse: 'objects' } as never, today, 5)).not.toContain('seating')
+    expect(manualReasons(seatChoices as never, today, 5)).not.toContain('seating')
+    const items = addToOrder([], defaultDesign('bench'), 2)
+    const rec = JSON.parse(orderRecordJson(items, { ...seatChoices, benchUse: 'seat', ref: 'SK-20261229-AAAA' } as never, ['seating'], '2026-12-29T01:00:00.000Z'))
+    expect(JSON.stringify(rec)).toContain('"benchUse":"seat"')
+    expect(rec.openQuestions).toContain('seating')
+  })
+  it('keeps the bench answer and a long door width in the draft, and drops an unknown bench answer', () => {
+    expect(parseOrderDraft46(JSON.stringify({ benchUse: 'seat' })).benchUse).toBe('seat')
+    expect(parseOrderDraft46(JSON.stringify({ benchUse: 'stage' })).benchUse).toBe('')
+    for (const v of ['1 200 millimetrar', ' 1 200 millimeter']) expect(parseOrderDraft46(JSON.stringify({ narrowest: v })).narrowest).toBe(v)
+  })
+  it('gives the working day a week and two weeks before an opening', async () => {
+    const { workingDayBefore } = await import('./schedule')
+    expect(workingDayBefore('2027-04-17', 7)).toBe('2027-04-09') // Saturday 10 April -> Friday 9 April
+    expect(workingDayBefore('2027-04-17', 14)).toBe('2027-04-02')
+    expect(workingDayBefore('2027-04-05', 7)).toBe('2027-03-25') // Easter Monday 29 March, the weekend, Good Friday 26 March -> Thursday 25 March
+    expect(workingDayBefore('nonsense', 7)).toBe('')
+  })
+  it('marks a withdrawn request in the record table and warns about two requests replacing the same one', async () => {
+    const { withdrawalNoteJson, readWithdrawalNote } = await import('./documents')
+    const items = addToOrder([], defaultDesign('podium'), 1)
+    const rec = (ref: string, replaces?: string) => ({ name: `${ref}.json`, text: orderRecordJson(items, { ...seatChoices, ref, ...(replaces ? { replaces } : {}) } as never, [], '2026-12-29T01:00:00.000Z') })
+    const note = withdrawalNoteJson('SK-20261229-AAAA', '2026-12-29T02:00:00.000Z')
+    expect(readWithdrawalNote(note)).toBe('SK-20261229-AAAA')
+    expect(readWithdrawalNote('{"sockelWithdrawal":"<b>x</b>"}')).toBeNull()
+    expect(readWithdrawalNote(rec('SK-20261229-AAAA').text)).toBeNull()
+    const v = recordOverview([rec('SK-20261229-AAAA'), rec('SK-20261229-BBBB'), { name: 'w.json', text: note }], '2026-12-29')
+    expect(v.rows.find((r) => r.ref === 'SK-20261229-AAAA')?.withdrawn).toBe(true)
+    expect(v.waiting.withdrawn).toBe(1)
+    expect(v.withdrawals).toEqual([{ ref: 'SK-20261229-AAAA', present: true, quoted: false }])
+    expect(v.refused).toEqual([])
+    const alone = recordOverview([{ name: 'w.json', text: note }], '2026-12-29')
+    expect(alone.withdrawals[0]).toMatchObject({ present: false })
+    const two = recordOverview([rec('SK-20261229-AAAA'), rec('SK-20261229-BBBB', 'SK-20261229-AAAA'), rec('SK-20261229-CCCC', 'SK-20261229-AAAA')], '2026-12-29')
+    expect(two.conflicts.length).toBe(1)
+    expect(two.conflicts[0]).toContain('SK-20261229-BBBB and SK-20261229-CCCC both replace SK-20261229-AAAA')
+    const loop = recordOverview([rec('SK-20261229-AAAA', 'SK-20261229-BBBB'), rec('SK-20261229-BBBB', 'SK-20261229-AAAA')], '2026-12-29')
+    expect(loop.conflicts.some((c) => c.includes('replace each other'))).toBe(true)
+  })
+  it('sets no invoice route by itself in a stored draft, and reads the new flags', () => {
+    expect(parseInvoiceDraft(null)).toMatchObject({ method: 'email', picked: false, auto: false })
+    expect(parseInvoiceDraft(JSON.stringify({ method: 'peppol', auto: true }))).toMatchObject({ method: 'peppol', auto: true })
+    expect(parseInvoiceDraft(JSON.stringify({ method: 'email', auto: true }))).toMatchObject({ method: 'email', auto: false })
+  })
+  it('has the new wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      expect(o.benchUse(1)).not.toBe(o.benchUse(2))
+      expect(o.receiveQuick(1, 'x')).not.toBe(o.receiveQuick(2, 'x'))
+      expect(o.accessWeight(9, 165, 20)).toMatch(/165/)
+      for (const t of [o.publicBodyAuto, o.publicBodyUndo, o.doneOpeningOnly, o.reasons.seating, o.benchUseNote.seat, o.doneChoice.benchUse.seat]) expect(t.length).toBeGreaterThan(10)
+      expect(o.doneEyebrow).toMatch(/Request|Förfrågan/)
     }
   })
 })

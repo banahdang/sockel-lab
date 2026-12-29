@@ -4,11 +4,11 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
-import { pieceScheduleCsv, isPublicBodyNumber, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
-import { approveBy, leaveBy, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
+import { approveBy, leaveBy, workingDayBefore, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { loadBuyer, saveBuyer, useVatView } from '../core/vatview'
@@ -423,10 +423,19 @@ function RecordOverview() {
             {waits.length > 0 && ` · waiting for: ${waits.map(([s, n]) => `${s} ${n}`).join(', ')}`}
             {view.waiting.closed ? ` · closed ${view.waiting.closed}` : ''}
             {view.waiting.replaced ? ` · replaced by the customer ${view.waiting.replaced}` : ''}
+            {view.waiting.withdrawn ? ` · withdrawn by the customer ${view.waiting.withdrawn}` : ''}
           </p>
+          {view.conflicts.map((c) => (
+            <p key={c} className="field-error overview-conflict" role="alert">{c}</p>
+          ))}
+          {view.withdrawals.map((w) => (
+            <p key={w.ref} className={w.quoted ? 'field-error' : 'warn'} role={w.quoted ? 'alert' : undefined} id={`withdrawn-${w.ref}`}>
+              {w.ref} was withdrawn by the customer: {w.quoted ? 'it already has a quote. That quote no longer holds; write nothing more for it.' : w.present ? 'do not quote it.' : 'its file is not among these. Drop it where it is kept; do not quote it.'}
+            </p>
+          ))}
           {/* Session 51: a changed request says which one to drop, so nobody quotes the old one. */}
-          {view.toDrop.map((d) => (
-            <p key={d.by} className={d.quoted ? 'field-error' : 'warn'} role={d.quoted ? 'alert' : undefined} id={`drop-${d.old}`}>
+          {view.toDrop.map((d, i) => (
+            <p key={`${d.old}-${d.by}`} className={d.quoted ? 'field-error' : 'warn'} role={d.quoted ? 'alert' : undefined} id={view.toDrop.findIndex((x) => x.old === d.old) === i ? `drop-${d.old}` : `drop-${d.old}-${d.by}`}>
               {d.by} replaces {d.old}: {d.quoted ? `${d.old} already has a quote. Tell the customer that quote no longer holds, then drop it.` : d.present ? `drop ${d.old}, do not quote it.` : `the file of ${d.old} is not among these. Drop it where it is kept; do not quote it.`}
             </p>
           ))}
@@ -446,12 +455,12 @@ function RecordOverview() {
                 </thead>
                 <tbody>
                   {view.rows.map((r) => (
-                    <tr key={r.ref} className={r.overdue ? 'overdue' : r.replacedBy !== '' ? 'replaced' : ''}>
+                    <tr key={r.ref} className={r.overdue ? 'overdue' : r.replacedBy !== '' || r.withdrawn ? 'replaced' : ''}>
                       <th scope="row">{r.ref}</th>
                       <td data-label="Last step">
                         {r.lastStage} {r.lastDate}
                       </td>
-                      <td data-label="Waits for">{r.replacedBy !== '' ? `nothing: replaced by ${r.replacedBy}` : (r.next ?? 'closed')}</td>
+                      <td data-label="Waits for">{r.withdrawn ? 'nothing: withdrawn by the customer' : r.replacedBy !== '' ? `nothing: replaced by ${r.replacedBy}` : (r.next ?? 'closed')}</td>
                       <td className="num" data-label="kr ex VAT">
                         {money(r.totalExVatKr)}
                       </td>
@@ -484,6 +493,13 @@ function RecordDesk() {
   const num = (v: string) => (v.trim() === '' || !Number.isFinite(Number(v)) ? null : Number(v))
   const load = (text: string) => {
     setAnswers(startAnswers())
+    // Session 53: a withdrawal's note is not a record to quote; say what it is instead of "not a record".
+    const w = readWithdrawalNote(text)
+    if (w !== null) {
+      setRecord(null)
+      setError(`This is the customer's withdrawal of ${w}, not an order record. Write no quote for ${w}; if one has gone out, it no longer holds.`)
+      return
+    }
     const r = readOrderRecord(text)
     if ('error' in r) {
       setRecord(null)
@@ -520,6 +536,9 @@ function RecordDesk() {
             <strong>{record.ref}</strong> · {record.lines.reduce((n, l) => n + l.qty, 0)} pcs on {record.lines.length} {record.lines.length === 1 ? 'line' : 'lines'} · {money(record.totalExVatKr)} ex VAT ·{' '}
             {record.standardOrder ? 'standard choices only' : `open questions: ${record.openQuestions.join(', ')}`}
           </p>
+          {typeof record.choices.replaces === 'string' && record.choices.replaces !== '' && record.choices.replaces !== record.ref && (
+            <p className="warn" id="record-replaces">This request replaces {record.choices.replaces}, changed by the customer before the quote. Drop {record.choices.replaces}; do not quote it.</p>
+          )}
           <ol className="record-stages">
             {progress.stages.map((st) => (
               <li key={st.id} className={st.date ? 'reached' : st.id === progress.next ? 'next' : ''}>
@@ -933,7 +952,9 @@ export function Order() {
   const setReplaceAsk = (v: string) => { ssSet(ASK_KEY, v); setReplaceAskState(v) }
   // Session 52 (verification 51, D1): withdrawing the old request from the emptied order.
   const [emptyWithdraw, setEmptyWithdraw] = useState<'idle' | 'sending' | 'failed' | 'done'>('idle')
-  const [emptyWithdrawn, setEmptyWithdrawn] = useState('')
+  const [emptyWithdrawn, setEmptyWithdrawnState] = useState(() => { try { const v = window.sessionStorage.getItem('sockel-empty-withdrawn-v1') ?? ''; return /^SK-\d{8}-[A-Z0-9]{4}$/.test(v) ? v : '' } catch { return '' } })
+  // Session 53 (verification 52, V5): the line that says a request is withdrawn stays over a reload, until pieces are added again.
+  const setEmptyWithdrawn = (ref: string) => { try { if (ref) window.sessionStorage.setItem('sockel-empty-withdrawn-v1', ref); else window.sessionStorage.removeItem('sockel-empty-withdrawn-v1') } catch { /* page view only */ } setEmptyWithdrawnState(ref) }
   // Session 52: with more than one finish in the order, the customer says which finishes the sample is of.
   // Verification 52, V3: kept for the tab, so an unticked finish stays unticked over a reload or a change of the request.
   const [sampleSkip, setSampleSkipState] = useState<string[]>(() => ssGet(SKIP_KEY).split(',').filter((f) => /^[a-z]+$/.test(f)))
@@ -967,7 +988,14 @@ export function Order() {
   const invoice: InvoiceId = invoiceDraft.method
   const invoiceSame = invoiceDraft.same
   const setInvoiceSame = (same: boolean) => setInvoiceDraft((d) => ({ ...d, same }))
-  const setInvoice = (method: InvoiceId) => setInvoiceDraft((d) => ({ ...d, method }))
+  const setInvoice = (method: InvoiceId) => setInvoiceDraft((d) => ({ ...d, method, picked: true, auto: false }))
+  // Session 53 (critique 53, no. 2): a public body's number sets the invoice to Peppol unless the customer has chosen a method by hand; one press goes back.
+  const setOrgNumber = (v: string) => setInvoiceDraft((d) => {
+    const pub = isPublicBodyNumber(v)
+    if (pub && !d.picked && d.method === 'email') return { ...d, orgNumber: v, method: 'peppol', auto: true }
+    if (!pub && d.auto) return { ...d, orgNumber: v, method: 'email', auto: false }
+    return { ...d, orgNumber: v }
+  })
   const setInvoiceTo = (text: string) => setInvoiceDraft((d) => ({ ...d, to: { ...d.to, [d.method]: text } }))
   /** A required field holding only spaces passes the browser's check: mark it invalid (session 34 verification, defect 1). */
   const guardBlank = (el: EventTarget | null) => {
@@ -1048,6 +1076,7 @@ export function Order() {
     body.set('replaces', `${ref}: WITHDRAWN by the customer before the quote. Drop that request; nothing replaces it.`)
     body.set('items', `none: withdrawal of ${ref}`)
     body.set('jobSheet', `WITHDRAWAL of ${ref}. No quote is to be written.`)
+    body.set('orderRecord', withdrawalNoteJson(ref, new Date().toISOString()))
     try {
       const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -1074,6 +1103,9 @@ export function Order() {
     [items],
   )
   const handling = useMemo(() => handlingSummary(items), [items])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (items.length > 0 && emptyWithdrawn !== '') setEmptyWithdrawn('') }, [items.length])
+  const benchCount = useMemo(() => items.filter((it) => it.design.product === 'bench').reduce((n, it) => n + it.qty, 0), [items])
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.item.qty, 0)
   // Session 41: what the same order costs with no finish at all, for the buyer who stops at the price.
   const rawTotal = items.reduce((sum, it) => sum + quote({ ...it.design, finish: 'raw' }).priceExVat * it.qty, 0)
@@ -1150,6 +1182,7 @@ export function Order() {
     matched,
     heaviestObjectKg: Number(heaviest) > 0 ? Number(heaviest) : null,
     heaviestOn: Number(heaviest) > 0 ? draft.heaviestOn.trim() : '',
+    ...(benchCount > 0 && (draft.benchUse === 'seat' || draft.benchUse === 'objects') ? { benchUse: draft.benchUse as 'seat' | 'objects' } : {}),
     ...(Number(heaviest) > 0 && (draft.ifUnsuitable === 'stronger' || draft.ifUnsuitable === 'leaveOut') ? { ifUnsuitable: draft.ifUnsuitable as 'stronger' | 'leaveOut' } : {}),
     // Only while the field is on screen: a text typed for carry-in is not sent once the standard street-door delivery is chosen again.
     accessDetails: handover === 'deliver' && access !== 'kerb' ? draft.accessDetails.trim() : '',
@@ -1222,6 +1255,7 @@ export function Order() {
     body.set('receivingHours', handover === 'deliver' && receivingHours.trim() !== '' ? receivingHours.trim() : 'not given')
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('ifNotSuitable', Number(heaviest) > 0 ? (draft.ifUnsuitable === 'stronger' ? 'quote a stronger version too' : draft.ifUnsuitable === 'leaveOut' ? 'leave that piece out' : 'ask me in the quote (standard)') : 'n/a (no weight given)')
+    body.set('benchUse', benchCount === 0 ? 'n/a (no bench)' : draft.benchUse === 'seat' ? 'visitors sit on them: answer yes or no in the quote' : draft.benchUse === 'objects' ? 'objects only, nobody sits on them' : 'not stated')
     body.set('totalForCollectionToo', handover === 'deliver' && bothTotals ? 'yes: state both totals in the quote' : 'no')
     body.set('belongsWith', lastRef !== '' && belongs && lastRef !== replaces && lastRef !== replaceAsk ? `${lastRef}: quote both together, one freight line` : 'none')
     body.set('replaces', replaces !== '' ? `${replaces}: changed by the customer before the quote, drop that request` : 'none')
@@ -1326,6 +1360,7 @@ export function Order() {
       body.set('replaces', `${sent.ref}: WITHDRAWN by the customer before the quote. Drop that request; nothing replaces it.`)
       body.set('items', `none: withdrawal of ${sent.ref}`)
       body.set('jobSheet', `WITHDRAWAL of ${sent.ref}. No quote is to be written.`)
+      body.set('orderRecord', withdrawalNoteJson(sent.ref, new Date().toISOString()))
       try {
         const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
         if (!response.ok) throw new Error(`HTTP ${response.status}`)
@@ -1359,13 +1394,13 @@ export function Order() {
     const changeSent = () => {
       // The text fields come back from what was sent; contact details only if this page view still has them.
       if (contactSnap.current) saveContactDraft(contactSnap.current)
-      saveOrderDraft({ notes: c.notes, heaviest: c.heaviestObjectKg ? String(c.heaviestObjectKg) : '', heaviestOn: c.heaviestOn ?? '', accessDetails: c.accessDetails ?? '', ifUnsuitable: c.ifUnsuitable ?? '', narrowest: c.narrowestMm ? String(c.narrowestMm) : '', collectionTimes: c.collectionTimes ?? '' })
+      saveOrderDraft({ notes: c.notes, heaviest: c.heaviestObjectKg ? String(c.heaviestObjectKg) : '', heaviestOn: c.heaviestOn ?? '', accessDetails: c.accessDetails ?? '', ifUnsuitable: c.ifUnsuitable ?? '', narrowest: c.narrowestMm ? String(c.narrowestMm) : (ad?.narrowestRaw ?? '').slice(0, 24), collectionTimes: c.collectionTimes ?? '', benchUse: c.benchUse ?? '' })
       // Session 51 (verification 50, F2, F5, F6, F8): the pieces and choices go back through the tab's own storage, not through a link,
       // so nothing is cut at 40 lines, the page does not say it was opened from a link, and the invoice block, the reference,
       // the project, the receiving hours and the cable pieces come back as they were sent.
       saveOrder(sent.items)
       saveChoices({ handover: c.handover, packing: c.packing, edges: c.edges ?? 'eased', access: c.access ?? 'kerb', speed: c.speed ?? 'usual', cable: c.cable ?? 'none', feet: !!c.feet, exactDay: !!c.exactDay, bothTotals: !!c.bothTotals, sample: c.sample, matched: c.matched, placement: c.placement, deadline: c.deadline, receiveBy: c.receiveBy })
-      if (ad?.invoiceDraft) saveInvoiceDraft(ad.invoiceDraft)
+      if (ad?.invoiceDraft) saveInvoiceDraft({ ...ad.invoiceDraft, picked: true, auto: false })
       saveReceivingHours(ad?.receivingHours ?? c.receivingHours ?? '')
       saveCablePieces(ad?.cablePieces ?? c.cablePieces ?? '')
       saveProject(ad?.project ?? '')
@@ -1435,6 +1470,7 @@ export function Order() {
                 ...(c.heaviestObjectKg !== null ? [o.doneChoice.heaviest(String(c.heaviestObjectKg))] : []),
                 ...(c.heaviestOn ? [o.doneChoice.heaviestOn(c.heaviestOn)] : []),
                 ...(c.ifUnsuitable ? [o.doneChoice.ifUnsuitable[c.ifUnsuitable]] : []),
+                ...(c.benchUse ? [o.doneChoice.benchUse[c.benchUse]] : []),
                 ...(c.receivingHours ? [o.doneChoice.receivingHours(c.receivingHours)] : []),
                 ...(c.accessDetails ? [o.doneChoice.accessDetails(c.accessDetails)] : []),
                 ...(c.narrowestMm ? [o.doneChoice.narrowest(c.narrowestMm)] : []),
@@ -1496,6 +1532,7 @@ export function Order() {
             )}
           </p>
           {sent.approveBy ? <p id="done-approve-by">{o.doneApproveBy(new Date(`${sent.approveBy}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), sent.choices.handover === 'deliver')}</p> : null}
+          {sent.approveBy && sent.choices.handover === 'deliver' && sent.choices.deadline !== '' && sent.choices.receiveBy === '' && <p className="warn" id="done-opening-only">{o.doneOpeningOnly}</p>}
           <p className="muted">
             {(exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
               sent.items.reduce((n, i) => n + i.qty, 0),
@@ -1556,6 +1593,7 @@ export function Order() {
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
               {sent.choices.heaviestOn && <li id="done-heaviest-on">{o.doneChoice.heaviestOn(sent.choices.heaviestOn)}</li>}
               {sent.choices.ifUnsuitable && <li id="done-if-unsuitable">{o.doneChoice.ifUnsuitable[sent.choices.ifUnsuitable]}</li>}
+              {sent.choices.benchUse && <li id="done-bench-use">{o.doneChoice.benchUse[sent.choices.benchUse]}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
               {sent.choices.narrowestMm && <li id="done-narrowest">{o.doneChoice.narrowest(sent.choices.narrowestMm)}</li>}
               {ad?.narrowestRaw && <li id="done-narrowest-raw">{o.narrowestNotChecked(ad.narrowestRaw)}</li>}
@@ -2180,7 +2218,7 @@ export function Order() {
               </label>
               <label>
                 {o.orgNumber} {invoice !== 'peppol' && <span className="opt">{o.optional}</span>}
-                <input name="orgNumber" id="org-number" aria-describedby={invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) ? 'public-body-hint' : undefined} required={invoice === 'peppol'} pattern={invoice === 'peppol' ? '\\s*[0-9]{6}-?[0-9]{4}\\s*' : undefined} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setInvoiceDraft((d) => ({ ...d, orgNumber: e.target.value }))} />
+                <input name="orgNumber" id="org-number" aria-describedby={invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) ? 'public-body-hint' : undefined} required={invoice === 'peppol'} pattern={invoice === 'peppol' ? '\\s*[0-9]{6}-?[0-9]{4}\\s*' : undefined} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setOrgNumber(e.target.value)} />
               </label>
               {/* Session 48: a number that starts with 2 is a public body (state, municipality, region); they take e-invoices only. One press instead of a returned invoice.
                   Session 49 (verification 48, D4, D5): outside the label so the field keeps its short name; the focus goes to the invoice choice that was switched on. */}
@@ -2192,6 +2230,17 @@ export function Order() {
                       requestAnimationFrame(() => document.getElementById('invoice-peppol')?.focus())
                     }}>
                     {o.publicBodySwitch}
+                  </button>
+                </p>
+              )}
+              {invoice === 'peppol' && invoiceDraft.auto && (
+                <p className="field-hint after-field" id="public-body-auto" role="status">
+                  {o.publicBodyAuto}{' '}
+                  <button type="button" className="linklike" id="public-body-undo" onClick={() => {
+                      setInvoiceDraft((d) => ({ ...d, method: 'email', picked: true, auto: false }))
+                      requestAnimationFrame(() => document.getElementById('invoice-email')?.focus())
+                    }}>
+                    {o.publicBodyUndo}
                   </button>
                 </p>
               )}
@@ -2293,7 +2342,7 @@ export function Order() {
             {o.narrowest} <span className="opt">{o.optional}</span>
           </label>
           {/* Session 50 (verification 49, E7, E9): the hint is outside the label, and a value outside 300 to 5000 mm is explained under the field instead of blocking the send button. Only a usable value is sent. */}
-          <input className="narrowest-input" id="narrowest-mm" type="text" inputMode="numeric" value={draft.narrowest} aria-describedby={narrowestBad ? 'narrowest-range narrowest-hint' : 'narrowest-hint'} aria-invalid={narrowestBad || undefined} onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value.slice(0, 16) }))} />
+          <input className="narrowest-input" id="narrowest-mm" type="text" inputMode="numeric" value={draft.narrowest} aria-describedby={narrowestBad ? 'narrowest-range narrowest-hint' : 'narrowest-hint'} aria-invalid={narrowestBad || undefined} onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value.slice(0, 24) }))} />
           {narrowestMm !== null && <input type="hidden" name="narrowestMm" value={narrowestMm} />}
           <p className="field-hint below" id="narrowest-hint">{o.narrowestHint}</p>
           {narrowestBad && (
@@ -2352,6 +2401,7 @@ export function Order() {
                 ))}
               </div>
               <p className="muted small">{o.accessNote[access]}</p>
+              {handling && <p className="muted small" id="access-weight">{o.accessWeight(handling.pieces, Math.round(orderWeightKg(items)), handling.heaviestKg)}</p>}
               {access !== 'kerb' && (
                 <label className="access-details">
                   {o.accessDetails} <span className="opt">{o.optional}</span>
@@ -2414,6 +2464,25 @@ export function Order() {
           )}
           </details>
           {openingOnly && <p className="warn" id="opening-only">{o.openingOnly}</p>}
+          {/* Session 53 (critique 53, no. 1): one press fills the latest receiving day, so a request is not sent counted to the opening day itself. */}
+          {openingOnly && (() => {
+            const picks = [7, 14].map((n) => ({ n, iso: workingDayBefore(deadline, n) })).filter((x) => x.iso > isoDate(today))
+            if (picks.length === 0) return null
+            return (
+              <div className="receive-quick" id="receive-quick" role="group" aria-label={o.receiveQuickTitle}>
+                <span className="receive-quick-title">{o.receiveQuickTitle}</span>
+                {picks.map(({ n, iso }) => (
+                  <button key={n} type="button" id={`receive-quick-${n}`} onClick={() => {
+                      setDateMoreOpen(true)
+                      setReceiveBy(iso)
+                      requestAnimationFrame(() => document.getElementById('receive-by')?.focus())
+                    }}>
+                    {o.receiveQuick(n / 7, new Date(`${iso}T00:00:00Z`).toLocaleDateString(dateLocale, { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' }))}
+                  </button>
+                ))}
+              </div>
+            )
+          })()}
           {receiveAfterOpening && <p className="warn">{o.receiveAfterOpening}</p>}
           {installDays > 0 && <p className="muted small">{o.installDays(installDays)}</p>}
           {pastDate && <p className="warn" id="past-date" role="alert">{o.pastDateOf(receivePast ? 'receive' : 'opening', longDate(receivePast ? receiveBy : deadline), handover === 'collect')}</p>}
@@ -2435,6 +2504,21 @@ export function Order() {
               {o.approveBy(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), brand.leadTimeWeeks, handover === 'deliver')}
               {approvalSoon && ` ${o.approvalSoon}`}
             </p>
+          )}
+
+          {/* Session 53 (critique 53, no. 3): a bench is the one piece people may sit on. The page asks, in the open, instead of leaving it to a kg field for "objects". */}
+          {benchCount > 0 && (
+            <div className="bench-use" role="group" aria-labelledby="bench-use-title">
+              <h3 className="sub-choice" id="bench-use-title">{o.benchUse(benchCount)}</h3>
+              <div className="choices choices-stack" id="bench-use-choices">
+                {(['seat', 'objects', ''] as const).map((id) => (
+                  <button key={id || 'open'} type="button" id={`bench-use-${id || 'open'}`} className={draft.benchUse === id ? 'on' : ''} aria-pressed={draft.benchUse === id} onClick={() => setDraft((d) => ({ ...d, benchUse: id }))}>
+                    {o.benchUseOpts[id || 'open']}
+                  </button>
+                ))}
+              </div>
+              <p className="muted small" id="bench-use-note" role="status">{o.benchUseNote[(draft.benchUse || 'open') as 'seat' | 'objects' | 'open']}</p>
+            </div>
           )}
 
           <details className="more-choices" open={moreOpen} onToggle={(e) => setMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>

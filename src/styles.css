@@ -2733,7 +2733,36 @@ main select {
 }
 .field-hint.after-field {
   display: block;
-  margin: -8px 0 14px;
+  margin: 4px 0 14px;
+}
+.receive-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.receive-quick-title {
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 600;
+}
+.receive-quick button {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--ink, #111);
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.receive-quick button:hover {
+  background: #f1efe9;
+}
+.bench-use {
+  margin: 0 0 14px;
 }
 .narrowest-input {
   max-width: 160px;

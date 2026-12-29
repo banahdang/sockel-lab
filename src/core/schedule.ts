@@ -129,3 +129,21 @@ export function leaveBy(receiveIso: string, transitWorkingDays: number): string 
   }
   return new Date(t).toISOString().slice(0, 10)
 }
+
+/**
+ * Session 53: the working day `days` calendar days before a date, stepping further back over a
+ * weekend or a Swedish non-working day. Used to offer "a week before the opening" as the latest
+ * day to receive the pieces.
+ */
+export function workingDayBefore(iso: string, days: number): string {
+  let t = Date.parse(`${iso}T00:00:00Z`) - days * 86400000
+  if (Number.isNaN(t)) return ''
+  for (let i = 0; i < 10; i++) {
+    const d = new Date(t)
+    const day = d.toISOString().slice(0, 10)
+    const wd = d.getUTCDay()
+    if (wd !== 0 && wd !== 6 && !swedishNonWorkingDays(d.getUTCFullYear()).includes(day)) return day
+    t -= 86400000
+  }
+  return new Date(t).toISOString().slice(0, 10)
+}
