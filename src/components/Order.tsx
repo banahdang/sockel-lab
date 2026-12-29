@@ -4,7 +4,7 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
-import { pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
@@ -539,6 +539,9 @@ function RecordDesk() {
           {typeof record.choices.replaces === 'string' && record.choices.replaces !== '' && record.choices.replaces !== record.ref && (
             <p className="warn" id="record-replaces">This request replaces {record.choices.replaces}, changed by the customer before the quote. Drop {record.choices.replaces}; do not quote it.</p>
           )}
+          {typeof record.choices.quoteBy === 'string' && record.choices.quoteBy !== '' && !record.dates.quoted && (
+            <p className={record.choices.quoteBy < isoDate(new Date()) ? 'warn' : 'muted'} id="record-quote-by">The customer asks for the quote by {record.choices.quoteBy} (a wish, nothing was promised){record.choices.quoteBy < isoDate(new Date()) ? ': that day has passed.' : '.'}</p>
+          )}
           <ol className="record-stages">
             {progress.stages.map((st) => (
               <li key={st.id} className={st.date ? 'reached' : st.id === progress.next ? 'next' : ''}>
@@ -997,6 +1000,14 @@ export function Order() {
     return { ...d, orgNumber: v }
   })
   const setInvoiceTo = (text: string) => setInvoiceDraft((d) => ({ ...d, to: { ...d.to, [d.method]: text } }))
+  // Session 54 (verification 53, W1): the format check reads the number the way the public-body check does ("212 000-1124", a long dash, 16…, SE…01),
+  // so a number that switched the invoice to Peppol can never be the thing that stops the form.
+  useEffect(() => {
+    const el = document.getElementById('org-number')
+    if (!(el instanceof HTMLInputElement)) return
+    const v = invoiceDraft.orgNumber
+    el.setCustomValidity(invoice !== 'peppol' ? '' : blankOnly(v) && v !== '' ? o.blankOnly : v.trim() !== '' && orgNumberDigits(v) === '' ? o.orgNumberFormat : '')
+  })
   /** A required field holding only spaces passes the browser's check: mark it invalid (session 34 verification, defect 1). */
   const guardBlank = (el: EventTarget | null) => {
     if (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && ['text', 'email', 'tel'].includes(el.type))) {
@@ -1145,6 +1156,8 @@ export function Order() {
   const readyIfToday = readyFrom(isoDate(today), brand.leadTimeWeeks)
   // Session 43 (D2): a day that has passed gets no approval day beside its warning.
   const approval = needed !== '' && !tight && !pastDate ? approveBy(needed, brand.leadTimeWeeks) : ''
+  /** Session 54: a quote day that has passed is shown as such and not sent. */
+  const quoteByOk = draft.quoteBy !== '' && draft.quoteBy >= isoDate(today)
   /** Session 43 (D8): a past latest day blocked the send button from inside a closed group. */
   const receivePast = receiveBy !== '' && receiveBy < isoDate(today)
   const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
@@ -1183,6 +1196,8 @@ export function Order() {
     heaviestObjectKg: Number(heaviest) > 0 ? Number(heaviest) : null,
     heaviestOn: Number(heaviest) > 0 ? draft.heaviestOn.trim() : '',
     ...(benchCount > 0 && (draft.benchUse === 'seat' || draft.benchUse === 'objects') ? { benchUse: draft.benchUse as 'seat' | 'objects' } : {}),
+    ...(quoteByOk ? { quoteBy: draft.quoteBy } : {}),
+    ...(draft.travel === 'packaging' || draft.travel === 'flat' ? { travel: draft.travel as 'packaging' | 'flat' } : {}),
     ...(Number(heaviest) > 0 && (draft.ifUnsuitable === 'stronger' || draft.ifUnsuitable === 'leaveOut') ? { ifUnsuitable: draft.ifUnsuitable as 'stronger' | 'leaveOut' } : {}),
     // Only while the field is on screen: a text typed for carry-in is not sent once the standard street-door delivery is chosen again.
     accessDetails: handover === 'deliver' && access !== 'kerb' ? draft.accessDetails.trim() : '',
@@ -1256,6 +1271,8 @@ export function Order() {
     body.set('exactDeliveryDay', handover === 'deliver' && exactDay && receiveBy !== '' ? `yes, ${receiveBy}` : 'no')
     body.set('ifNotSuitable', Number(heaviest) > 0 ? (draft.ifUnsuitable === 'stronger' ? 'quote a stronger version too' : draft.ifUnsuitable === 'leaveOut' ? 'leave that piece out' : 'ask me in the quote (standard)') : 'n/a (no weight given)')
     body.set('benchUse', benchCount === 0 ? 'n/a (no bench)' : draft.benchUse === 'seat' ? 'visitors sit on them: answer yes or no in the quote' : draft.benchUse === 'objects' ? 'objects only, nobody sits on them' : 'not stated')
+    body.set('quoteWantedBy', quoteByOk ? `${draft.quoteBy} (the customer's wish, nothing was promised)` : 'no special day')
+    body.set('travelAgain', draft.travel === 'packaging' ? 'yes: quote packaging that can be used again' : draft.travel === 'flat' ? 'yes: quote reusable packaging and the pieces flat-packed too' : 'no')
     body.set('totalForCollectionToo', handover === 'deliver' && bothTotals ? 'yes: state both totals in the quote' : 'no')
     body.set('belongsWith', lastRef !== '' && belongs && lastRef !== replaces && lastRef !== replaceAsk ? `${lastRef}: quote both together, one freight line` : 'none')
     body.set('replaces', replaces !== '' ? `${replaces}: changed by the customer before the quote, drop that request` : 'none')
@@ -1394,13 +1411,14 @@ export function Order() {
     const changeSent = () => {
       // The text fields come back from what was sent; contact details only if this page view still has them.
       if (contactSnap.current) saveContactDraft(contactSnap.current)
-      saveOrderDraft({ notes: c.notes, heaviest: c.heaviestObjectKg ? String(c.heaviestObjectKg) : '', heaviestOn: c.heaviestOn ?? '', accessDetails: c.accessDetails ?? '', ifUnsuitable: c.ifUnsuitable ?? '', narrowest: c.narrowestMm ? String(c.narrowestMm) : (ad?.narrowestRaw ?? '').slice(0, 24), collectionTimes: c.collectionTimes ?? '', benchUse: c.benchUse ?? '' })
+      saveOrderDraft({ notes: c.notes, heaviest: c.heaviestObjectKg ? String(c.heaviestObjectKg) : '', heaviestOn: c.heaviestOn ?? '', accessDetails: c.accessDetails ?? '', ifUnsuitable: c.ifUnsuitable ?? '', narrowest: c.narrowestMm ? String(c.narrowestMm) : (ad?.narrowestRaw ?? '').slice(0, 24), collectionTimes: c.collectionTimes ?? '', benchUse: c.benchUse ?? '', quoteBy: c.quoteBy ?? '', travel: c.travel ?? '' })
       // Session 51 (verification 50, F2, F5, F6, F8): the pieces and choices go back through the tab's own storage, not through a link,
       // so nothing is cut at 40 lines, the page does not say it was opened from a link, and the invoice block, the reference,
       // the project, the receiving hours and the cable pieces come back as they were sent.
       saveOrder(sent.items)
       saveChoices({ handover: c.handover, packing: c.packing, edges: c.edges ?? 'eased', access: c.access ?? 'kerb', speed: c.speed ?? 'usual', cable: c.cable ?? 'none', feet: !!c.feet, exactDay: !!c.exactDay, bothTotals: !!c.bothTotals, sample: c.sample, matched: c.matched, placement: c.placement, deadline: c.deadline, receiveBy: c.receiveBy })
-      if (ad?.invoiceDraft) saveInvoiceDraft({ ...ad.invoiceDraft, picked: true, auto: false })
+      // Session 54 (verification 53, W2): whether the method was the customer's own pick or the form's switch comes back as it was sent, so a corrected number still moves it.
+      if (ad?.invoiceDraft) saveInvoiceDraft({ ...ad.invoiceDraft })
       saveReceivingHours(ad?.receivingHours ?? c.receivingHours ?? '')
       saveCablePieces(ad?.cablePieces ?? c.cablePieces ?? '')
       saveProject(ad?.project ?? '')
@@ -1471,6 +1489,8 @@ export function Order() {
                 ...(c.heaviestOn ? [o.doneChoice.heaviestOn(c.heaviestOn)] : []),
                 ...(c.ifUnsuitable ? [o.doneChoice.ifUnsuitable[c.ifUnsuitable]] : []),
                 ...(c.benchUse ? [o.doneChoice.benchUse[c.benchUse]] : []),
+                ...(c.quoteBy ? [o.doneChoice.quoteBy(longDate(c.quoteBy))] : []),
+                ...(c.travel ? [o.doneChoice.travel[c.travel]] : []),
                 ...(c.receivingHours ? [o.doneChoice.receivingHours(c.receivingHours)] : []),
                 ...(c.accessDetails ? [o.doneChoice.accessDetails(c.accessDetails)] : []),
                 ...(c.narrowestMm ? [o.doneChoice.narrowest(c.narrowestMm)] : []),
@@ -1501,6 +1521,23 @@ export function Order() {
             <button type="button" className="linklike no-print" id="done-copy-top" onClick={downloadCopy}>
               {o.copy}
             </button>
+          </p>
+          {/* Session 54 (critique 53, no. 4): the pieces on another device without an e-mail. No name, address or status travels in the link. */}
+          <p id="done-link" className="no-print">
+            <button type="button" className="linklike" id="done-link-btn" aria-live="polite" onClick={async () => {
+                const c = sent.choices
+                const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(sent.items, { handover: c.handover, packing: c.packing, edges: c.edges ?? 'eased', access: c.access ?? 'kerb', speed: c.speed ?? 'usual', cable: c.cable ?? 'none', feet: !!c.feet, exactDay: !!c.exactDay, bothTotals: !!c.bothTotals, sample: c.sample, matched: c.matched, placement: c.placement, deadline: c.deadline, receiveBy: c.receiveBy })}${customer === 'private' ? '&buyer=private' : ''}`
+                try {
+                  await navigator.clipboard.writeText(link)
+                  setLinkCopied(true)
+                  setTimeout(() => setLinkCopied(false), 1800)
+                } catch {
+                  window.prompt(t.config.copyPrompt, link)
+                }
+              }}>
+              {linkCopied ? o.orderLinkCopied : o.doneLink}
+            </button>{' '}
+            <span className="muted small">{o.doneLinkHint}</span>
           </p>
           {/* Session 50 (critique 50, no. 1): a mistake seen after sending can be put right without an e-mail: the pieces and choices open again and the new request names this one. */}
           <p id="done-change" className="no-print">
@@ -1533,6 +1570,8 @@ export function Order() {
           </p>
           {sent.approveBy ? <p id="done-approve-by">{o.doneApproveBy(new Date(`${sent.approveBy}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }), sent.choices.handover === 'deliver')}</p> : null}
           {sent.approveBy && sent.choices.handover === 'deliver' && sent.choices.deadline !== '' && sent.choices.receiveBy === '' && <p className="warn" id="done-opening-only">{o.doneOpeningOnly}</p>}
+          {/* Session 54 (verification 53, W6): an opening date nearer than the making time gave no approval day and so no word at all. */}
+          {!sent.approveBy && sent.choices.handover === 'deliver' && sent.choices.deadline !== '' && sent.choices.receiveBy === '' && <p className="warn" id="done-opening-tight">{o.doneOpeningTight(brand.leadTimeWeeks)}</p>}
           <p className="muted">
             {(exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
               sent.items.reduce((n, i) => n + i.qty, 0),
@@ -1594,6 +1633,8 @@ export function Order() {
               {sent.choices.heaviestOn && <li id="done-heaviest-on">{o.doneChoice.heaviestOn(sent.choices.heaviestOn)}</li>}
               {sent.choices.ifUnsuitable && <li id="done-if-unsuitable">{o.doneChoice.ifUnsuitable[sent.choices.ifUnsuitable]}</li>}
               {sent.choices.benchUse && <li id="done-bench-use">{o.doneChoice.benchUse[sent.choices.benchUse]}</li>}
+              {sent.choices.quoteBy && <li id="done-quote-by">{o.doneChoice.quoteBy(longDate(sent.choices.quoteBy))}</li>}
+              {sent.choices.travel && <li id="done-travel">{o.doneChoice.travel[sent.choices.travel]}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
               {sent.choices.narrowestMm && <li id="done-narrowest">{o.doneChoice.narrowest(sent.choices.narrowestMm)}</li>}
               {ad?.narrowestRaw && <li id="done-narrowest-raw">{o.narrowestNotChecked(ad.narrowestRaw)}</li>}
@@ -2218,7 +2259,7 @@ export function Order() {
               </label>
               <label>
                 {o.orgNumber} {invoice !== 'peppol' && <span className="opt">{o.optional}</span>}
-                <input name="orgNumber" id="org-number" aria-describedby={invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) ? 'public-body-hint' : undefined} required={invoice === 'peppol'} pattern={invoice === 'peppol' ? '\\s*[0-9]{6}-?[0-9]{4}\\s*' : undefined} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setOrgNumber(e.target.value)} />
+                <input name="orgNumber" id="org-number" aria-describedby={invoice !== 'peppol' && isPublicBodyNumber(invoiceDraft.orgNumber) ? 'public-body-hint' : undefined} required={invoice === 'peppol'} title={invoice === 'peppol' ? o.orgNumberFormat : undefined} value={invoiceDraft.orgNumber} onChange={(e) => setOrgNumber(e.target.value)} />
               </label>
               {/* Session 48: a number that starts with 2 is a public body (state, municipality, region); they take e-invoices only. One press instead of a returned invoice.
                   Session 49 (verification 48, D4, D5): outside the label so the field keeps its short name; the focus goes to the invoice choice that was switched on. */}
@@ -2253,7 +2294,8 @@ export function Order() {
                 <p className="group-title" id="invoice-how-title">
                   {o.invoiceHow}
                 </p>
-                <p className="field-hint public-hint" id="public-hint">{o.publicHint}</p>
+                {/* Session 54 (gallery owner walk): a company whose number says it is not a public body is not told about the public sector. */}
+                {orgNumberDigits(invoiceDraft.orgNumber) !== '' && !isPublicBodyNumber(invoiceDraft.orgNumber) ? null : <p className="field-hint public-hint" id="public-hint">{o.publicHint}</p>}
                 <div className="choices choices-4">
                   {invoiceOptions.map((id) => (
                     <button type="button" key={id} id={`invoice-${id}`} className={invoice === id ? 'on' : ''} aria-pressed={invoice === id} onClick={() => setInvoice(id)}>
@@ -2466,7 +2508,7 @@ export function Order() {
           {openingOnly && <p className="warn" id="opening-only">{o.openingOnly}</p>}
           {/* Session 53 (critique 53, no. 1): one press fills the latest receiving day, so a request is not sent counted to the opening day itself. */}
           {openingOnly && (() => {
-            const picks = [7, 14].map((n) => ({ n, iso: workingDayBefore(deadline, n) })).filter((x) => x.iso > isoDate(today))
+            const picks = [7, 14].map((n) => ({ n, iso: workingDayBefore(deadline, n) })).filter((x) => x.iso > isoDate(today) && x.iso >= readyFrom(isoDate(today), brand.leadTimeWeeks))
             if (picks.length === 0) return null
             return (
               <div className="receive-quick" id="receive-quick" role="group" aria-label={o.receiveQuickTitle}>
@@ -2505,6 +2547,28 @@ export function Order() {
               {approvalSoon && ` ${o.approvalSoon}`}
             </p>
           )}
+          {/* Session 54 (critique 53, no. 4): no reply time can be promised yet, so the customer says by when the quote is wanted. */}
+          <h3 className="sub-choice" id="quote-by-title">{o.quoteByTitle}</h3>
+          <label>
+            {o.quoteByField} <span className="opt">{o.optional}</span>
+            <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => setDraft((d) => ({ ...d, quoteBy: e.target.value }))} />
+          </label>
+          {draft.quoteBy !== '' && !quoteByOk ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
+          {quoteByOk && approval !== '' && draft.quoteBy > approval ? <p className="warn" id="quote-by-late" role="status">{o.quoteByLate(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
+          <p className="field-hint" id="quote-by-hint">{o.quoteByHint}</p>
+
+          {/* Session 54 (critique 54, no. 8): pieces that go on to a fair or another venue: asked in the open, answered in the quote. */}
+          <div className="bench-use" id="travel-block">
+            <h3 className="sub-choice" id="travel-title">{o.travel}</h3>
+            <div className="choices" id="travel-choices" role="group" aria-labelledby="travel-title">
+              {(['', 'packaging', 'flat'] as const).map((id) => (
+                <button key={id || 'no'} type="button" id={`travel-${id || 'no'}`} className={draft.travel === id ? 'on' : ''} aria-pressed={draft.travel === id} onClick={() => setDraft((d) => ({ ...d, travel: id }))}>
+                  {o.travelOpts[id || 'no']}
+                </button>
+              ))}
+            </div>
+            <p className="muted small" id="travel-note" role="status">{o.travelNote[(draft.travel || 'no') as 'no' | 'packaging' | 'flat']}</p>
+          </div>
 
           {/* Session 53 (critique 53, no. 3): a bench is the one piece people may sit on. The page asks, in the open, instead of leaving it to a kg field for "objects". */}
           {benchCount > 0 && (

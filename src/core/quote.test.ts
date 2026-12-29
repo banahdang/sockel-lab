@@ -1526,14 +1526,15 @@ describe('session 38: extras named under the totals, Peppol ID from the organisa
     expect(peppolFromOrgNumber('212000-1124')).toBe('0007:2120001124')
     expect(peppolFromOrgNumber('2120001124')).toBe('0007:2120001124')
     expect(peppolFromOrgNumber('21200011')).toBe('')
-    expect(peppolFromOrgNumber('SE212000112401')).toBe('')
+    // Session 54 (verification 53, W1): the VAT form is read as the same ten digits, as the public-body check already did.
+    expect(peppolFromOrgNumber('SE212000112401')).toBe('0007:2120001124')
     expect(peppolFromOrgNumber('')).toBe('')
   })
   it('reads a kept draft and drops anything malformed', async () => {
     const { parseOrderDraft, emptyOrderDraft } = await import('./cart')
     expect(parseOrderDraft(null)).toEqual(emptyOrderDraft())
     expect(parseOrderDraft('not json')).toEqual(emptyOrderDraft())
-    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '', narrowest: '', collectionTimes: '', benchUse: '' })
+    expect(parseOrderDraft(JSON.stringify({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', extra: 1 }))).toEqual({ notes: 'door 800', heaviest: '120', heaviestOn: 'A1', accessDetails: 'room 2', ifUnsuitable: '', narrowest: '', collectionTimes: '', benchUse: '', quoteBy: '', travel: '' })
     expect(parseOrderDraft(JSON.stringify({ heaviest: 'abc', notes: 5 }))).toEqual(emptyOrderDraft())
     expect(parseOrderDraft(JSON.stringify({ heaviestOn: 'x'.repeat(500) })).heaviestOn).toHaveLength(300)
   })
@@ -2356,6 +2357,107 @@ describe('session 53: public seating, the invoice route of a public body, the da
       expect(o.accessWeight(9, 165, 20)).toMatch(/165/)
       for (const t of [o.publicBodyAuto, o.publicBodyUndo, o.doneOpeningOnly, o.reasons.seating, o.benchUseNote.seat, o.doneChoice.benchUse.seat]) expect(t.length).toBeGreaterThan(10)
       expect(o.doneEyebrow).toMatch(/Request|Förfrågan/)
+    }
+  })
+})
+
+describe('session 54: one reading of an organisation number, the day the quote is wanted by, rivals and loops in the record table', () => {
+  const baseChoices = { customer: 'organisation' as const, handover: 'collect' as const, packing: 'assembled' as const, invoice: 'email' as const, placement: 'unknown' as const, sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+  it('reads every spelling of an organisation number the public-body check accepts, and gives the same Peppol ID (verification 53, W1)', async () => {
+    const { orgNumberDigits, peppolFromOrgNumber, isPublicBodyNumber } = await import('./documents')
+    for (const n of ['212000-1124', '2120001124', '212 000-1124', '212000 1124', '212000–1124', '162120001124', 'SE212000112401', ' se212000112401 ']) {
+      expect(orgNumberDigits(n)).toBe('2120001124')
+      expect(peppolFromOrgNumber(n)).toBe('0007:2120001124')
+      expect(isPublicBodyNumber(n)).toBe(true)
+    }
+    expect(orgNumberDigits('556677-8899')).toBe('5566778899')
+    for (const n of ['', '2120', '21200011245', 'abc', '212000-112x']) {
+      expect(orgNumberDigits(n)).toBe('')
+      expect(peppolFromOrgNumber(n)).toBe('')
+    }
+  })
+  it('keeps a quote day only when it is a real date, and carries it in the record', () => {
+    expect(parseOrderDraft46(JSON.stringify({ quoteBy: '2027-02-12' })).quoteBy).toBe('2027-02-12')
+    for (const v of ['12 February', '2027-2-12', '2027-13-45x', '<b>']) expect(parseOrderDraft46(JSON.stringify({ quoteBy: v })).quoteBy).toBe('')
+    expect(parseOrderDraft46(null).quoteBy).toBe('')
+    const items = addToOrder([], defaultDesign('podium'), 1)
+    const rec = JSON.parse(orderRecordJson(items, { ...baseChoices, quoteBy: '2027-02-12', ref: 'SK-20261229-AAAA' } as never, [], '2026-12-29T08:00:00.000Z'))
+    expect(rec.choices.quoteBy).toBe('2027-02-12')
+  })
+  it('says in the customer quote that benches stated as for objects are not quoted as seating', () => {
+    const names = { product: (id: string) => id, finish: (id: string) => id }
+    const a = { ...emptyQuoteAnswers(), customer: 'Galleri X AB\nGatan 1', readyDate: '2027-02-01', validUntil: '2027-01-15', paymentDays: 30, toleranceMm: 2 }
+    const make = (benchUse?: string) => {
+      const rec = readOrderRecord(orderRecordJson(addToOrder([], defaultDesign('bench'), 2), { ...baseChoices, ...(benchUse ? { benchUse } : {}), ref: 'SK-20261229-AAAA' } as never, [], '2026-12-29T08:00:00.000Z'))
+      if ('error' in rec) throw new Error(rec.error)
+      return rec
+    }
+    for (const lang of ['en', 'sv'] as const) {
+      const html = quoteHtml(make('objects'), a, { vatRate: 0.25, seller: null, todayIso: '2026-12-29', lang, names })
+      if (typeof html !== 'string') throw new Error(html.missing.join())
+      expect(html).toContain('id="quote-bench-use"')
+      expect(html).toMatch(lang === 'en' ? /not quoted as seating/ : /inte som sittplatser/)
+    }
+    const plain = quoteHtml(make(), a, { vatRate: 0.25, seller: null, todayIso: '2026-12-29', lang: 'en', names })
+    expect(plain).not.toContain('quote-bench-use')
+  })
+  it('drops neither of two requests that replace each other, and forgets a withdrawn rival (verification 53, W4, W5)', async () => {
+    const { withdrawalNoteJson } = await import('./documents')
+    const items = addToOrder([], defaultDesign('podium'), 1)
+    const rec = (ref: string, replaces?: string) => ({ name: `${ref}.json`, text: orderRecordJson(items, { ...baseChoices, ref, ...(replaces ? { replaces } : {}) } as never, [], '2026-12-29T08:00:00.000Z') })
+    const loop = recordOverview([rec('SK-20261229-AAAA', 'SK-20261229-BBBB'), rec('SK-20261229-BBBB', 'SK-20261229-AAAA')], '2026-12-29')
+    expect(loop.conflicts.some((c) => c.includes('replace each other'))).toBe(true)
+    expect(loop.toDrop).toEqual([])
+    expect(loop.rows.every((r) => r.replacedBy === '')).toBe(true)
+    expect(loop.waiting.replaced).toBeUndefined()
+    const rivals = [rec('SK-20261229-AAAA'), rec('SK-20261229-BBBB', 'SK-20261229-AAAA'), rec('SK-20261229-CCCC', 'SK-20261229-AAAA')]
+    expect(recordOverview(rivals, '2026-12-29').conflicts.length).toBe(1)
+    const one = recordOverview([...rivals, { name: 'w.json', text: withdrawalNoteJson('SK-20261229-BBBB', '2026-12-29T09:00:00.000Z') }], '2026-12-29')
+    expect(one.conflicts).toEqual([])
+    expect(one.rows.find((r) => r.ref === 'SK-20261229-AAAA')?.replacedBy).not.toBe('')
+  })
+  it('offers a receiving day only when making can be done by then (verification 53, W3)', async () => {
+    const { workingDayBefore } = await import('./schedule')
+    const today = '2026-12-29'
+    const earliest = readyFrom(today, 5)
+    expect(workingDayBefore('2027-01-12', 7) >= earliest).toBe(false)
+    expect(workingDayBefore('2027-04-17', 7) >= earliest).toBe(true)
+  })
+  it('has the new wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const o = dictFor(lang).order
+      for (const t of [o.quoteByTitle, o.quoteByField, o.quoteByHint, o.quoteByPast, o.quoteByLate('5 March 2027'), o.doneLink, o.doneLinkHint, o.doneOpeningTight(5), o.doneChoice.quoteBy('12 February 2027'), o.orgNumberFormat]) expect(t.length).toBeGreaterThan(10)
+      expect(o.doneOpeningTight(5)).toMatch(/5/)
+      expect(o.orgNumberFormat).toMatch(/SE/)
+    }
+  })
+})
+
+import { wordReasons as wordReasons54 } from './documents'
+describe('session 54: pieces that travel again', () => {
+  const c = { customer: 'organisation' as const, handover: 'deliver' as const, packing: 'assembled' as const, invoice: 'email' as const, placement: 'unknown' as const, sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+  it('makes it a question the quote answers in words, tells the workshop, and keeps only known answers in the draft', () => {
+    const today = '2026-12-29'
+    expect(manualReasons({ ...c, travel: 'packaging' } as never, today, 5)).toContain('reuse')
+    expect(manualReasons({ ...c, travel: 'flat' } as never, today, 5)).toContain('reuse')
+    expect(manualReasons(c as never, today, 5)).not.toContain('reuse')
+    expect(wordReasons54).toContain('reuse')
+    const items = addToOrder([], defaultDesign('podium'), 5)
+    expect(workInstruction(items, { ...c, travel: 'flat' } as never)).toMatch(/TRAVEL AGAIN.*flat-packed/)
+    expect(workInstruction(items, { ...c, travel: 'packaging' } as never)).toMatch(/TRAVEL AGAIN/)
+    expect(workInstruction(items, c as never)).not.toMatch(/TRAVEL AGAIN/)
+    expect(parseOrderDraft46(JSON.stringify({ travel: 'flat' })).travel).toBe('flat')
+    expect(parseOrderDraft46(JSON.stringify({ travel: 'rent' })).travel).toBe('')
+  })
+  it('has the wording in both languages, and the approval says it is an order', async () => {
+    const { dictFor } = await import('../i18n')
+    for (const lang of ['en', 'sv'] as const) {
+      const d = dictFor(lang)
+      const o = d.order
+      for (const t of [o.travel, o.travelNote.no, o.travelNote.packaging, o.travelNote.flat, o.doneChoice.travel.packaging, o.doneChoice.travel.flat, o.reasons.reuse]) expect(t.length).toBeGreaterThan(10)
+      expect(o.travelOpts.no.length).toBeGreaterThan(1)
+      expect(d.answer.kinds.approve.hint).toMatch(/order|beställning/)
     }
   })
 })

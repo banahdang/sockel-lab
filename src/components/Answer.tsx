@@ -346,6 +346,24 @@ export function Answer() {
               </p>
             )}
           </fieldset>
+          {/* Session 54 (critique 54, no. 4): the choice the totals box points to sits directly under the answer, not after the contact fields. */}
+          {kind === 'approve' && collectTotal !== null && total !== null && (
+            <fieldset id="answer-handover">
+              <legend>{a.handoverWhich}</legend>
+              {(['deliver', 'collect'] as const).map((h) => {
+                const n = h === 'deliver' ? total : collectTotal
+                return (
+                  <label key={h} className="sample-finish answer-kind">
+                    <input type="radio" required name="handoverPick" value={h} checked={handoverPick === h} onChange={() => setHandoverPick(h)} />
+                    <span>
+                      {a.handoverOpts[h]}
+                      <small>{linked.priceInc ? a.copyTotalInc(kr(n * (1 + costs.vatRate))) : a.copyTotalEx(kr(n), kr(n * (1 + costs.vatRate)))}</small>
+                    </span>
+                  </label>
+                )
+              })}
+            </fieldset>
+          )}
           {needsMessage && (
             <label>
               {a.kinds[kind!].messageLabel}
@@ -381,23 +399,6 @@ export function Answer() {
             {a.organisation} <span className="opt">{a.optional}</span>
             <input name="organisation" autoComplete="organization" defaultValue={earlier?.organisation ?? ''} />
           </label>
-          {kind === 'approve' && collectTotal !== null && total !== null && (
-            <fieldset id="answer-handover">
-              <legend>{a.handoverWhich}</legend>
-              {(['deliver', 'collect'] as const).map((h) => {
-                const n = h === 'deliver' ? total : collectTotal
-                return (
-                  <label key={h} className="sample-finish answer-kind">
-                    <input type="radio" required name="handoverPick" value={h} checked={handoverPick === h} onChange={() => setHandoverPick(h)} />
-                    <span>
-                      {a.handoverOpts[h]}
-                      <small>{linked.priceInc ? a.copyTotalInc(kr(n * (1 + costs.vatRate))) : a.copyTotalEx(kr(n), kr(n * (1 + costs.vatRate)))}</small>
-                    </span>
-                  </label>
-                )
-              })}
-            </fieldset>
-          )}
           {kind === 'approve' && !linked.priceInc && (
             <>
               <label>

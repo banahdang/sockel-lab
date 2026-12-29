@@ -59,6 +59,10 @@ export interface OrderChoices {
   ifUnsuitable?: 'stronger' | 'leaveOut'
   /** Session 53. What the benches in the order are for, when the customer said: visitors sit on them, or objects only. Absent = not decided. */
   benchUse?: 'seat' | 'objects'
+  /** Session 54 (critique 53, no. 4). The day the customer would like the quote by (ISO date), as a wish: nothing is promised. Absent = no special day. */
+  quoteBy?: string
+  /** Session 54 (critique 54, no. 8). The pieces will be moved again: quote reusable packaging, or that and flat-packing too. Absent = no. */
+  travel?: 'packaging' | 'flat'
   /** Session 39. Where the pieces end up and the narrowest way in, as typed. '' or absent when not given. Ignored for collection. */
   accessDetails?: string
   /** Session 49. Narrowest door or lift on the way in, in mm, as the customer measured it. Absent when not given. */
@@ -77,7 +81,7 @@ export interface OrderChoices {
   language?: 'en' | 'sv'
 }
 
-export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet' | 'wayIn' | 'seating'
+export type ManualReason = 'freight' | 'flatPack' | 'edges' | 'matched' | 'load' | 'sample' | 'notes' | 'tight' | 'carryIn' | 'pause' | 'rush' | 'fixedDay' | 'cable' | 'feet' | 'wayIn' | 'seating' | 'reuse'
 
 /**
  * Why this order cannot be confirmed from the standing price list alone. Each reason is one
@@ -121,6 +125,8 @@ export function manualReasons(
   if (c.narrowestMm && c.packing !== 'flat' && pieces.some((p) => Math.min(p.width, p.depth, p.height) >= (c.narrowestMm ?? 0))) reasons.push('wayIn')
   // Session 53: public seating is a yes or no the quote has to give in words; there is no load figure to point to.
   if (c.benchUse === 'seat') reasons.push('seating')
+  // Session 54 (critique 54, no. 8): pieces that will travel again (a fair, another venue) change packing and build; the quote says what is possible and what it costs.
+  if (c.travel === 'packaging' || c.travel === 'flat') reasons.push('reuse')
   return reasons
 }
 
@@ -160,13 +166,21 @@ export function pricedExtras(c: {
  */
 export function isPublicBodyNumber(orgNumber: string): boolean {
   // Session 49 (verification 48, D6): spaces, a long dash, the century prefix 16 and the VAT form SE…01 are read as the same number.
+  return /^2\d{9}$/.test(orgNumberDigits(orgNumber))
+}
+
+/**
+ * Session 54 (verification 53, W1): one reading of an organisation number for every place that needs it.
+ * Spaces, a hyphen or a long dash, the century prefix 16 and the VAT form SE…01 give the same ten digits; anything else gives ''.
+ */
+export function orgNumberDigits(orgNumber: string): string {
   const d = orgNumber.replace(/[\s\-\u2010-\u2015]/g, '').replace(/^SE(\d{10})01$/i, '$1').replace(/^16(\d{10})$/, '$1')
-  return /^2\d{9}$/.test(d)
+  return /^\d{10}$/.test(d) ? d : ''
 }
 
 export function peppolFromOrgNumber(orgNumber: string): string {
-  const digits = orgNumber.replace(/\D/g, '')
-  return digits.length === 10 ? `0007:${digits}` : ''
+  const digits = orgNumberDigits(orgNumber)
+  return digits !== '' ? `0007:${digits}` : ''
 }
 
 const pieceName = (item: OrderItem) => {
@@ -281,6 +295,8 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   if (c.heaviestObjectKg && c.ifUnsuitable === 'stronger') out.push('- IF A PIECE DOES NOT SUIT THAT WEIGHT: the customer asks for a stronger version to be quoted as well (thicker top or extra rib). Say what you would change and what it costs.')
   if (c.heaviestObjectKg && c.ifUnsuitable === 'leaveOut') out.push('- IF A PIECE DOES NOT SUIT THAT WEIGHT: the customer wants that piece left out of the quote. Say which piece.')
   if (c.benchUse === 'seat') out.push('- BENCH USE: visitors will sit on the benches (public seating). No load figure has been promised. Say whether this build suits seating and what you would change if it does not.')
+  if (c.travel === 'packaging') out.push('- TRAVEL AGAIN: the customer will move the pieces again (for example to a fair). Quote packaging that can be used again, and say what it is.')
+  if (c.travel === 'flat') out.push('- TRAVEL AGAIN: the customer will move the pieces again (for example to a fair). Quote packaging that can be used again AND the same pieces flat-packed for the customer to assemble and take apart; say which pieces cannot be made that way.')
   if (c.benchUse === 'objects') out.push('- BENCH USE: objects only, the customer says nobody sits on them.')
   out.push('- If more sheets are needed than listed, say so before cutting.')
   out.push('')
@@ -727,6 +743,7 @@ const quoteBlank: Record<ManualReason, string> = {
   fixedDay: 'Delivery on an exact day (carrier quote)',
   wayIn: 'A piece does not pass the narrowest opening the customer measured: answer in words (another size, flat-packed, or built in two parts)',
   seating: 'Visitors will sit on the benches: answer yes or no in words, no load figure until the load test',
+  reuse: 'The pieces will travel again: say in words whether reusable packaging (and flat-packing, if asked) is possible and what it costs',
 }
 
 /**
@@ -787,7 +804,7 @@ ${c.customer === 'private' ? `<li>Right of withdrawal: ${blank} (applies if ever
 
 /** Open questions answered with a price (0 kr means "no charge") and those answered in words (session 30). */
 export const pricedReasons: ManualReason[] = ['freight', 'carryIn', 'flatPack', 'edges', 'matched', 'cable', 'feet', 'sample', 'rush', 'fixedDay']
-export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause', 'wayIn', 'seating']
+export const wordReasons: ManualReason[] = ['load', 'notes', 'tight', 'pause', 'wayIn', 'seating', 'reuse']
 
 /**
  * What the person writing the quote fills in for one order (session 30): exactly the blanks
@@ -910,9 +927,10 @@ const quoteLabels = {
     internalTitle: 'For your internal approval',
     internal: (sum: string) => `Approved, total incl. VAT ${sum}. Name, date, signature:`,
     internalNote: 'This signature is not sent to Sockel. The order is placed on the page linked below.',
+    benchObjects: 'The benches are for objects only, as you stated. They are not quoted as seating.',
     accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
     acceptOnSite: (url: string) => `To answer this quote (approve, ask for a change or decline), open <a href="${url}">${url}</a>. A written reply with the quote number works as well. Nothing is built until the quote and its drawings are approved.`,
-    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date', wayIn: 'The way in', seating: 'Seating on the benches' } as Record<ManualReason, string>,
+    reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date', wayIn: 'The way in', seating: 'Seating on the benches', reuse: 'Moving the pieces again' } as Record<ManualReason, string>,
   },
   sv: {
     title: 'Offert',
@@ -961,6 +979,7 @@ const quoteLabels = {
     internalTitle: 'För ert interna godkännande',
     internal: (sum: string) => `Godkänns, summa inkl. moms ${sum}. Namn, datum, underskrift:`,
     internalNote: 'Underskriften skickas inte till Sockel. Beställningen görs på sidan som länkas nedan.',
+    benchObjects: 'Bänkarna är endast för föremål, enligt er uppgift. De offereras inte som sittplatser.',
     accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
     acceptOnSite: (url: string) => `Svara på offerten (godkänn, be om en ändring eller tacka nej) här: <a href="${url}">${url}</a>. Ett skriftligt svar med offertnumret går också bra. Inget byggs förrän offerten och ritningarna är godkända.`,
     reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum', wayIn: 'Vägen in', seating: 'Sittplats på bänkarna' } as Record<ManualReason, string>,
@@ -1050,6 +1069,7 @@ ${c.receiveBy ? `<li>${c.exactDay && c.handover !== 'collect' ? l.exact : l.late
 <li>${c.customer === 'private' ? `${l.pay}: ${esc(a.paymentText.trim())}` : l.payOrg(a.paymentDays!)}</li>
 <li>${l.tolerance(a.toleranceMm!)}</li>
 ${c.customer === 'private' ? `<li>${l.withdrawal}: ${esc(a.withdrawal.trim())}</li>` : ''}
+${c.benchUse === 'objects' ? `<li id="quote-bench-use">${l.benchObjects}</li>` : ''}
 </ul>
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
 ${c.customer !== 'private' && c.invoice === 'peppol' && c.peppolMissing === true ? `<p id="quote-peppol">${l.peppolMissing}</p>` : ''}
@@ -1442,10 +1462,18 @@ export function recordOverview(texts: { name: string; text: string }[], todayIso
   const conflicts: string[] = []
   const byOld = new Map<string, string[]>()
   for (const d of toDrop) byOld.set(d.old, [...(byOld.get(d.old) ?? []), d.by])
-  for (const [old, by] of byOld) if (by.length > 1) conflicts.push(`${by.join(' and ')} both replace ${old}: only one of them can be the customer's last word. Compare their dates and ask the customer if it is not clear.`)
+  // Session 54 (verification 53, W5): a replacing request that was itself withdrawn is no longer a rival.
+  const live = (ref: string) => ![...withdrawnRefs].includes(ref)
+  for (const [old, all] of byOld) { const by = all.filter(live); if (by.length > 1) conflicts.push(`${by.join(' and ')} both replace ${old}: only one of them can be the customer's last word. Compare their dates and ask the customer if it is not clear.`) }
   for (const row of rows) {
     const other = rows.find((x) => x.ref === row.replaces)
-    if (other && other.replaces === row.ref && row.ref < other.ref) conflicts.push(`${row.ref} and ${other.ref} replace each other: one of the files is wrong. Neither is dropped until that is cleared up.`)
+    if (other && other.replaces === row.ref && row.ref < other.ref) {
+      conflicts.push(`${row.ref} and ${other.ref} replace each other: one of the files is wrong. Neither is dropped until that is cleared up.`)
+      // Session 54 (verification 53, W4): and so neither is listed to drop or counted as replaced.
+      row.replacedBy = ''
+      other.replacedBy = ''
+      for (let i = toDrop.length - 1; i >= 0; i--) if ((toDrop[i].old === row.ref && toDrop[i].by === other.ref) || (toDrop[i].old === other.ref && toDrop[i].by === row.ref)) toDrop.splice(i, 1)
+    }
   }
   const withdrawals: { ref: string; present: boolean; quoted: boolean }[] = []
   for (const ref of withdrawnRefs) {

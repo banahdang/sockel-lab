@@ -319,8 +319,12 @@ export interface OrderDraft {
   ifUnsuitable: string
   /** Session 53 (critique 53, no. 3): what the benches are for: '' (not decided), 'seat' or 'objects'. */
   benchUse: string
+  /** Session 54 (critique 53, no. 4): the day the customer would like the quote by, as an ISO date, or ''. A wish, not a promise. */
+  quoteBy: string
+  /** Session 54 (critique 54, no. 8): '' (no), 'packaging' or 'flat': the pieces will travel again. */
+  travel: string
 }
-export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '', ifUnsuitable: '', narrowest: '', collectionTimes: '', benchUse: '' })
+export const emptyOrderDraft = (): OrderDraft => ({ notes: '', heaviest: '', heaviestOn: '', accessDetails: '', ifUnsuitable: '', narrowest: '', collectionTimes: '', benchUse: '', quoteBy: '', travel: '' })
 export function parseOrderDraft(raw: string | null): OrderDraft {
   const out = emptyOrderDraft()
   if (!raw) return out
@@ -333,6 +337,8 @@ export function parseOrderDraft(raw: string | null): OrderDraft {
     out.narrowest = out.narrowest.replace(/[<>\r\n\t]/g, '').slice(0, 24)
     if (!['', 'stronger', 'leaveOut'].includes(out.ifUnsuitable)) out.ifUnsuitable = ''
     if (!['', 'seat', 'objects'].includes(out.benchUse)) out.benchUse = ''
+    if (!['', 'packaging', 'flat'].includes(out.travel)) out.travel = ''
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(out.quoteBy) || Number.isNaN(Date.parse(`${out.quoteBy}T00:00:00Z`))) out.quoteBy = ''
   } catch {
     return emptyOrderDraft()
   }
