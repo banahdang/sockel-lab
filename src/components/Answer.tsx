@@ -15,7 +15,7 @@ import { Logo } from './Logo'
  */
 const linked = answerFromLink(window.location.search)
 // Session 55 (critique 54, no. 1): what the quote says besides its total, as far as the link carries it.
-const linkedSummary = linked.totalExVatKr === null ? null : answerSummaryFromLink(window.location.search)
+const linkedSummary = linked.totalExVatKr === null ? null : answerSummaryFromLink(window.location.search, todayInSweden())
 
 type SentAnswer = { quote: string; kind: QuoteReplyKind; name: string; message: string; organisation?: string; reference?: string; peppolId?: string; day?: string; /** Session 44 (E3): the total the customer saw when answering, not whatever a later address carries. */ total?: number | null; inc?: boolean; /** Session 46: for a quote with two totals, the one approved. */ handover?: 'deliver' | 'collect' }
 /**
@@ -103,7 +103,11 @@ export function Answer() {
   }
   const totalText = total === null ? null : linked.priceInc ? a.totalInc(kr(total * (1 + costs.vatRate))) : a.totalEx(kr(total), kr(total * (1 + costs.vatRate)))
   // Only for the quote the link was made for, like the total.
-  const summary = total !== null ? linkedSummary : null
+  // Session 56 (verification 55, V5): an expired quote promises nothing, so its reminder is not shown.
+  const summary = total !== null && !expired ? linkedSummary : null
+  // Session 56 (V1): on a quote with two totals the reminder follows the choice made below.
+  const twoTotals = collectTotal !== null && total !== null
+  const summaryCollects = summary !== null && (summary.handover === 'collect' || (twoTotals && kind === 'approve' && handoverPick === 'collect'))
   const needsMessage = kind === 'without' || kind === 'change'
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -330,16 +334,19 @@ export function Answer() {
                 <li id="answer-summary-handover">
                   {summary.handover === 'collect'
                     ? a.summaryCollect
+                    : summaryCollects
+                      ? a.summaryCollectPicked
                     : summary.freightExVatKr === null
                       ? a.summaryDeliver
                       : summary.freightExVatKr === 0
                         ? a.summaryFreightIncluded
                         : a.summaryFreight(linked.priceInc ? kr(summary.freightExVatKr * (1 + costs.vatRate)) : kr(summary.freightExVatKr), linked.priceInc)}
                 </li>
+                {twoTotals && summary.handover !== 'collect' && !summaryCollects && <li id="answer-summary-either">{a.summaryEither}</li>}
                 <li id="answer-summary-ready">
-                  {(summary.handover === 'collect' ? a.summaryReadyCollect(summary.readyDate) : a.summaryReady(summary.readyDate)).split(summary.readyDate).flatMap((part, i) => (i === 0 ? [part] : [<span key={i} className="nowrap">{summary.readyDate}</span>, part]))}
+                  {(summaryCollects ? a.summaryReadyCollect(summary.readyDate, until) : a.summaryReady(summary.readyDate, until)).split(/(\d{4}-\d{2}-\d{2})/).map((part, i) => (i % 2 === 1 ? <span key={i} className="nowrap">{part}</span> : part))}
                 </li>
-                {summary.paymentDays !== null && <li id="answer-summary-pay">{a.summaryPay(summary.paymentDays)}</li>}
+                {summary.paymentDays !== null && <li id="answer-summary-pay">{a.summaryPay(summary.paymentDays, summaryCollects)}</li>}
               </ul>
               <p className="muted small">{a.summaryNote}</p>
             </div>
@@ -446,6 +453,12 @@ export function Answer() {
               </label>
               <p className="warn" id="answer-binding">{a.binding}</p>
             </>
+          )}
+          {/* Session 56 (critique 56, no. 2): with two totals, the one being approved is named next to the button. */}
+          {kind === 'approve' && twoTotals && handoverPick !== '' && (
+            <p id="answer-approving" role="status">
+              <strong>{a.approving(((n: number) => (linked.priceInc ? a.copyTotalInc(kr(n * (1 + costs.vatRate))) : a.copyTotalEx(kr(n), kr(n * (1 + costs.vatRate)))))(handoverPick === 'collect' ? collectTotal! : total!), handoverPick === 'collect')}</strong>
+            </p>
           )}
           {/* Honeypot: people never see or fill this field. */}
           <p hidden>

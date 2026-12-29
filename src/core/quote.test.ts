@@ -2494,10 +2494,51 @@ describe('session 54: pieces that travel again', () => {
       for (const d of [dictFor('en'), dictFor('sv')]) {
         expect(d.answer.summaryPieces(1)).not.toBe(d.answer.summaryPieces(3))
         expect(d.answer.summaryFreight('1 200 kr', false)).toContain('1 200 kr')
-        expect(d.answer.summaryReady('2027-02-12')).toContain('2027-02-12')
-        expect(d.answer.summaryPay(30)).toContain('30')
+        expect(d.answer.summaryReady('2027-02-12', null)).toContain('2027-02-12')
+        expect(d.answer.summaryPay(30, false)).toContain('30')
         expect(d.order.linkCut(45, 40)).toMatch(/45.*40/)
         expect(d.order.quoteByAfter('19 January 2027')).toContain('19 January 2027')
+      }
+    })
+  })
+  describe('session 56', () => {
+    const base = '?answer=SK-20261229-AB12-Q1&total=28450&until=2027-01-20'
+    it('does not believe a summary changed by hand: too many pieces or payment days, a ready day gone, payment days on a private quote', () => {
+      expect(answerSummaryFromLink(`${base}&n=400&ho=d&rd=2027-02-12&pd=120`, '2026-12-29')).not.toBeNull()
+      expect(answerSummaryFromLink(`${base}&n=401&ho=d&rd=2027-02-12&pd=30`)).toBeNull()
+      expect(answerSummaryFromLink(`${base}&n=9999&ho=d&rd=2027-02-12&pd=30`)).toBeNull()
+      expect(answerSummaryFromLink(`${base}&n=9&ho=d&rd=2027-02-12&pd=121`)).toBeNull()
+      expect(answerSummaryFromLink(`${base}&n=9&ho=d&rd=2027-02-12&pd=999`)).toBeNull()
+      expect(answerSummaryFromLink(`${base}&inc=1&n=9&ho=d&rd=2027-02-12&pd=30`)).toBeNull()
+      expect(answerSummaryFromLink(`${base}&inc=1&n=9&ho=d&rd=2027-02-12`)).not.toBeNull()
+      // the ready day is only checked against a day that is given
+      expect(answerSummaryFromLink(`${base}&n=9&ho=d&rd=2026-12-01&pd=30`)).not.toBeNull()
+      expect(answerSummaryFromLink(`${base}&n=9&ho=d&rd=2026-12-01&pd=30`, '2026-12-29')).toBeNull()
+      expect(answerSummaryFromLink(`${base}&n=9&ho=d&rd=2026-12-29&pd=30`, '2026-12-29')).not.toBeNull()
+    })
+
+    it('says in the quote by which day it has to be approved for the ready day to hold', () => {
+      const rec = readOrderRecord(orderRecordJson([{ design: defaultDesign('podium'), qty: 2 }], { ref: 'SK-20261229-AB12', customer: 'organisation', handover: 'deliver', packing: 'assembled', invoice: 'email', placement: 'floor', matched: false, sample: false, deadline: '2027-04-20', receiveBy: '', notes: '', address: 'Storgatan 1, 211 34 Malmö' } as unknown as OrderChoices, ['freight'], '2026-12-29T12:00:00.000Z'))
+      if ('error' in rec) throw new Error(rec.error)
+      for (const lang of ['en', 'sv'] as const) {
+        const a = { ...emptyQuoteAnswers(), customer: 'Kontor AB\nGatan 2', amounts: { freight: 950 }, readyDate: '2027-02-12', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30 }
+        const html = quoteHtml(rec, a, { vatRate: 0.25, seller: null, todayIso: '2026-12-29', lang, siteUrl: 'https://example.test/', names: { product: (id: string) => id, finish: (id: string) => id } })
+        if (typeof html !== 'string') throw new Error(JSON.stringify(html))
+        expect(html).toMatch(/<li id="quote-approve-by">[^<]*2027-01-20[^<]*<\/li>/)
+      }
+    })
+
+    it('has the new wording in both languages', async () => {
+      const { dictFor } = await import('../i18n')
+      for (const d of [dictFor('en'), dictFor('sv')]) {
+        expect(d.order.linkCutBefore(45, 40)).toMatch(/45.*40/)
+        expect(d.order.linkCutBefore(45, 40)).not.toBe(d.order.linkCut(45, 40))
+        expect(d.order.quoteByYear.length).toBeGreaterThan(10)
+        expect(d.answer.summaryEither).not.toBe(d.answer.summaryCollectPicked)
+        expect(d.answer.summaryReady('2027-02-12', '2027-01-20')).toContain('2027-01-20')
+        expect(d.answer.summaryReadyCollect('2027-02-12', null)).not.toContain('null')
+        expect(d.answer.summaryPay(30, true)).not.toBe(d.answer.summaryPay(30, false))
+        expect(d.answer.approving('27 250 kr', true)).toContain('27 250 kr')
       }
     })
   })

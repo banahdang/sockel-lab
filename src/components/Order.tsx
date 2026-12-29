@@ -1161,6 +1161,7 @@ export function Order() {
   // Session 55 (verification 54, D5): while a year is being typed (0002, 0020, 0202) the field is not yet a day, so nothing is said about it.
   const quoteByTyping = draft.quoteBy !== '' && draft.quoteBy < '2000-01-01'
   const quoteByOk = draft.quoteBy !== '' && draft.quoteBy >= isoDate(today)
+  const [quoteByStop, setQuoteByStop] = useState(false)
   /** Session 43 (D8): a past latest day blocked the send button from inside a closed group. */
   const receivePast = receiveBy !== '' && receiveBy < isoDate(today)
   const showInc = !exempt && (vatView ?? (customer === 'private' ? 'inc' : 'ex')) === 'inc'
@@ -1242,6 +1243,14 @@ export function Order() {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // Session 56 (verification 55, V3): a day with a year such as 0202 is not sent off as "no special day" without a word.
+    if (quoteByTyping) {
+      setQuoteByStop(true)
+      const field = document.getElementById('quote-by')
+      field?.closest('details')?.setAttribute('open', '')
+      field?.focus()
+      return
+    }
     const form = new FormData(event.currentTarget)
     const ref = `SK-${isoDate(today).replace(/-/g, '')}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
     const base = `${window.location.origin}${window.location.pathname}`
@@ -2138,7 +2147,7 @@ export function Order() {
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
-              {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCut(items.length, LINK_MAX_LINES)}</p>}
+              {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCutBefore(items.length, LINK_MAX_LINES)}</p>}
             </details>
           ) : linked ? null : (
             <details className="handoff handoff-together no-print" id="handoff">
@@ -2154,7 +2163,7 @@ export function Order() {
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
-              {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCut(items.length, LINK_MAX_LINES)}</p>}
+              {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCutBefore(items.length, LINK_MAX_LINES)}</p>}
               <p className="muted small">{o.orderLinkHint}</p>
             </details>
           )}
@@ -2561,6 +2570,7 @@ export function Order() {
             <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => setDraft((d) => ({ ...d, quoteBy: e.target.value }))} />
           </label>
           {draft.quoteBy !== '' && !quoteByOk && !quoteByTyping ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
+          {quoteByTyping && quoteByStop ? <p className="field-error" id="quote-by-year" role="alert">{o.quoteByYear}</p> : null}
           {quoteByOk && approval !== '' && draft.quoteBy > approval ? <p className="warn" id="quote-by-late" role="status">{o.quoteByLate(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
           {/* Session 55 (verification 54, D4): without an approve-by day (a tight or undated order) a quote wanted after the day the pieces are needed still gets a word. */}
           {quoteByOk && approval === '' && needed !== '' && !pastDate && !yearTyping && draft.quoteBy > needed ? <p className="warn" id="quote-by-after" role="status">{o.quoteByAfter(new Date(`${needed}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}

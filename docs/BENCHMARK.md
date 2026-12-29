@@ -713,7 +713,14 @@ Sockel에 쓴 것(39차)
 - Sockel과 견줌: 만료일·두 답·승인 뒤의 한 문장은 40 ~ 54차에 있음. **없던 것은 승인 화면에서 줄·배송·날짜·지급을 다시 보이는 것** → 55차에 요약(가구 수, 운임, 준비되는 날, 지급 일수)을 링크에 실어 보임. 줄마다의 목록은 링크에 싣지 않음(견적서가 가짐).
 - cutmy: 값은 부가세 포함만("As low as £102.52 Inc. VAT"), £250 넘으면 무료 배송, 맞춤 치수는 메일 견적. Pickawood: "£ 768.60 incl. VAT & Delivery", "Made for you in 8-11 weeks", 조립 £249.30. 구현할 것 없음(둘 다 46 ~ 47차에 본 것과 같음).
 
+## 56차 추가: 로그인 없이 주문 상태를 보이는 곳 (근거 `docs/research/prospects-recheck-benchmark-56.md` 1절. 본문 열람 2026-12-29, 여덟 번의 호출)
+- **조건(주문 제작, 로그인 없음, 단계 이름, 날짜, 변경·취소, 부가세)을 한 곳에서 다 확인한 판매자는 없음.**
+- 가장 가까운 것: **POLYWOOD**(https://help.polywood.com/hc/en-us/articles/13687185165467-Order-Status : 도움말 본문. 조회 화면 자체는 열지 않음). 주문 번호 + 결제 때의 메일을 적음, 로그인 없음. 단계는 Pending → Processing → Complete이고 Complete는 "출고 준비됨"이지 도착이 아님. 날짜·변경/취소·세금은 미확인. 주문 제작인지도 미확인.
+- 곁에 본 것: Medley Home(주문 번호 + 메일의 조회 양식, 단계 이름 없음, 예상 출고 "주"), Snyder's Furniture(단계 넷: Order Confirmed & Materials Sourced / Production / Finishing / Quality Control + Pre Shipment. 조회는 계정 안), cutmy(계정 주문만: Processing, In Progress, Ready to Pack, Ready to Dispatch, Complete, On Hold, Closed), Simply Plastics(출고 때 추적 메일뿐).
+- Sockel과 견줌: 단계 이름 여섯은 28차부터 보낸 뒤 화면에 있음(Snyder's의 넷과 같은 꼴). **없는 것은 번호로 다시 여는 쪽**인데, 기록을 둘 곳이 없는 정적인 사이트라 지금은 두지 않음(판단. AUTOMATION 4절). 쓸 만한 말 하나: "Complete는 준비됨이지 도착이 아님"처럼 단계의 뜻을 한 줄로 적는 것 → Sockel의 보낸 뒤 화면은 단계마다 한 문장이 있고("Ready: we tell you when the pieces are finished and agree the day with you.", 그 뒤에 "Handed over"가 따로 있음) 더할 것 없음.
+
 ## 다음 차례
+- 56차 뒤: 주문 상태 조회의 갈래는 닫음(서버 없이는 못 함). 다음은 맞춤 가구 판매자가 **주문 확인 쪽에 "무엇이 언제 일어나는지"를 적는 방식** 한 곳(8회 먼저).
 - 55차 뒤: 실제 판매자의 승인 화면은 로그인·견적 뒤에 있어 밖에서 볼 수 없음: 이 갈래는 닫음. 다음은 **주문 상태를 로그인 없이 보여 주는 곳**(53차에서 넘어옴) 한 곳. 벤치마크용 8회를 먼저.
 - 54차 뒤: 답이 오는 때를 적는 곳을 두 곳에서도 찾지 못함. 다음은 **견적에 답하는 쪽(온라인 승인)에서 무엇을 보여 주는지**(줄·운임·날짜)를 한 곳: 비평 54의 1위를 구현하기 전에. 리서치에 벤치마크용 8회를 먼저 줌(이번에 그렇게 해서 두 곳을 엶).
 - 53차 뒤: 리서치에 벤치마크용 호출을 먼저 떼어 줄 것. 다음은 **주문 상태를 로그인 없이 보여 주는 곳**(51차에서 넘어옴) 또는 displaypro의 좌대 쪽.

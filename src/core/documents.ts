@@ -911,6 +911,7 @@ const quoteLabels = {
     flat: 'flat-packed',
     hours: 'Someone receives the delivery',
     ready: 'Ready for delivery or collection',
+    approveBy: (day: string) => `This ready day holds if the quote is approved by ${day}. After that day a new quote sets a new one.`,
     needed: 'Opening or date you need the pieces',
     latest: 'Latest day you can receive',
     exact: 'Delivery booked for exactly',
@@ -963,6 +964,7 @@ const quoteLabels = {
     flat: 'platt emballerad',
     hours: 'Någon tar emot leveransen',
     ready: 'Klar för leverans eller hämtning',
+    approveBy: (day: string) => `Dagen gäller om offerten godkänns senast ${day}. Därefter sätter en ny offert en ny dag.`,
     needed: 'Öppning eller datum då ni behöver möblerna',
     latest: 'Sista dag ni kan ta emot',
     exact: 'Leverans bokad till exakt',
@@ -1066,6 +1068,7 @@ ${c.handover !== 'collect' && c.receivingHours ? `<li>${l.hours}: ${esc(c.receiv
 ${c.deadline ? `<li>${l.needed}: ${esc(c.deadline)}</li>` : ''}
 ${c.receiveBy ? `<li>${c.exactDay && c.handover !== 'collect' ? l.exact : l.latest}: ${esc(c.receiveBy)}</li>` : ''}
 <li>${l.ready}: ${esc(a.readyDate)}</li>
+<li id="quote-approve-by">${l.approveBy(esc(a.validUntil))}</li>
 <li>${c.customer === 'private' ? `${l.pay}: ${esc(a.paymentText.trim())}` : l.payOrg(a.paymentDays!)}</li>
 <li>${l.tolerance(a.toleranceMm!)}</li>
 ${c.customer === 'private' ? `<li>${l.withdrawal}: ${esc(a.withdrawal.trim())}</li>` : ''}
@@ -1577,8 +1580,12 @@ export function answerLinkQuery(number: string, totalExVatKr: number, validUntil
 /** Session 55. What a quote says besides its total, short enough for a link: shown on the answer page as a reminder, the quote file decides. */
 export type AnswerSummary = { pieces: number; handover: 'deliver' | 'collect'; /** Freight line of the quote, ex VAT. Null when collected or when the quote had no freight line. */ freightExVatKr: number | null; readyDate: string; /** Null for a private buyer (paid as the quote words it). */ paymentDays: number | null }
 
+/** Session 56 (V4). More pieces or payment days than these are not believed from a link. */
+export const ANSWER_SUMMARY_MAX_PIECES = 400
+export const ANSWER_SUMMARY_MAX_PAY_DAYS = 120
+
 /** The summary an answer link carries, or null when the link has none or any part of it is not plainly written (then nothing is shown rather than half). */
-export function answerSummaryFromLink(search: string): AnswerSummary | null {
+export function answerSummaryFromLink(search: string, todayIso?: string): AnswerSummary | null {
   const q = new URLSearchParams(search)
   if (!parseQuoteNumber(q.get('answer') ?? '')) return null
   const n = q.get('n') ?? ''
@@ -1589,6 +1596,11 @@ export function answerSummaryFromLink(search: string): AnswerSummary | null {
   if (!/^[1-9]\d{0,3}$/.test(n) || (ho !== 'c' && ho !== 'd') || !isIsoDay(rd)) return null
   if (fr !== null && (!/^\d{1,7}(\.\d{1,2})?$/.test(fr) || ho === 'c')) return null
   if (pd !== null && !/^[1-9]\d{0,2}$/.test(pd)) return null
+  // Session 56 (verification 55, V4): figures no quote would carry are a link changed by hand, so nothing is shown.
+  if (Number(n) > ANSWER_SUMMARY_MAX_PIECES || (pd !== null && Number(pd) > ANSWER_SUMMARY_MAX_PAY_DAYS)) return null
+  // A private buyer's quote never carries payment days, and a ready day already gone is not a promise any more.
+  if (pd !== null && q.get('inc') === '1') return null
+  if (todayIso !== undefined && rd < todayIso) return null
   // A freight line can never be the whole total or more.
   const total = Number(q.get('total'))
   if (fr !== null && !(Number(fr) < total)) return null
