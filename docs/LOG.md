@@ -43,7 +43,14 @@ ARCH56 = `?order&items=table.1800.900.750.18.birch.domino*1~podium.400.400.1100.
 10. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, 구성기(`?p=table&w=1800&d=900&h=750&t=18&f=birch`), `ARCH56`, 보낸 뒤 화면, `TWO56`(답하기 전·뒤).
 
 ### 검수 결과
-(검수 뒤에 적음)
+- **판정: 반영됨.** 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 Netlify에서 읽음: 떠 있는 커밋 **fb2b794**(= 푸시한 커밋), state ready, 배포 **2026-12-29 19:08:49 UTC**. 그 커밋을 새 폴더에 복제·빌드해(테스트 184개) 1280·390·320, 영어·스웨덴어로 본 **목록 10 / 10 있음**, 잰 크기 일치, 화면 오류 0, 가로 넘침 0. 9번의 견적서 줄은 함수 호출로 확인(내부 화면은 걷지 않음). 보고 전문은 `docs/design/verify-56.md`. 이번 세션의 사이트 배포 횟수: 1.
+- 배포 주소를 한 번 열어 봄(검수): 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함(로그인 화면이 뜬 것이 아니라 열람 권한 요청에서 막힘: `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. Continue without this page and report the blocked URL in your findings."}`).
+- **목록 밖 결함(고치지 않고 57차의 푸시에 묶음. 높음 없음)**:
+  - X1(중간) **승인 기한이 준비되는 날과 맞는지 보지 않음.** 견적 칸에 준비일 2027-01-05, 유효일 2027-01-28을 넣어도 `quoteMissing`이 통과시키고 견적서가 "This ready day holds if the quote is approved by 2027-01-28."을 적음(준비일 뒤에 승인해도 그 날이 유지된다는 말). 답 쪽도 `…&until=2027-01-20&…&rd=2027-01-05…`에서 "Ready to collect on 2027-01-05 if approved by 2027-01-20." 준비일이 유효일보다 뒤여도 간격이 제작 기간보다 짧으면 같음. 이 세션의 판단("유효일 = 승인 기한")이 낸 틈. 57차: 내부 화면에서 `validUntil + 제작 기간 > readyDate`면 견적을 만들지 않거나 경고하고(`documents.ts`의 `quoteMissing` 855행 근처), 답 쪽은 `rd <= until`이면 "by <날짜>"를 쓰지 않음(`Answer.tsx`의 `#answer-summary-ready`).
+  - X2(낮음) `#quote-by`에 2999-01-01·20270-01-15 같은 먼 연도를 넣고 보내면 말없이 나감(`Order.tsx` 1162행의 `quoteByTyping`은 2000년 전만 봄). 57차: 오늘 + 2년을 넘는 날도 같은 말로 멈춤.
+  - X3(낮음) 한 번 멈춘 뒤에는 칸을 비우고 다시 치는 동안에도 "Check the year…"가 뜸(`quoteByStop`을 끄지 않음). 57차: 칸이 바뀌면 끔.
+  - X4(낮음) `until`이 없거나 틀린 링크(`until=2027-02-30`)는 만료를 모른 채 요약을 "if approved in time"으로 보임. 57차: 유효일을 읽지 못하면 요약을 숨김(V4와 같은 원칙).
+- 검수가 보지 못한 것: 배포 주소의 화면, 실제 휴대폰·Safari·Firefox·낭독기, 내부 화면에서 견적서를 만들어 답 쪽까지 가는 흐름, 개인 구매자 주문 화면의 40줄 안내.
 
 막힌 것(오류 문구)
 - 리서치: **자체 사이트 11곳이 모두 열람 실패**(P-479·483·485·487·488·491·492·494·495·496·497): `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}`. 검색 결과에 없던 주소(행에 적힌 자체 사이트)는 사람의 허락을 묻는데 예약 실행에는 답할 사람이 없음: 폐업의 신호가 아님. 웹 호출 30 / 30. 미조사 셋(P-484·486·498: 상한), 검색 제목만 본 넷(P-480·482·489·493). 찾지 못함: 2027-01-10 뒤의 전시 일정, 가게의 진열 방식, 조건을 다 갖춘 주문 상태 쪽.
@@ -51,7 +58,7 @@ ARCH56 = `?order&items=table.1800.900.750.18.birch.domino*1~podium.400.400.1100.
 - Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
 
 다음에 볼 것 (57차)
-- **먼저**: 떠 있는 커밋이 이 세션의 사이트 커밋인지. 검수 56이 남긴 것(아래 "검수 결과").
+- **먼저**: 떠 있는 커밋이 fb2b794인지. 검수 56이 남긴 X1(중간: 승인 기한과 준비되는 날)·X2 ~ X4(낮음).
 - 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(여덟째 바퀴). 비평 56의 4 ~ 8위에서 고름: 먼저 6위(승인용 주문서·CAD를 합계 바로 밑 "Files for approval and CAD" 묶음으로, 보낸 뒤의 첫 사본을 주문서로)와 5위(휴대폰 줄 카드의 "+ Egen märkning"), 그다음 4위(날짜: 개막일 → 단추 → 결과 한 줄). 머리줄이 끊겨 보이는지 다시 재기. **내부 화면에서 견적서를 만들어 그 링크로 답 쪽까지 화면으로 걷기**(세 번 넘김: 이번에는 맨 먼저).
 - 자동 연계: 답 쪽의 요약에 가구 목록을 실을지(비평 56의 8위: 링크 길이와 40줄 한도), 요약의 날짜를 긴 날짜로.
 - 잠재 고객: 새 곳을 늘릴 것(이번에 0). 덴마크의 미술·디자인·건축 또는 스웨덴 전역의 가게 차례. 리서치에는 **검색 결과에 나온 주소만 열라고 할 것**(행에 적힌 자체 사이트는 예약 실행에서 열리지 않음). 벤치마크는 맞춤 가구의 "주문 뒤 무엇이 언제"를 주문 확인 쪽에 적는 곳 한 곳.
