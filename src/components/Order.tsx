@@ -1002,16 +1002,17 @@ export function Order() {
   const setInvoiceTo = (text: string) => setInvoiceDraft((d) => ({ ...d, to: { ...d.to, [d.method]: text } }))
   // Session 54 (verification 53, W1): the format check reads the number the way the public-body check does ("212 000-1124", a long dash, 16…, SE…01),
   // so a number that switched the invoice to Peppol can never be the thing that stops the form.
+  /** What is wrong with the organisation number, or '' (only asked for under Peppol, where the field is required). */
+  const orgNumberProblem = (v: string, required: boolean): string => (!required ? '' : blankOnly(v) ? (v === '' ? '' : o.blankOnly) : orgNumberDigits(v) === '' ? o.orgNumberFormat : '')
   useEffect(() => {
     const el = document.getElementById('org-number')
-    if (!(el instanceof HTMLInputElement)) return
-    const v = invoiceDraft.orgNumber
-    el.setCustomValidity(invoice !== 'peppol' ? '' : blankOnly(v) && v !== '' ? o.blankOnly : v.trim() !== '' && orgNumberDigits(v) === '' ? o.orgNumberFormat : '')
+    if (el instanceof HTMLInputElement) el.setCustomValidity(orgNumberProblem(invoiceDraft.orgNumber, invoice === 'peppol'))
   })
   /** A required field holding only spaces passes the browser's check: mark it invalid (session 34 verification, defect 1). */
   const guardBlank = (el: EventTarget | null) => {
     if (el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && ['text', 'email', 'tel'].includes(el.type))) {
-      el.setCustomValidity(el.required && blankOnly(el.value) ? o.blankOnly : '')
+      // Session 54 (verification 54, D1): the send button runs this over every field, so the organisation number keeps its own format check here too.
+      el.setCustomValidity(el.id === 'org-number' ? orgNumberProblem(el.value, el.required) : el.required && blankOnly(el.value) ? o.blankOnly : '')
     }
   }
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
