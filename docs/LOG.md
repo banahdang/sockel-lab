@@ -42,7 +42,12 @@ GAL59 = `?order&items=podium.300.300.1100.18.oil.domino*5~podium.500.500.900.18.
 9. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 `GAL59`와 보낸 뒤 화면, `?order&internal`(1280).
 
 ### 검수 결과
-- (검수 뒤에 적음)
+- **판정: 배포 보류 중: 떠 있는 것은 9779ef5(2026-12-30 07:22 UTC 배포), 푸시한 커밋 ffafedc는 빌드로 검수(목록 9 / 9 있음).** 배포 0회.
+- 1차: 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 첫 푸시 **493613f**를 새 폴더에 복제·빌드해(테스트 190개) 1280 영어·390 스웨덴어·320 영어로 봄: **목록 9 / 9 있음**, 화면 오류 0, 가로 넘침 0, 사본 파일 실제로 받아짐, 45 950 × 1.25 = 57 437,50. `netlify.toml`의 날짜 조건과 커밋 메시지의 `[skip netlify]`도 확인. 보고 전문 `docs/design/verify-59.md`.
+- 1차가 찾은 목록 밖 결함을 이 세션이 고쳐 다시 푸시(**ffafedc**. 배포가 없어 크레딧이 들지 않음): **중간**(이 세션의 Z4 고침이 낸 것: "칸: 값" 줄에서 주소 안의 `Att: Anna` 같은 줄 뒤가 말없이 잘림) → "표지 꼴의 줄에서 끝냄"을 거두고 빈 줄이나 "--"에서만 끝냄. 주소가 잘리는 것보다 고칠 수 있는 칸에 한 줄이 더 붙는 쪽이 낫다는 판단 / 낮음 셋: 띄어 쓴 칸 이름(`Delivery Address:`)을 읽음, 양식의 철자 그대로인 키가 먼저, 회사가 부가세 포함 보기로 보내도 두 값.
+- 2차: 새 검수 에이전트(sonnet)가 **ffafedc**를 복제·빌드해(테스트 190개) 고침 넷이 **모두 고쳐짐**, 1280 영어·390 스웨덴어의 합계·벤치 줄 그대로, 오류 0, 넘침 0, 날짜 조건·`[skip netlify]` 있음. 보고 전문 `docs/design/verify-59b.md`.
+- **남은 결함(모두 낮음 ~ 낮음과 중간 사이, 모두 `readRequestPaste`의 "칸: 값" 줄 꼴, 만든 입력으로만 시험. 고치지 않고 60차로. 실제 알림의 꼴을 모르는 채로 더 다듬지 않는다는 판단)**: A1 주소 안의 빈 줄 뒤가 빠짐(`deliveryAddress:` 바로 다음이 빈 줄이면 주소 전체) / A2 주소 안의 `Phone: …`·`Name: …` 줄에서 주소가 끊김(Z5와 같은 뿌리, 닫음) / A3 세 낱말의 띄어 쓴 칸 이름(`Exact Delivery Day:`)은 읽지 못함 / A4 빈 줄도 "--"도 없는 꼬리말은 붙음(절충) / A5 표지의 NBSP·두 칸 공백·`*Name:*` / A6 JSON `{"name":"","Name":"second"}`은 빈 값. 그리고 개인 구매자의 합계는 6 312,50이 6 313으로 반올림되어 보임(예전부터. 60차에 봄).
+- 검수가 보지 못한 것: 배포 주소의 화면(보류 중이라 바뀐 것이 없음), Netlify가 실제로 빌드를 건너뛰었는지(검수는 Netlify 도구를 쓰지 않음. 이 세션이 시작할 때 읽은 것은 9779ef5), Netlify Forms의 실제 접수와 알림의 꼴, 실제 휴대폰·Safari·낭독기, 실제 인쇄, 부가세 없는 경우의 보낸 뒤 화면.
 
 막힌 것(오류 문구)
 - 리서치(sonnet): 웹 호출 30 / 30. 열람 실패 2: `https://www.konstkaren.se/medlem-member`("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), `https://docs.netlify.com/manage/forms/notifications`("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry."). 그래서 알림 메일의 꼴·CSV의 열은 **미확인**. 새 5곳 가운데 2027 날짜를 찾은 곳 0, 본문을 읽지 못하고 검색 제목만 본 곳 하나(P-527), 대표 경로 미확인 둘(P-526·P-527). 벤치마크는 이미 본 곳을 다시 엶(새 곳 0).

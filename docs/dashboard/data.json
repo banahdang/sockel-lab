@@ -1,15 +1,15 @@
 {
-  "updated": "2026-12-30 13:10 UTC",
+  "updated": "2026-12-30 13:25 UTC",
   "now": {
     "phase": "0단계: 사실 확보 (시뮬레이션 운영 중)",
-    "headline": "배포 보류 중(YJ 지시 12-30: 2027-01-31까지 또는 YJ가 풀 때까지. Netlify 크레딧 절약). 떠 있는 것은 9779ef5(12-30 07:22 UTC 배포)에서 멈춤. 59차의 변경은 저장소에만 있고 빌드로 검수함(검수 결과는 \"사이트에 떠 있는 판\" 지표). 59차: 상업 갤러리 운영자로 걸어 봄. 보낸 뒤 화면의 합계를 두 값(부가세 별도·포함)으로, 쓰임을 비워 둔 벤치의 한 줄, 화면 폭 전체의 머리줄. 내부 화면은 받은 요청의 키가 어떤 꼴이어도 고객 칸을 채우고 꼬리말을 붙이지 않음(검수 58의 Z4 ~ Z7 닫음). 조건 6 / 12, 고를 수 있는 것 38 / 44, 품목 7종, 잠재 고객 527곳(스웨덴의 대학·학생 5 더함)",
+    "headline": "배포 보류 중(YJ 지시 12-30: 2027-01-31까지 또는 YJ가 풀 때까지. Netlify 크레딧 절약). 떠 있는 것은 9779ef5(12-30 07:22 UTC 배포)에서 멈춤. 배포 보류 중: 떠 있는 것은 9779ef5(12-30 07:22 UTC 배포), 푸시한 커밋 ffafedc는 빌드로 검수(목록 9 / 9 있음). 59차의 변경은 저장소에만 있음. 59차: 상업 갤러리 운영자로 걸어 봄. 보낸 뒤 화면의 합계를 두 값(부가세 별도·포함)으로, 쓰임을 비워 둔 벤치의 한 줄, 화면 폭 전체의 머리줄. 내부 화면은 받은 요청의 키가 어떤 꼴이어도 고객 칸을 채우고 꼬리말을 붙이지 않음(검수 58의 Z4 ~ Z7 닫음). 조건 6 / 12, 고를 수 있는 것 38 / 44, 품목 7종, 잠재 고객 527곳(스웨덴의 대학·학생 5 더함)",
     "direction": "YJ 지시(12-20): 서비스가 웹사이트에서 끝나게 하고, 목공소와 자동으로 연계하고, 관리자 개입을 줄임. 잠재 고객은 상업 갤러리·가게·미술/디자인/건축 업종·대학생까지(docs/DIRECTION.md). 가상 주문 S-01·S-02는 더 잇지 않고 사례로만 씀. 12-21 추가 지시: 판단은 세션이 스스로 내리고, 보고마다 사이트 링크 https://sockel-lab.netlify.app 를 함께 줌."
   },
   "kpis": [
     {
       "label": "사이트에 떠 있는 판",
       "value": "배포 보류 · 9779ef5",
-      "note": "배포 보류 중(YJ 지시 12-30): 2027-01-31까지 또는 YJ가 풀 때까지 배포하지 않음(프로덕션 배포 1회 = 15 크레딧). netlify.toml의 날짜 조건과 커밋 메시지의 [skip netlify]로 막음. 떠 있는 것은 9779ef5(12-30 07:22 UTC 배포, state ready. 59차가 Netlify에서 한 번 읽음): 저장소 main보다 뒤처진 것이 정상. 59차가 푸시한 커밋은 빌드로 검수(결과는 검수 뒤에 적음). 59차의 배포 0회"
+      "note": "배포 보류 중: 떠 있는 것은 9779ef5(12-30 07:22 UTC 배포), 푸시한 커밋 ffafedc는 빌드로 검수(목록 9 / 9 있음). YJ 지시(12-30): 2027-01-31까지 또는 YJ가 풀 때까지 배포하지 않음(프로덕션 배포 1회 = 15 크레딧). netlify.toml의 날짜 조건과 커밋 메시지의 [skip netlify]로 막음(검수가 둘 다 있음을 확인). 떠 있는 커밋은 59차가 Netlify에서 한 번 읽음(state ready): 저장소 main보다 뒤처진 것이 정상. 검수 에이전트 둘이 푸시한 커밋을 새로 복제·빌드해 확인(테스트 190개, 넘침 0, 오류 0). 1차(493613f)가 찾은 중간 결함 하나와 낮음 셋을 고쳐 다시 푸시하고 2차가 확인. 남은 결함 A1 ~ A6은 모두 낮음(받은 요청을 줄로 붙일 때의 가장자리 경우). 59차의 배포 0회"
     },
     {
       "label": "메일 없이 끝나는 주문의 조건",
@@ -138,7 +138,7 @@
     "**견적을 보통 며칠 안에 보내는지**(42차): 보낸 뒤 화면에 \"견적은 보통 X 영업일 안에\"를 적을 자리. 값은 YJ만 앎. 올 때까지 화면은 기한을 적지 않고 \"자동 메일은 없음, 사본을 보관\"만 말함"
   ],
   "blocked": [
-    "59차: 리서치의 열람 실패 2(konstkaren.se: \"PROVENANCE_REQUIRED … not answered in time. Do not retry.\", docs.netlify.com/manage/forms/notifications: \"PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry.\"), 웹 호출 30 / 30. Netlify Forms 알림 메일의 꼴·CSV의 열은 미확인. 새 5곳의 2027 날짜 확인 0, 새 벤치마크 0. opus 비평 없음. 실제 휴대폰·Safari·낭독기로 보지 못함. 스웨덴어는 원어민 검토 아님. 운영(마)은 다루지 않음. 배포 보류 중이라 바뀐 화면은 배포 주소에 없음",
+    "59차: 리서치의 열람 실패 2(konstkaren.se: \"PROVENANCE_REQUIRED … not answered in time. Do not retry.\", docs.netlify.com/manage/forms/notifications: \"PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry.\"), 웹 호출 30 / 30. Netlify Forms 알림 메일의 꼴·CSV의 열은 미확인. 새 5곳의 2027 날짜 확인 0, 새 벤치마크 0. opus 비평 없음. 실제 휴대폰·Safari·낭독기로 보지 못함. 스웨덴어는 원어민 검토 아님. 운영(마)은 다루지 않음. 배포 보류 중이라 바뀐 화면은 배포 주소에 없음. 검수 59가 남긴 A1 ~ A6(낮음)과 개인 합계의 반올림은 60차로",
     "58차: 리서치의 열람 실패 6(가게의 자체 사이트 넷: \"PROVENANCE_REQUIRED … not answered in time … Do not retry.\", st.nu 기사: \"failed at its site (client_error)\", vanskapa.se: \"SERVER_ERROR … There was an error while fetching.\"), 웹 호출 30 / 30. 새 11곳의 일반 메일 확인 0. Netlify Forms 알림의 실제 꼴은 미확인(받은 요청 붙이기는 두 꼴을 가정). 비평 58의 3·5·7·8위와 검수 58의 Z4 ~ Z7(모두 낮음)은 59차로. 배포 주소 직접 열람 불가(\"PROVENANCE_REQUIRED … not answered in time\"). 실제 휴대폰·Safari·낭독기로 보지 못함. 스웨덴어는 원어민 검토 아님. 운영(마)은 다루지 않음",
     "57차: 리서치의 열람 실패 0, 웹 호출 29 / 30. 덴마크 13곳 가운데 대표 경로 확인은 6곳, 검색 제목만 본 곳 둘. 찾지 못함: 코펜하겐 밖의 전시 디자인 스튜디오, Riksbank의 2027 상반기 값(미게시). 검수 57의 결함 넷(Y1 ~ Y4, 모두 낮음)은 58차로. opus 비평 없음. 개인 구매자의 견적은 판매자 정보가 없어 내부 화면에서 만들어 보지 못함. 실제 휴대폰·Safari·낭독기로 보지 못함. 배포 주소 직접 열람 불가(\"PROVENANCE_REQUIRED … not answered in time\")",
     "56차: 리서치의 열람 실패 11(행에 적힌 자체 사이트 모두: \"PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry.\"), 웹 호출 30 / 30. 찾지 못함: 2027-01-10 뒤의 전시 일정, 가게의 진열 방식, 조건을 다 갖춘 주문 상태 쪽. 잠재 고객은 늘지 않음. 검수 56의 결함 넷(X1 중간, X2 ~ X4 낮음)은 57차로. 내부 화면을 화면으로 걷지 못함(세 세션째). 실제 휴대폰·Safari·낭독기로 보지 못함. 스웨덴어는 원어민 검토 아님. 운영(마)은 다루지 않음. 배포 주소 직접 열람 불가",
