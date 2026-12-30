@@ -4,7 +4,7 @@
 
 ## 2026-12-30 06:52 UTC (58차)
 
-출발점: 57차 항목의 "다음에 볼 것"과 검수 57이 남긴 Y1 ~ Y4. **푸시 권한 통과**(`git push origin main` → 처음에는 작업 폴더가 492f11a에 머물러 "hint: … use 'git pull' before pushing again": 권한 오류가 아니라 뒤처진 폴더. dcfb8f5로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-30 01:20 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 648a29a**(state ready, 배포 2026-12-30 01:04:37 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main의 사이트 코드(그 뒤 커밋 dcfb8f5는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(186 → 188개). 메일 0통. (시각은 예약 시각. 실제 실행은 12-30 07:52 UTC 무렵에 시작.)
+출발점: 57차 항목의 "다음에 볼 것"과 검수 57이 남긴 Y1 ~ Y4. **푸시 권한 통과**(`git push origin main` → 처음에는 작업 폴더가 492f11a에 머물러 "hint: … use 'git pull' before pushing again": 권한 오류가 아니라 뒤처진 폴더. dcfb8f5로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-30 01:20 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 648a29a**(state ready, 배포 2026-12-30 01:04:37 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main의 사이트 코드(그 뒤 커밋 dcfb8f5는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(186 → 188개). 메일 0통. (시각은 예약 시각이자 실제로 시작한 때: 예약 알림의 "7:52am"은 현지 시각이고 셸의 UTC 시계로는 06:52 무렵.)
 
 평가(57차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 57차의 판단은 모두 유지하되 "먼 연도의 말"만 수정(2년 안의 날이라고 말함).
 
@@ -24,7 +24,7 @@
 - 잠재 고객(라): **511 → 522곳**(스웨덴 다섯 도시의 가게·진열 11: Västerås 3, Norrköping 2, Sundsvall 2, Gävle 3, Karlstad 1). 일반 메일을 확인한 곳은 없음. MARKETING 58차 절.
 - 벤치마크: Plinths and Stuff(요약 열람): 보내기 전에 여러 품목의 사양서를 내려받음. BENCHMARK 58차 절.
 - 운영(마): 다루지 않음(Riksbank의 2027 상반기 referensränta는 12-31 뒤에 한 번 봄).
-- 테스트 188개(+2: 받은 요청에서 기록과 고객 칸 읽기, 휴지 경고).
+- 테스트 188개(+2: 받은 요청에서 기록과 고객 칸 읽기, 휴지 경고). 검수 뒤 첫 테스트에 Z2·Z3의 줄을 더함.
 
 내린 판단(DIRECTION 표에 6줄): 승인용 주문서를 보내기 단추 위에 한 번 더 / 표준 하역의 말에 하역장을 넣음 / 날짜를 적지 않은 요청은 보낸 뒤에 그렇다고 말함 / 내부 화면은 받은 요청 전체를 받아 고객 칸을 채우되 기록에는 여전히 이름·주소를 넣지 않음 / 견적서의 답 링크는 글자로, 주소는 인쇄에서만 / Värmlands Museum의 가게는 새 행이 아니라 P-161의 비고로, 비평 58의 2위는 닫음.
 
@@ -43,7 +43,16 @@ TECH58 = `?order&items=podium.400.400.1000.18.oil.domino*4~podium.600.600.800.18
 11. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 `TECH58`과 보낸 뒤 화면, `?order&internal`의 견적 칸(1280·390), 견적서 파일, 견적서의 링크로 연 답 쪽.
 
 ### 검수 결과
-- (검수 뒤에 적음)
+- **판정: 반영됨**(두 번 검수). 1차: 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 Netlify에서 읽음: 떠 있는 커밋 **f70ad95**(= 첫 푸시), state ready, 배포 **2026-12-30 07:10:22 UTC**(첫 조회 때는 648a29a, 약 2분 뒤 바뀜). 그 커밋을 새 폴더에 복제·빌드해(테스트 188개) 1280 영어·390 스웨덴어로 본 **목록 11 / 11 있음**, 화면 오류 0, 가로 넘침 0, 내려받기 실제로 받아짐. 다만 **4번의 Y2 고침이 390·320에서 듣지 않음**(점이 여전히 혼자 한 줄: Z1). 보고 전문 `docs/design/verify-58.md`.
+- 1차가 찾은 목록 밖 결함 가운데 중간 셋을 이 세션이 고쳐 다시 푸시(**9779ef5**): Z1(점과 둘째 링크를 한 줄로: `.done-top-second`를 inline-flex로) / Z2(붙인 요청에서 notes 안의 "Name: …" 줄이 진짜 이름을 덮어씀 → 먼저 나온 값이 섬) / Z3(철회 요청 전체를 붙이면 "Write no quote" 안내가 사라짐 → 전체를 붙여도 철회로 읽음).
+- 2차: 새 검수 에이전트(sonnet)가 읽음: 떠 있는 커밋 **9779ef5**(= 둘째 푸시 = 저장소 main의 사이트 코드), state ready, 배포 **2026-12-30 07:22:16 UTC**. 그 커밋을 빌드해(테스트 188개) **Z1·Z2·Z3 고쳐짐**: 점 (20, 490)·단추 (29, 484, 341 × 52) 390 스웨덴어, 점 (20, 579)·단추 (29, 573, 271 × 52) 320 영어, 점 (64, 514)·단추 (73, 504, 307 × 40) 1280 영어: 모두 단추의 첫 글줄과 같은 줄. 280 ~ 1280의 다른 폭·언어 다섯도 같음. 인쇄에서 점 없음. 넘침 0, 오류 0. 7번도 그대로. 보고 전문 `docs/design/verify-58b.md`, 화면 `docs/design/sent-top-390-sv-58b.png`. 이번 세션의 사이트 배포 횟수: 2.
+- 배포 주소를 한 번 열어 봄(1차): 로그인 뒤라 직접 열람 불가, 떠 있는 커밋을 빌드해 확인함("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."). 2차는 열지 않음.
+- **남은 결함(모두 낮음. 고치지 않고 59차의 푸시에 묶음. 모두 `readRequestPaste`, 만든 입력으로만 시험: 알림의 실제 꼴은 미확인)**:
+  - Z4(낮음) `documents.ts`의 이어 붙이기: 모르는 표지("Delivery address:", "Submitted:")나 메일 꼬리말이 고객 칸에 붙음. 59차: 빈 줄이나 "표지:" 꼴의 줄에서 이어 붙이기를 끝냄.
+  - Z5(낮음) 주소의 둘째 줄이 "Reference: dock 3"처럼 칸 이름으로 시작하면 주소가 거기서 끊김. 59차: 칸 이름은 양식의 대소문자 그대로만 인정.
+  - Z6(낮음) JSON의 키가 대문자("Name")이면 고객 칸이 말없이 빔. 59차: 키를 소문자로 맞춰 찾음.
+  - Z7(낮음, 2차가 봄) 붙인 글에서 notes가 name보다 앞이면 notes 안의 "Name: …"이 이름이 됨(지금 양식의 순서로는 일어나지 않음).
+- 검수가 보지 못한 것: 배포 주소의 화면, Netlify Forms의 실제 접수와 알림의 꼴, 실제 휴대폰·Safari·낭독기, 실제 인쇄.
 
 막힌 것(오류 문구)
 - 리서치: 웹 호출 30 / 30. 열람 실패 6: karlsgatan2.se/home8·madeinmedelpad.se·konsthantverkarnakarlstad.se("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."), affair.se("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), st.nu의 2026-03-03 기사("failed at its site (client_error), and nothing of the page was retrieved."), vanskapa.se/kontakt-2("SERVER_ERROR … There was an error while fetching."). 새 11곳 가운데 일반 메일을 확인한 곳 0, 검색 제목만 본 곳 둘(P-521·P-522), 목록만 읽은 곳 둘(P-514·P-518). 찾지 못함: 안경 부티크, Sundsvall의 2026년 새 가게 이름. 벤치마크는 요약 열람이라 인용이 원문과 글자가 다를 수 있음.
@@ -52,7 +61,7 @@ TECH58 = `?order&items=podium.400.400.1000.18.oil.domino*4~podium.600.600.800.18
 - Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
 
 다음에 볼 것 (59차)
-- **먼저**: 떠 있는 커밋이 58차의 사이트 커밋인지. 검수 58이 남긴 것(아래 검수 결과).
+- **먼저**: 떠 있는 커밋이 9779ef5인지. 검수 58이 남긴 Z4 ~ Z7(모두 낮음, `readRequestPaste`). 알림의 실제 꼴을 먼저 확인하면 넷을 한 번에 정할 수 있음.
 - 사이트: 가상 고객은 **상업 갤러리 운영자**(아홉째 바퀴). 비평 58의 8위(보낸 뒤의 부가세 포함 합계, "참조 번호: 없음"), 3위의 나머지(벤치 쓰임을 보낸 뒤에 보임), 7위 = 비평 56의 4위(날짜 칸이 두 곳), 비평 56의 5위(휴대폰 줄 카드의 "+ Egen märkning"). "머리줄이 x 760에서 끊김"과 "두 포디움의 같은 그림"을 화면에서 재기.
 - 자동 연계: Netlify Forms가 실제로 보내는 알림의 꼴을 공개 문서에서 확인해 `readRequestPaste`와 맞춤. 답 쪽 요약의 가구 목록(비평 56의 8위).
 - 잠재 고객: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴 전역의 대학·학생(Umeå·Luleå·Örebro·Växjö).
