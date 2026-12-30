@@ -4,4 +4,7 @@
   # Session 25: skip the build when a push changes only documents (docs/, scripts/). Every build
   # costs account credits, and on 2026-12-22 the account ran out ("Skipped due to account credit
   # usage exceeded"). Exit code 0 = nothing the site is built from changed = skip.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- src public index.html package.json package-lock.json vite.config.ts tsconfig.json netlify.toml"
+  # Deploy hold (YJ, 2026-12-30): the site was using too many account credits (15 per production deploy),
+  # so until 2027-01-31 (UTC) every build is skipped, whatever changed. From 2027-02-01 the rule above applies
+  # again by itself. To lift the hold earlier, only when YJ asks: delete the date test and the "||".
+  ignore = "[ $(date -u +%Y%m%d) -lt 20270201 ] || git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- src public index.html package.json package-lock.json vite.config.ts tsconfig.json netlify.toml"

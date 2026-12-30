@@ -54,6 +54,11 @@ TECH58 = `?order&items=podium.400.400.1000.18.oil.domino*4~podium.600.600.800.18
   - Z7(낮음, 2차가 봄) 붙인 글에서 notes가 name보다 앞이면 notes 안의 "Name: …"이 이름이 됨(지금 양식의 순서로는 일어나지 않음).
 - 검수가 보지 못한 것: 배포 주소의 화면, Netlify Forms의 실제 접수와 알림의 꼴, 실제 휴대폰·Safari·낭독기, 실제 인쇄.
 
+### 배포 보류 (YJ 지시, 12-30 11:40 UTC 무렵, 이 세션에 답으로 옴)
+- YJ: Netlify 크레딧을 너무 많이 씀. 다음 달 말까지 또는 요청할 때까지 배포하지 말 것. 전문과 장치는 `docs/DIRECTION.md`의 "배포 보류".
+- 한 일: `netlify.toml`의 `ignore`에 날짜 조건(2027-02-01 전에는 모든 빌드를 건너뜀), 이 커밋부터 메시지에 `[skip netlify]`, 예약 작업의 프롬프트에 같은 지시. 떠 있는 것은 **9779ef5**(12-30 07:22 UTC)에서 멈춤.
+- 59차부터: 8번 검수는 푸시한 커밋을 빌드해 확인하고, 판정은 "배포 보류 중"으로 적음.
+
 막힌 것(오류 문구)
 - 리서치: 웹 호출 30 / 30. 열람 실패 6: karlsgatan2.se/home8·madeinmedelpad.se·konsthantverkarnakarlstad.se("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."), affair.se("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), st.nu의 2026-03-03 기사("failed at its site (client_error), and nothing of the page was retrieved."), vanskapa.se/kontakt-2("SERVER_ERROR … There was an error while fetching."). 새 11곳 가운데 일반 메일을 확인한 곳 0, 검색 제목만 본 곳 둘(P-521·P-522), 목록만 읽은 곳 둘(P-514·P-518). 찾지 못함: 안경 부티크, Sundsvall의 2026년 새 가게 이름. 벤치마크는 요약 열람이라 인용이 원문과 글자가 다를 수 있음.
 - 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장 넷은 원어민 검토 아님. 받은 요청이 실제로 어떤 꼴로 오는지(Netlify Forms의 알림 메일·내보내기)는 **미확인**: 두 꼴(JSON, "칸: 값" 줄)을 가정하고 읽으며, 다른 꼴이면 고객 칸이 빈 채로 예전처럼 됨. 비평 58이 본 "머리줄이 x 760에서 끊김"과 "두 포디움의 같은 그림"은 다시 재지 않음. 품목·선택 사양은 늘지 않음. 운영(마)은 다루지 않음.
