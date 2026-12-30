@@ -846,11 +846,74 @@ export const isIsoDay = (d: string) => {
  * Session 57 (verification 56, X1): words for the internal view when the quote can be made but the days sit oddly:
  * approving on the last valid day would leave less than the usual production time before the ready day.
  */
-export function quoteDayWarnings(a: Pick<QuoteAnswers, 'readyDate' | 'validUntil'>, usualReadyFromValidUntil: string): string[] {
+export function quoteDayWarnings(a: Pick<QuoteAnswers, 'readyDate' | 'validUntil'>, usualReadyFromValidUntil: string, pauses: { from: string; to: string; confirmed?: boolean }[] = []): string[] {
   if (!isIsoDay(a.readyDate) || !isIsoDay(a.validUntil) || a.validUntil >= a.readyDate) return []
-  return usualReadyFromValidUntil > a.readyDate
-    ? [`Approved on the last valid day (${a.validUntil}), the usual production time would end on ${usualReadyFromValidUntil}, after the ready date ${a.readyDate}. Shorten the validity or move the ready date, unless the workshop has confirmed the shorter time.`]
-    : []
+  const out: string[] = []
+  if (usualReadyFromValidUntil > a.readyDate)
+    out.push(`Approved on the last valid day (${a.validUntil}), the usual production time would end on ${usualReadyFromValidUntil}, after the ready date ${a.readyDate}. Shorten the validity or move the ready date, unless the workshop has confirmed the shorter time.`)
+  // Session 58 (verification 57, Y4): the usual production time is a plain sum and does not count a pause in production.
+  const pause = pauseWithin(a.validUntil, a.readyDate, pauses)
+  if (pause) out.push(`A pause in production (${pause.from} to ${pause.to}${pause.confirmed === false ? ', not confirmed' : ''}) lies between the last valid day ${a.validUntil} and the ready date ${a.readyDate}. The usual production time does not count it: check the ready date with the workshop.`)
+  return out
+}
+
+/**
+ * Session 58. What was pasted into the internal view may be the record alone or the whole received request:
+ * a JSON object with the form's fields (`orderRecord` as a string or an object), or lines of "field: value".
+ * Returns the record's text and, when the fields are there, the customer block for the quote
+ * (organisation, name, invoice address or else delivery address). Nothing is guessed: a field that is
+ * not found is left out, and a record pasted alone gives an empty customer block.
+ */
+export function readRequestPaste(text: string): { recordText: string; customer: string } {
+  const block = (f: Record<string, unknown>) => {
+    const s = (k: string) => (typeof f[k] === 'string' ? (f[k] as string).trim() : '')
+    return [s('organisation'), s('name'), s('invoiceAddress') || s('deliveryAddress')].filter((x) => x !== '').join('\n')
+  }
+  const trimmed = text.trim()
+  try {
+    const j = JSON.parse(trimmed) as unknown
+    if (j && typeof j === 'object' && !Array.isArray(j)) {
+      const o = j as Record<string, unknown>
+      if (o.schema === 'sockel-order/1') return { recordText: trimmed, customer: '' }
+      const fields = (o.orderRecord === undefined && o.data && typeof o.data === 'object' ? o.data : o) as Record<string, unknown>
+      const rec = fields.orderRecord
+      if (typeof rec === 'string') return { recordText: rec, customer: block(fields) }
+      if (rec && typeof rec === 'object') return { recordText: JSON.stringify(rec), customer: block(fields) }
+    }
+  } catch {
+    // not JSON as a whole: look for the record inside the text
+  }
+  // The record is sent pretty-printed, so the space after the brace is not fixed.
+  const start = trimmed.search(/\{\s*"schema"\s*:\s*"sockel-order\/1"/)
+  if (start < 0) return { recordText: trimmed, customer: '' }
+  let depth = 0
+  let inString = false
+  let end = -1
+  for (let i = start; i < trimmed.length; i++) {
+    const ch = trimmed[i]
+    if (inString) {
+      if (ch === '\\') i++
+      else if (ch === '"') inString = false
+    } else if (ch === '"') inString = true
+    else if (ch === '{') depth++
+    else if (ch === '}' && --depth === 0) {
+      end = i
+      break
+    }
+  }
+  if (end < 0) return { recordText: trimmed, customer: '' }
+  // "field: value" lines; a value runs on over the following lines until the next known field name.
+  const known = /^(website|organisation|orgNumber|reference|name|email|phone|copyTo|deliveryAddress|invoiceAddress|receivingHours|deadline|receiveBy|heaviestObjectKg|heaviestOn|narrowestMm|accessDetails|cablePieces|notes|form-name|invoiceTo|customerType|handover|orderRef|language|items|weightKg|lineValues|matched|packing|deliveryAccess|deliveryZone|speed|exactDeliveryDay|ifNotSuitable|benchUse|quoteWantedBy|travelAgain|totalForCollectionToo|belongsWith|replaces|collectionTimes|edges|cableOpening|adjustableFeet|invoiceMethod|placement|sample|consumerNotice|consumerAck|manualReasons|jobSheet|handling|totalExVat|orderRecord)\s*[:=\t]\s*(.*)$/i
+  const fields: Record<string, string> = {}
+  let current = ''
+  for (const line of (trimmed.slice(0, start) + '\n' + trimmed.slice(end + 1)).split(/\r?\n/)) {
+    const m = known.exec(line.trim())
+    if (m) {
+      current = Object.keys({ organisation: 1, name: 1, invoiceAddress: 1, deliveryAddress: 1 }).find((k) => k.toLowerCase() === m[1].toLowerCase()) ?? ''
+      if (current) fields[current] = m[2]
+    } else if (current && line.trim() !== '') fields[current] += `\n${line.trim()}`
+  }
+  return { recordText: trimmed.slice(start, end + 1), customer: block(fields) }
 }
 
 export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string, seller?: string | null): string[] {
@@ -943,7 +1006,7 @@ const quoteLabels = {
     internalNote: 'This signature is not sent to Sockel. The order is placed on the page linked below.',
     benchObjects: 'The benches are for objects only, as you stated. They are not quoted as seating.',
     accept: 'To accept, reply in writing with the quote number. We then send drawings, and nothing is built until you have approved them.',
-    acceptOnSite: (url: string) => `To answer this quote (approve, ask for a change or decline), open <a href="${url}">${url}</a>. A written reply with the quote number works as well. Nothing is built until the quote and its drawings are approved.`,
+    acceptOnSite: (url: string, number: string) => `To answer this quote (approve, ask for a change or decline), open <a id="answer-link" href="${url}">the answer page for ${number}</a><span class="print-url"> (${url})</span>. A written reply with the quote number works as well. Nothing is built until the quote and its drawings are approved.`,
     reasons: { freight: 'Freight to your address', carryIn: 'Carrying in beyond the dock or street door', flatPack: 'Flat packing', edges: 'Rounded or chamfered edges', matched: 'Colour and grain matching', cable: 'Cable opening', feet: 'Adjustable feet', sample: 'Finish sample and postage', rush: 'Faster production', fixedDay: 'Delivery on an exact day', load: 'Heaviest object', notes: 'Your notes', tight: 'Your date', pause: 'Production pause before your date', wayIn: 'The way in', seating: 'Seating on the benches', reuse: 'Moving the pieces again' } as Record<ManualReason, string>,
   },
   sv: {
@@ -996,7 +1059,7 @@ const quoteLabels = {
     internalNote: 'Underskriften skickas inte till Sockel. Beställningen görs på sidan som länkas nedan.',
     benchObjects: 'Bänkarna är endast för föremål, enligt er uppgift. De offereras inte som sittplatser.',
     accept: 'För att acceptera: svara skriftligt och ange offertnumret. Sedan skickar vi ritningar, och inget byggs förrän ni har godkänt dem.',
-    acceptOnSite: (url: string) => `Svara på offerten (godkänn, be om en ändring eller tacka nej) här: <a href="${url}">${url}</a>. Ett skriftligt svar med offertnumret går också bra. Inget byggs förrän offerten och ritningarna är godkända.`,
+    acceptOnSite: (url: string, number: string) => `Svara på offerten (godkänn, be om en ändring eller tacka nej) här: <a id="answer-link" href="${url}">svarssidan för ${number}</a><span class="print-url"> (${url})</span>. Ett skriftligt svar med offertnumret går också bra. Inget byggs förrän offerten och ritningarna är godkända.`,
     reasons: { freight: 'Frakt till er adress', carryIn: 'Inbärning förbi lastkaj eller port', flatPack: 'Platt emballage', edges: 'Rundade eller fasade kanter', matched: 'Matchning av färg och ådring', cable: 'Kabelöppning', feet: 'Ställbara fötter', sample: 'Ytprov och porto', rush: 'Snabbare tillverkning', fixedDay: 'Leverans en exakt dag', load: 'Tyngsta föremål', notes: 'Era anteckningar', tight: 'Ert datum', pause: 'Produktionsuppehåll före ert datum', wayIn: 'Vägen in', seating: 'Sittplats på bänkarna' } as Record<ManualReason, string>,
   },
 }
@@ -1060,7 +1123,7 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 6px}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ccc;vertical-align:top}
 thead{display:table-header-group}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap}small{color:#444;overflow-wrap:anywhere}
 .who{white-space:pre-line}ul{padding-left:18px;margin:4px 0}@media (max-width:480px){body{padding:0 12px;font-size:13px}th,td{padding:5px 4px}th.n{white-space:normal}}@media print{body{margin:0}}
-</style></head><body>
+.print-url{display:none}@media print{.print-url{display:inline;font-size:11px;word-break:break-all}}</style></head><body>
 ${o.seller ? '' : `<p class="specimen">${l.specimen}</p>`}<h1>${l.title} ${esc(number)}</h1>
 <p>${l.order} ${esc(r.ref)} · ${l.date} ${esc(o.todayIso)} · ${l.validUntil} ${esc(a.validUntil)}${revision > 1 ? ` · ${l.replaces} ${esc(quoteNumber(r.ref, revision - 1)!)}` : ''}</p>
 <p class="who"><strong>${l.customer}</strong>\n${esc(a.customer.trim())}</p>
@@ -1090,7 +1153,7 @@ ${c.benchUse === 'objects' ? `<li id="quote-bench-use">${l.benchObjects}</li>` :
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
 ${c.customer !== 'private' && c.invoice === 'peppol' && c.peppolMissing === true ? `<p id="quote-peppol">${l.peppolMissing}</p>` : ''}
 ${c.customer !== 'private' ? `<div id="internal-approval" style="border:1px solid #111;padding:8px 12px;margin:18px 0;break-inside:avoid"><strong>${l.internalTitle}</strong><p style="margin:14px 0 6px">${l.internal(krOre(total * (1 + o.vatRate)))} <span style="display:inline-block;min-width:260px;border-bottom:1px solid #111">&nbsp;</span></p><small>${l.internalNote}</small></div>` : ''}
-<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang, collectTotal, { pieces: r.lines.reduce((sum, x) => sum + x.qty, 0), handover: c.handover === 'collect' ? 'collect' : 'deliver', freightExVatKr: c.handover !== 'collect' && r.openQuestions.includes('freight') && Number.isFinite(a.amounts.freight) ? a.amounts.freight! : null, readyDate: a.readyDate, paymentDays: c.customer === 'private' ? null : a.paymentDays })}`) : l.accept}</p>
+<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang, collectTotal, { pieces: r.lines.reduce((sum, x) => sum + x.qty, 0), handover: c.handover === 'collect' ? 'collect' : 'deliver', freightExVatKr: c.handover !== 'collect' && r.openQuestions.includes('freight') && Number.isFinite(a.amounts.freight) ? a.amounts.freight! : null, readyDate: a.readyDate, paymentDays: c.customer === 'private' ? null : a.paymentDays })}`, esc(number)) : l.accept}</p>
 </body></html>\n`
 }
 

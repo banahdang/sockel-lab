@@ -2,6 +2,62 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-30 06:52 UTC (58차)
+
+출발점: 57차 항목의 "다음에 볼 것"과 검수 57이 남긴 Y1 ~ Y4. **푸시 권한 통과**(`git push origin main` → 처음에는 작업 폴더가 492f11a에 머물러 "hint: … use 'git pull' before pushing again": 권한 오류가 아니라 뒤처진 폴더. dcfb8f5로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-30 01:20 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 648a29a**(state ready, 배포 2026-12-30 01:04:37 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main의 사이트 코드(그 뒤 커밋 dcfb8f5는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(186 → 188개). 메일 0통. (시각은 예약 시각. 실제 실행은 12-30 07:52 UTC 무렵에 시작.)
+
+평가(57차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 57차의 판단은 모두 유지하되 "먼 연도의 말"만 수정(2년 안의 날이라고 말함).
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(아홉째 바퀴. 포디움 400 × 400 × 1000 넷, 600 × 600 × 800 둘, 벤치 1500 × 400 × 450 둘, 바닥 좌대 1800 × 900 × 200 하나, 모두 투명 오일. 단체, 배송, 하역장. 첫 화면 → 구성기 → 주문 → 보내기 → 보낸 뒤. 1280 영어·390 스웨덴어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0). 화면 여덟 장을 **opus 비평**에 줌(`docs/design/critique-58.md`). 이어서 내부 화면에서 받은 요청 전체를 붙여 견적서까지. 스크립트 `docs/design/walk-58.cjs`, 화면 `docs/design/order-before-1280-en-58.png`(고치기 전), `sent-390-sv-58.png`, `quote-file-1280-en-58.png`. 찾은 막힘과 고친 것:
+1. **승인용 주문서가 양식보다 앞에만 있음**(비평 58의 4위: 휴대폰에서 단추는 y 2230, 양식은 y 2664부터) → 보내기 단추 바로 위에 `#sheet-before-send` "Does someone have to say yes first? Get the sheet with what is filled in so far:" + 같은 주문서 링크(`#order-sheet-send`). 받은 파일에 그때까지 적은 단체 이름이 들어 있음을 봄.
+2. **하역장이 선택지의 말에 없음**(6위: 주소에 "Lastkajen"을 적었는데 보낸 뒤에는 "Unloaded at the street door") → 표준 선택지와 보낸 뒤의 줄을 "street door or loading dock" / "porten eller lastkajen"으로.
+3. **날짜를 하나도 적지 않으면 보낸 뒤 화면에 날짜에 관한 말이 없음**(1위) → `#done-no-dates` 한 줄("No opening date or latest day was given: the quote states when the pieces can be ready. To add a day, use \"Change the request\".").
+4. 검수 57의 Y1 ~ Y4: 2년 한계의 연도를 `isoDate(today)`에서 읽음(Y1) / 보낸 뒤 위쪽의 "·"를 둘째 링크와 한 덩어리로 묶고 인쇄에서 뺌(Y2. 비평 58도 390의 y 490에서 혼자 선 점을 봄) / 먼 날짜에는 "more than two years away … within two years"라고 말함(Y3) / 내부 화면: 유효일과 준비되는 날 사이에 제작 휴지(여름, 미확정)가 끼면 `#quote-pause-warn`(Y4).
+5. **내부 화면의 고객 칸을 손으로 다시 적음**(57차가 걷다가 봄) → 붙여 넣는 칸이 기록만이 아니라 **받은 요청 전체**(칸 이름과 값의 JSON, 또는 "칸 이름: 값" 줄)를 받아 기록을 찾아내고 고객 칸(단체·이름·청구 주소 또는 배송 주소)을 채움. 57차의 "기록에 있는 값"은 사실과 다름: 기록에는 이름·주소가 없음(32차의 설계). 채운 칸 6 → 5.
+6. **견적서의 답 링크가 긴 주소 그대로 두 줄**(57차가 봄) → 화면에서는 "the answer page for SK-…-Q1" / "svarssidan för SK-…-Q1", 인쇄에서만 주소 전체를 작은 글씨로.
+비평 58에서 하지 않은 것과 까닭: 2위(공공 기관인데 PDF가 눌린 채)는 조직 번호를 적으면 e-faktura로 바뀌는 길이 이미 있고(걷기에서 번호를 적지 않았음) 번호 없이 기관을 가리는 방법은 없음: 닫음 / 3위(벤치 쓰임의 기본값)는 56차의 판단 유지, 다만 "보낸 뒤에 그 선택이 보이지 않음"은 59차 / 5위(견적이 오는 날, 연락처)는 YJ의 값 / 7위(날짜를 두 번 묻음)는 비평 56의 4위와 같음: 59차 / 8위(보낸 뒤의 부가세 포함 합계, 참조 번호 없음의 말)는 59차. 3번에 딸린 "첫 화면의 두 포디움 그림이 같음", "보낸 뒤 1280의 머리줄이 x 760에서 끊김"도 59차(화면에서 다시 재지 않음).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 4(고객 화면 6건: 주문 화면 셋, 보낸 뒤 셋).
+- 서비스의 폭(나): 고를 수 있는 것 38 / 44 그대로. 품목 7종 그대로. PLAN 9절 58차.
+- 자동 연계(다): 위 5 ~ 6과 Y4. AUTOMATION 43절: `readRequestPaste`, 휴지 경고, 답 링크의 글자. 채운 칸 6 → 5(받은 요청 전체를 붙일 때). 조건 6 / 12 그대로.
+- 잠재 고객(라): **511 → 522곳**(스웨덴 다섯 도시의 가게·진열 11: Västerås 3, Norrköping 2, Sundsvall 2, Gävle 3, Karlstad 1). 일반 메일을 확인한 곳은 없음. MARKETING 58차 절.
+- 벤치마크: Plinths and Stuff(요약 열람): 보내기 전에 여러 품목의 사양서를 내려받음. BENCHMARK 58차 절.
+- 운영(마): 다루지 않음(Riksbank의 2027 상반기 referensränta는 12-31 뒤에 한 번 봄).
+- 테스트 188개(+2: 받은 요청에서 기록과 고객 칸 읽기, 휴지 경고).
+
+내린 판단(DIRECTION 표에 6줄): 승인용 주문서를 보내기 단추 위에 한 번 더 / 표준 하역의 말에 하역장을 넣음 / 날짜를 적지 않은 요청은 보낸 뒤에 그렇다고 말함 / 내부 화면은 받은 요청 전체를 받아 고객 칸을 채우되 기록에는 여전히 이름·주소를 넣지 않음 / 견적서의 답 링크는 글자로, 주소는 인쇄에서만 / Värmlands Museum의 가게는 새 행이 아니라 P-161의 비고로, 비평 58의 2위는 닫음.
+
+### 검수 목록 (58차가 사이트에서 바꾼 것. 주소는 https://sockel-lab.netlify.app 뒤에 붙임. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 주문의 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-58.cjs`)
+TECH58 = `?order&items=podium.400.400.1000.18.oil.domino*4~podium.600.600.800.18.oil.domino*2~bench.1500.400.450.18.oil.domino*2~platform.1800.900.200.18.oil.domino*1`
+1. `TECH58`의 하역 선택지(단추) 가운데 "To the street door or loading dock (standard)" / "Till porten eller lastkajen (standard)".
+2. `TECH58`에서 `input[name=organisation]`에 이름을 적으면, 보내기 단추 바로 위 `#sheet-before-send` "Does someone have to say yes first? Get the sheet with what is filled in so far:" / "Ska någon säga ja först? Hämta bladet med det som är ifyllt hittills:" 와 그 안의 `#order-sheet-send`(1280에서 240 × 40, 보내기 단추의 62 px 위. 390 스웨덴어에서 292 × 40). 누르면 `sockel-order-sheet.html`이 받아지고 파일에 적은 단체 이름이 있음.
+3. Y1·Y3: `TECH58`에서 `organisation`·`name`·`email`·`deliveryAddress`를 채우고 `#quote-by`(접힌 묶음 안)에 `2999-01-01` → 보내기: POST 0건, `#quote-by-year` "That day is more than two years away. Pick a day within two years from today, or empty the field." / "Den dagen ligger mer än två år bort. Välj en dag inom två år från i dag, eller töm fältet."(1280에서 388 × 40, 390에서 350 × 40, 320에서 280 × 60). `0202-01-15`로 바꿔 보내기 → POST 0건, 예전 말 "Check the year of that day. …" / "Kontrollera årtalet. …".
+4. Y2: 3번의 칸을 비우고 보내기 → 보낸 뒤 화면의 `#done-email` 안: `#done-copy-top` 다음에 `span.done-top-second.no-print`(점 "· "과 `#done-sheet-top`이 한 덩어리. 390 스웨덴어에서 `#done-sheet-top` 350 × 52). 인쇄 매체로 바꾸면 `#done-email`의 글이 "…keep a copy now." / "…så spara en kopia nu."로 끝남(점 없음).
+5. 같은 화면(날짜를 적지 않았을 때)의 `#done-no-dates` "No opening date or latest day was given: the quote states when the pieces can be ready. To add a day, use \"Change the request\"." / "Ingen öppningsdag eller senaste dag angavs: offerten anger när möblerna kan vara klara. Vill ni lägga till en dag, använd ”Ändra förfrågan”."(1280에서 612 × 48, 390에서 330 × 96). `input[name=deadline]`에 날을 적어 보낸 요청에는 그 줄이 없음.
+6. 같은 화면의 하역 줄 "Unloaded at the street door or loading dock (standard)" / "Lossas vid porten eller lastkajen (standard)".
+7. 내부 화면(영어만): 가로챈 POST의 칸 전체를 JSON(`JSON.stringify(Object.fromEntries(new URLSearchParams(post)))`)으로, 또 "칸 이름: 값" 줄로 `?order&internal`의 `#record-paste`에 붙임 → 둘 다 `#q-customer`가 "단체\n이름\n배송 주소"로 채워져 나옴. `orderRecord` 값만 붙이면 `#q-customer`는 빈칸(예전과 같음).
+8. Y4: 7번에서 `[id^=q-amount-]` 900, `#q-paydays` 30, `#q-tolerance` 1, `#q-valid` 2027-06-20, `#q-ready` 2027-08-20 → `#quote-pause-warn` "A pause in production (2027-07-12 to 2027-08-08, not confirmed) lies between the last valid day 2027-06-20 and the ready date 2027-08-20. …", `#quote-days-warn` 없음, 단추 켜짐. `#q-valid` 오늘 + 20일, `#q-ready` 오늘 + 60일 → `#quote-pause-warn` 없음.
+9. 8번의 끝에서 `#quote-final` → `sockel-quote-SK-…-Q1.html`. 파일의 `a#answer-link` 글자 "the answer page for SK-…-Q1"(스웨덴어 견적이면 "svarssidan för SK-…-Q1"), `.print-url`은 화면에서 안 보이고 인쇄 매체에서 보임. 그 링크의 `?` 뒤를 사이트 주소에 붙여 열면 `#answer-total` "Quote total: 51 900 kr excl. VAT (64 875 kr incl. VAT). Valid until …"와 `#answer-summary`.
+10. `npm test` 188개 통과. 그 가운데 "session 58" 묶음(테스트 둘).
+11. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 `TECH58`과 보낸 뒤 화면, `?order&internal`의 견적 칸(1280·390), 견적서 파일, 견적서의 링크로 연 답 쪽.
+
+### 검수 결과
+- (검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 리서치: 웹 호출 30 / 30. 열람 실패 6: karlsgatan2.se/home8·madeinmedelpad.se·konsthantverkarnakarlstad.se("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time … Do not retry."), affair.se("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), st.nu의 2026-03-03 기사("failed at its site (client_error), and nothing of the page was retrieved."), vanskapa.se/kontakt-2("SERVER_ERROR … There was an error while fetching."). 새 11곳 가운데 일반 메일을 확인한 곳 0, 검색 제목만 본 곳 둘(P-521·P-522), 목록만 읽은 곳 둘(P-514·P-518). 찾지 못함: 안경 부티크, Sundsvall의 2026년 새 가게 이름. 벤치마크는 요약 열람이라 인용이 원문과 글자가 다를 수 있음.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장 넷은 원어민 검토 아님. 받은 요청이 실제로 어떤 꼴로 오는지(Netlify Forms의 알림 메일·내보내기)는 **미확인**: 두 꼴(JSON, "칸: 값" 줄)을 가정하고 읽으며, 다른 꼴이면 고객 칸이 빈 채로 예전처럼 됨. 비평 58이 본 "머리줄이 x 760에서 끊김"과 "두 포디움의 같은 그림"은 다시 재지 않음. 품목·선택 사양은 늘지 않음. 운영(마)은 다루지 않음.
+- 첫 Bash 호출 둘이 "This is not a judgement against Bash. Repeat the identical Bash call once now; it will be reviewed with the repository it runs in."로 한 번씩 되돌아옴(같은 호출을 되풀이해 통과). 셸 한 번이 2분 제한에 걸림("Command timed out after 2m 0s": 파일을 읽기만 하던 줄, 나눠서 다시 해서 됨).
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (59차)
+- **먼저**: 떠 있는 커밋이 58차의 사이트 커밋인지. 검수 58이 남긴 것(아래 검수 결과).
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(아홉째 바퀴). 비평 58의 8위(보낸 뒤의 부가세 포함 합계, "참조 번호: 없음"), 3위의 나머지(벤치 쓰임을 보낸 뒤에 보임), 7위 = 비평 56의 4위(날짜 칸이 두 곳), 비평 56의 5위(휴대폰 줄 카드의 "+ Egen märkning"). "머리줄이 x 760에서 끊김"과 "두 포디움의 같은 그림"을 화면에서 재기.
+- 자동 연계: Netlify Forms가 실제로 보내는 알림의 꼴을 공개 문서에서 확인해 `readRequestPaste`와 맞춤. 답 쪽 요약의 가구 목록(비평 56의 8위).
+- 잠재 고객: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴 전역의 대학·학생(Umeå·Luleå·Örebro·Växjö).
+- 운영: Riksbank의 2027 상반기 referensränta(12-31 뒤 한 번, 그 뒤 닫음).
+
 ## 2026-12-30 00:52 UTC (57차)
 
 출발점: 56차 항목의 "다음에 볼 것"과 검수 56이 남긴 X1 ~ X4. **푸시 권한 통과**(`git push origin main` → 처음에는 작업 폴더가 492f11a에 머물러 "hint: … use 'git pull' before pushing again": 권한 오류가 아니라 뒤처진 폴더. 9215e6c로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-29 19:25 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 fb2b794**(state ready, 배포 2026-12-29 19:08:49 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main의 사이트 코드(그 뒤 커밋 9215e6c는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(184 → 186개). 메일 0통. (시각은 예약 시각. 실제 실행은 12-30 00:52 UTC 무렵에 시작.)

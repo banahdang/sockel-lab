@@ -2566,3 +2566,29 @@ describe('session 54: pieces that travel again', () => {
     })
   })
 })
+
+describe('session 58', () => {
+  it('finds the record and the customer block in a whole pasted request', async () => {
+    const { readRequestPaste, readOrderRecord } = await import('./documents')
+    const rec = '{"schema":"sockel-order/1","ref":"SK-20261230-AB12","note":"a } brace and a \\" quote"}'
+    expect(readRequestPaste(rec)).toEqual({ recordText: rec, customer: '' })
+    const asJson = JSON.stringify({ organisation: ' Exempelstads konsthall ', name: 'Tekniker Exempel', deliveryAddress: 'Lastkajen 1\n211 00 Malmö', invoiceAddress: 'Box 1\n211 00 Malmö', orderRecord: rec })
+    expect(readRequestPaste(asJson)).toEqual({ recordText: rec, customer: 'Exempelstads konsthall\nTekniker Exempel\nBox 1\n211 00 Malmö' })
+    expect(readRequestPaste(JSON.stringify({ data: { name: 'N', deliveryAddress: 'A 1', orderRecord: JSON.parse(rec) } })).customer).toBe('N\nA 1')
+    const asLines = `organisation: Exempelstads konsthall\nname: Tekniker Exempel\nemail: teknik@example.com\ndeliveryAddress: Lastkajen 1\n211 00 Malmö\nnotes: none\norderRecord: ${rec}\ntotalExVat: 100`
+    expect(readRequestPaste(asLines)).toEqual({ recordText: rec, customer: 'Exempelstads konsthall\nTekniker Exempel\nLastkajen 1\n211 00 Malmö' })
+    const pretty = JSON.stringify(JSON.parse(rec), null, 2)
+    expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\norderRecord: ${pretty}\n`)).toEqual({ recordText: pretty, customer: 'N\nA 1' })
+    expect(readRequestPaste('hello').customer).toBe('')
+    expect('error' in readOrderRecord(readRequestPaste('hello').recordText)).toBe(true)
+  })
+  it('warns when a pause in production lies between the last valid day and the ready day', async () => {
+    const { quoteDayWarnings } = await import('./documents')
+    const pauses = [{ from: '2027-07-12', to: '2027-08-08', confirmed: false }]
+    expect(quoteDayWarnings({ validUntil: '2027-06-20', readyDate: '2027-08-20' }, '2027-07-25', pauses)).toHaveLength(1)
+    expect(quoteDayWarnings({ validUntil: '2027-06-20', readyDate: '2027-08-20' }, '2027-07-25', pauses)[0]).toContain('not confirmed')
+    expect(quoteDayWarnings({ validUntil: '2027-06-20', readyDate: '2027-07-20' }, '2027-07-25', pauses)).toHaveLength(2)
+    expect(quoteDayWarnings({ validUntil: '2027-02-01', readyDate: '2027-04-01' }, '2027-03-08', pauses)).toEqual([])
+    expect(quoteDayWarnings({ validUntil: '2027-02-01', readyDate: '2027-04-01' }, '2027-03-08')).toEqual([])
+  })
+})

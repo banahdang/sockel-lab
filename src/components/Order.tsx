@@ -4,7 +4,7 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, LINK_MAX_LINES, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
-import { pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, quoteDayWarnings, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { readRequestPaste, pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, quoteDayWarnings, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
@@ -81,7 +81,7 @@ function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { rec
     <div className="quote-form">
       <h3>{revision > 1 ? `Fill in the revised quote (Q${revision} replaces Q${revision - 1})` : 'Fill in the quote'}</h3>
       <label>
-        Customer name and address (from the request)
+        Customer name and address (from the request; filled in when the whole request was pasted)
         <textarea rows={3} id="q-customer" value={answers.customer} onChange={(e) => set({ customer: e.target.value })} />
       </label>
       {record.openQuestions.map((q) =>
@@ -136,8 +136,8 @@ function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { rec
       <p className={missing.length ? 'field-error' : 'muted small'} id="quote-missing" role="status">
         {missing.length ? `Still blank (${missing.length}): ${missing.join(' · ')}` : `Nothing blank. Total ${money(quoteTotalExVat(record, answers))} ex VAT.${sellerLine() ? '' : ' The seller is not registered, so the file is marked as a specimen.'}`}
       </p>
-      {quoteDayWarnings(answers, readyFrom(answers.validUntil, brand.leadTimeWeeks)).map((w) => (
-        <p className="warn" id="quote-days-warn" role="status" key={w}>{w}</p>
+      {quoteDayWarnings(answers, readyFrom(answers.validUntil, brand.leadTimeWeeks), brand.productionPauses).map((w) => (
+        <p className="warn" id={w.startsWith('Approved') ? 'quote-days-warn' : 'quote-pause-warn'} role="status" key={w}>{w}</p>
       ))}
       <p>
         <button
@@ -503,7 +503,10 @@ function RecordDesk() {
       setError(`This is the customer's withdrawal of ${w}, not an order record. Write no quote for ${w}; if one has gone out, it no longer holds.`)
       return
     }
-    const r = readOrderRecord(text)
+    // Session 58: the whole received request can be pasted; the record is found in it and the customer block is filled from its fields.
+    const req = readRequestPaste(text)
+    const r = readOrderRecord(req.recordText)
+    if (!('error' in r) && req.customer !== '') setAnswers({ ...startAnswers(), customer: req.customer })
     if ('error' in r) {
       setRecord(null)
       setError(r.error)
@@ -525,7 +528,7 @@ function RecordDesk() {
         <input type="file" accept=".json,application/json" id="record-file" onChange={(e) => e.target.files?.[0]?.text().then(load)} />
       </label>
       <label>
-        Or paste the orderRecord field of a received request
+        Or paste the orderRecord field, or the whole received request (the customer block is then filled in)
         <textarea rows={3} id="record-paste" onChange={(e) => e.target.value.trim() !== '' && load(e.target.value)} />
       </label>
       {error !== '' && (
@@ -1163,7 +1166,9 @@ export function Order() {
   /** Session 54: a quote day that has passed is shown as such and not sent. */
   // Session 55 (verification 54, D5): while a year is being typed (0002, 0020, 0202) the field is not yet a day, so nothing is said about it.
   // Session 57 (verification 56, X2): a day more than two years ahead (2999, or 20270 read as a year) is as much a slip as 0202.
-  const quoteByFar = `${today.getFullYear() + 2}-${isoDate(today).slice(5)}`
+  // Session 58 (verification 57, Y1): year and month-day from the same reading of today.
+  const quoteByFar = `${Number(isoDate(today).slice(0, 4)) + 2}-${isoDate(today).slice(5)}`
+  const quoteByTooFar = draft.quoteBy.length === 10 && draft.quoteBy > quoteByFar && /^2\d{3}-/.test(draft.quoteBy)
   const quoteByTyping = draft.quoteBy !== '' && (draft.quoteBy < '2000-01-01' || draft.quoteBy.length !== 10 || draft.quoteBy > quoteByFar)
   const quoteByOk = draft.quoteBy !== '' && !quoteByTyping && draft.quoteBy >= isoDate(today)
   const [quoteByStop, setQuoteByStop] = useState(false)
@@ -1555,10 +1560,14 @@ export function Order() {
             <button type="button" className="linklike no-print" id="done-copy-top" onClick={downloadCopy}>
               {o.copy}
             </button>
-            {' · '}
-            <button type="button" className="linklike no-print" id="done-sheet-top" onClick={downloadSheet}>
-              {o.sheet.button}
-            </button>
+            {' '}
+            {/* Session 58 (verification 57, Y2): the dot stays with the second link on screen and is not printed. */}
+            <span className="no-print done-top-second">
+              <span aria-hidden="true">· </span>
+              <button type="button" className="linklike" id="done-sheet-top" onClick={downloadSheet}>
+                {o.sheet.button}
+              </button>
+            </span>
           </p>
           {/* Session 54 (critique 53, no. 4): the pieces on another device without an e-mail. No name, address or status travels in the link. */}
           <p id="done-link" className="no-print">
@@ -1667,6 +1676,8 @@ export function Order() {
               {sent.choices.matched && <li>{o.doneChoice.matched}</li>}
               {sent.choices.sample && <li id="done-sample">{o.doneChoice.sample}{sent.choices.sampleFinishes?.length ? `: ${sent.choices.sampleFinishes.map((f) => t.finishes[f] ?? f).join('; ')}` : ''}</li>}
               {sent.choices.deadline !== '' && <li>{o.doneChoice.opening(longDate(sent.choices.deadline))}</li>}
+              {/* Session 58 (critique 58, no. 1): no day given is said, so nobody wonders whether a day was dropped. */}
+              {sent.choices.deadline === '' && sent.choices.receiveBy === '' && <li id="done-no-dates">{o.doneNoDates}</li>}
               {sent.choices.receiveBy !== '' && <li>{(sent.choices.exactDay ? o.doneExactDay : sent.choices.handover === 'collect' ? o.doneChoice.collectBy : o.doneChoice.receiveBy)(longDate(sent.choices.receiveBy))}</li>}
               {sent.choices.speed === 'rush' && <li>{o.doneRush}</li>}
               {sent.choices.heaviestObjectKg !== null && <li>{o.doneChoice.heaviest(String(sent.choices.heaviestObjectKg))}</li>}
@@ -2580,7 +2591,7 @@ export function Order() {
             <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => { setQuoteByStop(false); setDraft((d) => ({ ...d, quoteBy: e.target.value })) }} />
           </label>
           {draft.quoteBy !== '' && !quoteByOk && !quoteByTyping ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
-          {quoteByTyping && quoteByStop ? <p className="field-error" id="quote-by-year" role="alert">{o.quoteByYear}</p> : null}
+          {quoteByTyping && quoteByStop ? <p className="field-error" id="quote-by-year" role="alert">{quoteByTooFar ? o.quoteByFar : o.quoteByYear}</p> : null}
           {quoteByOk && approval !== '' && draft.quoteBy > approval ? <p className="warn" id="quote-by-late" role="status">{o.quoteByLate(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
           {/* Session 55 (verification 54, D4): without an approve-by day (a tight or undated order) a quote wanted after the day the pieces are needed still gets a word. */}
           {quoteByOk && approval === '' && needed !== '' && !pastDate && !yearTyping && draft.quoteBy > needed ? <p className="warn" id="quote-by-after" role="status">{o.quoteByAfter(new Date(`${needed}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
@@ -2767,6 +2778,13 @@ export function Order() {
               <span>{o.consumerAck}</span>
             </label>
           )}
+          {/* Session 58 (critique 58, no. 4): the sheet for whoever has to say yes, offered again where the form is filled in. */}
+          <p className="muted small no-print" id="sheet-before-send">
+            {o.sheetBeforeSend}{' '}
+            <button type="button" className="linklike" id="order-sheet-send" onClick={() => orderSheet(items, showInc, customer === 'private')}>
+              {o.sheet.button}
+            </button>
+          </p>
           <button className="primary" disabled={status === 'sending'} onClick={(e) => Array.from(e.currentTarget.form?.elements ?? []).forEach(guardBlank)}>
             {status === 'sending' ? o.sending : o.send}
           </button>

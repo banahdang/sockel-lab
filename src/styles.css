@@ -2861,3 +2861,8 @@ main select {
 .replaces-line p { margin: 0 0 0.5rem; }
 .replaces-line p:last-child { margin-bottom: 0; }
 .replaces-line button { margin-bottom: 0.25rem; }
+
+/* Session 58 (verification 57, Y2): the dot before the second link stays with it. */
+.done-top-second {
+  display: inline-block;
+}

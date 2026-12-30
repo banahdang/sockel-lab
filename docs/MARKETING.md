@@ -437,7 +437,15 @@
 - 찾지 못한 것: 코펜하겐 밖의 전시 디자인 스튜디오(0곳), 7곳의 대표 경로.
 - 세그먼트별 수: 공공 전시장 118 / 상업 갤러리 111 / 가게·진열 104 / 대학·학생 84 / 미술·디자인·건축 83 / 기타 11. 스웨덴 414, 덴마크 97. 보류 94.
 
+## 58차 추가: 스웨덴 다섯 도시의 가게·진열 (근거: prospects.csv의 P-512 ~ P-522 행의 출처 URL과 `docs/research/shops-benchmark-58.md`. 511 → 522곳)
+- 더한 곳 11: Västerås 3(Affair, Hantverkarna på Vallby, Karlsgatan Butik), Norrköping 2(Popsi, Butik Bohème), Sundsvall 2(Made in Medelpad, Kaisa-Marja), Gävle 권역 3(Bageriet Hantverk & inredning, Marmegård Concept Studio, Vänskapa), Karlstad 1(Karlstad Kultur och Kuriosa). 적합도 4는 둘(Made in Medelpad, Marmegård Concept Studio), 2가 여섯.
+- 어디서 찾는가: 시 관광 안내의 가게 목록(visitvasteras.se, destinationsundsvall.se, visitgavle.se, visitvarmland.com)과 수공예 연맹의 목록(slojdivastmanland.se)이 가장 잘 나옴. 가게의 자체 사이트는 예약 실행에서 대부분 열리지 않음(56차의 판단대로 다시 시도하지 않음).
+- 연락 경로: 일반 메일을 확인한 곳 0. 작은 가게는 개인 이름의 메일과 휴대전화만 내건 곳이 많아 적지 않음(Popsi, Butik Bohème). 이 세그먼트는 메일보다 **검색과 인스타그램으로 찾아오게 하는 쪽**이 맞다는 22차의 판단(가게에는 값이 맞지 않을 수 있음)과 같은 방향.
+- 겹침: Konsthantverkarna Karlstad(P-257), Tullhuset Living(P-414), Galleri Sander(P-286)는 이미 있어 넣지 않음. Värmlands Museum의 가게는 P-161의 비고로.
+- 찾지 못함: 안경 부티크, Sundsvall Stenstan의 2026년 새 가게 이름(기사 열람 실패).
+
 ## 다음 차례
+- 58차 뒤: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴 전역의 대학·학생(Umeå·Luleå·Örebro·Växjö). 가게·진열은 스웨덴 115곳으로 당분간 닫음.
 - 57차 뒤: 스웨덴 전역의 가게·진열(Västerås·Norrköping·Sundsvall·Gävle·Karlstad) 또는 덴마크의 전시 디자인 스튜디오. 검색 결과에 나온 주소만 엶.
 - 56차 뒤: **새 곳을 늘릴 것**(56차는 0곳). 덴마크의 미술·디자인·건축 업종 또는 스웨덴 전역의 가게·진열. 자체 사이트 확인은 닫음(접촉 때).
 - 55차 뒤: 가게·진열(스웨덴 남부)은 여기서 닫음(99곳, 새 업종이 얇아짐). 다음은 **54·55차 20곳의 자체 사이트를 열어 영업 여부·대표 경로 메우기**(제3자 쪽이 아닌 자기 쪽만) 또는 1월의 스코네 1차 후보 일정 재확인(P-08·P-44·P-50). 상한 30회.
