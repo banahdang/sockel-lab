@@ -2899,3 +2899,8 @@ main select {
   border-radius: 6px;
   background: #fff;
 }
+.same-finish button.linklike:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}

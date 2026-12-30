@@ -770,7 +770,10 @@ export function Order() {
   useEffect(() => saveProject(project), [project])
   // Session 41: the finishes before "all unfinished instead", so one tap puts them back.
   const [rawUndo, setRawUndo] = useState<OrderItem['design']['finish'][] | null>(null)
-  const [sameFinishDone, setSameFinishDone] = useState<{ finish: OrderItem['design']['finish']; before: OrderItem['design']['finish'][] } | null>(null)
+  const [sameFinishDone, setSameFinishDone] = useState<{ finish: OrderItem['design']['finish']; before: OrderItem['design']['finish'][]; sig: string } | null>(null)
+  // Verification 60b (N1): an undo of finishes is offered only while the lines are the same lines (nothing split, removed, added or resized since).
+  const linesSig = (list: OrderItem[]) => list.map((it) => [it.design.product, it.design.width, it.design.depth, it.design.height, it.design.thickness, it.qty, it.mark ?? ''].join('.')).join('~')
+  const [rawUndoSig, setRawUndoSig] = useState('')
   const [sameFinishPick, setSameFinishPick] = useState<OrderItem['design']['finish'] | ''>('')
   // Session 41: on a phone the form starts some 2,700 px down; a bar with the sum leads there until it is reached.
   const [formReached, setFormReached] = useState(false)
@@ -2053,7 +2056,7 @@ export function Order() {
               Verification 60: the choice is applied with a button (an arrow key in the list changes nothing by itself), it can be put back, and its message goes when the finishes change again. */}
           {(() => {
             const mixed = new Set(items.map((it) => it.design.finish)).size > 1
-            const done = sameFinishDone !== null && sameFinishDone.before.length === items.length && items.every((it) => it.design.finish === sameFinishDone.finish) ? sameFinishDone : null
+            const done = sameFinishDone !== null && sameFinishDone.sig === linesSig(items) && items.every((it) => it.design.finish === sameFinishDone.finish) ? sameFinishDone : null
             if (!mixed && !done) return null
             return (
               <p className="all-raw same-finish no-print" id="same-finish">
@@ -2079,7 +2082,7 @@ export function Order() {
                     <button type="button" className="linklike" id="same-finish-apply" disabled={sameFinishPick === ''} onClick={() => {
                         if (sameFinishPick === '') return
                         const f = sameFinishPick
-                        setSameFinishDone({ finish: f, before: items.map((it) => it.design.finish) })
+                        setSameFinishDone({ finish: f, before: items.map((it) => it.design.finish), sig: linesSig(items) })
                         setRawUndo(null)
                         setItems((list) => list.map((it) => ({ ...it, design: { ...it.design, finish: f } })))
                         setSameFinishPick('')
@@ -2091,7 +2094,7 @@ export function Order() {
               </p>
             )
           })()}
-          {rawUndo && rawUndo.length === items.length && items.every((it) => it.design.finish === 'raw') ? (
+          {rawUndo && rawUndoSig === linesSig(items) && items.every((it) => it.design.finish === 'raw') ? (
             <p className="all-raw no-print" id="all-raw-done" role="status">
               {o.allRawDone}{' '}
               <button type="button" className="linklike" id="all-raw-undo" onClick={() => {
@@ -2107,6 +2110,7 @@ export function Order() {
                 {o.allRaw(`${shown(rawTotal)}${exempt ? '' : ` ${showInc ? o.vatViewInc : o.vatViewEx}`}`)}{' '}
                 <button type="button" className="linklike" id="all-raw-apply" onClick={() => {
                     setRawUndo(items.map((it) => it.design.finish))
+                    setRawUndoSig(linesSig(items))
                     setSameFinishDone(null)
                     setItems((list) => list.map((it) => ({ ...it, design: { ...it.design, finish: 'raw' } })))
                   }}>
