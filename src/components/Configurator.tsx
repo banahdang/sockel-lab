@@ -14,12 +14,17 @@ import { productById, products } from '../products'
 import { Logo } from './Logo'
 import { FIGURES, Viewer, type FigureId } from './Viewer'
 
-const money = (amount: number) =>
-  new Intl.NumberFormat(currency.locale, {
+// Session 60: an amount with öre (a price incl. VAT, such as 6 312,50 kr) is shown exactly, not rounded to the krona.
+const money = (amount: number) => {
+  const v = Math.round(amount * 100) / 100
+  const digits = Number.isInteger(v) ? 0 : 2
+  return new Intl.NumberFormat(currency.locale, {
     style: 'currency',
     currency: currency.code,
-    maximumFractionDigits: 0,
-  }).format(amount)
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(v)
+}
 
 /**
  * Lets the visitor enter how tall the exhibited object is and shows where its
@@ -170,7 +175,9 @@ export function Configurator() {
                         ? t.config.nestName(s.designs.map((n) => `${n.width} × ${n.depth} × ${n.height}`).join(' / '))
                         : t.config.setName[s.id](design.width, design.depth, design.height)}
                     </b>
-                    <span>{qty > 1 ? `${t.config.setTimes(qty, qty * s.designs.length)}: ` : ''}{shown(s.priceExVat * qty)}</span>
+                    <span>{qty > 1 ? `${t.config.setTimes(qty, qty * s.designs.length)}: ` : ''}{t.finishes[design.finish]} · {shown(s.priceExVat * qty)}</span>
+                    {/* Session 60 (critique 60, no. 1): the button says that it adds to the order (the size buttons above it only change the size). */}
+                    <em className="set-adds">{t.config.setAdds(s.designs.length)}</em>
                   </button>
                 ))}
               </div>

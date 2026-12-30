@@ -145,11 +145,12 @@ function HeroSlides() {
 
 export function Landing() {
   const { t } = useLang()
-  const studentPrice = new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, maximumFractionDigits: 0 }).format(
-    quote(normalise({ product: 'podium', width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw', joinery: 'domino' })).priceIncVat,
-  )
-  const money = (n: number) =>
-    new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, maximumFractionDigits: 0 }).format(n)
+  const money = (n: number) => {
+    const v = Math.round(n * 100) / 100
+    const digits = Number.isInteger(v) ? 0 : 2
+    return new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)
+  }
+  const studentPrice = money(quote(normalise({ product: 'podium', width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw', joinery: 'domino' })).priceIncVat)
   // Follows the visitor's earlier excl./incl. VAT choice; excl. VAT when none was made.
   const inc = brand.vatMode !== 'exempt' && loadVatView() === 'inc'
   const [aud, setAud] = useState<Audience>(() => audienceFromHash() ?? 'galleries')
@@ -304,10 +305,10 @@ export function Landing() {
           <h3>{t.landing.shopTitle}</h3>
           <p className="designer-text">{t.landing.shopText}</p>
           <p className="student-links">
-            <a className="cta" href="?p=riser&w=400&d=250&h=150&t=18&f=raw">
+            <a className="cta" href="?p=riser&w=400&d=250&h=150&t=18&f=birch">
               {t.landing.shopCta}
             </a>{' '}
-            <a href="?p=riser&w=400&d=250&h=150&t=18&f=raw#sets" id="shop-steps">{t.landing.shopSteps}</a> <a href="?p=cube">{t.landing.shopCube}</a> <a href="?p=platform" id="shop-platform">{t.landing.shopPlatform}</a> <a href="?sample">{t.landing.gallerySample}</a>
+            <a href="?p=riser&w=400&d=250&h=150&t=18&f=birch#sets" id="shop-steps">{t.landing.shopSteps}</a> <a href="?p=cube">{t.landing.shopCube}</a> <a href="?p=platform" id="shop-platform">{t.landing.shopPlatform}</a> <a href="?sample">{t.landing.gallerySample}</a>
           </p>
         </div>
 

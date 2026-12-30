@@ -2881,3 +2881,21 @@ main select {
   min-width: 0;
   text-align: left;
 }
+
+/* Session 60: the set button says that it adds lines to the order; one finish for every piece in the order. */
+.preset-list button .set-adds {
+  display: block;
+  margin-top: 4px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+}
+.same-finish select {
+  min-height: 40px;
+  max-width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line, #c8c8c8);
+  border-radius: 6px;
+  background: #fff;
+}

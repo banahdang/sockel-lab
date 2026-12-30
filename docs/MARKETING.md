@@ -493,3 +493,9 @@
 - 넣지 않은 것: 전시 근거가 없는 학생회 셋(Luleå·Karlstad·Gävle). HDK-Valand 디자인 졸업전은 P-78의 비고.
 - 읽은 것: 적합도 높음 0. 공학·커뮤니케이션 쪽의 졸업 전시는 하루 ~ 이틀짜리라 사기보다 빌리는 쪽(추정): 대여는 PLAN 9절에서 값이 와야 다시 셈. 대학·학생은 2027 날짜가 올라오는 3 ~ 4월에 다시 봄.
 - 59차 뒤: 덴마크의 전시 디자인 스튜디오 또는 스웨덴의 상업 갤러리(Göteborg·Malmö 밖).
+
+## 60차 추가: 스웨덴 중간 도시의 상업 갤러리 여섯 (근거: prospects.csv의 P-528 ~ P-533 행의 출처 URL과 `docs/research/prospects-galleries-60.csv`. 527 → 533곳)
+- 넣은 것: Karlskrona의 Galleri Chapman(자체 사이트가 조각·유리를 함께 든다고 적음, 적합도 4), Helsingborg의 Bellamonti Art(자체 글이 포디움 여러 개를 갖췄다고 적음: 이미 가진 곳, 3. 글은 2023-12라 영업 미확인), Växjö의 Galleri Sigma(협회 운영, 3), Norrköping의 Konstforum·Galleri Kronan·Verkstad(목록 사이트 konstkalendern만 봄, 매체 미확인, 2).
+- 넣지 않은 것: Kalmar의 Galleri Engleson(P-112와 이름이 같고 대표 경로 미확인), Teatergalleriet(비영리, 대표 경로 미확인), Eskilstuna의 Konst-igt(전화가 다른 곳과 겹침).
+- 읽은 것: 중간 도시의 갤러리는 협회·작가 모임이 운영하는 곳이 많아 "상업 갤러리"로 묶기 어렵고(여섯 가운데 둘 ~ 셋), 좌대를 사는 때는 입체 전시가 잡힐 때뿐(추정). 광고 경로로는 도시별 목록 사이트(konstkalendern.se의 도시 쪽)가 이들이 모이는 곳: 광고 값은 미확인, 집행하지 않음.
+- 60차 뒤: 덴마크의 전시 디자인 스튜디오 또는 스웨덴 북부의 공공 전시장. Norrköping의 셋은 자체 사이트를 열어 매체를 확인.

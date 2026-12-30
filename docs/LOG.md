@@ -2,6 +2,66 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-30 18:52 UTC (60차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 59차 항목의 "다음에 볼 것"과 검수 59가 남긴 것. **푸시 권한 통과**(`git push origin main` → 작업 폴더가 분리된 HEAD(492f11a)에 머물러 처음에는 "hint: … use 'git pull' before pushing again": 뒤처진 폴더. main을 df591a9로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-30 13:15 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(190 → 192개). 메일 0통. (예약 알림의 "7:52pm"은 현지 시각이고 셸의 UTC 시계로는 18:52.)
+
+평가(59차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 5 / 인계 4. 상세는 `docs/SESSIONS.md`. 59차의 판단은 하나를 고치고(개인의 합계도 반올림하지 않음) 나머지는 유지.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(아홉째 바퀴. 도자·디자인 소품 가게, enskild firma. 계단형 받침 셋 400 × 250 × 100 / 150 / 200, 큐브 400 둘, 진열창의 바닥 좌대 1200 × 800 × 150. 회사로, 수령과 배송 둘 다. 첫 화면 → "Shops" → 받침 구성기의 세트 → 주문 → 보내기 → 보낸 뒤. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0). **opus 비평을 다시 받음**(`docs/design/critique-60.md`: 열 곳과 물음 넷. 비평의 결론은 "메일·전화 없이 끝낼 수 있고 강제되는 선택은 없음. 문제는 모르고 한 선택·필요 없는 물음·말"). 스크립트 `docs/design/walk-60.cjs`, 화면 `docs/design/sent60-1280-en.png`, `sent60-390-sv.png`. 찾은 막힘과 고친 것:
+1. **세트 단추가 치수 단추처럼 생겼는데 누르면 세 줄을 담고 주문으로 감**(비평 1위. 390에서 단추 (20, 954) 172 × 67, 마감 선택은 700 px 아래) → 단추에 지금 고른 마감과 "Adds 3 lines to the order" / "Lägger 3 rader i beställningen"(`#sets button .set-adds`). 블록을 마감 아래로 옮기는 것과 주문 화면의 "담았음 · 되돌리기"는 하지 않음(61차).
+2. **"Shops"의 받침 링크는 무마감, 큐브·바닥 좌대 링크는 투명 오일**(비평 2위): 고르지 않은 섞인 마감 → 받침 링크 둘을 `f=birch`(투명 오일)로. 그리고 주문 화면에 마감이 섞여 있으면 `#same-finish` "The pieces have different finishes. Same finish on all pieces: [choose]" / "Möblerna har olika ytbehandling. Samma ytbehandling på alla möbler: [välj]"(다섯 마감 가운데 하나를 고르면 모든 줄이 바뀌고 "All pieces are now: Birch, clear oil."). 새 선택 하나(고를 수 있는 것 38 / 44 → 39 / 45).
+3. **보낸 뒤의 "Your reference is SK-…"가 고객의 "Your reference or PO number"와 같은 말**(비평 3위)이고, 참조를 적지 않았을 때 아무 말이 없음(59차가 넘긴 것) → "Request number: SK-…" / "Förfrågans nummer: SK-…", 그리고 회사가 참조를 비웠으면 `#done-no-reference` "Your own reference on the invoice: none given. None is needed unless your bookkeeping asks for one. To add one, use \"Change the request\"." 내려받는 사본(.txt)에도 같은 줄. 개인과 참조를 적은 요청에는 없음.
+4. **enskild firma가 회사인지 개인인지, 조직번호를 비워도 되는지 화면이 말하지 않음**(비평 6위) → 구매자 단추 밑 `#sole-trader-hint` "Sole trader (enskild firma)? Choose Company or organisation. The organisation number can be left empty."(회사일 때만). 참조 칸의 말을 "Leave empty if you do not use one. …"로, 청구 방식 위의 말을 "PDF by email suits most small companies. Public sector: choose E-invoice (Peppol); a PDF is normally not accepted there."로(예전에는 미리 골라진 PDF 바로 위에 "A PDF is normally not accepted").
+5. **첫 화면의 유일한 단계 목록의 제목이 "How ordering works for institutions"**(비평 7위) → "How ordering works" / "Så går en beställning till". 작은 회사·개인의 묶음을 기관의 묶음 앞으로, 기관의 묶음은 "Buying for a museum, municipality or other large organisation".
+6. **자기 번호 붙이기의 말이 건축가의 것**(비평 56의 5위 = 비평 60의 (a). 390의 자리 표시 글자 "t.ex. P-03, Rum 2.14 eller ett namn"가 "…ett nam"에서 잘림) → "+ Add a label" / "+ Lägg till en egen etikett", 자리 표시 "e.g. Window or P-03" / "t.ex. Fönstret eller P-03"(390에서 글자 177 px, 칸 244 px: 잘리지 않음). 휴대폰에서 "Detaljer och ritning"을 열어야 보이는 것은 그대로(61차).
+7. **부가세 포함 값의 반올림**(검수 59가 남김: 개인의 합계 6 312,50이 6 313으로): 고객 화면의 값 함수(첫 화면·구성기·주문) 셋이 öre가 있으면 두 자리를 보임 → 첫 화면의 예 "5 312,50 kr incl. VAT"(예전 5 313), 개인의 보낸 뒤 "1 piece · 5 312,50 kr incl. VAT". 부가세 별도 값은 50 kr 단위라 그대로.
+"첫 화면의 두 포디움 그림이 같음"을 화면에서 잼: 첫 화면의 그림 다섯은 서로 다른 장면(포디움 셋 / 모형 테이블과 캐비닛 / 받침과 큐브 / 벤치와 검은 포디움 / 도면)이고 같은 그림은 없음 → 닫음.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 7.
+- 서비스의 폭(나): 고를 수 있는 것 **39 / 45**(+1: 모든 가구의 마감을 한 번에). 품목 7종 그대로. PLAN 9절 60차.
+- 자동 연계(다): 다루지 않음. 검수 59의 A1 ~ A6은 59차의 판단대로 알림의 실제 꼴을 알기 전에는 닫아 둠. 조건 6 / 12 그대로.
+- 잠재 고객(라): **527 → 533곳**(스웨덴의 상업 갤러리 6, Göteborg·Malmö·Stockholm·Lund 밖: Karlskrona의 Galleri Chapman, Helsingborg의 Bellamonti Art, Växjö의 Galleri Sigma, Norrköping의 셋). 리서치가 낸 9행 가운데 셋은 넣지 않음. 조각·유리를 자체 사이트에서 확인한 곳은 Chapman 하나(적합도 4), 나머지는 3 둘·2 셋. MARKETING 60차 절.
+- 벤치마크: 새 곳 1(shopeinrichtung.com의 모듈형 판매대, 요약 열람. 같은 사이트의 다른 상품은 30차 리서치 파일에 있음). BENCHMARK 60차 절.
+- 운영(마): 다루지 않음(Riksbank의 2027 상반기 referensränta는 12-31 뒤에 한 번).
+- 테스트 192개(+2: 가게 주인의 말, 부가세 포함 값의 öre).
+
+내린 판단(DIRECTION 표에 7줄): "Shops"의 받침은 투명 오일에서 시작 / 섞인 마감은 묻고 한 번에 맞추게 함 / 부가세 포함 값은 öre까지 / 참조가 없다는 말은 회사에만 / 단계 목록의 제목에서 "기관"을 뺌 / 라벨의 말 / 갤러리 9행 가운데 6행만, 비평의 4·5·9·10위와 스웨덴어 지적은 61차와 원어민 검토로.
+
+### 검수 목록 (60차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-60.cjs`)
+SHOP60 = `?order&items=riser.400.250.150.18.raw.domino*3~platform.1200.800.150.18.birch.domino*1~cube.400.400.400.18.birch.domino*2`
+1. 첫 화면(`?lang=en`)의 "Who is it for?"에서 "Shops" / "Butiker"를 누르면 `#shops`의 링크: "Design a riser"와 `#shop-steps`의 주소가 `?p=riser&w=400&d=250&h=150&t=18&f=birch`(뒤의 것은 `#sets`가 붙음). `f=raw`가 아님.
+2. `?p=riser&w=400&d=250&h=150&t=18&f=birch`의 `#sets button`: "Three levels: 400 × 250 × 100 / 150 / 200 Birch, clear oil · 5 800 kr Adds 3 lines to the order" / "Tre nivåer: 400 × 250 × 100 / 150 / 200 Björk, klar olja · 5 800 kr Lägger 3 rader i beställningen". 1280에서 (28, 574) 169 × 88, 390에서 (20, 954) 172 × 103, 320에서 137 × 134. 누르면 주문 화면으로 가고 세 줄이 있음.
+3. `SHOP60`의 `#same-finish`: "The pieces have different finishes. Same finish on all pieces: choose …" / "Möblerna har olika ytbehandling. Samma ytbehandling på alla möbler: välj …"(1280에서 (64, 1791) 687 × 40, 390에서 350 × 74, 320에서 280 × 74. `#same-finish-select` 높이 40). 선택에서 `birch`를 고르면 "All pieces are now: Birch, clear oil." / "Alla möbler har nu: Björk, klar olja."이고 줄의 표에 "unfinished (sanded)" / "obehandlad (slipad)"가 없음. 마감이 하나뿐인 주문(`?order&items=podium.300.300.1100.18.birch.domino*2`)에는 `#same-finish`가 없음.
+4. `SHOP60`의 `#sole-trader-hint`: "Sole trader (enskild firma)? Choose Company or organisation. The organisation number can be left empty." / "Enskild firma? Välj Företag eller organisation. Organisationsnumret kan lämnas tomt."(1280에서 (854, 197) 388 × 30, 390에서 350 × 30, 320에서 280 × 45). 구매자를 Private / Privatperson으로 바꾸면 없음.
+5. 같은 화면의 `#reference-hint` "Leave empty if you do not use one. Larger organisations often need a code here; it is copied to the quote and the invoice." / "Lämna tomt om ni inte använder någon. …", `#public-hint` "PDF by email suits most small companies. Public sector: choose E-invoice (Peppol); a PDF is normally not accepted there." / "PDF via e-post passar de flesta mindre företag. Offentlig sektor: välj E-faktura (Peppol); PDF godtas normalt inte där."
+6. 같은 화면의 줄에서(390에서는 "Details and drawing" / "Detaljer och ritning"을 연 뒤) "+ Add a label" / "+ Lägg till en egen etikett". 누르면 나오는 칸의 자리 표시 글자 "e.g. Window or P-03" / "t.ex. Fönstret eller P-03"(390에서 잘리지 않음).
+7. `SHOP60`에서 3번처럼 `birch`를 고른 뒤 `organisation`·`name`·`email`을 채우고 수령(단추의 글자에 "collect" / "hämt")으로 바꿔 `invoiceAddress`를 채워 보내기 → 보낸 뒤 화면의 `p.lede`가 "Request number: SK-…" / "Förfrågans nummer: SK-…"로 시작. `#done-no-reference` "Your own reference on the invoice: none given. None is needed unless your bookkeeping asks for one. To add one, use \"Change the request\"." / "Egen referens på fakturan: ingen angiven. Det behövs bara om er bokföring kräver det. Vill ni lägga till en, använd ”Ändra förfrågan”."(1280에서 (84, 1158) 612 × 48, 390에서 330 × 96, 320에서 260 × 120). `#done-total` "6 pieces · 19 600 kr excl. VAT (24 500 kr incl. VAT)". `#done-copy-top`으로 받는 `.txt`에 "none given" / "ingen angiven" 줄.
+8. 같은 요청에 `reference`를 "ABC-1"로 적어 배송으로 보내면 `#done-no-reference`가 없고 `#done-admin`에 "ABC-1".
+9. 첫 화면의 예: "Example: a plinth 300 × 300 × 900 mm is 5 312,50 kr incl. VAT." / "Exempel: ett podium 300 × 300 × 900 mm kostar 5 312,50 kr inkl. moms."(5 313이 아님). 개인(`?order&items=podium.300.300.900.18.raw.domino*1&buyer=private`)이 동의 칸을 채워 보내면 `#done-total` "1 piece · 5 312,50 kr incl. VAT" / "1 möbel · 5 312,50 kr inkl. moms", `#done-no-reference`는 없음.
+10. 첫 화면의 단계 목록 제목 "How ordering works" / "Så går en beställning till"("for institutions" / "institutioner" 없음). 그 아래 묶음의 순서: "Buying as a small business, studio or private person"이 "Buying for a museum, municipality or other large organisation" 앞.
+11. `npm test` 192개 통과. 그 가운데 "session 60" 묶음(테스트 둘).
+12. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, 받침 구성기, `SHOP60`, 보낸 뒤 화면.
+
+### 검수 결과
+(검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 리서치(sonnet): 웹 호출 29 / 30. 열람 실패 1: `https://helsingborgskonstforening.se/galleri-konsten/`("ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched."). 새 6곳 가운데 자체 사이트의 본문을 읽은 곳 셋(Chapman, Bellamonti, Sigma: 모두 도구의 요약), 목록 사이트(konstkalendern)만 본 곳 셋. Bellamonti의 근거 글은 2023-12 게시라 지금 영업하는지 미확인. 벤치마크는 요약 열람이고 구성기·장바구니 화면은 보지 않음.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장은 원어민 검토 아님(비평 60의 (d)가 낸 지적 열, 예: "sarg"와 "slå", "inplastade", du / ni의 섞임은 고치지 않고 `docs/design/critique-60.md`에 둠). 품목은 늘지 않음. 자동 연계(다)와 운영(마)은 다루지 않음. 내부 문서(견적서·작업 지시서: `documents.ts`의 `kr`)의 부가세 포함 값은 여전히 krona로 반올림(61차에 봄).
+- 셸: 첫 명령 둘이 "This is not a judgement against Bash. Repeat the identical Bash call once now; it will be reviewed with the repository it runs in."로 한 번씩 되돌아옴(같은 명령을 다시 해서 됨).
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (61차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 검수 60이 남긴 것(위 검수 결과).
+- 사이트: 가상 고객은 **건축·디자인 사무소 직원**(아홉째 바퀴). 비평 60의 남은 것: 세트 블록을 마감 아래로 옮기고 주문 화면에 "담았음 · 되돌리기"(1위의 나머지), 주문 양식의 늘 열린 물음 넷을 접기와 맨 위의 "네 가지만 필요"(5위), 휴대폰 첫 화면에서 "Shops"로 가는 링크(9위), "Order sheet for approval"의 이름과 되풀이(10위), 휴대폰의 줄 카드에서 라벨 링크가 접힌 안에 있음((a)), "하나씩 번호 주기"의 되돌리기. 스웨덴어 지적 열은 원어민이 볼 때까지 그대로.
+- 자동 연계: 내부 문서의 부가세 포함 값의 반올림(`documents.ts`의 `kr` 둘). 답 쪽 요약의 가구 목록(비평 56의 8위: 링크가 줄을 싣지 않아 링크의 꼴을 바꿔야 함).
+- 잠재 고객: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴 북부의 공공 전시장. 60차의 Norrköping 셋은 자체 사이트를 열어 매체를 확인.
+- 운영: Riksbank의 2027 상반기 referensränta(12-31 뒤 한 번, 그 뒤 닫음).
+
 ## 2026-12-30 12:52 UTC (59차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
