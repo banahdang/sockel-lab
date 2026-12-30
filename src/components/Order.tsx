@@ -1493,7 +1493,7 @@ export function Order() {
     const donePieces = sent.items.reduce((n, i) => n + i.qty, 0)
     const doneTotalLine = exempt
       ? o.doneCountExempt(donePieces, money(sent.total))
-      : sent.inc
+      : sent.inc && sent.choices.customer === 'private'
         ? o.doneCountInc(donePieces, money(sent.total * (1 + costs.vatRate)))
         : o.doneCountBoth(donePieces, money(sent.total), doneIncAmount, sent.choices.handover === 'deliver')
     const doneBenches = sent.items.filter((i) => i.design.product === 'bench').reduce((n, i) => n + i.qty, 0)

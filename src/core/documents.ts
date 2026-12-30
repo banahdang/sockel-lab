@@ -868,6 +868,8 @@ export function readRequestPaste(text: string): { recordText: string; customer: 
   const block = (raw: Record<string, unknown>) => {
     // Verification 58 (Z6): a key is found whatever its case or spacing ("Name", "Delivery Address", "delivery_address").
     const f: Record<string, unknown> = {}
+    // The form's own spelling stands first; a key that differs only in case or spacing fills what is still empty.
+    for (const [k, v] of Object.entries(raw)) if (/^[a-z][A-Za-z]*$/.test(k)) f[k.toLowerCase()] = v
     for (const [k, v] of Object.entries(raw)) {
       const key = k.toLowerCase().replace(/[\s_-]/g, '')
       if (f[key] === undefined) f[key] = v
@@ -913,15 +915,17 @@ export function readRequestPaste(text: string): { recordText: string; customer: 
   const fields: Record<string, string> = {}
   let current = ''
   for (const line of (trimmed.slice(0, start) + '\n' + trimmed.slice(end + 1)).split(/\r?\n/)) {
-    const m = known.exec(line.trim())
+    // Verification 59: "Delivery Address: …" and "delivery_address: …" are the same field as "deliveryAddress: …".
+    const m = known.exec(line.trim().replace(/^([A-Za-z]+)[ _-]([A-Za-z]+)(\s*[:=\t])/, '$1$2$3'))
     if (m) {
       current = Object.keys({ organisation: 1, name: 1, invoiceAddress: 1, deliveryAddress: 1 }).find((k) => k.toLowerCase() === m[1].toLowerCase()) ?? ''
       // Verification 58 (Z2): the first value of a field stands; a later line that starts like a field name (inside the notes, say) does not replace it.
       if (current && fields[current] !== undefined) current = ''
       else if (current) fields[current] = m[2]
-    } else if (line.trim() === '' || /^[A-Za-zÅÄÖåäö][A-Za-zÅÄÖåäö _-]{0,30}:(\s|$)/.test(line.trim())) {
-      // Verification 58 (Z4): an empty line or a line shaped like "Label: …" that is not one of the form's fields ends the value
-      // (a mail footer, "Submitted: …"). An address line of that shape cannot be told from a label; the block stays editable.
+    } else if (line.trim() === '' || line.trim() === '--') {
+      // Verification 58 (Z4), narrowed after verification 59: an empty line or a signature mark ends the value (a mail footer).
+      // A line shaped like "Label: …" stays in the value: "Att: Anna" inside an address cannot be told from a foreign label,
+      // and a line too many in a block that is read before the quote goes out is better than an address cut short.
       current = ''
     } else if (current) fields[current] += `\n${line.trim()}`
   }

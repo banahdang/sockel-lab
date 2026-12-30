@@ -2608,7 +2608,10 @@ describe('session 59', () => {
     // the form's own spelling wins over a second key that differs only in case
     expect(readRequestPaste(JSON.stringify({ name: 'first', Name: 'second', orderRecord: rec })).customer).toBe('first')
     // verification 58, Z4: a foreign label or an empty line ends the address
-    expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\n411 00 Göteborg\nSubmitted: 2026-12-30 12:00\norderRecord: ${rec}`).customer).toBe('N\nA 1\n411 00 Göteborg')
+    // verification 59: a line shaped like a label stays in the address, and the spaced spelling of a field is read
+    expect(readRequestPaste(`name: N\ndeliveryAddress: Storgatan 2\nAtt: Anna\n411 00 Göteborg\norderRecord: ${rec}`).customer).toBe('N\nStorgatan 2\nAtt: Anna\n411 00 Göteborg')
+    expect(readRequestPaste(`Name: N\nDelivery Address: A 1\n411 00 Göteborg\n-- \nSent from the form\norderRecord: ${rec}`).customer).toBe('N\nA 1\n411 00 Göteborg')
+    expect(readRequestPaste(JSON.stringify({ Name: 'second', name: 'first', orderRecord: rec })).customer).toBe('first')
     expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\n411 00 Göteborg\n\n-- \nSent from the form\norderRecord: ${rec}`).customer).toBe('N\nA 1\n411 00 Göteborg')
     expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\nc/o Exempel\n411 00 Göteborg\norderRecord: ${rec}`).customer).toBe('N\nA 1\nc/o Exempel\n411 00 Göteborg')
   })

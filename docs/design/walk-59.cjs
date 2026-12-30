@@ -29,7 +29,7 @@ for(const [w,lang] of [[1280,'en'],[390,'sv'],[320,'en']]){ const ctx=await b.ne
 { const ctx=await b.newContext({viewport:{width:1280,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e)));
  const f=Object.fromEntries(new URLSearchParams(post));
  const human={Organisation:f.organisation,Name:f.name,'Delivery Address':f.deliveryAddress,'Order Record':f.orderRecord};
- const lines=`name: ${f.name}\norganisation: ${f.organisation}\ndeliveryAddress: ${f.deliveryAddress}\nSubmitted: 2026-12-30 12:00 UTC\norderRecord: ${f.orderRecord}\n\n-- \nSent by the form`;
- for(const [label,text] of [['human keys',JSON.stringify({data:human})],['lines with a foreign label',lines]]){ await p.goto(B+'?order&internal'); await p.waitForSelector('#record-paste'); await p.fill('#record-paste',text); await p.waitForSelector('#q-customer'); console.log('internal',label,'-> q-customer:',JSON.stringify(await p.inputValue('#q-customer'))); }
+ const lines=`name: ${f.name}\norganisation: ${f.organisation}\ndeliveryAddress: ${f.deliveryAddress}\nAtt: Anna Exempel\norderRecord: ${f.orderRecord}\n\n-- \nSent by the form`;
+ for(const [label,text] of [['human keys',JSON.stringify({data:human})],['lines with an Att line and a footer',lines]]){ await p.goto(B+'?order&internal'); await p.waitForSelector('#record-paste'); await p.fill('#record-paste',text); await p.waitForSelector('#q-customer'); console.log('internal',label,'-> q-customer:',JSON.stringify(await p.inputValue('#q-customer'))); }
  console.log('  errors',errs.length); await ctx.close(); }
 await b.close();})();
