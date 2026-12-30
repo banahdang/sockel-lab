@@ -865,8 +865,14 @@ export function quoteDayWarnings(a: Pick<QuoteAnswers, 'readyDate' | 'validUntil
  * not found is left out, and a record pasted alone gives an empty customer block.
  */
 export function readRequestPaste(text: string): { recordText: string; customer: string } {
-  const block = (f: Record<string, unknown>) => {
-    const s = (k: string) => (typeof f[k] === 'string' ? (f[k] as string).trim() : '')
+  const block = (raw: Record<string, unknown>) => {
+    // Verification 58 (Z6): a key is found whatever its case or spacing ("Name", "Delivery Address", "delivery_address").
+    const f: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(raw)) {
+      const key = k.toLowerCase().replace(/[\s_-]/g, '')
+      if (f[key] === undefined) f[key] = v
+    }
+    const s = (k: string) => (typeof f[k.toLowerCase()] === 'string' ? (f[k.toLowerCase()] as string).trim() : '')
     return [s('organisation'), s('name'), s('invoiceAddress') || s('deliveryAddress')].filter((x) => x !== '').join('\n')
   }
   const trimmed = text.trim()
@@ -876,7 +882,7 @@ export function readRequestPaste(text: string): { recordText: string; customer: 
       const o = j as Record<string, unknown>
       if (o.schema === 'sockel-order/1') return { recordText: trimmed, customer: '' }
       const fields = (o.orderRecord === undefined && o.data && typeof o.data === 'object' ? o.data : o) as Record<string, unknown>
-      const rec = fields.orderRecord
+      const rec = fields.orderRecord ?? Object.entries(fields).find(([k]) => k.toLowerCase().replace(/[\s_-]/g, '') === 'orderrecord')?.[1]
       if (typeof rec === 'string') return { recordText: rec, customer: block(fields) }
       if (rec && typeof rec === 'object') return { recordText: JSON.stringify(rec), customer: block(fields) }
     }
@@ -913,7 +919,11 @@ export function readRequestPaste(text: string): { recordText: string; customer: 
       // Verification 58 (Z2): the first value of a field stands; a later line that starts like a field name (inside the notes, say) does not replace it.
       if (current && fields[current] !== undefined) current = ''
       else if (current) fields[current] = m[2]
-    } else if (current && line.trim() !== '') fields[current] += `\n${line.trim()}`
+    } else if (line.trim() === '' || /^[A-Za-zÅÄÖåäö][A-Za-zÅÄÖåäö _-]{0,30}:(\s|$)/.test(line.trim())) {
+      // Verification 58 (Z4): an empty line or a line shaped like "Label: …" that is not one of the form's fields ends the value
+      // (a mail footer, "Submitted: …"). An address line of that shape cannot be told from a label; the block stays editable.
+      current = ''
+    } else if (current) fields[current] += `\n${line.trim()}`
   }
   return { recordText: trimmed.slice(start, end + 1), customer: block(fields) }
 }

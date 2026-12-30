@@ -864,7 +864,15 @@ td {
 .order-done {
   max-width: 760px;
   padding: clamp(48px, 9vw, 120px) clamp(20px, 5vw, 64px);
-  border-top: 1px solid var(--line);
+}
+
+/* Session 59 (critique 58): the line under the header ran only as far as the 760 px text column. It belongs to the header and spans the page. */
+.order > .site-head:has(+ .order-done) {
+  border-bottom: 1px solid var(--line);
+}
+
+#done-total {
+  font-weight: 600;
 }
 
 .order-done .cta {

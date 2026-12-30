@@ -2597,3 +2597,27 @@ describe('session 58', () => {
     expect(quoteDayWarnings({ validUntil: '2027-02-01', readyDate: '2027-04-01' }, '2027-03-08')).toEqual([])
   })
 })
+
+describe('session 59', () => {
+  it('reads a pasted request whatever the case of its keys and stops a value at a foreign label or an empty line', async () => {
+    const { readRequestPaste } = await import('./documents')
+    const rec = '{"schema":"sockel-order/1","ref":"SK-20261230-AB12"}'
+    // verification 58, Z6: keys in another case or spelling (a submission's "human fields")
+    expect(readRequestPaste(JSON.stringify({ Organisation: 'Galleri Exempel AB', Name: 'N', 'Delivery Address': 'A 1\n411 00 Göteborg', 'Order Record': rec }))).toEqual({ recordText: rec, customer: 'Galleri Exempel AB\nN\nA 1\n411 00 Göteborg' })
+    expect(readRequestPaste(JSON.stringify({ data: { NAME: 'N', delivery_address: 'A 1', orderRecord: rec } })).customer).toBe('N\nA 1')
+    // the form's own spelling wins over a second key that differs only in case
+    expect(readRequestPaste(JSON.stringify({ name: 'first', Name: 'second', orderRecord: rec })).customer).toBe('first')
+    // verification 58, Z4: a foreign label or an empty line ends the address
+    expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\n411 00 Göteborg\nSubmitted: 2026-12-30 12:00\norderRecord: ${rec}`).customer).toBe('N\nA 1\n411 00 Göteborg')
+    expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\n411 00 Göteborg\n\n-- \nSent from the form\norderRecord: ${rec}`).customer).toBe('N\nA 1\n411 00 Göteborg')
+    expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\nc/o Exempel\n411 00 Göteborg\norderRecord: ${rec}`).customer).toBe('N\nA 1\nc/o Exempel\n411 00 Göteborg')
+  })
+  it('names both amounts on the sent page for a company and says when a bench was left open', async () => {
+    const { dictFor } = await import('../i18n')
+    const dictionaries = { en: dictFor('en'), sv: dictFor('sv') }
+    expect(dictionaries.en.order.doneCountBoth(11, '45 950 kr', '57 437,50 kr', true)).toBe('11 pieces · 45 950 kr excl. VAT (57 437,50 kr incl. VAT), before freight')
+    expect(dictionaries.sv.order.doneCountBoth(1, '3 600 kr', '4 500 kr', false)).toBe('1 möbel · 3 600 kr exkl. moms (4 500 kr inkl. moms)')
+    expect(dictionaries.en.order.doneBenchOpen(1)).toContain('The bench: what it is for was left open')
+    expect(dictionaries.sv.order.doneBenchOpen(2)).toContain('Bänkarna: vad de ska användas till')
+  })
+})

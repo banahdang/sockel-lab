@@ -2,6 +2,61 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-30 12:52 UTC (59차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 58차 항목의 "다음에 볼 것"과 검수 58이 남긴 Z4 ~ Z7. **푸시 권한 통과**(`git push origin main` → 작업 폴더가 492f11a에 머물러 처음에는 "hint: … use 'git pull' before pushing again": 뒤처진 폴더. 6565adf로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-30 11:45 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey`라는 새 브랜치가 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(188 → 190개). 메일 0통. (예약 알림의 "1:52pm"은 현지 시각이고 셸의 UTC 시계로는 12:52.)
+
+평가(58차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 58차의 판단은 모두 유지(벤치의 쓰임은 한 줄 더함).
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(아홉째 바퀴. 포디움 300 × 300 × 1100 다섯, 500 × 500 × 900 둘, 벤치 1200 × 400 × 450 하나, 진열 받침 300 × 300 × 100 셋, 모두 투명 오일. 회사(AB), 배송, Göteborg. 첫 화면 → 주문 → 보내기 → 보낸 뒤. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0). 이번에는 opus 비평 없이 총괄이 화면과 글을 직접 읽음(비평 58의 남은 것을 닫는 세션). 스크립트 `docs/design/walk-59.cjs`, 화면 `docs/design/sent59-1280-en.png`, `sent59-390-sv.png`. 찾은 막힘과 고친 것:
+1. **보낸 뒤의 합계가 흐린 글씨로 부가세 별도 값만**(비평 58의 8위. "11 pieces · 45 950 kr excl. VAT"): 작은 회사는 낼 돈(부가세 포함)을 스스로 곱해야 했음 → `#done-total` "11 pieces · 45 950 kr excl. VAT (57 437,50 kr incl. VAT), before freight", 굵게(600). "before freight" / "före frakt"는 배송일 때만. 내려받는 사본(.txt)의 줄도 같음. 개인(부가세 포함만)과 부가세 없는 경우는 예전 그대로.
+2. **벤치가 있는데 쓰임을 고르지 않으면 보낸 뒤에 벤치에 관한 말이 없음**(비평 58의 3위의 나머지) → `#done-bench-open` "The bench: what it is for was left open, so the quote does not answer for seating. To say whether visitors sit on it, use \"Change the request\"." 쓰임을 고른 요청과 벤치가 없는 요청에는 없음.
+3. **보낸 뒤 1280의 머리줄이 x 760에서 끊김**(비평 58이 봄. 이 세션이 화면에서 잼: 선이 본문 단의 760 px 폭까지만) → 선을 머리(`.site-head`)의 아랫선으로 옮겨 화면 폭 전체(1280 / 390 / 320에서 폭 = 창 폭).
+4. **날짜 칸이 두 곳**(비평 56의 4위 = 비평 58의 7위): 화면에서 잼: 합계 옆의 `#strip-deadline`에 2027-05-20을 적으면 양식의 `deadline`이 같은 값(세 폭 모두). 같은 값의 두 입구라 두 번 묻는 것이 아님 → 그대로 두고 닫음(판단).
+5. 검수 58의 Z4 ~ Z7(내부 화면의 `readRequestPaste`): **Z4** 빈 줄이나 양식의 칸이 아닌 "표지: …" 꼴의 줄에서 값의 이어 붙이기를 끝냄(메일 꼬리말, "Submitted: …") / **Z6** JSON의 키를 대소문자·띄어쓰기·밑줄과 상관없이 찾음("Name", "Delivery Address", "delivery_address", "Order Record") / **Z5·Z7은 닫음**: "칸: 값" 줄의 꼴에서는 주소·메모 안의 "Reference: …", "Name: …"을 표지와 가를 수 없음. JSON으로 붙이면 생기지 않고 고객 칸은 화면에서 고칠 수 있음(판단).
+"첫 화면의 두 포디움 그림이 같음"은 이번에도 재지 않음(60차).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 3(고객 화면 셋, 모두 보낸 뒤 화면).
+- 서비스의 폭(나): 고를 수 있는 것 38 / 44 그대로. 품목 7종 그대로. PLAN 9절 59차.
+- 자동 연계(다): 위 5. AUTOMATION 44절. Netlify Forms 알림의 꼴을 공개 문서에서 찾음: **알림 메일의 꼴은 미확인**(알림 문서 열람 실패), 제출 JSON의 최상위에 `data`·`human_fields`·`ordered_human_fields`가 있다는 것은 포럼의 사용자 글(공식 문서 아님, 안쪽 구조 미확인). 그래서 키의 꼴에 기대지 않게 고침. 근거 `docs/research/netlify-forms-59.md`. 조건 6 / 12 그대로. 채운 칸 5 그대로.
+- 잠재 고객(라): **522 → 527곳**(스웨덴의 대학·학생 5: Chalmers의 석사 전시 둘, Berghs, Konstkåren, LTU Exjobbsmässan). 리서치가 낸 9행 가운데 전시 근거가 없는 학생회 셋(Luleå·Karlstad·Gävle)은 넣지 않고, HDK-Valand 디자인 졸업전은 P-78의 비고로. 2027 날짜는 하나도 찾지 못함(2026 날짜를 "과거"로 적음). 적합도 높음 0. MARKETING 59차 절.
+- 벤치마크: **새 곳 없음**. 리서치가 연 The Plinth Store는 48차에 본 곳(요약 열람, 구성기·값 없음). BENCHMARK 59차 절.
+- 운영(마): 다루지 않음(Riksbank의 2027 상반기 referensränta는 12-31 뒤에 한 번).
+- 테스트 190개(+2: 키의 꼴과 이어 붙이기의 끝, 보낸 뒤의 두 문장).
+
+내린 판단(DIRECTION 표에 6줄): 회사에는 보낸 뒤에 두 값(별도·포함)을 한 줄로, "운임 전"은 배송일 때만 / 벤치의 쓰임을 비워 둔 요청은 보낸 뒤에 그렇다고 말함(기본값은 여전히 "정하지 않음") / 머리줄은 머리의 아랫선 / 날짜의 두 입구는 그대로 / Z5·Z7은 닫음 / 전시 근거 없는 학생회는 넣지 않고 이미 본 벤치마크는 세지 않음.
+
+### 검수 목록 (59차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 잼. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-59.cjs`)
+GAL59 = `?order&items=podium.300.300.1100.18.oil.domino*5~podium.500.500.900.18.oil.domino*2~bench.1200.400.450.18.oil.domino*1~riser.300.300.100.18.oil.domino*3`
+1. `GAL59`에서 `organisation`·`name`·`email`·`deliveryAddress`를 채워 보내기 → 보낸 뒤 화면의 `#done-total` "11 pieces · 45 950 kr excl. VAT (57 437,50 kr incl. VAT), before freight" / "11 möbler · 45 950 kr exkl. moms (57 437,50 kr inkl. moms), före frakt". 글씨 굵기 600. 1280 영어에서 (64, 770) 632 × 20, 390 스웨덴어에서 350 × 40, 320 영어에서 280 × 60.
+2. 같은 화면의 `#done-copy-top`을 누르면 받아지는 `.txt`에 1번과 같은 줄.
+3. `GAL59`에서 인도 방식을 수령(단추의 글자에 "collect" / "hämt")으로 바꾸고 `invoiceAddress`를 채워 보내기 → `#done-total`이 "…(57 437,50 kr incl. VAT)" / "…(57 437,50 kr inkl. moms)"로 끝남("before freight" / "före frakt" 없음).
+4. 1번의 화면(벤치의 쓰임을 고르지 않음)의 `#done-bench-open` "The bench: what it is for was left open, so the quote does not answer for seating. To say whether visitors sit on it, use \"Change the request\"." / "Bänken: vad den ska användas till lämnades öppet, så offerten svarar inte för sittande. Ska besökare sitta på den, använd ”Ändra förfrågan”."(1280에서 612 × 48, 390에서 330 × 96, 320에서 260 × 120). `#bench-use-objects`를 눌러 보낸 요청에는 그 줄이 없고 `#done-bench-use` "Benches: objects only, nobody sits on them" / "Bänkar: bara föremål, ingen sitter på dem"가 있음. 벤치가 없는 요청(`?order&items=podium.300.300.1100.18.oil.domino*1`)에도 없음.
+5. 보낸 뒤 화면의 머리줄: `.site-head`의 `border-bottom-width` 1px, 폭 = 창 폭(1280 / 390 / 320). `main.order-done`의 `border-top-width` 0px. 주문 양식 화면(보내기 전)의 머리는 예전과 같음(아랫선 없음).
+6. 개인 구매자(고객 유형을 Private / Privatperson으로, 동의 칸을 채워 보내기)의 `#done-total`은 "… incl. VAT" / "… inkl. moms" 한 값뿐(괄호 없음).
+7. 내부 화면(영어만): 1번에서 가로챈 POST의 값으로 `{"data":{"Organisation":…,"Name":…,"Delivery Address":…,"Order Record":…}}`를 만들어 `?order&internal`의 `#record-paste`에 붙임 → `#q-customer` "Galleri Exempel AB\nGalleri Exempel\nExempelgatan 2\n411 00 Göteborg". "칸: 값" 줄에 `Submitted: 2026-12-30 12:00 UTC` 줄과 끝의 빈 줄·"-- "·"Sent by the form"을 넣어 붙여도 같은 값(꼬리말이 붙지 않음).
+8. `npm test` 190개 통과. 그 가운데 "session 59" 묶음(테스트 둘).
+9. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 `GAL59`와 보낸 뒤 화면, `?order&internal`(1280).
+
+### 검수 결과
+- (검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 리서치(sonnet): 웹 호출 30 / 30. 열람 실패 2: `https://www.konstkaren.se/medlem-member`("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), `https://docs.netlify.com/manage/forms/notifications`("PROVENANCE_REQUIRED … The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry."). 그래서 알림 메일의 꼴·CSV의 열은 **미확인**. 새 5곳 가운데 2027 날짜를 찾은 곳 0, 본문을 읽지 못하고 검색 제목만 본 곳 하나(P-527), 대표 경로 미확인 둘(P-526·P-527). 벤치마크는 이미 본 곳을 다시 엶(새 곳 0).
+- 이 세션의 한계: opus 비평 없음. 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장 둘은 원어민 검토 아님. 품목·선택 사양은 늘지 않음. 운영(마)은 다루지 않음. 받은 요청의 실제 꼴은 여전히 미확인(시험 제출을 해야 알 수 있음: 세션은 하지 않음).
+- 셸: 한 번은 명령 줄 안의 역따옴표 때문에 "unexpected EOF while looking for matching"(다시 해서 됨).
+- Unsplash·Autodesk 도움말 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (60차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 검수 59가 남긴 것(아래 검수 결과).
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(아홉째 바퀴), opus 비평을 다시 받음. "첫 화면의 두 포디움 그림이 같음"을 화면에서 재기. 비평 56의 5위(휴대폰 줄 카드의 "+ Egen märkning"). 보낸 뒤 화면의 "참조 번호를 적지 않았을 때"의 말(비평 58의 8위의 나머지: 이 세션은 합계만 함).
+- 자동 연계: 답 쪽 요약의 가구 목록(비평 56의 8위). 받은 요청의 실제 꼴은 YJ가 시험 제출을 한 번 해 주어야 알 수 있음(decisions에 올리지 않음: 급하지 않고 두 꼴 모두 읽음).
+- 잠재 고객: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴의 상업 갤러리(Göteborg·Malmö 밖). 대학·학생은 2027 졸업전 날짜가 나오는 3 ~ 4월에 다시.
+- 운영: Riksbank의 2027 상반기 referensränta(12-31 뒤 한 번, 그 뒤 닫음).
+
 ## 2026-12-30 06:52 UTC (58차)
 
 출발점: 57차 항목의 "다음에 볼 것"과 검수 57이 남긴 Y1 ~ Y4. **푸시 권한 통과**(`git push origin main` → 처음에는 작업 폴더가 492f11a에 머물러 "hint: … use 'git pull' before pushing again": 권한 오류가 아니라 뒤처진 폴더. dcfb8f5로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-30 01:20 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **시작할 때 떠 있는 커밋은 648a29a**(state ready, 배포 2026-12-30 01:04:37 UTC. 이 세션이 Netlify에서 읽음) = 저장소 main의 사이트 코드(그 뒤 커밋 dcfb8f5는 문서만). 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(186 → 188개). 메일 0통. (시각은 예약 시각이자 실제로 시작한 때: 예약 알림의 "7:52am"은 현지 시각이고 셸의 UTC 시계로는 06:52 무렵.)

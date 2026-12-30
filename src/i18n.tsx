@@ -736,6 +736,8 @@ const en = {
     doneAfter:
       'We check every order by hand and will email you drawings for approval. Nothing is built before you approve them. You pay by invoice after you have the pieces; the quote states how many days you have.',
     doneCount: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total} excl. VAT`,
+    doneCountBoth: (pieces: number, ex: string, inc: string, freight: boolean) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${ex} excl. VAT (${inc} incl. VAT)${freight ? ', before freight' : ''}`,
+    doneBenchOpen: (n: number): string => `${n === 1 ? 'The bench' : 'The benches'}: what ${n === 1 ? 'it is' : 'they are'} for was left open, so the quote does not answer for seating. To say whether visitors sit on ${n === 1 ? 'it' : 'them'}, use "Change the request".`,
     doneCountInc: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total} incl. VAT`,
     doneCountExempt: (pieces: number, total: string) => `${pieces} ${pieces === 1 ? 'piece' : 'pieces'} · ${total}, no VAT is charged`,
     unitEx: 'Unit price, excl. VAT',
@@ -1740,6 +1742,8 @@ const sv: Dict = {
     doneAfter:
       'Vi granskar varje beställning för hand och mejlar ritningar för godkännande. Inget byggs innan ritningarna är godkända. Ni betalar mot faktura efter att ni har fått möblerna; offerten anger antalet dagar.',
     doneCount: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total} exkl. moms`,
+    doneCountBoth: (pieces, ex, inc, freight) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${ex} exkl. moms (${inc} inkl. moms)${freight ? ', före frakt' : ''}`,
+    doneBenchOpen: (n) => `${n === 1 ? 'Bänken' : 'Bänkarna'}: vad ${n === 1 ? 'den' : 'de'} ska användas till lämnades öppet, så offerten svarar inte för sittande. Ska besökare sitta på ${n === 1 ? 'den' : 'dem'}, använd ”Ändra förfrågan”.`,
     doneCountInc: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total} inkl. moms`,
     doneCountExempt: (pieces, total) => `${pieces} ${pieces === 1 ? 'möbel' : 'möbler'} · ${total}, ingen moms debiteras`,
     unitEx: 'Styckpris, exkl. moms',

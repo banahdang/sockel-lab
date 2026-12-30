@@ -1485,16 +1485,25 @@ export function Order() {
                 deadline: sent.choices.deadline,
                 receiveBy: sent.choices.receiveBy,
               }, sheetMeta)
+    // Session 59 (critique 58, no. 8): a company reads the amount it budgets (excl. VAT) and the amount it pays (incl. VAT) on one line.
+    const doneIncAmount = (() => {
+      const v = sent.total * (1 + costs.vatRate)
+      return Number.isInteger(v) ? money(v) : new Intl.NumberFormat(currency.locale, { style: 'currency', currency: currency.code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v)
+    })()
+    const donePieces = sent.items.reduce((n, i) => n + i.qty, 0)
+    const doneTotalLine = exempt
+      ? o.doneCountExempt(donePieces, money(sent.total))
+      : sent.inc
+        ? o.doneCountInc(donePieces, money(sent.total * (1 + costs.vatRate)))
+        : o.doneCountBoth(donePieces, money(sent.total), doneIncAmount, sent.choices.handover === 'deliver')
+    const doneBenches = sent.items.filter((i) => i.design.product === 'bench').reduce((n, i) => n + i.qty, 0)
     const downloadCopy = () =>
       download(
         `sockel-${sent.ref}.txt`,
         requestCopyText(
           [
             ...o.copyHead(sent.ref, today.toLocaleDateString(dateLocale, { dateStyle: 'long' })),
-            (exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
-              sent.items.reduce((n, i) => n + i.qty, 0),
-              money(sent.inc ? sent.total * (1 + costs.vatRate) : sent.total),
-            ),
+            doneTotalLine,
           ],
           [
             {
@@ -1622,12 +1631,7 @@ export function Order() {
           {sent.approveBy && sent.choices.handover === 'deliver' && sent.choices.deadline !== '' && sent.choices.receiveBy === '' && <p className="warn" id="done-opening-only">{o.doneOpeningOnly}</p>}
           {/* Session 54 (verification 53, W6): an opening date nearer than the making time gave no approval day and so no word at all. */}
           {!sent.approveBy && sent.choices.handover === 'deliver' && sent.choices.deadline !== '' && sent.choices.receiveBy === '' && <p className="warn" id="done-opening-tight">{o.doneOpeningTight(brand.leadTimeWeeks)}</p>}
-          <p className="muted">
-            {(exempt ? o.doneCountExempt : sent.inc ? o.doneCountInc : o.doneCount)(
-              sent.items.reduce((n, i) => n + i.qty, 0),
-              money(sent.inc ? sent.total * (1 + costs.vatRate) : sent.total),
-            )}
-          </p>
+          <p id="done-total">{doneTotalLine}</p>
           <section className="done-block">
             <h2>{o.doneRequest}</h2>
             <ol className="done-lines">
@@ -1685,6 +1689,8 @@ export function Order() {
               {sent.choices.heaviestOn && <li id="done-heaviest-on">{o.doneChoice.heaviestOn(sent.choices.heaviestOn)}</li>}
               {sent.choices.ifUnsuitable && <li id="done-if-unsuitable">{o.doneChoice.ifUnsuitable[sent.choices.ifUnsuitable]}</li>}
               {sent.choices.benchUse && <li id="done-bench-use">{o.doneChoice.benchUse[sent.choices.benchUse]}</li>}
+              {/* Session 59 (critique 58, no. 3): a bench whose use was left open is said, so nobody reads the quote as a yes to seating. */}
+              {!sent.choices.benchUse && doneBenches > 0 && <li id="done-bench-open">{o.doneBenchOpen(doneBenches)}</li>}
               {sent.choices.quoteBy && <li id="done-quote-by">{o.doneChoice.quoteBy(longDate(sent.choices.quoteBy))}</li>}
               {sent.choices.travel && <li id="done-travel">{o.doneChoice.travel[sent.choices.travel]}</li>}
               {sent.choices.receivingHours && <li>{o.doneChoice.receivingHours(sent.choices.receivingHours)}</li>}
