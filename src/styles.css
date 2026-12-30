@@ -2864,5 +2864,12 @@ main select {
 
 /* Session 58 (verification 57, Y2): the dot before the second link stays with it. */
 .done-top-second {
-  display: inline-block;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+.done-top-second .linklike {
+  min-width: 0;
+  text-align: left;
 }

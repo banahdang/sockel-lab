@@ -2579,6 +2579,11 @@ describe('session 58', () => {
     expect(readRequestPaste(asLines)).toEqual({ recordText: rec, customer: 'Exempelstads konsthall\nTekniker Exempel\nLastkajen 1\n211 00 Malmö' })
     const pretty = JSON.stringify(JSON.parse(rec), null, 2)
     expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\norderRecord: ${pretty}\n`)).toEqual({ recordText: pretty, customer: 'N\nA 1' })
+    // verification 58, Z2 and Z3
+    expect(readRequestPaste(`name: N\ndeliveryAddress: A 1\nnotes: see below\nName: someone else\norderRecord: ${pretty}`).customer).toBe('N\nA 1')
+    const note = '{"sockelWithdrawal":"SK-20261230-AB12","created":"2026-12-30T07:00:00.000Z"}'
+    expect(readRequestPaste(`name: N\norderRecord: ${note}\n`).recordText).toBe(note)
+    expect(readRequestPaste(JSON.stringify({ name: 'N', orderRecord: note })).recordText).toBe(note)
     expect(readRequestPaste('hello').customer).toBe('')
     expect('error' in readOrderRecord(readRequestPaste('hello').recordText)).toBe(true)
   })

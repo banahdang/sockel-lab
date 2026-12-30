@@ -497,7 +497,8 @@ function RecordDesk() {
   const load = (text: string) => {
     setAnswers(startAnswers())
     // Session 53: a withdrawal's note is not a record to quote; say what it is instead of "not a record".
-    const w = readWithdrawalNote(text)
+    // Verification 58 (Z3): a whole pasted withdrawal request is read like the note alone.
+    const w = readWithdrawalNote(text) ?? readWithdrawalNote(readRequestPaste(text).recordText)
     if (w !== null) {
       setRecord(null)
       setError(`This is the customer's withdrawal of ${w}, not an order record. Write no quote for ${w}; if one has gone out, it no longer holds.`)

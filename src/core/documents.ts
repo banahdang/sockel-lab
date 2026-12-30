@@ -884,7 +884,7 @@ export function readRequestPaste(text: string): { recordText: string; customer: 
     // not JSON as a whole: look for the record inside the text
   }
   // The record is sent pretty-printed, so the space after the brace is not fixed.
-  const start = trimmed.search(/\{\s*"schema"\s*:\s*"sockel-order\/1"/)
+  const start = trimmed.search(/\{\s*"(?:schema"\s*:\s*"sockel-order\/1"|sockelWithdrawal"\s*:)/)
   if (start < 0) return { recordText: trimmed, customer: '' }
   let depth = 0
   let inString = false
@@ -910,7 +910,9 @@ export function readRequestPaste(text: string): { recordText: string; customer: 
     const m = known.exec(line.trim())
     if (m) {
       current = Object.keys({ organisation: 1, name: 1, invoiceAddress: 1, deliveryAddress: 1 }).find((k) => k.toLowerCase() === m[1].toLowerCase()) ?? ''
-      if (current) fields[current] = m[2]
+      // Verification 58 (Z2): the first value of a field stands; a later line that starts like a field name (inside the notes, say) does not replace it.
+      if (current && fields[current] !== undefined) current = ''
+      else if (current) fields[current] = m[2]
     } else if (current && line.trim() !== '') fields[current] += `\n${line.trim()}`
   }
   return { recordText: trimmed.slice(start, end + 1), customer: block(fields) }
