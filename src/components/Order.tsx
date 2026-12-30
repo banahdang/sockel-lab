@@ -770,7 +770,8 @@ export function Order() {
   useEffect(() => saveProject(project), [project])
   // Session 41: the finishes before "all unfinished instead", so one tap puts them back.
   const [rawUndo, setRawUndo] = useState<OrderItem['design']['finish'][] | null>(null)
-  const [sameFinishDone, setSameFinishDone] = useState<OrderItem['design']['finish'] | null>(null)
+  const [sameFinishDone, setSameFinishDone] = useState<{ finish: OrderItem['design']['finish']; before: OrderItem['design']['finish'][] } | null>(null)
+  const [sameFinishPick, setSameFinishPick] = useState<OrderItem['design']['finish'] | ''>('')
   // Session 41: on a phone the form starts some 2,700 px down; a bar with the sum leads there until it is reached.
   const [formReached, setFormReached] = useState(false)
   useEffect(() => {
@@ -2048,27 +2049,48 @@ export function Order() {
               )}
             </tbody>
           </table>
-          {/* Session 60 (critique 60, no. 2): pieces that came in through different links can have different finishes without the customer having chosen so. */}
-          {(new Set(items.map((it) => it.design.finish)).size > 1 || sameFinishDone !== null) && (
-            <p className="all-raw same-finish no-print" id="same-finish">
-              <span role="status">{new Set(items.map((it) => it.design.finish)).size > 1 ? o.mixedFinishes : sameFinishDone !== null ? o.sameFinishDone(t.finishes[sameFinishDone]) : ''}</span>{' '}
-              <label>
-                {o.sameFinish}{' '}
-                <select id="same-finish-select" value="" onChange={(e) => {
-                    const f = e.target.value as OrderItem['design']['finish']
-                    if (!f) return
-                    setRawUndo(null)
-                    setItems((list) => list.map((it) => ({ ...it, design: { ...it.design, finish: f } })))
-                    setSameFinishDone(f)
-                  }}>
-                  <option value="">{o.sameFinishChoose}</option>
-                  {finishes.map((f) => (
-                    <option key={f.id} value={f.id}>{t.finishes[f.id]}</option>
-                  ))}
-                </select>
-              </label>
-            </p>
-          )}
+          {/* Session 60 (critique 60, no. 2): pieces that came in through different links can have different finishes without the customer having chosen so.
+              Verification 60: the choice is applied with a button (an arrow key in the list changes nothing by itself), it can be put back, and its message goes when the finishes change again. */}
+          {(() => {
+            const mixed = new Set(items.map((it) => it.design.finish)).size > 1
+            const done = sameFinishDone !== null && sameFinishDone.before.length === items.length && items.every((it) => it.design.finish === sameFinishDone.finish) ? sameFinishDone : null
+            if (!mixed && !done) return null
+            return (
+              <p className="all-raw same-finish no-print" id="same-finish">
+                <span role="status">{mixed ? o.mixedFinishes : o.sameFinishDone(t.finishes[done!.finish])}</span>{' '}
+                {done && !mixed ? (
+                  <button type="button" className="linklike" id="same-finish-undo" onClick={() => {
+                      setItems((list) => list.map((it, i) => ({ ...it, design: { ...it.design, finish: done.before[i] } })))
+                      setSameFinishDone(null)
+                    }}>
+                    {o.allRawUndo}
+                  </button>
+                ) : (
+                  <>
+                    <label>
+                      {o.sameFinish}{' '}
+                      <select id="same-finish-select" value={sameFinishPick} onChange={(e) => setSameFinishPick(e.target.value as OrderItem['design']['finish'] | '')}>
+                        <option value="">{o.sameFinishChoose}</option>
+                        {finishes.map((f) => (
+                          <option key={f.id} value={f.id}>{t.finishes[f.id]}</option>
+                        ))}
+                      </select>
+                    </label>{' '}
+                    <button type="button" className="linklike" id="same-finish-apply" disabled={sameFinishPick === ''} onClick={() => {
+                        if (sameFinishPick === '') return
+                        const f = sameFinishPick
+                        setSameFinishDone({ finish: f, before: items.map((it) => it.design.finish) })
+                        setRawUndo(null)
+                        setItems((list) => list.map((it) => ({ ...it, design: { ...it.design, finish: f } })))
+                        setSameFinishPick('')
+                      }}>
+                      {o.allRawApply}
+                    </button>
+                  </>
+                )}
+              </p>
+            )
+          })()}
           {rawUndo && rawUndo.length === items.length && items.every((it) => it.design.finish === 'raw') ? (
             <p className="all-raw no-print" id="all-raw-done" role="status">
               {o.allRawDone}{' '}
@@ -2085,6 +2107,7 @@ export function Order() {
                 {o.allRaw(`${shown(rawTotal)}${exempt ? '' : ` ${showInc ? o.vatViewInc : o.vatViewEx}`}`)}{' '}
                 <button type="button" className="linklike" id="all-raw-apply" onClick={() => {
                     setRawUndo(items.map((it) => it.design.finish))
+                    setSameFinishDone(null)
                     setItems((list) => list.map((it) => ({ ...it, design: { ...it.design, finish: 'raw' } })))
                   }}>
                   {o.allRawApply}
