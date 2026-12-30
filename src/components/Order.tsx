@@ -4,7 +4,7 @@ import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, p
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, LINK_MAX_LINES, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
-import { pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
+import { pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, quoteDayWarnings, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
@@ -136,6 +136,9 @@ function QuoteForm({ record, answers, set, num, quoteLang, setQuoteLang }: { rec
       <p className={missing.length ? 'field-error' : 'muted small'} id="quote-missing" role="status">
         {missing.length ? `Still blank (${missing.length}): ${missing.join(' · ')}` : `Nothing blank. Total ${money(quoteTotalExVat(record, answers))} ex VAT.${sellerLine() ? '' : ' The seller is not registered, so the file is marked as a specimen.'}`}
       </p>
+      {quoteDayWarnings(answers, readyFrom(answers.validUntil, brand.leadTimeWeeks)).map((w) => (
+        <p className="warn" id="quote-days-warn" role="status" key={w}>{w}</p>
+      ))}
       <p>
         <button
           type="button"
@@ -1159,8 +1162,10 @@ export function Order() {
   const approval = needed !== '' && !tight && !pastDate ? approveBy(needed, brand.leadTimeWeeks) : ''
   /** Session 54: a quote day that has passed is shown as such and not sent. */
   // Session 55 (verification 54, D5): while a year is being typed (0002, 0020, 0202) the field is not yet a day, so nothing is said about it.
-  const quoteByTyping = draft.quoteBy !== '' && draft.quoteBy < '2000-01-01'
-  const quoteByOk = draft.quoteBy !== '' && draft.quoteBy >= isoDate(today)
+  // Session 57 (verification 56, X2): a day more than two years ahead (2999, or 20270 read as a year) is as much a slip as 0202.
+  const quoteByFar = `${today.getFullYear() + 2}-${isoDate(today).slice(5)}`
+  const quoteByTyping = draft.quoteBy !== '' && (draft.quoteBy < '2000-01-01' || draft.quoteBy.length !== 10 || draft.quoteBy > quoteByFar)
+  const quoteByOk = draft.quoteBy !== '' && !quoteByTyping && draft.quoteBy >= isoDate(today)
   const [quoteByStop, setQuoteByStop] = useState(false)
   /** Session 43 (D8): a past latest day blocked the send button from inside a closed group. */
   const receivePast = receiveBy !== '' && receiveBy < isoDate(today)
@@ -1457,6 +1462,23 @@ export function Order() {
         ]
       : []
     const sheetMeta = ad ? { project: ad.project, organisation: ad.organisation, reference: ad.reference, heaviest: ad.heaviest, cablePieces: ad.cablePieces } : undefined
+    const downloadSheet = () =>
+      orderSheet(sent.items, sent.inc, sent.choices.customer === 'private', sent.ref, {
+                handover: sent.choices.handover,
+                packing: sent.choices.packing,
+                edges: sent.choices.edges ?? 'eased',
+                cable: sent.choices.cable ?? 'none',
+                feet: !!sent.choices.feet,
+                access: sent.choices.access ?? 'kerb',
+                speed: sent.choices.speed ?? 'usual',
+                exactDay: !!sent.choices.exactDay,
+                bothTotals: !!sent.choices.bothTotals,
+                sample: sent.choices.sample,
+                matched: sent.choices.matched,
+                placement: sent.choices.placement,
+                deadline: sent.choices.deadline,
+                receiveBy: sent.choices.receiveBy,
+              }, sheetMeta)
     const downloadCopy = () =>
       download(
         `sockel-${sent.ref}.txt`,
@@ -1532,6 +1554,10 @@ export function Order() {
             {sent.email ? <>{o.doneEmailBefore} <strong>{sent.email}</strong>. </> : null}{o.doneNoAutoMail}{' '}
             <button type="button" className="linklike no-print" id="done-copy-top" onClick={downloadCopy}>
               {o.copy}
+            </button>
+            {' · '}
+            <button type="button" className="linklike no-print" id="done-sheet-top" onClick={downloadSheet}>
+              {o.sheet.button}
             </button>
           </p>
           {/* Session 54 (critique 53, no. 4): the pieces on another device without an e-mail. No name, address or status travels in the link. */}
@@ -1693,31 +1719,15 @@ export function Order() {
             )}
             <p className="muted small">{o.doneKeep}</p>
           </section>
+          {/* Session 57 (critique 56, no. 6): the sheet someone else signs comes first; the plain-text copy last. */}
+          <button type="button" className="secondary no-print order-sheet" id="done-sheet" onClick={downloadSheet}>
+            {o.sheet.button}
+          </button>{' '}
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>{' '}
-          <button type="button" className="secondary no-print" onClick={downloadCopy}>
+          <button type="button" className="secondary no-print" id="done-copy-bottom" onClick={downloadCopy}>
             {o.copy}
-          </button>{' '}
-          <button type="button" className="secondary no-print order-sheet" onClick={() =>
-              orderSheet(sent.items, sent.inc, sent.choices.customer === 'private', sent.ref, {
-                handover: sent.choices.handover,
-                packing: sent.choices.packing,
-                edges: sent.choices.edges ?? 'eased',
-                cable: sent.choices.cable ?? 'none',
-                feet: !!sent.choices.feet,
-                access: sent.choices.access ?? 'kerb',
-                speed: sent.choices.speed ?? 'usual',
-                exactDay: !!sent.choices.exactDay,
-                bothTotals: !!sent.choices.bothTotals,
-                sample: sent.choices.sample,
-                matched: sent.choices.matched,
-                placement: sent.choices.placement,
-                deadline: sent.choices.deadline,
-                receiveBy: sent.choices.receiveBy,
-              }, sheetMeta)
-            }>
-            {o.sheet.button}
           </button>{' '}
           <a className="cta no-print" href="/" onClick={() => saveSentReceipt(null)}>
             {o.back}
@@ -2567,7 +2577,7 @@ export function Order() {
           <h3 className="sub-choice" id="quote-by-title">{o.quoteByTitle}</h3>
           <label>
             {o.quoteByField} <span className="opt">{o.optional}</span>
-            <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => setDraft((d) => ({ ...d, quoteBy: e.target.value }))} />
+            <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => { setQuoteByStop(false); setDraft((d) => ({ ...d, quoteBy: e.target.value })) }} />
           </label>
           {draft.quoteBy !== '' && !quoteByOk && !quoteByTyping ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
           {quoteByTyping && quoteByStop ? <p className="field-error" id="quote-by-year" role="alert">{o.quoteByYear}</p> : null}

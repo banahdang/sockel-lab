@@ -842,6 +842,17 @@ export const isIsoDay = (d: string) => {
 }
 
 /** Every blank still open, in the words of the internal view. An empty list means the quote can be made. */
+/**
+ * Session 57 (verification 56, X1): words for the internal view when the quote can be made but the days sit oddly:
+ * approving on the last valid day would leave less than the usual production time before the ready day.
+ */
+export function quoteDayWarnings(a: Pick<QuoteAnswers, 'readyDate' | 'validUntil'>, usualReadyFromValidUntil: string): string[] {
+  if (!isIsoDay(a.readyDate) || !isIsoDay(a.validUntil) || a.validUntil >= a.readyDate) return []
+  return usualReadyFromValidUntil > a.readyDate
+    ? [`Approved on the last valid day (${a.validUntil}), the usual production time would end on ${usualReadyFromValidUntil}, after the ready date ${a.readyDate}. Shorten the validity or move the ready date, unless the workshop has confirmed the shorter time.`]
+    : []
+}
+
 export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string, seller?: string | null): string[] {
   const out: string[] = []
   if (quoteNumber(r.ref) === null) out.push('The record was never sent (no SK- reference), so it has no quote number')
@@ -854,6 +865,8 @@ export function quoteMissing(r: OrderRecord, a: QuoteAnswers, todayIso?: string,
   }
   if (!isIsoDay(a.readyDate) || (todayIso !== undefined && a.readyDate < todayIso)) out.push('Ready date (not in the past)')
   if (!isIsoDay(a.validUntil) || (todayIso !== undefined && a.validUntil < todayIso)) out.push('Valid until (not in the past)')
+  // Session 57 (verification 56, X1): the quote says the ready day holds if it is approved by the valid-until day, so that day has to come before the ready day.
+  if (isIsoDay(a.readyDate) && isIsoDay(a.validUntil) && a.validUntil >= a.readyDate) out.push('Valid until must be before the ready date (the quote says the ready day holds if approved by then)')
   if (r.choices.customer === 'private') {
     if (a.paymentText.trim() === '') out.push('How the private buyer pays')
     if (a.withdrawal.trim() === '') out.push('Right of withdrawal')
@@ -1593,6 +1606,8 @@ export function answerSummaryFromLink(search: string, todayIso?: string): Answer
   const rd = q.get('rd') ?? ''
   const fr = q.get('fr')
   const pd = q.get('pd')
+  // Session 57 (verification 56, X4): a link whose valid-until day is missing or no real day cannot tell whether the quote still holds, so it shows no summary.
+  if (!isIsoDay(q.get('until') ?? '')) return null
   if (!/^[1-9]\d{0,3}$/.test(n) || (ho !== 'c' && ho !== 'd') || !isIsoDay(rd)) return null
   if (fr !== null && (!/^\d{1,7}(\.\d{1,2})?$/.test(fr) || ho === 'c')) return null
   if (pd !== null && !/^[1-9]\d{0,2}$/.test(pd)) return null

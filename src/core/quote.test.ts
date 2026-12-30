@@ -7,7 +7,7 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
-import { answerFromLink, answerLinkQuery, answerSummaryFromLink, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteCollectTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { answerFromLink, answerLinkQuery, answerSummaryFromLink, quoteDayWarnings, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteCollectTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1026,7 +1026,11 @@ describe('session 28', () => {
     expect(html).not.toContain('__________')
     expect(html).not.toContain('<script')
     // a date already past is a blank, and the customer's own dates are printed back
-    expect(quoteMissing(open, { ...filled, readyDate: '2020-01-01', validUntil: '2020-01-02' }, '2026-12-23')).toHaveLength(2)
+    expect(quoteMissing(open, { ...filled, readyDate: '2020-01-02', validUntil: '2020-01-01' }, '2026-12-23')).toHaveLength(2)
+    // session 57 (verification 56, X1): valid until on or after the ready day is a blank of its own
+    expect(quoteMissing(open, { ...filled, readyDate: '2027-01-05', validUntil: '2027-01-28' }, '2026-12-23').join(' ')).toContain('Valid until must be before the ready date')
+    expect(quoteMissing(open, { ...filled, readyDate: '2027-01-28', validUntil: '2027-01-28' }, '2026-12-23')).toHaveLength(1)
+    expect(quoteMissing(open, { ...filled, readyDate: '2027-02-12', validUntil: '2027-01-20' }, '2026-12-23')).toHaveLength(0)
     const dated = quoteHtml({ ...open, choices: { ...open.choices, deadline: '2027-03-01', receiveBy: '2027-02-20', exactDay: true } }, filled, { ...opts, lang: 'en' })
     expect(dated).toContain('Opening or date you need the pieces: 2027-03-01')
     expect(dated).toContain('Delivery booked for exactly: 2027-02-20')
@@ -2501,6 +2505,25 @@ describe('session 54: pieces that travel again', () => {
       }
     })
   })
+  describe('session 57', () => {
+    it('shows no summary when the link has no readable valid-until day (verification 56, X4)', () => {
+      const tail = '&n=8&ho=d&fr=1200&rd=2027-02-12&pd=30'
+      expect(answerSummaryFromLink(`?answer=SK-20261229-AB12-Q1&total=28450&until=2027-01-20${tail}`, '2026-12-30')).not.toBeNull()
+      expect(answerSummaryFromLink(`?answer=SK-20261229-AB12-Q1&total=28450${tail}`, '2026-12-30')).toBeNull()
+      expect(answerSummaryFromLink(`?answer=SK-20261229-AB12-Q1&total=28450&until=2027-02-30${tail}`, '2026-12-30')).toBeNull()
+      expect(answerSummaryFromLink(`?answer=SK-20261229-AB12-Q1&total=28450&until=soon${tail}`, '2026-12-30')).toBeNull()
+    })
+    it('warns in the internal view when the last valid day leaves less than the usual production time (verification 56, X1)', () => {
+      expect(quoteDayWarnings({ readyDate: '2027-02-12', validUntil: '2027-01-05' }, '2027-02-09')).toHaveLength(0)
+      const w = quoteDayWarnings({ readyDate: '2027-02-12', validUntil: '2027-01-20' }, '2027-02-24')
+      expect(w).toHaveLength(1)
+      expect(w[0]).toContain('2027-02-24')
+      // days the quote cannot be made with are left to quoteMissing
+      expect(quoteDayWarnings({ readyDate: '2027-01-05', validUntil: '2027-01-28' }, '2027-03-04')).toHaveLength(0)
+      expect(quoteDayWarnings({ readyDate: '', validUntil: '2027-01-28' }, '')).toHaveLength(0)
+    })
+  })
+
   describe('session 56', () => {
     const base = '?answer=SK-20261229-AB12-Q1&total=28450&until=2027-01-20'
     it('does not believe a summary changed by hand: too many pieces or payment days, a ready day gone, payment days on a private quote', () => {

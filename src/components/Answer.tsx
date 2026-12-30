@@ -105,6 +105,8 @@ export function Answer() {
   // Only for the quote the link was made for, like the total.
   // Session 56 (verification 55, V5): an expired quote promises nothing, so its reminder is not shown.
   const summary = total !== null && !expired ? linkedSummary : null
+  // Session 57 (verification 56, X1): the valid-until day is only named as the day to approve by when it comes before the ready day.
+  const approveByDay = summary !== null && until !== null && until < summary.readyDate ? until : null
   // Session 56 (V1): on a quote with two totals the reminder follows the choice made below.
   const twoTotals = collectTotal !== null && total !== null
   const summaryCollects = summary !== null && (summary.handover === 'collect' || (twoTotals && kind === 'approve' && handoverPick === 'collect'))
@@ -344,7 +346,7 @@ export function Answer() {
                 </li>
                 {twoTotals && summary.handover !== 'collect' && !summaryCollects && <li id="answer-summary-either">{a.summaryEither}</li>}
                 <li id="answer-summary-ready">
-                  {(summaryCollects ? a.summaryReadyCollect(summary.readyDate, until) : a.summaryReady(summary.readyDate, until)).split(/(\d{4}-\d{2}-\d{2})/).map((part, i) => (i % 2 === 1 ? <span key={i} className="nowrap">{part}</span> : part))}
+                  {(summaryCollects ? a.summaryReadyCollect(summary.readyDate, approveByDay) : a.summaryReady(summary.readyDate, approveByDay)).split(/(\d{4}-\d{2}-\d{2})/).map((part, i) => (i % 2 === 1 ? <span key={i} className="nowrap">{part}</span> : part))}
                 </li>
                 {summary.paymentDays !== null && <li id="answer-summary-pay">{a.summaryPay(summary.paymentDays, summaryCollects)}</li>}
               </ul>
