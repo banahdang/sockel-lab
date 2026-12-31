@@ -752,6 +752,12 @@ Sockel에 쓴 것(39차)
 - 이번에 구현한 것의 출처는 벤치마크가 아니라 비평 61·63(높이 더하기, 링크 상자, 공공 부문의 한 번 누르기, 라벨 한 줄).
 - 63차 뒤: 스웨덴어 "hyra podium / piedestal" 검색 한 번. 나오지 않으면 대여는 닫음.
 
+## 64차 추가: 스웨덴어로 찾은 좌대 대여 (근거 `docs/research/students-rental-benchstandard-64.md` B절. 요약 열람 2026-12-31)
+- 검색 "hyra podium utställning" / "hyra piedestal": **스웨덴의 대여 업체와 값은 나오지 않음.** 연 것 둘: FINN.no의 광고 "Pidestall til leie"(아크릴·거울·세라믹 기둥, 150 / 200 / 250 kr: 통화 NOK는 추정, 기간·부가세·운송·보증금 미확인, 업체 이름 없음), LYRA EVENTS(프랑스, 행사용 단 €20 / 1일 · €38 / 2일 · €54 / 3일, 직접 수령만).
+- 구성기·주문 방식: 둘 다 구성기 없음, 값은 품목마다 고정. 합판 전시 좌대와 견줄 것이 아님.
+- 쓸 것: 없음. **대여는 닫음**(PLAN 9절 64차).
+- 64차 뒤: 다음 벤치마크는 소매 진열(shop display) 한 곳의 주문 흐름 또는 스웨덴어권 맞춤 가구 한 곳(유지).
+
 ## 62차 추가: 새로 연 곳 없음 (근거 `docs/research/kkv-studios-referensranta-62.md` C절)
 - 리서치가 웹 호출 30을 잠재 고객과 referensränta에 다 써 벤치마크는 검색 한 번뿐: 어떤 쪽도 열지 못함. 구성기·값 표시·주문 방식·선택 사양은 모두 **미확인**.
 - 검색 결과에 나온 후보 셋(미열람, 좌대 대여): cityfurniturehireltd.com의 "1100mm white exhibition plinth hire", plinthsandpedestals.co.uk, dressityourself.co.uk의 "art exhibition display plinths". 63차에 하나를 열어 대여의 값·기간·반납을 봄(학생에게는 사는 것보다 빌리는 것이 맞을 수 있음: 추정).

@@ -2,6 +2,59 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-31 18:52 UTC (64차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 63차 항목의 "다음에 볼 것"과 검수 63이 남긴 것. **푸시 권한 통과**(`git push origin main` → "Everything up-to-date", 작업 폴더는 ba69314). 프로젝트 문서의 갱신 시각(12-31 13:10 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(198 → 200개). 메일 0통.
+
+평가(63차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 63차의 판단은 모두 유지, 하나는 마무리("좌대 대여를 스웨덴어로 한 번 더 찾고 없으면 닫음" → 닫음). 독립 검수를 받지 않았던 63차의 마지막 고침(9d02273)을 이 세션이 지금 빌드에서 `walk-63b.cjs`로 다시 봄(1280 영어·390 스웨덴어): 일곱 모두 적은 대로(높이 칸이 줄을 지우거나 나누면 닫힘, 안내가 새 줄 안에 있고 스크롤 1522 → 1522, "invoice address" / "fakturaadress", 동의 상자·틀린 e-mail이 남은 칸에 셈해짐, Escape), 넘침 0, 오류 0.
+
+걸어 본 가상 고객: **상업 갤러리 운영자**(열째 바퀴. 조각전을 위해 포디움 400 × 400 × 1100 투명 오일 셋과 벤치 1500 × 400 × 450 하나, 회사, 하역장이 있는 건물로 배송. 첫 화면 → 구성기 → 주문 → 반입 고르기 → 높이가 다른 좌대를 더해 보려다 그만둠 → 회사·주소 → 보내기. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0). opus 비평은 받지 않음(판단: 비평 63의 남은 것이 먼저). 스크립트 `docs/design/walk-64.cjs`, 화면 `docs/design/order64-1280-en.png`, `order64-390-sv.png`. 찾은 막힘과 고친 것:
+1. **하역장이 있는데 고를 곳이 없음**(비평 63의 4위. "To the street door or loading dock (standard)" 한 단추라 운송을 예약할 때 되물어야 함) → 반입 선택지가 넷: **"To the street door (standard)" / "To our loading dock (standard)"** / "Carried indoors, ground floor" / "Carried indoors, stairs or lift"(스웨덴어 "Till porten (standard)" / "Till vår lastkaj (standard)" / …). 하역장은 문 앞과 같은 표준(값 포함, 견적의 물음이 아님, 반입 설명 칸 없음). 보낸 뒤 화면·사본에 "Unloaded at your loading dock (standard)" / "Lossas vid er lastkaj (standard)", 접수 필드 `deliveryAccess`가 "loading dock (standard)", 기록의 `access`가 `dock`, 링크가 `c=access.dock`, 작업 지시서에 "UNLOADING: the customer has a loading dock. Say so in the carrier booking."
+2. **넷째 단추가 혼자 한 줄을 차지함**(1280 폭에서 셋 + 하나) → `#access-choices`를 두 줄 두 칸으로(1280에서 388 × 110), 휴대폰은 한 줄씩.
+3. **높이를 605로 치면 말없이 610이 담김**(검수 63의 남은 낮음) → 안내가 "Adjusted to 610 mm, the nearest height we make: 4 400 kr each." / "Justerat till 610 mm, närmaste höjd vi tillverkar: 4 400 kr per styck." 범위 밖(5 → 300)도 같은 말. 맞춘 값이 그 줄의 높이면 "Adjusted to 1100 mm, the nearest height we make. That is the height this line already has."(단추는 꺼진 채).
+4. **"설치를 시작하는 날"을 적을 곳이 접힌 머리말에서 보이지 않음**(비평 63의 5위) → 접힌 묶음의 머리말이 "Day the installation starts (latest delivery day), or delivery on an exact day" / "Dag då installationen börjar (sista leveransdag), eller leverans en exakt dag". 안의 칸 이름은 그대로.
+걷기에서 본 그 밖의 것(고치지 않음): 회사의 390 폭 주문 화면이 6,407 px(320 폭 7,143 px). 운임·운송 일수는 여전히 견적에서(YJ의 값). 포디움 셋 + 벤치 하나 = 21 900 kr(부가세 별도, 운임 전).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 4.
+- 서비스의 폭(나): 고를 수 있는 것 **40 / 46 → 41 / 47**(하역장). 품목 7종 그대로. **좌대 대여는 닫음**(스웨덴어 검색 두 번에 북유럽의 대여 업체·값 없음). PLAN 9절 64차.
+- 자동 연계(다): 하역 방식이 작업 지시서의 "UNLOADING" 줄과 접수 필드로 감(운송 예약 때 되묻는 한 번을 줄임: 측정 없음). 조건 6 / 12 그대로. AUTOMATION 64차 절.
+- 잠재 고객(라): **550 → 552곳**(대학·학생 89 → 91: Södertälje의 Hagabergs folkhögskola 조소 과정, Tjörn의 Billströmska folkhögskolan). 리서치의 6행 가운데 넷은 넣지 않음(검색 제목만 봄, 적합도 1 ~ 2). 둘 다 대표 경로 미확인, 2027 봄 날짜 미확인. MARKETING 64차 절.
+- 운영(마): **관람객이 앉는 벤치의 표준은 SS-EN 16139:2025**(2025-08-06 승인, 2013판 대체: sis.se 본문, 도구 요약). 조달 기준은 공인 시험 성적서·Möbelfakta 등을 증빙으로 받음(읽은 쪽은 유치원용 묶음). 법적 의무라는 출처는 보지 못함. 사이트에는 표준 번호·하중 수치를 적지 않음. OPS 64차 절.
+- 벤치마크: 스웨덴어 대여 검색에서 연 둘(FINN.no의 광고, 프랑스의 LYRA EVENTS): 쓸 것 없음. BENCHMARK 64차 절.
+- 테스트 200개(+2: 하역장, 맞춘 높이의 말).
+
+내린 판단(DIRECTION 표에 7줄): 하역장은 넷째 선택지이고 값은 "포함", 옛 `kerb`는 "문 앞"으로 읽음 / 맞춘 높이는 막지 않고 말함 / 링크 주문을 새로 고치면 상자가 사라지는 것은 그대로 / 같은 높이의 줄이 둘인 것도 그대로 / 날짜 묶음은 머리말만 바꿈 / 좌대 대여는 닫음, 41 / 47 / 리서치의 6행 가운데 2행만, opus 비평은 건너뜀.
+
+### 검수 목록 (64차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2026-12-31에 잼. **자리는 문서 좌표**. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-64.cjs`)
+GAL = `?order&items=podium.400.400.1100.18.oil.domino*3~bench.1500.400.450.24.oil.domino*1&buyer=organisation`
+1. `GAL`의 "How far should the carrier bring the pieces?" 아래 `#access-choices`에 단추 넷, 첫째가 눌린 상태: "To the street door (standard)" / "To our loading dock (standard)" / "Carried indoors, ground floor" / "Carried indoors, stairs or lift". 스웨덴어 "Till porten (standard)" / "Till vår lastkaj (standard)" / "Inbärning, markplan" / "Inbärning via trappa eller hiss". 자리: 1280에서 (854, 1549) 388 × 110(두 줄 두 칸), 390에서 (20, 4215) 350 × 162(한 줄씩), 320에서 (20, 4838) 280 × 162.
+2. 둘째 단추를 누르면 aria-pressed true, 바로 아래 글이 "Standard for pallet freight, no extra charge: the driver unloads at your loading dock, and the carrier is told there is one. You move the pieces in from there." / "Standard för pallgods, utan tillägg: chauffören lossar vid er lastkaj, och transportören får veta att det finns en. Därifrån tar ni in möblerna själva." `#access-details`(반입 설명 칸)는 없음. 셋째 단추를 누르면 `#access-details`가 나옴.
+3. 하역장을 고르고 회사·이름·e-mail·주소를 채워 보내면 보낸 뒤 화면의 목록에 "Unloaded at your loading dock (standard)" / "Lossas vid er lastkaj (standard)". 가로챈 POST의 `deliveryAccess`가 "loading dock (standard)"이고 기록(JSON)의 `"access"`가 `dock`.
+4. `GAL` 뒤에 `&c=access.dock`을 붙여 열면 둘째 단추가 눌린 상태.
+5. 첫 줄의 `#height-add-1`을 눌러 높이 칸에 605를 적으면 `#height-hint-1`이 "300 to 1200 mm, in 10 mm steps. Adjusted to 610 mm, the nearest height we make: 4 400 kr each." / "300 till 1200 mm, i steg om 10 mm. Justerat till 610 mm, närmaste höjd vi tillverkar: 4 400 kr per styck." 5를 적으면 "… Adjusted to 300 mm, the nearest height we make: 3 750 kr each." 1104를 적으면 "… Adjusted to 1100 mm, the nearest height we make. That is the height this line already has."이고 `#height-do-1`은 꺼져 있음. 600을 적으면 예전처럼 "… 600 mm high: 4 350 kr each."
+6. "When do you need it?" 아래 접힌 묶음의 머리말이 "Day the installation starts (latest delivery day), or delivery on an exact day" / "Dag då installationen börjar (sista leveransdag), eller leverans en exakt dag".
+7. `npm test` 200개 통과. 그 가운데 "session 64" 묶음(테스트 둘).
+8. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, 구성기(`?p=podium&w=400&d=400&h=1100&t=18&f=oil`), `GAL`(칸을 채운 뒤)과 보낸 뒤 화면.
+
+### 검수 결과
+- (검수 뒤 다음 커밋에서 적음)
+
+막힌 것(오류 문구)
+- 리서치(sonnet): 웹 호출 30 / 30(잠재 고객에 약 22, 대여 3, 표준 5). 열람 실패 1: vastsverige.com의 Billströmska 행사 쪽 "Not fetched: … failed at its site (client_error), and nothing of the page was retrieved." 새 6곳 가운데 본문을 읽은 것은 둘, 대표 경로 확인 0, 2027 봄 날짜 0. 스웨덴의 좌대 대여 값 없음. 표준은 sis.se의 소개 쪽과 조달 기관의 한 쪽만(표준 원문은 유료, 제품안전규정 본문 미열람, RISE의 값 미확인).
+- 이 세션의 한계: opus 비평 없음. 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장은 원어민 검토 아님. 비평 63의 2위(참조 코드), 7위의 나머지(보내기 위의 요약), 8위(마감 일괄을 접기), 9위, 10위(Podium / plinth), 휴대폰 주문 화면의 길이, 비평 61의 10위는 하지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (65차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 검수 64가 남긴 것(위 검수 결과).
+- 사이트: 가상 고객은 **진열대가 필요한 가게 주인**(열째 바퀴). opus 비평을 받음. 비평 63의 남은 것: 보내기 위의 요약(7위), 마감 일괄 바꾸기를 닫힌 묶음으로(8위), 참조 코드(2위), Podium / plinth(10위: 판단부터). 휴대폰 주문 화면 줄이기(회사 390 폭 6,407 px).
+- 자동 연계: 답 쪽 요약의 가구 목록과 프로젝트 이름(링크의 꼴).
+- 잠재 고객: 가게·진열의 Helsingborg·Halmstad·Kalmar·Linköping. 대학·학생은 검색으로 거의 나오지 않음(당분간 쉼).
+- 벤치마크: 소매 진열 업체 한 곳의 주문 흐름. 대여는 닫음.
+- 운영: 벤치의 표준은 원문·시험 기관 없이는 멈춤. 다음 항목: 회계 프로그램 값의 2027 갱신.
+
 ## 2026-12-31 12:52 UTC (63차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

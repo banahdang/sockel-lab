@@ -178,7 +178,7 @@ export interface LinkChoices {
   handover: 'deliver' | 'collect'
   packing: 'assembled' | 'flat'
   edges: 'eased' | 'round' | 'chamfer'
-  access: 'kerb' | 'ground' | 'upstairs'
+  access: 'kerb' | 'dock' | 'ground' | 'upstairs'
   speed: 'usual' | 'rush'
   /** Session 33. */
   cable: 'none' | 'base' | 'top' | 'hole'
@@ -215,7 +215,7 @@ const LINK_ENUMS = {
   handover: ['deliver', 'collect'],
   packing: ['assembled', 'flat'],
   edges: ['eased', 'round', 'chamfer'],
-  access: ['kerb', 'ground', 'upstairs'],
+  access: ['kerb', 'dock', 'ground', 'upstairs'],
   speed: ['usual', 'rush'],
   cable: ['none', 'base', 'top', 'hole'],
   placement: ['unknown', 'surface', 'points'],

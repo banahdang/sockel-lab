@@ -2764,3 +2764,36 @@ describe('session 63', () => {
     expect(en.publicSectorShort).not.toContain('choose')
   })
 })
+
+describe('session 64', () => {
+  it('takes a loading dock as its own standard unloading: no carry-in, in the link and on the job sheet', async () => {
+    const { choicesToLink, choicesFromLink, defaultLinkChoices } = await import('./cart')
+    const { isCarryIn, accessOptions } = await import('../config/options')
+    const { pricedExtras } = await import('./documents')
+    expect(accessOptions.map((a) => a.id)).toEqual(['kerb', 'dock', 'ground', 'upstairs'])
+    expect(accessOptions.find((a) => a.id === 'dock')!.price).toBe('included')
+    expect([isCarryIn('kerb'), isCarryIn('dock'), isCarryIn('ground'), isCarryIn('upstairs'), isCarryIn(undefined)]).toEqual([false, false, true, true, false])
+    const round = choicesFromLink(`?c=${choicesToLink({ ...defaultLinkChoices, access: "dock" })}`)
+    expect(round.access).toBe('dock')
+    const podium = { product: 'podium', width: 400, depth: 400, height: 1000, thickness: 18, finish: 'white', joinery: 'domino' } as never
+    const c = { handover: 'deliver', packing: 'assembled', notes: '' } as never as Parameters<typeof workInstruction>[1]
+    const dock = workInstruction([{ design: podium, qty: 1 }], { ...c, access: 'dock' })
+    expect(dock).toContain('UNLOADING: the customer has a loading dock')
+    expect(dock).not.toContain('CARRY-IN')
+    expect(workInstruction([{ design: podium, qty: 1 }], { ...c, access: 'kerb' })).toContain('UNLOADING: at the street door')
+    expect(workInstruction([{ design: podium, qty: 1 }], { ...c, handover: 'collect', access: 'dock' })).not.toContain('UNLOADING')
+    expect(manualReasons({ ...c, access: 'dock' }, '2027-01-10', 5)).toEqual(['freight'])
+    expect(pricedExtras({ handover: 'deliver', access: 'dock', speed: 'usual', packing: 'assembled', edges: 'eased', cable: 'none' })).toEqual([])
+  })
+  it('says so when a typed height was adjusted, in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en').order
+    const sv = dictFor('sv').order
+    expect(en.heightFitted(610, '4 550 kr')).toBe('Adjusted to 610 mm, the nearest height we make: 4 550 kr each.')
+    expect(sv.heightFitted(610, '4 550 kr')).toBe('Justerat till 610 mm, närmaste höjd vi tillverkar: 4 550 kr per styck.')
+    expect(en.heightSameFitted(1000)).toContain('Adjusted to 1000 mm')
+    expect(Object.keys(en.accessOpts).sort()).toEqual(Object.keys(sv.accessOpts).sort())
+    expect(Object.keys(en.doneAccess).sort()).toEqual(['dock', 'ground', 'kerb', 'upstairs'])
+    expect(en.accessOpts.kerb).not.toContain('dock')
+  })
+})

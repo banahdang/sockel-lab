@@ -33,6 +33,8 @@ export const edgeOptions = [
  */
 export const accessOptions = [
   { id: 'kerb', price: 'included' as OptionPrice, priceKr: null as number | null },
+  // Session 64: a loading dock is its own answer, so the carrier booking can say which of the two it is. Same price as the street door.
+  { id: 'dock', price: 'included' as OptionPrice, priceKr: null as number | null },
   { id: 'ground', price: 'quote' as OptionPrice, priceKr: null as number | null },
   { id: 'upstairs', price: 'quote' as OptionPrice, priceKr: null as number | null },
 ] as const
@@ -75,6 +77,8 @@ export const sampleOption = { price: 'quote' as OptionPrice, priceKr: null as nu
 export type CableId = (typeof cableOptions)[number]['id']
 export type SpeedId = (typeof speedOptions)[number]['id']
 export type AccessId = (typeof accessOptions)[number]['id']
+/** Session 64: carrying in is the carrier's extra service; the street door and the loading dock are both the standard unloading. */
+export const isCarryIn = (access: string | undefined | null): boolean => access === 'ground' || access === 'upstairs'
 export type EdgeId = (typeof edgeOptions)[number]['id']
 export type PackingId = (typeof packingOptions)[number]['id']
 export type InvoiceId = (typeof invoiceOptions)[number]

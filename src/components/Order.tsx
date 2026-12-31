@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { costs, currency, finishes } from '../config/pricing'
-import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
+import { accessOptions, isCarryIn, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, LINK_MAX_LINES, canSplitLine, splitLine, addHeightVariant, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
@@ -1273,7 +1273,7 @@ export function Order() {
     ...(draft.travel === 'packaging' || draft.travel === 'flat' ? { travel: draft.travel as 'packaging' | 'flat' } : {}),
     ...(Number(heaviest) > 0 && (draft.ifUnsuitable === 'stronger' || draft.ifUnsuitable === 'leaveOut') ? { ifUnsuitable: draft.ifUnsuitable as 'stronger' | 'leaveOut' } : {}),
     // Only while the field is on screen: a text typed for carry-in is not sent once the standard street-door delivery is chosen again.
-    accessDetails: handover === 'deliver' && access !== 'kerb' ? draft.accessDetails.trim() : '',
+    accessDetails: handover === 'deliver' && isCarryIn(access) ? draft.accessDetails.trim() : '',
     ...(narrowestMm !== null ? { narrowestMm } : {}),
     deadline,
     receiveBy,
@@ -1382,7 +1382,7 @@ export function Order() {
     const choices = choicesFor(ref)
     const reasons = reasonsFor(choices)
     body.set('packing', packing)
-    body.set('deliveryAccess', handover === 'deliver' ? (access === 'kerb' ? 'dock or street door (standard)' : `${access}, price in the quote`) : 'n/a (collection)')
+    body.set('deliveryAccess', handover === 'deliver' ? (access === 'kerb' ? 'street door (standard)' : access === 'dock' ? 'loading dock (standard)' : `${access}, price in the quote`) : 'n/a (collection)')
     body.set('deliveryZone', handover !== 'deliver' ? 'n/a (collection)' : zone ? `postcode ${zone.postcode}, DHL zone ${zone.zone}` : 'no Swedish postcode found in the address')
     body.set('speed', speed === 'rush' ? 'faster than usual requested, date and price in the quote' : 'usual')
     body.set('receivingHours', handover === 'deliver' && receivingHours.trim() !== '' ? receivingHours.trim() : 'not given')
@@ -2078,7 +2078,7 @@ export function Order() {
                       </button>
                       <span className="field-hint" id={`height-hint-${index + 1}`} aria-live="polite">
                         {o.heightRange(heightRange.min, heightRange.max, heightRange.step)}{' '}
-                        {heightOpen.value.trim() === '' ? '' : heightDesign === null ? o.heightSame : o.heightPrice(heightDesign.height, shown(quote(heightDesign).priceExVat))}
+                        {heightOpen.value.trim() === '' ? '' : heightDesign === null ? (heightFit && heightTyped !== d.height ? o.heightSameFitted(heightFit.height) : o.heightSame) : heightTyped !== heightDesign.height ? o.heightFitted(heightDesign.height, shown(quote(heightDesign).priceExVat)) : o.heightPrice(heightDesign.height, shown(quote(heightDesign).priceExVat))}
                       </span>
                     </div>
                   ) : (
@@ -2729,7 +2729,7 @@ export function Order() {
               </div>
               <p className="muted small">{o.accessNote[access]}</p>
               {handling && <p className="muted small" id="access-weight">{o.accessWeight(handling.pieces, Math.round(orderWeightKg(items)), handling.heaviestKg)}</p>}
-              {access !== 'kerb' && (
+              {isCarryIn(access) && (
                 <label className="access-details">
                   {o.accessDetails} <span className="opt">{o.optional}</span>
                   <textarea name="accessDetails" id="access-details" rows={2} maxLength={300} value={draft.accessDetails} onChange={(e) => setDraft((d) => ({ ...d, accessDetails: e.target.value }))} />

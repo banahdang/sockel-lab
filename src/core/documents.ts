@@ -1,6 +1,7 @@
 import { currency, finishes } from '../config/pricing'
 import { zoneForAddress } from '../config/freight'
 import { cableSizes } from '../config/options'
+import { isCarryIn } from '../config/options'
 import type { AccessId, CableId, EdgeId, InvoiceId, PackingId, PlacementId, SpeedId } from '../config/options'
 import { productById } from '../products'
 import { cleanMark, type OrderItem } from './cart'
@@ -104,7 +105,7 @@ export function manualReasons(
 ): ManualReason[] {
   const reasons: ManualReason[] = []
   if (c.handover === 'deliver') reasons.push('freight')
-  if (c.handover === 'deliver' && c.access && c.access !== 'kerb') reasons.push('carryIn')
+  if (c.handover === 'deliver' && isCarryIn(c.access)) reasons.push('carryIn')
   if (c.packing === 'flat') reasons.push('flatPack')
   if (c.edges && c.edges !== 'eased') reasons.push('edges')
   if (c.matched) reasons.push('matched')
@@ -146,7 +147,7 @@ export function pricedExtras(c: {
   sample?: boolean
 }): ExtraId[] {
   const out: ExtraId[] = []
-  if (c.handover === 'deliver' && c.access && c.access !== 'kerb') out.push('carryIn')
+  if (c.handover === 'deliver' && isCarryIn(c.access)) out.push('carryIn')
   if (c.handover === 'deliver' && c.exactDay && (c.receiveBy ?? '') !== '') out.push('fixedDay')
   if (c.speed === 'rush') out.push('rush')
   if (c.packing === 'flat') out.push('flatPack')
@@ -311,7 +312,10 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
         : `- NARROWEST DOOR OR LIFT on the way in (customer's measure): ${c.narrowestMm} mm. Check every assembled piece against it before gluing up; say so if one will not pass.`,
     )
   if (c.handover === 'deliver' && c.accessDetails) out.push(`- WAY IN as described by the customer: ${oneLine(c.accessDetails)}. Pass it to the carrier with the booking.`)
-  if (c.handover === 'deliver' && c.access && c.access !== 'kerb')
+  // Session 64: which of the two standard unloadings it is goes to the carrier with the booking.
+  if (c.handover === 'deliver' && c.access === 'dock') out.push('- UNLOADING: the customer has a loading dock. Say so in the carrier booking.')
+  if (c.handover === 'deliver' && c.access === 'kerb') out.push('- UNLOADING: at the street door (the customer did not choose a loading dock). Say so in the carrier booking.')
+  if (c.handover === 'deliver' && isCarryIn(c.access))
     out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
   if (c.handover === 'deliver') {
     const z = zoneForAddress(c.address ?? '')

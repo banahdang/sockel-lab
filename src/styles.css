@@ -2941,3 +2941,14 @@ main select {
 .height-added {
   margin: 0 0 0.4rem;
 }
+
+/* Session 64: four unloading choices sit two by two, so the fourth is not a lone full-width row. One column on a phone. */
+#access-choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+@media (max-width: 600px) {
+  #access-choices {
+    grid-template-columns: 1fr;
+  }
+}

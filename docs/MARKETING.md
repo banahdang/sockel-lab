@@ -451,6 +451,14 @@
 - 광고 경로: 새로 볼 것 없음(지역 관광 안내 쪽 vastsverige.com, visitsmaland.se, gotland.cc가 가게를 찾는 출처로 쓸 만함: 광고 지면 여부는 미확인).
 - 63차 뒤: Helsingborg·Halmstad·Kalmar·Linköping·Borås 시내·Ystad는 새 가게를 확인하지 못함(한 번 더). KKV Bohuslän·KKV Nordvästra Skåne의 자체 사이트는 검색에 나오지 않음(미확인 그대로). 다음 세그먼트는 스웨덴의 대학·학생.
 
+## 64차 추가: 스웨덴의 대학·학생 (근거 `docs/research/students-rental-benchstandard-64.md` A절. 모두 열람 도구의 요약)
+- 어디서 찾는가: folkhögskola의 조소·도예 과정은 학교 사이트보다 **전시를 연 곳의 쪽**(성·시립 전시장·보도자료)에 흔적이 남음. 이번에 본문으로 읽은 둘이 그 꼴(Taxinge slott, via.tt.se).
+- 더한 곳 둘: P-551 Hagabergs folkhögskola 조소 과정(Södertälje: 도자 조각 150점 넘는 전시, 자료는 2021년), P-552 Billströmska folkhögskolan(Tjörn: 2026-05-23 학생 작품전, 주년 행사). **대표 경로는 둘 다 미확인, 2027 봄 날짜는 찾지 못함.**
+- 넣지 않은 넷(검색 제목만 봄, 적합도 1 ~ 2): Folkuniversitetet의 도예 과정(Gustavsberg)과 Art College 조소 과정(기존 P-271과 같은 조직일 수 있음), Handelshögskolan의 Art Initiative, Stockholms konstnärliga högskola.
+- 언제 사는가: 새 날짜 없음. 26·31차의 표(봄 졸업전 4월 말 ~ 6월 초)가 그대로 기준.
+- 광고 경로·비용: 새로 본 것 없음. 집행하지 않음.
+- 64차 뒤: 대학·학생 91곳. 이 세그먼트는 검색으로 새 곳이 거의 나오지 않음(30번의 호출 가운데 22번을 써 둘): 다음은 가게·진열의 Helsingborg·Halmstad·Kalmar·Linköping, 그다음 덴마크의 공공 전시장.
+
 ## 62차 추가: 작가 공동 작업장(KKV)과 아틀리에 협회, 스웨덴 남부·서부 (근거 `docs/research/kkv-studios-referensranta-62.md` A절. 모두 요약 열람 2026-12-31)
 - 어디서 찾는가: Region Skåne의 자원센터·공동 작업장 보고서(2021)와 Malmö stad의 자원센터 쪽이 출발점. 이름은 "KKV <도시>", "ateljéförening", "kollektivverkstad". 새 6곳(P-540 ~ P-545): Malmö의 KKV Textiltryck(자체 갤러리 Textilkoll)·KKV Grafik·KKV Monumental, Ängelholm의 KKV Nordvästra Skåne, Hamburgsund의 KKV Bohuslän(갤러리·야외 조각전), Göteborg의 Konstepidemin(작가 120명 넘음, 전시 공간 셋).
 - 무엇을 사는가(추정): 작업장 자체는 좌대를 잘 사지 않음(Monumental은 목공방이 있어 직접 만듦). 사는 쪽은 자체 갤러리(Textilkoll, Konstepidemin, KKV Bohuslän)와 그곳에서 전시하는 회원 작가 개인. 작업장은 판매처보다 **회원 작가에게 닿는 통로**(게시판·회원 소식)로 봄: 광고 값·게재 조건은 미확인, 집행하지 않음.
