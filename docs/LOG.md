@@ -42,7 +42,11 @@ CLASS = `?order&items=podium.300.300.900.18.raw.domino*1~podium.400.400.1000.18.
 10. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면(Students), `CLASS&buyer=private`, 개인이 수령으로 보낸 뒤 화면.
 
 ### 검수 결과
-(검수 뒤에 적음)
+- **판정: 배포 보류 중: 떠 있는 것은 9779ef5(2026-12-30 07:22 UTC 배포), 푸시한 커밋 d912907는 빌드로 검수(목록 10 / 10 있음).** 배포 0회.
+- 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 첫 푸시 **d6a3012**를 새 폴더에 복제·빌드해(테스트 196개) 1280 영어·390 스웨덴어, 10번은 320 영어로도 봄: **목록 10 / 10 있음**, 화면 오류 0, 가로 넘침 0, 겹치는 id 0. 클립보드의 글과 받은 `sockel-order.obj`를 실제로 읽음. `netlify.toml`의 날짜 조건(`-lt 20270201`)과 커밋 메시지의 `[skip netlify]`도 확인. 보고 전문 `docs/design/verify-62.md`.
+- 검수가 찾은 목록 밖 결함 넷 가운데 셋을 고쳐 다시 푸시(**d912907**. 배포가 없어 크레딧이 들지 않음): **중간** "Collection near Malmö"를 고른 주문의 메시지가 "before freight", "freight is one line in the quote, to split", 기관이면 "the delivery address"를 말함 → 수령이면 "… incl. VAT, no freight (collected near Malmö)", "we collect near Malmö, so there is no freight", 남은 일에서 배송 주소를 뺌(두 언어) / **중간** 3D 모델의 그룹 이름에서 å ä ö가 깨짐("Åsa Björk" → `A_sa_Bjo_rk_line2`, 스웨덴어의 "Bänk" → `Ba_nk`) → `Asa_Bjork_line1`, `Bank_line1`(라틴 글자가 아닌 라벨은 그대로 `piece`) / **낮음** 45줄 주문의 메시지가 "… 33 more lines in the link"라 하는데 링크는 40줄만 실음 → 링크가 싣는 줄 수로 셈. **이 고침(d912907)은 독립 검수를 받지 않고 이 세션이 1280 영어·390 스웨덴어에서 잼**(수령의 개인·기관, 배송의 개인 메시지 셋과 그룹 이름. 테스트 196개, 넘침 0, 오류 0). 63차가 한 번 봄. 목록의 3·5번은 그대로 맞음(배송 주문).
+- **남은 것(낮음, 문서)**: 검수 목록의 y 수치는 화면 좌표라 스크롤 상태에 따라 다름(6번의 778 / 845 / 899는 단추로 스크롤된 뒤의 값. 문서 좌표로는 1280에서 2295). 63차부터 문서 좌표(`getBoundingClientRect().top + scrollY`)로 적을 것.
+- 검수가 보지 못한 것: 배포 주소의 화면(보류 중이라 바뀐 것이 없음), 클립보드가 거부될 때의 prompt, 3D 프로그램에서 연 OBJ, 실제 휴대폰·Safari·낭독기.
 
 막힌 것(오류 문구)
 - 리서치(sonnet): 웹 호출 30 / 30. 오류로 실패한 열람 0. 온전히 받지 못한 것 둘: keramisktcenter.se("REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically.": 302 → kkam.nu. 검색 결과에 나온 kkam.nu 쪽을 엶), Riksbank 쪽의 첫 호출이 표 앞에서 잘림("the final 26954 were not read": 도구가 안내한 offset 호출로 나머지를 읽음). **벤치마크 0곳**(호출을 다 써 후보 주소만). 새 6곳은 모두 열람 도구의 요약이고 KKV Bohuslän은 제3자 목록만, KKV Nordvästra Skåne의 주 근거는 2021년 보고서. 대표 경로 미확인 둘(KKV Monumental, KKV Nordvästra Skåne). 2027년 open studio·konstrunda 날짜는 찾지 못함.
