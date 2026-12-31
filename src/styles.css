@@ -2904,3 +2904,31 @@ main select {
   cursor: default;
   text-decoration: none;
 }
+
+/* Session 63: "same piece in another height" on an order line, and the box on an order opened from a link. */
+.height-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+  margin: 0.4rem 0 0.2rem;
+}
+.height-add label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+.height-add input {
+  width: 7rem;
+}
+.height-add .field-hint {
+  flex-basis: 100%;
+}
+.link-status {
+  margin: 0.2rem 0 0.9rem;
+  padding-left: 1.1rem;
+}
+.link-status li {
+  margin: 0.15rem 0;
+}

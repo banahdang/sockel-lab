@@ -456,6 +456,13 @@
 - 근거: riksbank.se/sv/statistik/rantor-och-valutakurser/referensranta/ 의 표와 안내("1월 1일과 7월 1일 직전의 마지막 평일에 공개").
 - 미확인: 2027 상반기 값. 12-31(목)에 나올 것으로 봄(추정). 58차에 한 번 보고 독촉 문안의 숫자 자리를 채운 뒤 닫음.
 
+## 63차 추가: 새 제조물책임법 (2026:1969)에 옛 공제 3 500 kr이 없음 (공개 자료 정리, 법률 자문 아님. 근거 `docs/research/shops-rental-liability-63.md` C절)
+- 선택지 / 현재 최선: 바뀌는 것 없음(49차: Sockel 이름으로 팔고 책임보험과 목공소 분담 합의로 덮음. 보험 견적은 decisions).
+- 읽은 것: lawline.se에 실린 SFS 2026:1969의 전문("Utfärdad 2026-11-26", "Denna lag träder i kraft den 1 januari 2027.", "Genom lagen upphävs produktansvarslagen (1992:18)."). 그 쪽에 "3 500", "självrisk", "avräknas"가 나오지 않음(열람 도구의 확인). 2 kap. 2 §: "sakskada som har orsakats på egendom som inte användes uteslutande för yrkesmässiga ändamål", "… omfattar inte skada på den skadegörande produkten."
+- 정리: 50차의 "공제 조항을 두지 않는다는 취지(법안 기준, 추정)"를 **"공포본의 비공식 게재본에 공제가 없음"**으로 올림. 개인 구매자의 작은 재산 손해도 첫 크로나부터 청구 대상이 될 수 있음(업무용으로만 쓰인 재산과 제품 자체의 손해는 빠짐).
+- 잠재 문제: 첫 납품이 2027년이면 새 법 아래. 보험 문의에 "공제 없음"을 전제로 물을 것.
+- 미확인: 공식 게재본(svenskforfattningssamling.se의 PDF)과의 대조, 위원회 보고(2026/27:CU4)의 설명, 보험 약관이 새 법을 다루는 방식. **이 항목은 여기서 닫음**(공식 PDF의 대조는 보험 견적 때 사람이).
+
 ## 62차 추가: referensränta 2027 상반기 = 2,00 % (공개 자료 정리, 자문 아님. 근거 `docs/research/kkv-studios-referensranta-62.md` B절)
 - 선택지: 없음(법이 정하는 값). 연체 이자를 청구할지는 판매자의 선택.
 - 현재 최선: Riksbank의 표에서 **2027-01-01 | 2,00**, "Gäller för perioden 1 januari – 30 juni 2027", 쪽의 "Uppdaterad 2026-12-30"(https://www.riksbank.se/sv/statistik/rantor-och-valutakurser/referensranta/ 요약 열람: 인용은 원문과 글자가 다를 수 있음). 2026 하반기도 2,00 %. 그러니 2027 상반기의 연체 이자(räntelagen 6 §: referensränta + 8 퍼센트포인트)는 **10,00 %**로 2026 하반기와 같음(34차의 독촉 문안의 틀 그대로, 숫자만 확인됨).
@@ -468,6 +475,7 @@
 - 다음: 같은 쪽의 뒷부분을 한 번 읽고 이 항목을 닫음.
 
 ## 다음 차례
+- 63차 뒤: 새 법의 공제는 닫음. 다음 항목: 벤치에 적용되는 가구 표준(49차부터 넘어옴).
 - 57차 뒤: Riksbank의 2027 상반기 referensränta(12-31 뒤 한 번).
 - 50차 뒤: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 공포본이 검색에 나오면 공제액 조항의 삭제만 대조하고 닫음. 그다음 벤치에 적용되는 가구 표준.
 - 49차 뒤: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 공식 게시본에서 공제액·면책만 한 번 대조하고 닫음. 그다음 벤치에 적용되는 가구 표준.

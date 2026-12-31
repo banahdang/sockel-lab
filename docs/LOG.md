@@ -2,6 +2,58 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-31 12:52 UTC (63차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 62차 항목의 "다음에 볼 것"과 검수 62가 남긴 것. **푸시 권한 통과**(`git push origin main` → 작업 폴더가 fd6bf5f에 머물러 처음에는 "hint: … use 'git pull' before pushing again": 뒤처진 폴더. `git fetch` 뒤 72474fc로 빨리 감고 "Everything up-to-date"). 프로젝트 문서의 갱신 시각이 저장소 data.json(12-31 07:08 UTC)과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(196 → 198개). 메일 0통.
+
+평가(62차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 62차의 판단은 모두 유지. 독립 검수를 받지 않았던 62차의 마지막 고침(d912907)을 이 세션이 화면에서 봄(390 스웨덴어, 개인·수령, 라벨 Åsa): 메시지가 "… 11 875 kr inkl. moms, ingen frakt (hämtas nära Malmö)."와 "vi hämtar nära Malmö, så ingen frakt tillkommer"이고 3D 모델의 그룹이 `g Asa_line1, g Bank_line2`(맞음).
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(열째 바퀴. 전시 디자이너인 동료가 보낸 링크로 9점짜리 주문을 엶: 포디움 400 × 400 × 1000 넷(P-01), 600 × 600 × 800 둘(P-05), 300 × 300 × 1200 하나(P-07), 벤치 1500 × 400 × 450 둘. 흰 스테인·투명 오일, 기관, 배송. 가구를 확인 → 높이가 다른 좌대 하나를 더함 → 기관 정보·전자청구서 → 주소 → 보내기. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0). **opus 비평을 받음**(`docs/design/critique-63.md`: 막힘 열 가지). 스크립트 `docs/design/walk-63.cjs`, 화면 `docs/design/order63-1280-en.png`, `order63-390-sv.png`. 찾은 막힘과 고친 것:
+1. **높이가 다른 좌대 하나를 더하려면 처음부터 다시 구성해야 함**(비평 61의 8위, 비평 63의 6위. 줄의 "Change in 3D"는 그 줄을 바꿀 뿐이고, "Add another piece"는 기본 치수에서 시작) → 줄마다 **"+ Same piece in another height" / "+ Samma möbel i en annan höjd"**(`#height-add-N`): 높이 칸이 그 자리에서 열리고(범위와 "600 mm high: 4 500 kr each."), "Add as a new line"을 누르면 바로 아래에 한 점짜리 새 줄. 폭·깊이·두께·마감은 그대로, 라벨은 옮기지 않음. Enter로 더하고 Escape로 닫음.
+2. **링크로 연 주문이 "무엇이 이미 정해졌고 무엇을 채워야 하는지"를 말하지 않음**(비평 61의 2위, 비평 63의 7위) → 맨 위 안내 아래에 `#link-status`: "Came with the link: 9 pieces on 4 lines, 3 of the lines labelled." / "Left for you to fill in: company or organisation, contact name, e-mail, delivery address."(낱말마다 그 칸으로 가는 단추. 칸을 채우면 줄어들고 다 채우면 "Nothing required is missing. Check the choices, then send."). 빈 칸은 양식의 필수 칸에서 읽음(양식과 어긋날 수 없음).
+3. **공공 기관인데 청구 방식의 기본이 "PDF by email"**(비평 63의 1위. 안내 문장은 "choose E-invoice (Peppol)"이라 말만 함. 기관 번호가 2로 시작하면 바꿔 주는 것은 48차에 있었으나 번호를 적기 전에는 아무 일도 없음) → 안내 옆에 **"Switch to e-invoice (Peppol)" / "Byt till e-faktura (Peppol)"**(`#public-sector-peppol`): 한 번 누르면 Peppol이 골라지고 초점이 그 단추로 감.
+4. **네 점짜리 줄의 라벨 "P-01"이 P-01 ~ P-04인지 넷 다 P-01인지 모름**(비평 63의 3위) → 라벨 칸 아래에 "All 4 pieces on this line carry the mark P-01." / "Alla 4 möbler på raden får märkningen P-01."(`#mark-all-N`. 한 점짜리 줄에는 없음). 번호를 따로 주는 "Give each piece its own number"는 그대로 바로 아래.
+걷기에서 본 그 밖의 것(고치지 않음): 기관의 390 폭 주문 화면이 6,761 px(줄 넷의 묶음이 3,100 px). 하역장이 "street door or loading dock" 한 단추(비평 4위). 날짜 칸에 "설치일"이라는 말이 없음(비평 5위). 운임·운송 일수는 여전히 견적에서(YJ의 값).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 4.
+- 서비스의 폭(나): 고를 수 있는 것 **40 / 46 그대로**(높이 더하기는 조작이지 선택 사양이 아님: 판단). 품목 7종 그대로. **좌대 대여는 계속 두지 않음**: 벤치마크(Event Prop Hire)의 값이 점당 £20 ~ 85(부가세 별도, 1 ~ 3일)이고 운송·보증금·파손은 공개하지 않음 → 24차의 셈을 바꿀 새 값이 없음. PLAN 9절 63차.
+- 자동 연계(다): 따로 다루지 않음. 링크 상자가 구매 담당이 빠뜨린 필수 칸을 보내기 전에 말하고, 공공 기관의 청구 방식이 한 번에 맞음(PDF로 보낸 청구서가 되돌아오는 한 번을 줄임: 측정 없음). 조건 6 / 12 그대로. AUTOMATION 63차 절.
+- 잠재 고객(라): **545 → 550곳**(가게·진열 115 → 120: Visby의 Kvinnfolki, Svenljunga의 Slöjdhuset 49, Örebro의 ZilverZmen, Växjö의 Studio Frydh와 Växjö keramikcenter). 리서치가 낸 8행 가운데 셋(Artea, Yllet Inredning, Munkvalvet)은 넣지 않음(적합도 2이고 대표 경로·주소 미확인). 다섯 가운데 대표 메일이 확인된 곳은 하나(Slöjdhuset 49). KKV Bohuslän·KKV Nordvästra Skåne의 자체 사이트는 검색에 나오지 않음(미확인 그대로). MARKETING 63차 절.
+- 운영(마): **새 제조물책임법 (2026:1969)에 옛 공제 3 500 kr이 없음**(lawline.se에 실린 전문에 "3 500", "självrisk", "avräknas"가 없음: 비공식 게재본, 도구 요약. 공식 SFS PDF와 위원회 보고서는 미대조). 50차의 "법안 기준, 추정"을 "공포본의 비공식 게재본에서 확인"으로 올림. OPS 63차 절.
+- 벤치마크: **Event Prop Hire(영국, 좌대 대여, 24차에 본 곳의 대여 쪽 둘)**: 값은 공개, "Price for 1-3 days dry hire.", 수량을 넣고 "Add to Quote". 지정한 후보 셋은 검색에 나오지 않아 열지 않음. BENCHMARK 63차 절.
+- 테스트 198개(+2: 높이가 다른 줄 더하기, 기술자의 말).
+
+내린 판단(DIRECTION 표에 7줄): 높이 더하기는 바로 아래의 한 점짜리 새 줄이고 라벨은 옮기지 않음 / 링크 상자의 "온 것"은 링크가 실은 그대로(뒤에 더한 줄을 세지 않음), "남은 것"은 양식의 필수 칸에서 읽음 / 공공 부문은 셋째 구매자 유형이 아니라 단추 하나 / 여러 점짜리 줄의 라벨은 자동으로 번호를 매기지 않고 한 줄로 말함 / 좌대 대여는 계속 두지 않음 / 리서치의 8행 가운데 5행만 / 비평 63의 2·4·5·7·8·9·10위는 64차부터.
+
+### 검수 목록 (63차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2026-12-31에 잼. **자리는 문서 좌표**(`getBoundingClientRect()`의 left·top에 scrollX·scrollY를 더함. 검수 62의 요청)이고, 줄의 "Details" / "Detaljer och ritning"(`#line-more-N`)을 모두 연 상태. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-63.cjs`)
+HALL = `?order&items=podium.400.400.1000.18.white.domino*4*P-01~podium.600.600.800.18.white.domino*2*P-05~podium.300.300.1200.18.white.domino*1*P-07~bench.1500.400.450.24.oil.domino*2&buyer=organisation`
+1. `HALL`을 열면 "This order was opened from a link. …" 아래에 `#link-status`(1280에서 (64, 266) 687 × 61, 390에서 (20, 263) 350 × 120, 320에서 (20, 288) 280 × 139): `#link-came` "Came with the link: 9 pieces on 4 lines, 3 of the lines labelled." / "Följde med länken: 9 möbler på 4 rader, 3 av raderna märkta." 그리고 `#link-left` "Left for you to fill in: company or organisation, contact name, e-mail, delivery address." / "Kvar för er att fylla i: företag eller organisation, kontaktperson, e-post, leveransadress."
+2. 1번의 `#link-left` 안의 낱말은 단추: 누르면 그 칸에 초점. `organisation`·`name`을 채우면 줄이 "… e-mail, delivery address."로 줄고, `email`·`deliveryAddress`까지 채우면 "Nothing required is missing. Check the choices, then send." / "Inget obligatoriskt saknas. Kontrollera valen och skicka sedan."
+3. `HALL`의 첫 줄(4점, 라벨 P-01)의 라벨 칸 아래에 `#mark-all-1` "All 4 pieces on this line carry the mark P-01." / "Alla 4 möbler på raden får märkningen P-01."(1280에서 (208, 579) 420 × 15, 390에서 (106, 638) 264 × 15). 셋째 줄(한 점, P-07)에는 `#mark-all-3`이 없음.
+4. 줄마다 `#height-add-N` "+ Same piece in another height" / "+ Samma möbel i en annan höjd"(첫 줄: 1280에서 (208, 654) 206 × 40, 390에서 (106, 713) 212 × 40, 320에서 (106, 845) 194 × 46).
+5. `#height-add-1`을 누르면 `#height-form-1`이 열리고 초점이 `#height-input-1`, 안내 `#height-hint-1` "300 to 1200 mm, in 10 mm steps." / "300 till 1200 mm, i steg om 10 mm.", `#height-do-1`("Add as a new line" / "Lägg till som ny rad")은 꺼져 있음. 1000을 적으면 "… That is the height this line already has." / "… Den höjden har raden redan."(단추는 꺼진 채), 600을 적으면 "… 600 mm high: 4 500 kr each." / "… 600 mm hög: 4 500 kr per styck."
+6. 5번에서 `#height-do-1`을 누르면 둘째 줄이 "400 × 400 × 600 mm", 수량 1인 새 줄이 되고(줄 다섯: 1000 q4, 600 q1, 800 q2, 1200 q1, 벤치 q2), `#height-added` "Line added below: 1 × Podium 400 × 400 × 600." / "Raden lades till nedanför: 1 × Podium 400 × 400 × 600."에 초점, 라벨은 `mark-1`=P-01, `mark-3`=P-05, `mark-4`=P-07(새 줄에는 라벨 없음), `#link-came`은 여전히 "9 pieces on 4 lines".
+7. 높이 칸에서 Escape를 누르면 칸이 닫히고 초점이 `#height-add-N`으로 돌아감. 20000을 적으면 안내가 "… 1200 mm high: 7 450 kr each."(600 × 600 줄에서: 범위의 끝으로 맞춤)이고 Enter로 "Line added below: 1 × Podium 600 × 600 × 1200."
+8. `HALL`의 "How do you want the invoice?" 아래 `#public-hint`가 "PDF by email suits most small companies. Public sector (municipality, region, state): a PDF is normally not accepted." / "PDF via e-post passar de flesta mindre företag. Offentlig sektor (kommun, region, stat): PDF godtas normalt inte."이고 그 옆에 `#public-sector-peppol` "Switch to e-invoice (Peppol)" / "Byt till e-faktura (Peppol)"(줄을 더하지 않은 `HALL`에서 1280은 (854, 562) 160 × 40, 390은 (20, 4257) 142 × 40). 누르면 `#invoice-peppol`이 눌린 상태(aria-pressed true)이고 초점이 거기로, 단추는 사라지고, `#link-left`에 "organisation number" / "organisationsnummer"가 더해짐.
+9. `npm test` 198개 통과. 그 가운데 "session 63" 묶음(테스트 둘).
+10. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 `HALL`(줄을 더하고 칸을 채운 뒤)과 보낸 뒤 화면. 링크가 아닌 주문(구성기에서 "Add to order"로 담은 것)에는 `#link-status`가 없고 `#height-add-1`은 있음.
+
+막힌 것(오류 문구)
+- 리서치(sonnet): 웹 호출 30 / 30(잠재 고객에 25를 써 벤치마크 3, 법 2). 오류로 실패한 열람 0. **벤치마크의 지정 후보 셋은 검색 결과에 나오지 않아 열지 않음**, 스웨덴의 대여 업체는 검색하지 못함. 대여의 운송·보증금·파손·최소 주문·하중은 미확인. 새 5곳은 모두 열람 도구의 요약이고 둘은 제3자 안내 쪽만, 대표 메일 확인은 하나. Helsingborg·Halmstad·Kalmar·Linköping·Borås 시내·Ystad에서는 새 가게를 확인하지 못함. KKV 두 곳의 자체 사이트 미확인. 법은 비공식 게재본(lawline.se)만.
+- 이 세션의 한계: opus 비평은 고치기 전의 캡처만 봄(숨은 묶음, 보낸 뒤 화면은 보지 않음). 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장은 원어민 검토 아님. 자동 연계(다)는 따로 다루지 않음. 비평 63의 2위(참조 코드와 PO 번호), 4위(하역장), 5위(설치일), 7위의 나머지(보내기 위의 요약), 8위(마감 일괄을 접기), 9위(물을 곳의 말의 자리), 10위(Podium / plinth), 휴대폰 주문 화면의 길이(6,761 px), 비평 61의 10위(전체 도면의 글자 크기)는 하지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (64차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 검수 63이 남긴 것(아래 검수 결과).
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(열째 바퀴). 비평 63의 남은 것을 순위대로: 하역장을 제 선택지로(4위: 링크의 `c=`와 작업 지시서에 걸림), "Installation starts"가 앞에 오는 날짜 묶음(5위), 보내기 위의 요약(7위), 마감 일괄 바꾸기를 닫힌 묶음으로(8위), 참조 코드(2위), Podium / plinth(10위: 판단부터). 휴대폰 주문 화면 줄이기(비평의 목록: 줄 접기, 더하기 링크 일곱을 하나로, 파일 줄을 보내기 아래로).
+- 벤치마크: 스웨덴어 "hyra podium / piedestal" 검색 한 번(북유럽의 대여 값이 나오면 대여 ROI를 다시 셈. 나오지 않으면 대여는 닫음).
+- 자동 연계: 답 쪽 요약의 가구 목록과 프로젝트 이름(링크의 꼴). 운송 일수가 오면 날짜 판정의 예 / 아니오.
+- 잠재 고객: 다음 세그먼트는 스웨덴의 대학·학생(89곳). 가게·진열은 Helsingborg·Halmstad·Kalmar·Linköping을 한 번 더. 새 5곳 가운데 대표 경로가 없는 넷의 자체 사이트.
+- 운영: 새 법의 공제는 닫음(공식 PDF 대조는 보험 견적 때 사람이). 다음 항목: 벤치에 적용되는 가구 표준(49차부터 넘어옴).
+
 ## 2026-12-31 06:52 UTC (62차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

@@ -444,6 +444,13 @@
 - 겹침: Konsthantverkarna Karlstad(P-257), Tullhuset Living(P-414), Galleri Sander(P-286)는 이미 있어 넣지 않음. Värmlands Museum의 가게는 P-161의 비고로.
 - 찾지 못함: 안경 부티크, Sundsvall Stenstan의 2026년 새 가게 이름(기사 열람 실패).
 
+## 63차 추가: 공예 가게와 공동 가게, 스웨덴의 중간 도시 (근거 `docs/research/shops-rental-liability-63.md` A절. 모두 열람 도구의 요약)
+- 넣은 것(P-546 ~ P-550, 가게·진열 115 → 120): Visby의 Kvinnfolki(여성 공예가의 공동 가게, 적합도 4, 대표 경로 미확인), Svenljunga의 Slöjdhuset 49(공예가 약 20명의 공동 가게, 적합도 4, 가게 이름의 메일), Örebro의 ZilverZmen(은세공), Växjö의 Studio Frydh와 Växjö keramikcenter(적합도 3).
+- 넣지 않은 것: Artea Keramik & Design(매장 주소 미확인), Visby의 Yllet Inredning·Munkvalvet(실·직물·양가죽: 선반과 걸이 위주, 대표 경로 미확인). Lund의 LundaCraft는 상설 가게가 아니라 협회의 기간 전시·팝업이라 이번에는 넣지 않음(다음에 "기타"로 볼 후보). Bollerup·Hammenhög의 둘은 연락처가 휴대전화뿐이라 뺌.
+- 읽은 것: 중간 도시의 공예 가게는 공동 운영(여럿이 한 가게)이 많고, 사는 것은 좌대보다 받침·낮은 단. 무엇을 언제 사는지(가게 개편, 여름 철 시작 전)는 이번 쪽들에서 확인하지 못함(미확인). 22차의 판단(가게에는 값으로 다투지 않고 "갤러리 같은 진열"로만 말함)은 그대로.
+- 광고 경로: 새로 볼 것 없음(지역 관광 안내 쪽 vastsverige.com, visitsmaland.se, gotland.cc가 가게를 찾는 출처로 쓸 만함: 광고 지면 여부는 미확인).
+- 63차 뒤: Helsingborg·Halmstad·Kalmar·Linköping·Borås 시내·Ystad는 새 가게를 확인하지 못함(한 번 더). KKV Bohuslän·KKV Nordvästra Skåne의 자체 사이트는 검색에 나오지 않음(미확인 그대로). 다음 세그먼트는 스웨덴의 대학·학생.
+
 ## 62차 추가: 작가 공동 작업장(KKV)과 아틀리에 협회, 스웨덴 남부·서부 (근거 `docs/research/kkv-studios-referensranta-62.md` A절. 모두 요약 열람 2026-12-31)
 - 어디서 찾는가: Region Skåne의 자원센터·공동 작업장 보고서(2021)와 Malmö stad의 자원센터 쪽이 출발점. 이름은 "KKV <도시>", "ateljéförening", "kollektivverkstad". 새 6곳(P-540 ~ P-545): Malmö의 KKV Textiltryck(자체 갤러리 Textilkoll)·KKV Grafik·KKV Monumental, Ängelholm의 KKV Nordvästra Skåne, Hamburgsund의 KKV Bohuslän(갤러리·야외 조각전), Göteborg의 Konstepidemin(작가 120명 넘음, 전시 공간 셋).
 - 무엇을 사는가(추정): 작업장 자체는 좌대를 잘 사지 않음(Monumental은 목공방이 있어 직접 만듦). 사는 쪽은 자체 갤러리(Textilkoll, Konstepidemin, KKV Bohuslän)와 그곳에서 전시하는 회원 작가 개인. 작업장은 판매처보다 **회원 작가에게 닿는 통로**(게시판·회원 소식)로 봄: 광고 값·게재 조건은 미확인, 집행하지 않음.

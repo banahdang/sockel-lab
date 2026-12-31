@@ -2729,3 +2729,38 @@ describe('session 62', () => {
     expect(orderObj([{ design: { product: 'podium', width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw', joinery: 'domino' } as never, name: 'Åsa Björk', qty: 1 }], 't')).toContain('g Asa_Bjork_line1')
   })
 })
+
+describe('session 63', () => {
+  it('adds the same piece in another height as a new line right below', async () => {
+    const { addHeightVariant } = await import('./cart')
+    const base = { product: 'podium', width: 400, depth: 400, height: 1000, thickness: 18, finish: 'white', joinery: 'domino' } as never
+    const bench = { product: 'bench', width: 1500, depth: 400, height: 450, thickness: 24, finish: 'oil', joinery: 'domino' } as never
+    const items = [{ design: base, qty: 4, mark: 'P-01' }, { design: bench, qty: 2 }]
+    const next = addHeightVariant(items, 0, 804)
+    expect(next).toHaveLength(3)
+    expect(next[0]).toEqual(items[0])
+    expect(next[1].qty).toBe(1)
+    expect(next[1].mark).toBeUndefined()
+    expect(next[1].design.height).toBe(800) // fitted to the 10 mm step
+    expect(next[1].design.width).toBe(400)
+    expect(next[1].design.finish).toBe('white')
+    expect(next[2]).toEqual(items[1])
+    // out of range is fitted to the product's limit, the same height and a missing line change nothing
+    expect(addHeightVariant(items, 0, 5000)[1].design.height).toBe(productById('podium').ranges.height.max)
+    expect(addHeightVariant(items, 0, 1000)).toBe(items)
+    expect(addHeightVariant(items, 7, 800)).toBe(items)
+    expect(addHeightVariant(items, 0, NaN)).toBe(items)
+  })
+  it('has the technician walk wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en').order
+    const sv = dictFor('sv').order
+    expect(en.linkCame(9, 4, 3)).toBe('Came with the link: 9 pieces on 4 lines, 3 of the lines labelled.')
+    expect(en.linkCame(1, 1, 0)).toBe('Came with the link: 1 piece on 1 line.')
+    expect(sv.linkCame(9, 4, 3)).toBe('Följde med länken: 9 möbler på 4 rader, 3 av raderna märkta.')
+    expect(en.markAll(4, 'P-01')).toBe('All 4 pieces on this line carry the mark P-01.')
+    expect(sv.heightPrice(800, '5 100 kr')).toBe('800 mm hög: 5 100 kr per styck.')
+    expect(Object.keys(en.linkLeftNames).sort()).toEqual(Object.keys(sv.linkLeftNames).sort())
+    expect(en.publicSectorShort).not.toContain('choose')
+  })
+})

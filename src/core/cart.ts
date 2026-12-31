@@ -118,6 +118,19 @@ export function splitLine(items: OrderItem[], index: number): OrderItem[] {
 }
 
 /**
+ * Session 63 (critique 61 no. 8, critique 63 no. 6): the same piece in another height as a new line
+ * right below, one piece, without a trip through the 3D view. The height is fitted to the product's
+ * range and step. Returns the list unchanged when the line does not exist or the height is the same.
+ */
+export function addHeightVariant(items: OrderItem[], index: number, heightMm: number): OrderItem[] {
+  const it = items[index]
+  if (!it || !Number.isFinite(heightMm)) return items
+  const design = normalise({ ...it.design, height: heightMm })
+  if (design.height === it.design.height) return items
+  return [...items.slice(0, index + 1), { design, qty: 1 }, ...items.slice(index + 1)]
+}
+
+/**
  * The whole order as one link (session 23), so the person who designs the pieces can hand the
  * order to the person who places it without retyping or e-mailing a list. One item is
  * `product.w.d.h.t.finish.joinery*qty`, items are joined with `~`. A line's mark (session 31)

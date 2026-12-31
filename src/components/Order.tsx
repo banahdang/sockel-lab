@@ -3,11 +3,11 @@ import { costs, currency, finishes } from '../config/pricing'
 import { accessOptions, cableOptions, cableSizes, edgeOptions, invoiceOptions, packingOptions, placementOptions, speedOptions, type AccessId, type CableId, type EdgeId, type InvoiceId, type PackingId, type PlacementId, type SpeedId } from '../config/options'
 import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
-import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, LINK_MAX_LINES, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
+import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, LINK_MAX_LINES, canSplitLine, splitLine, addHeightVariant, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
 import { readRequestPaste, pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, quoteDayWarnings, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
 import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg, orderObj } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
-import { quote } from '../core/quote'
+import { normalise, quote } from '../core/quote'
 import { approveBy, leaveBy, workingDayBefore, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
@@ -764,6 +764,20 @@ export function Order() {
   const [markOpen, setMarkOpen] = useState<number[]>([])
   const [linkCopied, setLinkCopied] = useState(false)
   const [removedNote, setRemovedNote] = useState('')
+  /** Session 63: the line whose "another height" field is open, and what is typed in it. */
+  const [heightOpen, setHeightOpen] = useState<{ index: number; value: string } | null>(null)
+  const [heightNote, setHeightNote] = useState('')
+  /** Session 63: the required fields that are still empty, read from the form itself, for the box on an order opened from a link. */
+  const [missing, setMissing] = useState<{ name: string; label: string }[]>([])
+  useEffect(() => {
+    const list: { name: string; label: string }[] = []
+    document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('form.order-form [required]').forEach((el) => {
+      const empty = el instanceof HTMLInputElement && el.type === 'checkbox' ? !el.checked : el.value.trim() === ''
+      if (!empty || !el.name || list.some((m) => m.name === el.name)) return
+      list.push({ name: el.name, label: (el.closest('label')?.firstChild?.textContent ?? el.name).trim() || el.name })
+    })
+    setMissing((old) => (old.map((m) => m.name).join('|') === list.map((m) => m.name).join('|') ? old : list))
+  })
   const [contact, setContact] = useState(loadContactDraft)
   useEffect(() => saveContactDraft(contact), [contact])
   const [project, setProject] = useState(() => (linkedNote ? linkedNote.project : loadProject()))
@@ -1266,6 +1280,25 @@ export function Order() {
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
+  /** Session 63: adds the same piece in the typed height as a new line below; the note says which line, and the focus goes to it. */
+  const addHeight = (index: number) => {
+    const it = items[index]
+    const typed = heightOpen?.index === index && heightOpen.value.trim() !== '' ? Number(heightOpen.value) : NaN
+    if (!it || !Number.isFinite(typed)) return
+    const next = addHeightVariant(items, index, typed)
+    if (next === items) return
+    const nd = next[index + 1].design
+    setItems(next)
+    setRawUndo(null)
+    setMarkOpen((list) => list.map((i) => (i > index ? i + 1 : i)))
+    setHeightOpen(null)
+    setHeightNote(o.heightAdded(`1 × ${t.products[nd.product].name} ${nd.width} × ${nd.depth} × ${nd.height}`))
+    requestAnimationFrame(() => document.getElementById('height-added')?.focus())
+  }
+  const closeHeight = (index: number) => {
+    setHeightOpen(null)
+    requestAnimationFrame(() => document.getElementById(`height-add-${index + 1}`)?.focus())
+  }
   /** Session 36: one line of N becomes N lines of one, each with its mark field open. */
   const split = (index: number) => {
     const n = items[index]?.qty ?? 1
@@ -1837,6 +1870,7 @@ export function Order() {
           )}
           {emptyWithdrawn !== '' && <p className="replaces-line" id="empty-withdrawn" role="status" tabIndex={-1}>{o.withdrawnLine(emptyWithdrawn)}</p>}
           {keptNote !== '' && replaces === '' && <p className="muted small" id="empty-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
+          {heightNote !== '' && <p className="muted small" id="height-added" role="status" tabIndex={-1}>{heightNote}</p>}
           {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{removedRestored ? o.lineRestored(removedNote) : o.lineRemoved(removedNote)}{removedUndo && removedUndo.sig === linesSig(items) && <>{' '}<button type="button" className="linklike no-print" id="line-removed-undo" onClick={undoRemove}>{o.lineRemovedUndo}</button></>}</p>}
           {asideNote}
           <a className="cta" href="/#pieces">
@@ -1861,6 +1895,7 @@ export function Order() {
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
           {asideNote}
+          {heightNote !== '' && <p className="muted small" id="height-added" role="status" tabIndex={-1}>{heightNote}</p>}
           {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{removedRestored ? o.lineRestored(removedNote) : o.lineRemoved(removedNote)}{removedUndo && removedUndo.sig === linesSig(items) && <>{' '}<button type="button" className="linklike no-print" id="line-removed-undo" onClick={undoRemove}>{o.lineRemovedUndo}</button></>}</p>}
           {replaces !== '' && items.length > 0 && (
             <p className="replaces-line no-print" id="replaces-top" role="status" tabIndex={-1}>
@@ -1883,6 +1918,32 @@ export function Order() {
           )}
           {keptNote !== '' && replaces === '' && replaceAsk === '' && <p className="muted small no-print" id="replaces-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
           {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => { setProjectWas(project); setProject(''); requestAnimationFrame(() => document.getElementById('link-project-undo')?.focus()) }}>{o.orderLinkProjectClear}</button>{' '}</>}{project === '' && projectWas !== '' && <><span id="link-project-removed">{o.orderLinkProjectRemoved}</span> <button type="button" className="linklike no-print" id="link-project-undo" onClick={() => { setProject(projectWas); setProjectWas(''); requestAnimationFrame(() => document.getElementById('link-project-clear')?.focus()) }}>{o.undo}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
+          {/* Session 63 (critique 61, no. 2): what the link already carried and which required fields are still empty, each a jump to its field. */}
+          {linked && (
+            <ul className="muted small link-status no-print" id="link-status">
+              <li id="link-came">{o.linkCame(linked.reduce((n, it) => n + it.qty, 0), linked.length, linked.filter((it) => it.mark).length)}</li>
+              <li id="link-left">
+                {missing.length === 0 ? o.linkNothingLeft : (
+                  <>
+                    {o.linkLeft}{' '}
+                    {missing.map((m, i) => (
+                      <span key={m.name}>
+                        {i > 0 ? ', ' : ''}
+                        <button type="button" className="linklike" onClick={() => {
+                            const el = document.querySelector<HTMLElement>(`form.order-form [name="${m.name}"]`)
+                            el?.closest('details')?.setAttribute('open', '')
+                            el?.focus()
+                          }}>
+                          {o.linkLeftNames[m.name] ?? m.label}
+                        </button>
+                      </span>
+                    ))}
+                    .
+                  </>
+                )}
+              </li>
+            </ul>
+          )}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null
@@ -1900,6 +1961,11 @@ export function Order() {
             const finish = finishes.find((f) => f.id === d.finish)!
             // Session 44: line buttons name their piece, so a list of five "Remove" buttons is not five identical words to a screen reader.
             const pieceName = `${t.products[product.id].name} ${d.width} × ${d.depth} × ${d.height}`
+            const heightRange = product.ranges.height
+            // Session 63: the design the open "another height" field would add; null while empty, not a number, or the same height.
+            const heightTyped = heightOpen?.index === index && heightOpen.value.trim() !== '' ? Number(heightOpen.value) : NaN
+            const heightFit = Number.isFinite(heightTyped) ? normalise({ ...d, height: heightTyped }) : null
+            const heightDesign = heightFit && heightFit.height !== d.height ? heightFit : null
             return (
               <article key={`${index}|${designToQuery(d)}`} className={`order-item${lineOpen.includes(lineKey(item)) || item.mark || markOpen.includes(index) ? ' line-open' : ''}`}>
                 <a className="order-thumb" href={`?${designToQuery(d)}&line=${index + 1}`} aria-label={t.products[product.id].name}>
@@ -1962,6 +2028,11 @@ export function Order() {
                           {o.markHint}
                         </span>
                       )}
+                      {item.mark && item.qty > 1 && (
+                        <span className="field-hint" id={`mark-all-${index + 1}`}>
+                          {o.markAll(item.qty, item.mark)}
+                        </span>
+                      )}
                     </label>
                   ) : (
                     <p className="mark-add line-detail">
@@ -1979,6 +2050,37 @@ export function Order() {
                     <p className="mark-add split-line no-print line-detail">
                       <button type="button" className="linklike" id={`split-${index + 1}`} onClick={() => split(index)}>
                         {o.splitLine}
+                      </button>
+                    </p>
+                  )}
+                  {/* Session 63: the same piece in another height, as a new line right below. */}
+                  {heightOpen?.index === index ? (
+                    <div className="height-add line-detail no-print" id={`height-form-${index + 1}`}>
+                      <label>
+                        <span>{o.heightLabel}</span>
+                        <input type="number" inputMode="numeric" id={`height-input-${index + 1}`} min={heightRange.min} max={heightRange.max} step={heightRange.step} value={heightOpen.value} aria-describedby={`height-hint-${index + 1}`}
+                          onChange={(e) => setHeightOpen({ index, value: e.target.value })}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addHeight(index) } else if (e.key === 'Escape') closeHeight(index) }} />
+                      </label>{' '}
+                      <button type="button" className="secondary" id={`height-do-${index + 1}`} disabled={heightDesign === null} onClick={() => addHeight(index)}>
+                        {o.heightAddDo}
+                      </button>{' '}
+                      <button type="button" className="linklike" id={`height-cancel-${index + 1}`} onClick={() => closeHeight(index)}>
+                        {o.heightCancel}
+                      </button>
+                      <span className="field-hint" id={`height-hint-${index + 1}`} aria-live="polite">
+                        {o.heightRange(heightRange.min, heightRange.max, heightRange.step)}{' '}
+                        {heightOpen.value.trim() === '' ? '' : heightDesign === null ? o.heightSame : o.heightPrice(heightDesign.height, shown(quote(heightDesign).priceExVat))}
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="mark-add height-add-open no-print line-detail">
+                      <button type="button" className="linklike" id={`height-add-${index + 1}`} onClick={() => {
+                          setHeightOpen({ index, value: '' })
+                          setHeightNote('')
+                          requestAnimationFrame(() => document.getElementById(`height-input-${index + 1}`)?.focus())
+                        }}>
+                        + {o.heightAdd}
                       </button>
                     </p>
                   )}
@@ -2470,7 +2572,7 @@ export function Order() {
                   {o.invoiceHow}
                 </p>
                 {/* Session 54 (gallery owner walk): a company whose number says it is not a public body is not told about the public sector. */}
-                {orgNumberDigits(invoiceDraft.orgNumber) !== '' && !isPublicBodyNumber(invoiceDraft.orgNumber) ? null : <p className="field-hint public-hint" id="public-hint">{o.publicHint}</p>}
+                {orgNumberDigits(invoiceDraft.orgNumber) !== '' && !isPublicBodyNumber(invoiceDraft.orgNumber) ? null : <p className="field-hint public-hint" id="public-hint">{invoice === 'peppol' ? o.publicHint : <>{o.publicSectorShort}{' '}<button type="button" className="linklike" id="public-sector-peppol" onClick={() => { setInvoice('peppol'); requestAnimationFrame(() => document.getElementById('invoice-peppol')?.focus()) }}>{o.publicBodySwitch}</button></>}</p>}
                 <div className="choices choices-4">
                   {invoiceOptions.map((id) => (
                     <button type="button" key={id} id={`invoice-${id}`} className={invoice === id ? 'on' : ''} aria-pressed={invoice === id} onClick={() => setInvoice(id)}>

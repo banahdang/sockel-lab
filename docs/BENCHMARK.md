@@ -742,6 +742,16 @@ Sockel에 쓴 것(39차)
 - Sockel과 견줌: 값이 바로 나오고 큰 주문만 견적으로 넘기는 꼴은 Sockel과 같음. 하중은 시험한 모델에만 수치를 적음: Sockel이 시험 전에 수치를 넣지 않는 것과 맞음. 새로 쓸 것: 없음(바퀴는 PLAN 9절의 후보에 이미 있음, 값이 와야 셈).
 - 60차 뒤: 가게용 집기의 갈래는 닫음(표준품의 장바구니 판매라 맞춤 구성기와 다름). 다음은 스칸디나비아의 맞춤 합판 가구 구성기 한 곳(59차에서 넘어옴).
 
+## 63차 추가: 좌대 대여 한 곳, Event Prop Hire (영국. 근거 `docs/research/shops-rental-liability-63.md` B절. 요약 열람 2026-12-31: 인용은 원문과 글자가 다를 수 있음)
+- 연 곳: https://www.eventprophire.com/product-category/themed-decor-and-props/backdrops-and-sets/plinths-and-columns/plinths/ 와 상품 쪽 하나(pallet-poseur-plinth). 62차가 남긴 후보 셋(cityfurniturehireltd.com, plinthsandpedestals.co.uk, dressityourself.co.uk)은 이번 검색 결과에 나오지 않아 열지 않음.
+- 구성기: 없음. 목록 49개(gloss, stone effect, concrete, cedar wood, pallet, mirrored, glitter 등)에서 고름. 치수는 일부만 이름에 있고 상품 쪽은 "Contact for details".
+- 값 표시: 온라인 공개. 점당 £20 ~ £85 ex VAT, 상품 쪽에 "£72.00 inc VAT" / "£60.00 ex VAT"처럼 두 값. 기간은 "Price for 1-3 days dry hire." 하나.
+- 주문 방식: 수량을 넣고 "Add to Quote"(견적 바구니). 전화가 함께 있음.
+- 운송·보증금·파손·최소 주문·하중: 열람한 두 쪽에 없음(미확인).
+- 쓸 것: 없음(새로 구현하지 않음). 부가세 두 값을 나란히 적는 것은 21·60차에 이미 있음. 대여는 두지 않음(PLAN 9절 63차).
+- 이번에 구현한 것의 출처는 벤치마크가 아니라 비평 61·63(높이 더하기, 링크 상자, 공공 부문의 한 번 누르기, 라벨 한 줄).
+- 63차 뒤: 스웨덴어 "hyra podium / piedestal" 검색 한 번. 나오지 않으면 대여는 닫음.
+
 ## 62차 추가: 새로 연 곳 없음 (근거 `docs/research/kkv-studios-referensranta-62.md` C절)
 - 리서치가 웹 호출 30을 잠재 고객과 referensränta에 다 써 벤치마크는 검색 한 번뿐: 어떤 쪽도 열지 못함. 구성기·값 표시·주문 방식·선택 사양은 모두 **미확인**.
 - 검색 결과에 나온 후보 셋(미열람, 좌대 대여): cityfurniturehireltd.com의 "1100mm white exhibition plinth hire", plinthsandpedestals.co.uk, dressityourself.co.uk의 "art exhibition display plinths". 63차에 하나를 열어 대여의 값·기간·반납을 봄(학생에게는 사는 것보다 빌리는 것이 맞을 수 있음: 추정).
