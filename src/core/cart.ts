@@ -261,12 +261,14 @@ export interface LinkNote {
 }
 export const PROJECT_MAX = 60
 export const cleanProject = (s: string | null | undefined) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trimStart().slice(0, PROJECT_MAX)
+/** A calendar day that exists: 2027-02-31 is not one (Date.parse would roll it over to March). Verification 61. */
+export const realDay = (iso: string | null | undefined): iso is string => !!iso && ISO_DAY.test(iso) && !Number.isNaN(Date.parse(`${iso}T00:00:00Z`)) && new Date(`${iso}T00:00:00Z`).toISOString().slice(0, 10) === iso
 export function noteToLink(n: LinkNote): string {
   const q = new URLSearchParams()
   if (cleanProject(n.project).trim() !== '') q.set('pn', cleanProject(n.project).trim())
   if (/^\d{1,4}$/.test(n.heaviest)) q.set('kg', n.heaviest)
   if (cleanProject(n.cablePieces).trim() !== '') q.set('cp', n.cablePieces.replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80))
-  if (n.quoteBy && ISO_DAY.test(n.quoteBy) && !Number.isNaN(Date.parse(n.quoteBy))) q.set('qb', n.quoteBy)
+  if (realDay(n.quoteBy)) q.set('qb', n.quoteBy)
   if (n.travel === 'packaging' || n.travel === 'flat') q.set('tr', n.travel)
   const out = q.toString()
   return out ? `&${out}` : ''
@@ -278,7 +280,7 @@ export function noteFromLink(search: string): LinkNote {
     project: cleanProject(q.get('pn')).trim(),
     heaviest: /^\d{1,4}$/.test(kg) ? kg : '',
     cablePieces: (q.get('cp') ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80),
-    quoteBy: ISO_DAY.test(q.get('qb') ?? '') && !Number.isNaN(Date.parse(q.get('qb') ?? '')) ? (q.get('qb') as string) : '',
+    quoteBy: realDay(q.get('qb')) ? (q.get('qb') as string) : '',
     travel: ['packaging', 'flat'].includes(q.get('tr') ?? '') ? (q.get('tr') as string) : '',
   }
 }

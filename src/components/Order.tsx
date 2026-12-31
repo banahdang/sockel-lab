@@ -1856,7 +1856,7 @@ export function Order() {
             </div>
           )}
           {keptNote !== '' && replaces === '' && replaceAsk === '' && <p className="muted small no-print" id="replaces-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
-          {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => { setProjectWas(project); setProject(''); requestAnimationFrame(() => document.getElementById('link-project-undo')?.focus()) }}>{o.orderLinkProjectClear}</button>{' '}</>}{project === '' && projectWas !== '' && <><span id="link-project-removed">{o.orderLinkProjectRemoved}</span> <button type="button" className="linklike no-print" id="link-project-undo" onClick={() => { setProject(projectWas); setProjectWas('') }}>{o.undo}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
+          {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => { setProjectWas(project); setProject(''); requestAnimationFrame(() => document.getElementById('link-project-undo')?.focus()) }}>{o.orderLinkProjectClear}</button>{' '}</>}{project === '' && projectWas !== '' && <><span id="link-project-removed">{o.orderLinkProjectRemoved}</span> <button type="button" className="linklike no-print" id="link-project-undo" onClick={() => { setProject(projectWas); setProjectWas(''); requestAnimationFrame(() => document.getElementById('link-project-clear')?.focus()) }}>{o.undo}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null
@@ -2184,7 +2184,8 @@ export function Order() {
               </span>
             )}
             {/* Session 61 (critique 61, no. 1): the answer about the date in words that can be passed on to a client or a colleague. */}
-            {needed !== '' && !yearTyping && !pastDate && (
+            {/* Verification 61: not offered where the verdict speaks to the person at the form ("choose … in the form", "Is that day an opening?"). */}
+            {needed !== '' && !yearTyping && !pastDate && !receiveAfterOpening && !tight && approval !== '' && !approvalSoon && !collectOpeningOnly && (
               <button type="button" className="linklike" id="strip-copy" aria-live="polite" onClick={async () => {
                   const text = `${document.getElementById('ready-strip')?.textContent ?? ''} ${(document.getElementById('strip-verdict')?.firstChild?.textContent ?? '').trim()}`.trim()
                   try {
@@ -2274,7 +2275,7 @@ export function Order() {
                 <span>
                   {o.projectName} <span className="opt">{o.optional}</span>
                 </span>
-                <input type="text" id="project-name" maxLength={PROJECT_MAX} autoComplete="off" value={project} onChange={(e) => setProject(cleanProject(e.target.value))} />
+                <input type="text" id="project-name" maxLength={PROJECT_MAX} autoComplete="off" value={project} onChange={(e) => { setProjectWas(''); setProject(cleanProject(e.target.value)) }} />
                 <span className="field-hint">{o.projectHint}</span>
               </label>
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">

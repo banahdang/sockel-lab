@@ -2662,6 +2662,9 @@ describe('session 61', () => {
     expect(noteFromLink(`?order${q}`)).toEqual({ project: 'Tävling Göteborg', heaviest: '', cablePieces: 'P-02', quoteBy: '2027-01-20', travel: 'packaging' })
     expect(noteFromLink('?order&qb=tomorrow&tr=yes')).toEqual({ project: '', heaviest: '', cablePieces: '', quoteBy: '', travel: '' })
     expect(noteToLink({ project: '', heaviest: '', cablePieces: '', quoteBy: '2027-13-45', travel: 'x' })).toBe('')
+    // verification 61: a day that does not exist is not carried or read
+    expect(noteToLink({ project: '', heaviest: '', cablePieces: '', quoteBy: '2027-02-31', travel: '' })).toBe('')
+    expect(noteFromLink('?order&qb=2027-02-31').quoteBy).toBe('')
   })
   it('has the architect walk wording in both languages (critique 61)', async () => {
     const { dictFor } = await import('../i18n')
