@@ -765,19 +765,26 @@ export function Order() {
   const [linkCopied, setLinkCopied] = useState(false)
   const [removedNote, setRemovedNote] = useState('')
   /** Session 63: the line whose "another height" field is open, and what is typed in it. */
-  const [heightOpen, setHeightOpen] = useState<{ index: number; value: string } | null>(null)
-  const [heightNote, setHeightNote] = useState('')
+  const [heightRaw, setHeightRaw] = useState<{ index: number; value: string; sig: string } | null>(null)
+  /** Verification 63: the note about the added line sits on that line (it used to sit above the list, so the page jumped to the top). */
+  const [heightNote, setHeightNote] = useState<{ index: number; key: string; text: string } | null>(null)
   /** Session 63: the required fields that are still empty, read from the form itself, for the box on an order opened from a link. */
   const [missing, setMissing] = useState<{ name: string; label: string }[]>([])
-  useEffect(() => {
+  // Verification 63: a field counts as left while the browser calls it invalid (an empty field, an unticked box, "bad" as an e-mail), and
+  // ticking a box (which changes no React state) is seen too.
+  const readMissing = () => {
     const list: { name: string; label: string }[] = []
     document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('form.order-form [required]').forEach((el) => {
-      const empty = el instanceof HTMLInputElement && el.type === 'checkbox' ? !el.checked : el.value.trim() === ''
-      if (!empty || !el.name || list.some((m) => m.name === el.name)) return
+      if (el.validity.valid || !el.name || list.some((m) => m.name === el.name)) return
       list.push({ name: el.name, label: (el.closest('label')?.firstChild?.textContent ?? el.name).trim() || el.name })
     })
     setMissing((old) => (old.map((m) => m.name).join('|') === list.map((m) => m.name).join('|') ? old : list))
-  })
+  }
+  useEffect(readMissing)
+  useEffect(() => {
+    document.addEventListener('change', readMissing)
+    return () => document.removeEventListener('change', readMissing)
+  }, [])
   const [contact, setContact] = useState(loadContactDraft)
   useEffect(() => saveContactDraft(contact), [contact])
   const [project, setProject] = useState(() => (linkedNote ? linkedNote.project : loadProject()))
@@ -1280,6 +1287,8 @@ export function Order() {
 
   const setQty = (index: number, qty: number) =>
     setItems((list) => list.map((it, i) => (i === index ? { ...it, qty: Math.min(99, Math.max(1, qty)) } : it)))
+  // Verification 63 (high): the open height field belongs to the list as it was when it opened; removing, splitting or restoring a line closes it instead of moving it to another piece.
+  const heightOpen = heightRaw && heightRaw.sig === linesSig(items) ? heightRaw : null
   /** Session 63: adds the same piece in the typed height as a new line below; the note says which line, and the focus goes to it. */
   const addHeight = (index: number) => {
     const it = items[index]
@@ -1291,12 +1300,12 @@ export function Order() {
     setItems(next)
     setRawUndo(null)
     setMarkOpen((list) => list.map((i) => (i > index ? i + 1 : i)))
-    setHeightOpen(null)
-    setHeightNote(o.heightAdded(`1 × ${t.products[nd.product].name} ${nd.width} × ${nd.depth} × ${nd.height}`))
+    setHeightRaw(null)
+    setHeightNote({ index: index + 1, key: designToQuery(nd), text: o.heightAdded(`1 × ${t.products[nd.product].name} ${nd.width} × ${nd.depth} × ${nd.height}`) })
     requestAnimationFrame(() => document.getElementById('height-added')?.focus())
   }
   const closeHeight = (index: number) => {
-    setHeightOpen(null)
+    setHeightRaw(null)
     requestAnimationFrame(() => document.getElementById(`height-add-${index + 1}`)?.focus())
   }
   /** Session 36: one line of N becomes N lines of one, each with its mark field open. */
@@ -1870,7 +1879,6 @@ export function Order() {
           )}
           {emptyWithdrawn !== '' && <p className="replaces-line" id="empty-withdrawn" role="status" tabIndex={-1}>{o.withdrawnLine(emptyWithdrawn)}</p>}
           {keptNote !== '' && replaces === '' && <p className="muted small" id="empty-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
-          {heightNote !== '' && <p className="muted small" id="height-added" role="status" tabIndex={-1}>{heightNote}</p>}
           {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{removedRestored ? o.lineRestored(removedNote) : o.lineRemoved(removedNote)}{removedUndo && removedUndo.sig === linesSig(items) && <>{' '}<button type="button" className="linklike no-print" id="line-removed-undo" onClick={undoRemove}>{o.lineRemovedUndo}</button></>}</p>}
           {asideNote}
           <a className="cta" href="/#pieces">
@@ -1895,7 +1903,6 @@ export function Order() {
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
           {asideNote}
-          {heightNote !== '' && <p className="muted small" id="height-added" role="status" tabIndex={-1}>{heightNote}</p>}
           {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{removedRestored ? o.lineRestored(removedNote) : o.lineRemoved(removedNote)}{removedUndo && removedUndo.sig === linesSig(items) && <>{' '}<button type="button" className="linklike no-print" id="line-removed-undo" onClick={undoRemove}>{o.lineRemovedUndo}</button></>}</p>}
           {replaces !== '' && items.length > 0 && (
             <p className="replaces-line no-print" id="replaces-top" role="status" tabIndex={-1}>
@@ -2053,14 +2060,15 @@ export function Order() {
                       </button>
                     </p>
                   )}
+                  {heightNote && heightNote.index === index && heightNote.key === designToQuery(d) && <p className="muted small no-print height-added" id="height-added" role="status" tabIndex={-1}>{heightNote.text}</p>}
                   {/* Session 63: the same piece in another height, as a new line right below. */}
                   {heightOpen?.index === index ? (
-                    <div className="height-add line-detail no-print" id={`height-form-${index + 1}`}>
+                    <div className="height-add line-detail no-print" id={`height-form-${index + 1}`} onKeyDown={(e) => { if (e.key === 'Escape') closeHeight(index) }}>
                       <label>
                         <span>{o.heightLabel}</span>
                         <input type="number" inputMode="numeric" id={`height-input-${index + 1}`} min={heightRange.min} max={heightRange.max} step={heightRange.step} value={heightOpen.value} aria-describedby={`height-hint-${index + 1}`}
-                          onChange={(e) => setHeightOpen({ index, value: e.target.value })}
-                          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addHeight(index) } else if (e.key === 'Escape') closeHeight(index) }} />
+                          onChange={(e) => setHeightRaw({ index, value: e.target.value, sig: linesSig(items) })}
+                          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addHeight(index) } }} />
                       </label>{' '}
                       <button type="button" className="secondary" id={`height-do-${index + 1}`} disabled={heightDesign === null} onClick={() => addHeight(index)}>
                         {o.heightAddDo}
@@ -2076,8 +2084,8 @@ export function Order() {
                   ) : (
                     <p className="mark-add height-add-open no-print line-detail">
                       <button type="button" className="linklike" id={`height-add-${index + 1}`} onClick={() => {
-                          setHeightOpen({ index, value: '' })
-                          setHeightNote('')
+                          setHeightRaw({ index, value: '', sig: linesSig(items) })
+                          setHeightNote(null)
                           requestAnimationFrame(() => document.getElementById(`height-input-${index + 1}`)?.focus())
                         }}>
                         + {o.heightAdd}

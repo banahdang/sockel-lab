@@ -2932,3 +2932,12 @@ main select {
 .link-status li {
   margin: 0.15rem 0;
 }
+
+.link-status .linklike {
+  min-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.height-added {
+  margin: 0 0 0.4rem;
+}
