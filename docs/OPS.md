@@ -456,6 +456,13 @@
 - 근거: riksbank.se/sv/statistik/rantor-och-valutakurser/referensranta/ 의 표와 안내("1월 1일과 7월 1일 직전의 마지막 평일에 공개").
 - 미확인: 2027 상반기 값. 12-31(목)에 나올 것으로 봄(추정). 58차에 한 번 보고 독촉 문안의 숫자 자리를 채운 뒤 닫음.
 
+## 62차 추가: referensränta 2027 상반기 = 2,00 % (공개 자료 정리, 자문 아님. 근거 `docs/research/kkv-studios-referensranta-62.md` B절)
+- 선택지: 없음(법이 정하는 값). 연체 이자를 청구할지는 판매자의 선택.
+- 현재 최선: Riksbank의 표에서 **2027-01-01 | 2,00**, "Gäller för perioden 1 januari – 30 juni 2027", 쪽의 "Uppdaterad 2026-12-30"(https://www.riksbank.se/sv/statistik/rantor-och-valutakurser/referensranta/ 요약 열람: 인용은 원문과 글자가 다를 수 있음). 2026 하반기도 2,00 %. 그러니 2027 상반기의 연체 이자(räntelagen 6 §: referensränta + 8 퍼센트포인트)는 **10,00 %**로 2026 하반기와 같음(34차의 독촉 문안의 틀 그대로, 숫자만 확인됨).
+- 잠재 문제: 값은 반년마다 바뀔 수 있음(다음은 2027-07-01). 청구서·독촉 문안에 숫자를 박지 말고 "referensränta + 8"로 적는 34차의 방식 유지.
+- 미확인: 없음(57 ~ 61차의 "미게시 / 미확인"을 닫음). YJ가 할 일 없음.
+- 62차 뒤: 7번(책임·보험)의 새 제조물책임법(2027-01-01 시행) 뒤의 공개 자료를 한 번.
+
 ## 61차 추가: referensränta 2027 상반기 (공개 자료 정리, 자문 아님. 근거 `docs/research/dk-studios-north-benchmark-61.md` D절)
 - **미확인.** riksbank.se의 referensränta 쪽을 열었으나(저장본 2026-12-30 23:09 UTC) 열람 도구가 앞 100,000자만 요약했고 표와 값이 그 안에 없었음. "미게시"라는 근거가 아님. 2026 하반기 2.00 %(43차 기록)도 이번에는 확인하지 못함.
 - 다음: 같은 쪽의 뒷부분을 한 번 읽고 이 항목을 닫음.

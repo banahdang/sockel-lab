@@ -5,7 +5,7 @@ import { brand, sellerLine } from '../config/site'
 import { carrierExtras, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { loadContactDraft, saveContactDraft, emptyContactDraft, loadSentReceipt, saveSentReceipt, setAsideOrder, loadAside, saveAside, blankOnly, emptyOrderDraft, loadOrderDraft, saveOrderDraft, loadReplaces, saveReplaces, loadInvoiceDraft, saveInvoiceDraft, choicesFromLink, clearChoices, loadChoices, loadOrder, loadReceivingHours, loadCablePieces, saveCablePieces, MARK_MAX, LINK_MAX_LINES, canSplitLine, splitLine, noteFromLink, noteToLink, loadProject, saveProject, cleanProject, PROJECT_MAX, saveChoices, saveReceivingHours, setMark, orderFromLink, orderLinkQuery, saveOrder, loadLastRef, saveLastRef, loadBelongs, saveBelongs, type LinkChoices, type OrderItem, type InvoiceDraft } from '../core/cart'
 import { readRequestPaste, pieceScheduleCsv, withdrawalNoteJson, readWithdrawalNote, isPublicBodyNumber, orgNumberDigits, recordLanguage, applyQuoteReply, readQuoteReply, quoteDayWarnings, invoiceRowsTsv, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, recordStages, cutListCsv, currentQuoteNumber, emptyQuoteAnswers, approvalSoonLimit, handoverReceiptHtml, invoiceDraftHtml, peppolFromOrgNumber, pricedExtras, jobSheetFromRecord, manualReasons, markApproved, markInvoiced, markQuoted, markStage, nextQuoteRevision, recordItems, orderRecordJson, orderSheetHtml, pricedReasons, quoteDraftHtml, quoteHtml, quoteMissing, quoteNumber, quoteTotalExVat, readOrderRecord, recordProgress, requestCopyText, workInstruction, workshopCeilings, type ManualReason, type OrderChoices, type OrderRecord, type QuoteAnswers } from '../core/documents'
-import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from '../core/drawing'
+import { dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg, orderObj } from '../core/drawing'
 import { cabinetShelves } from '../products/cabinet'
 import { quote } from '../core/quote'
 import { approveBy, leaveBy, workingDayBefore, neededBy, pauseWithin, readyFrom, swedishNonWorkingDays, workingDaysBetween } from '../core/schedule'
@@ -798,8 +798,29 @@ export function Order() {
     for (const k of ['pn', 'kg', 'cp', 'qb', 'tr']) q.delete(k)
     window.history.replaceState(null, '', `${window.location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`)
   }, [])
+  const [messageCopied, setMessageCopied] = useState(false)
+  const orderLinkNow = () => `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}${noteToLink({ project, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces, quoteBy: draft.quoteBy, travel: draft.travel })}${customer === 'private' ? '&buyer=private' : ''}`
+  // Session 62 (critique 61, no. 3; student walk): the link with its words. Every line with its label and price, so a class can split the sum without asking.
+  const copyLinkMessage = async () => {
+    const link = orderLinkNow()
+    const inc = customer === 'private' || showInc
+    const show = (exVat: number) => money(inc ? exVat * (1 + costs.vatRate) : exVat)
+    const MAX = 12
+    const rows = lines.slice(0, MAX).map((l) => `- ${l.item.mark?.trim() ? `${l.item.mark.trim()}: ` : ''}${l.item.qty} × ${t.products[l.item.design.product].name} ${l.item.design.width} × ${l.item.design.depth} × ${l.item.design.height} mm, ${t.finishes[l.item.design.finish]}, ${show(l.unit * l.item.qty)}`)
+    if (lines.length > MAX) rows.push(o.linkMessageMore(lines.length - MAX))
+    const pieces = items.reduce((n, it) => n + it.qty, 0)
+    const total = `${show(subtotal)} ${inc ? o.messageInc : o.messageEx}`
+    const text = customer === 'private' ? o.linkMessageTogether(pieces, total, rows.join('\n'), link) : o.linkMessageHandoff(project, pieces, total, rows.join('\n'), link)
+    try {
+      await navigator.clipboard.writeText(text)
+      setMessageCopied(true)
+      setTimeout(() => setMessageCopied(false), 1800)
+    } catch {
+      window.prompt(t.config.copyPrompt, text)
+    }
+  }
   const copyOrderLink = async () => {
-    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}${noteToLink({ project, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces, quoteBy: draft.quoteBy, travel: draft.travel })}${customer === 'private' ? '&buyer=private' : ''}`
+    const link = orderLinkNow()
     try {
       await navigator.clipboard.writeText(link)
       setLinkCopied(true)
@@ -1257,6 +1278,8 @@ export function Order() {
     if (!removedUndo) return
     const at = Math.min(removedUndo.index, items.length)
     setItems((list) => [...list.slice(0, at), removedUndo.item, ...list.slice(at)])
+    // Session 62 (verification 61): an open, still empty label field stays with its own line when a line comes back above it.
+    setMarkOpen((list) => list.map((i) => (i >= at ? i + 1 : i)))
     setRemovedUndo(null)
     setRemovedRestored(true)
     setRawUndo(null)
@@ -1265,7 +1288,7 @@ export function Order() {
   const remove = (index: number) => {
     const gone = items[index]
     // Session 43: the keyboard used to fall to the page body after a line was removed, with no word that it was gone.
-    if (gone) setRemovedNote(`${gone.mark?.trim() ? `${gone.mark.trim()}: ` : ''}${gone.qty} × ${t.products[gone.design.product].name} ${gone.design.width} × ${gone.design.depth} × ${gone.design.height}`)
+    if (gone) setRemovedNote(`${gone.mark?.trim() ? `${gone.mark.trim()}, ` : ''}${gone.qty} × ${t.products[gone.design.product].name} ${gone.design.width} × ${gone.design.depth} × ${gone.design.height}`)
     // Session 61 (critique 61, no. 9): a removed line can be put back in its place while the other lines are the lines that were left.
     setRemovedRestored(false)
     if (gone) setRemovedUndo({ item: gone, index, sig: linesSig(items.filter((_, i) => i !== index)) })
@@ -2264,6 +2287,10 @@ export function Order() {
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
+              <button type="button" className="secondary order-link-message" id="order-link-message" onClick={copyLinkMessage} aria-live="polite" aria-describedby="order-link-message-hint">
+                {messageCopied ? o.linkMessageCopied : o.linkMessage}
+              </button>
+              <p className="muted small" id="order-link-message-hint">{o.linkMessageHint}</p>
               {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCutBefore(items.length, LINK_MAX_LINES)}</p>}
             </details>
           ) : (
@@ -2281,6 +2308,10 @@ export function Order() {
               <button type="button" className="secondary order-link" onClick={copyOrderLink} aria-live="polite">
                 {linkCopied ? o.orderLinkCopied : o.orderLink}
               </button>
+              <button type="button" className="secondary order-link-message" id="order-link-message" onClick={copyLinkMessage} aria-live="polite" aria-describedby="order-link-message-hint">
+                {messageCopied ? o.linkMessageCopied : o.linkMessage}
+              </button>
+              <p className="muted small" id="order-link-message-hint">{o.linkMessageHint}</p>
               {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCutBefore(items.length, LINK_MAX_LINES)}</p>}
               <p className="muted small">{o.orderLinkHint}</p>
             </details>
@@ -2302,6 +2333,11 @@ export function Order() {
             {o.allDrawings}
           </button>
           <p className="muted small no-print drawings-hint">{o.drawingsHint}</p>
+          {/* Session 62 (critique 61, no. 5): the whole order as one 3D model, each piece a group named with the customer's label. */}
+          <button type="button" className="secondary no-print" id="order-obj" aria-describedby="order-obj-hint" onClick={() => download('sockel-order.obj', orderObj(items.map((it) => ({ design: it.design, qty: it.qty, name: it.mark?.trim() || t.products[it.design.product].name })), o.orderObjTitle(items.reduce((n, it) => n + it.qty, 0))), 'model/obj')}>
+            {o.orderObj}
+          </button>
+          <p className="muted small no-print" id="order-obj-hint">{o.orderObjHint}</p>
           {/* Session 46: a designer copies the pieces into a furniture schedule; the rows come as a file instead of being retyped. */}
           <button type="button" className="secondary no-print" id="piece-list" onClick={() => download('sockel-pieces.csv', pieceScheduleCsv(items, t.finishes, Object.fromEntries(products.map((p) => [p.id, t.products[p.id].name])), lang), 'text/csv')}>
             {o.pieceList}

@@ -2,6 +2,61 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-31 06:52 UTC (62차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 61차 항목의 "다음에 볼 것"과 검수 61이 남긴 것. **푸시 권한 통과**(`git push origin main` → 작업 폴더가 분리된 HEAD(fd6bf5f 무렵)에 머물러 처음에는 "hint: … use 'git pull' before pushing again": 뒤처진 폴더. main을 c288d88로 빨리 감은 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신(12-31 01:16 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(194 → 196개). 메일 0통. (예약 알림의 "7:52am"은 현지 시각이고 셸의 UTC 시계로는 06:52.)
+
+평가(61차, 합계 21): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 5 / 인계 5. 상세는 `docs/SESSIONS.md`. 61차의 판단은 모두 유지. 독립 검수를 받지 않았던 61차의 마지막 고침(9654a91)을 이 세션이 화면에서 봄: 개막일만 적은 배송의 판정 밑에 "Copy this answer" / "Kopiera svaret"가 있고(390 스웨덴어·1280 영어), 지운 줄의 되살리기와 링크의 번호가 그대로 됨(맞음).
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(아홉째 바퀴. 같은 반 셋이 함께 주문: 포디움 300 × 300 × 900 하나(Anna), 400 × 400 × 1000 둘(Bo + Cia), 모두 무마감, 개인으로, 개막 2027-05-20, 말뫼 근처 수령. 첫 화면 → "Students" → 가장 싼 포디움 → 주문 → 줄마다 이름 → 반 친구에게 넘김 → 보내기 → 보낸 뒤. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0). opus 비평은 받지 않음(비평 61·60의 남은 것이 일감으로 충분: 판단). 스크립트 `docs/design/walk-62.cjs`, 화면 `docs/design/sent62-1280-en.png`, `sent62-390-sv.png`. 찾은 막힘과 고친 것:
+1. **반 친구에게 링크만 가고, 누가 얼마를 내는지는 따로 적어 보내야 함**(비평 61의 3위 = 학생의 막힘. 첫 화면은 "Share the order link so each person can check their line … one freight line to split"이라 했지만 링크에는 말도 값도 없음) → 넘기기 묶음에 **"Copy a message with the link" / "Kopiera ett meddelande med länken"**(`#order-link-message`): 가구 수와 합계, 줄마다 이름·치수·마감·값(12줄까지, 넘으면 "… and N more lines in the link."), 남은 일, 맨 끝에 링크. 개인이면 "Our Sockel order so far: 3 pieces, 16 937,50 kr incl. VAT, before freight. … Nothing is ordered yet. One of us sends the request for a quote and gets the invoice; freight is one line in the quote, to split.", 회사·기관이면 "Sockel order for <프로젝트>: 3 pieces, 13 550 kr excl. VAT, before freight. … Left to do: contact and invoice details, the delivery address, then \"Send request for a quote\". …". 첫 화면의 학생 묶음과 "Ordering together"의 글도 이 단추를 가리킴.
+2. **학생 할인이 있는지 화면이 말하지 않음**(값이 걸림돌인 고객이 가장 먼저 메일로 물을 것) → 첫 화면 학생 묶음에 "There is no student discount: the price is the same for everyone. What lowers it is unfinished birch, a smaller plinth, and collecting it yourself." / "Det finns ingen studentrabatt: …"(판단: 할인 없음. S-01의 적자 5,460 kr이 할인 20 %였음).
+3. **주문 전체의 3D 파일이 없음**(비평 61의 5위. 구성기에서는 가구 하나씩만 받음) → "More files" 안에 **"All pieces as one 3D model (OBJ)" / "Alla möbler som en 3D-modell (OBJ)"**(`#order-obj`, 파일 `sockel-order.obj`): 줄 순서대로 X 방향 한 줄, 300 mm 간격, 수량만큼 그리고, 가구마다 그룹(`g Anna_line1`, `g Bo_Cia_line2_1` …: 고객의 이름·번호가 그룹 이름). mm, 형상만.
+4. 검수 61의 남은 낮음 둘: "Line removed: P-04: 1 × …"의 쌍점 둘 → "Line removed: P-04, 1 × Podium …" / 줄을 되살리면 열려 있던 빈 라벨 칸이 다른 줄로 옮겨 감 → 되살린 자리 아래의 칸이 한 줄씩 내려감(제 줄에 남음).
+걷기에서 본 그 밖의 것(고치지 않음): 개인의 390 폭 주문 화면이 6,009 px(배송, 접힌 것 닫힘). 개막일만 적으면 판정이 "Inget svar än"이고 "En vecka före / Två veckor före" 단추가 답을 줌(그대로 둠). 운임은 여전히 견적에서(YJ의 값).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 4.
+- 서비스의 폭(나): 고를 수 있는 것 **40 / 46**(+1: 주문 전체의 3D 모델 내려받기. 메시지 복사는 선택 사양으로 세지 않음). 품목 7종 그대로. PLAN 9절 62차.
+- 자동 연계(다): 따로 다루지 않음. 넘기는 메시지가 "무엇이 남았는지"를 말해 발주처가 설계자에게 되묻는 한 번을 줄임(측정 없음). 조건 6 / 12 그대로.
+- 잠재 고객(라): **539 → 545곳**(미술·디자인·건축 업종 86 → 92: 작가 공동 작업장과 아틀리에 협회. Malmö의 KKV Textiltryck·KKV Grafik·KKV Monumental, Ängelholm의 KKV Nordvästra Skåne, Hamburgsund의 KKV Bohuslän, Göteborg의 Konstepidemin). 리서치가 낸 7행 가운데 KKAM Höganäs의 공방은 P-44(Höganäs Museum och Konsthall)와 같은 조직이라 새 행으로 넣지 않고 P-44의 비고에 합침. 모두 요약 열람, KKV Bohuslän은 제3자 목록만. MARKETING 62차 절.
+- 운영(마): **referensränta 2027 상반기 = 2,00 %**(Riksbank의 표 "2027-01-01 | 2,00", "Gäller för perioden 1 januari – 30 juni 2027", 쪽의 "Uppdaterad 2026-12-30". 요약 열람). 세 세션째 미확인이던 것을 닫음. OPS 62차 절.
+- 벤치마크: **새 곳 없음**(리서치가 호출 30을 A·B에 다 씀. 다음에 열 후보 셋의 주소만 받음: 미열람). BENCHMARK 62차 절.
+- 테스트 196개(+2: 주문 전체의 OBJ, 학생의 말).
+
+내린 판단(DIRECTION 표에 6줄): 학생 할인은 두지 않고 그렇게 적음 / 링크와 함께 복사하는 메시지는 줄마다 값을 싣고 12줄에서 끊음 / 주문 전체의 3D 모델은 한 줄로 세우고 그룹 이름은 고객의 라벨 / 3D 모델은 고를 수 있는 것으로 셈(40 / 46) / KKAM의 공방은 P-44에 합치고 6행만 / opus 비평은 건너뛰고 비평 61의 2·8·10위는 63차.
+
+### 검수 목록 (62차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2026-12-31에 잼(주문 화면의 수치는 접힌 묶음 `details`를 모두 연 상태). 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-62.cjs`)
+CLASS = `?order&items=podium.300.300.900.18.raw.domino*1~podium.400.400.1000.18.raw.domino*2`
+1. 첫 화면(`?lang=en`)의 "Who is it for?"에서 "Students" / "Studenter"를 누르면 `#students`에 "There is no student discount: the price is the same for everyone. What lowers it is unfinished birch, a smaller plinth, and collecting it yourself." / "Det finns ingen studentrabatt: priset är detsamma för alla. Det som sänker det är obehandlad björk, ett mindre podium och att hämta själv." 그리고 반 주문의 줄에 "Copy a message with the link" / "Kopiera ett meddelande med länken"라는 말.
+2. `CLASS&buyer=private`에서 `#handoff`("Ordering together with classmates or friends?" / "Beställer ni tillsammans, till exempel som klass?")를 열면 "Copy link to this order" 옆(좁은 폭에서는 아래)에 `#order-link-message` "Copy a message with the link" / "Kopiera ett meddelande med länken"(1280에서 (262, 1756) 232 × 39, 390에서 (35, 1739) 276 × 39, 320에서 (35, 2049) 232 × 39)와 `#order-link-message-hint` "The message lists every line with its label and price, says what is left to do, and ends with the link." / "Meddelandet listar varje rad med etikett och pris, säger vad som återstår och slutar med länken."
+3. 2번에서 줄마다 "+ Add a label"로 `mark-1`에 Anna, `mark-2`에 Bo + Cia를 적고 `#order-link-message`를 누르면 단추가 잠깐 "Message copied" / "Meddelandet är kopierat"이고 클립보드에: "Our Sockel order so far: 3 pieces, 16 937,50 kr incl. VAT, before freight." / "- Anna: 1 × Podium 300 × 300 × 900 mm, Birch, unfinished (sanded), 5 312,50 kr" / "- Bo + Cia: 2 × Podium 400 × 400 × 1000 mm, Birch, unfinished (sanded), 11 625 kr" / "Open the link and check your own line (size, finish, name), then tell me what to change. Nothing is ordered yet. One of us sends the request for a quote and gets the invoice; freight is one line in the quote, to split." / 마지막 줄이 `…?order&items=podium.300.300.900.18.raw.domino*1*Anna~podium.400.400.1000.18.raw.domino*2*Bo%20%2B%20Cia&buyer=private`. 스웨덴어는 "Vår Sockel-beställning hittills: 3 möbler, 16 937,50 kr inkl. moms, före frakt." …
+4. 3번의 마지막 줄(링크)을 새 창에서 열면 라벨 둘이 Anna, Bo + Cia이고 구매자 단추 "Private" / "Privatperson"이 눌려 있음.
+5. `CLASS&buyer=organisation`에서 `#handoff`를 열어 `#project-name`에 Vårutställning을 적고 `#order-link-message`를 누르면 클립보드의 첫 줄이 "Sockel order for Vårutställning: 3 pieces, 13 550 kr excl. VAT, before freight." / "Sockel-beställning för Vårutställning: 3 möbler, 13 550 kr exkl. moms, före frakt."이고 "Left to do: contact and invoice details, the delivery address, then \"Send request for a quote\"."가 있음.
+6. `CLASS`의 "More files: drawings as SVG, 3D model, piece list for a spreadsheet" / "Fler filer: ritningar som SVG, 3D-modell, möbellista för kalkylblad"를 열면 `#order-obj` "All pieces as one 3D model (OBJ)" / "Alla möbler som en 3D-modell (OBJ)"(1280에서 (77, 778) 259 × 39, 390에서 (33, 845) 280 × 39, 320에서 254 × 56)와 `#order-obj-hint`. 누르면 `sockel-order.obj`가 받아지고 첫 줄 "# Sockel · 3D model of 3 pieces" / "# Sockel · 3D-modell av 3 möbler", 라벨을 적었으면 그룹이 `g Anna_line1`, `g Bo_Cia_line2_1`, `g Bo_Cia_line2_2`(라벨이 없으면 `g Podium_line1` …), `v` 120줄, `f` 90줄.
+7. `?order&items=podium.300.300.900.18.raw.domino*1~podium.400.400.1000.18.raw.domino*1~podium.500.500.900.18.raw.domino*1`에서 첫 줄에 라벨 P-01을 적고 첫 줄의 "Remove" / "Ta bort"를 누르면 `#line-removed` "Line removed: P-01, 1 × Podium 300 × 300 × 900. Put it back" / "Raden togs bort: P-01, 1 × Podium 300 × 300 × 900. Lägg tillbaka den"(쌍점은 하나).
+8. 7번에서 지우기 전에 셋째 줄의 "+ Add a label"을 눌러 빈 칸(`mark-3`)을 열어 두고, 첫 줄을 지웠다가 `#line-removed-undo`로 되살리면 빈 라벨 칸이 다시 `mark-3`(셋째 줄)에 있고 `mark-1`의 값이 P-01(예전에는 빈 칸이 둘째 줄로 옮겨 감).
+9. `npm test` 196개 통과. 그 가운데 "session 62" 묶음(테스트 둘).
+10. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면(Students), `CLASS&buyer=private`, 개인이 수령으로 보낸 뒤 화면.
+
+### 검수 결과
+(검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 리서치(sonnet): 웹 호출 30 / 30. 오류로 실패한 열람 0. 온전히 받지 못한 것 둘: keramisktcenter.se("REDIRECT DETECTED: The URL redirects to a location that was not fetched automatically.": 302 → kkam.nu. 검색 결과에 나온 kkam.nu 쪽을 엶), Riksbank 쪽의 첫 호출이 표 앞에서 잘림("the final 26954 were not read": 도구가 안내한 offset 호출로 나머지를 읽음). **벤치마크 0곳**(호출을 다 써 후보 주소만). 새 6곳은 모두 열람 도구의 요약이고 KKV Bohuslän은 제3자 목록만, KKV Nordvästra Skåne의 주 근거는 2021년 보고서. 대표 경로 미확인 둘(KKV Monumental, KKV Nordvästra Skåne). 2027년 open studio·konstrunda 날짜는 찾지 못함.
+- 이 세션의 한계: opus 비평 없음. 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). OBJ는 글로만 읽고(꼭짓점·면의 수, 범위) 3D 프로그램에서 열지 않음. 새 스웨덴어 문장은 원어민 검토 아님. 복사한 메시지를 실제 채팅 앱에 붙여 보지 않음. 자동 연계(다)는 다루지 않음. 비평 61의 2위(구매 담당의 "이미 정해진 것 / 채울 것" 상자), 8위(다른 높이 더하기), 10위(도면의 글자 크기), 4위의 나머지(답 링크의 프로젝트 이름)와 비평 60의 남은 것(세트 블록의 자리, 늘 열린 물음 넷 접기)은 하지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (63차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 검수 62가 남긴 것(위 검수 결과).
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(열째 바퀴). 비평 61의 남은 것: 링크로 연 주문 맨 위의 "이미 정해진 것 / 채울 것" 상자(2위), 줄에서 "다른 높이 더하기"(8위), 전체 도면의 글자 크기(10위), 답 링크의 프로젝트 이름. 비평 60의 남은 것: 세트 블록을 마감 아래로, 늘 열린 물음 넷 접기, 휴대폰의 Shops 지름길. 개인의 390 폭 주문 화면 6,009 px를 줄일 곳. opus 비평을 다시 받을 것(62차는 건너뜀).
+- 벤치마크: 62차가 열지 못한 후보 셋 가운데 하나(좌대 대여: cityfurniturehireltd.com, plinthsandpedestals.co.uk, dressityourself.co.uk. 주소는 `docs/research/kkv-studios-referensranta-62.md`)를 열어 대여의 값·기간을 봄(대여 ROI는 24차에 "두지 않음": 값이 다르면 다시 셈).
+- 자동 연계: 답 쪽 요약의 가구 목록과 프로젝트 이름(링크의 꼴을 바꿔야 함). 날짜 판정의 "예 / 아니오"는 운송 일수(`transitWorkingDays`)가 와야 함.
+- 잠재 고객: 새 KKV 여섯의 자체 사이트에서 전시·대표 경로 확인(KKV Bohuslän, KKV Nordvästra Skåne부터). 다음 세그먼트는 스웨덴의 대학·학생(89곳) 또는 가게·진열.
+- 운영: referensränta는 닫음. 다음 항목은 OPS 7번(보험)의 새 제조물책임법 시행(2027-01-01) 뒤의 공개 자료 한 번.
+
 ## 2026-12-31 00:52 UTC (61차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

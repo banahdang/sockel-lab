@@ -444,6 +444,14 @@
 - 겹침: Konsthantverkarna Karlstad(P-257), Tullhuset Living(P-414), Galleri Sander(P-286)는 이미 있어 넣지 않음. Värmlands Museum의 가게는 P-161의 비고로.
 - 찾지 못함: 안경 부티크, Sundsvall Stenstan의 2026년 새 가게 이름(기사 열람 실패).
 
+## 62차 추가: 작가 공동 작업장(KKV)과 아틀리에 협회, 스웨덴 남부·서부 (근거 `docs/research/kkv-studios-referensranta-62.md` A절. 모두 요약 열람 2026-12-31)
+- 어디서 찾는가: Region Skåne의 자원센터·공동 작업장 보고서(2021)와 Malmö stad의 자원센터 쪽이 출발점. 이름은 "KKV <도시>", "ateljéförening", "kollektivverkstad". 새 6곳(P-540 ~ P-545): Malmö의 KKV Textiltryck(자체 갤러리 Textilkoll)·KKV Grafik·KKV Monumental, Ängelholm의 KKV Nordvästra Skåne, Hamburgsund의 KKV Bohuslän(갤러리·야외 조각전), Göteborg의 Konstepidemin(작가 120명 넘음, 전시 공간 셋).
+- 무엇을 사는가(추정): 작업장 자체는 좌대를 잘 사지 않음(Monumental은 목공방이 있어 직접 만듦). 사는 쪽은 자체 갤러리(Textilkoll, Konstepidemin, KKV Bohuslän)와 그곳에서 전시하는 회원 작가 개인. 작업장은 판매처보다 **회원 작가에게 닿는 통로**(게시판·회원 소식)로 봄: 광고 값·게재 조건은 미확인, 집행하지 않음.
+- 언제 사는가: Konstepidemin의 2027 전시는 공모로 이미 잡힘(접수 2026-01-15 ~ 02-15, 개별 날짜 미게시). Textilkoll은 2026에 5월·9월 전시와 12-05 ~ 06 Julbazaar(2027은 같은 시기로 추정). KKV Bohuslän은 여름 전시(날짜 미게시, 2027 추정). 게시된 2027 open studio·konstrunda 날짜는 찾지 못함.
+- 넣지 않은 것: KKAM Höganäs의 공방(P-44와 같은 조직: P-44의 비고에 합침), Mediaverkstaden Skåne·ADDO·STPLN(전시·연락 경로 미확인).
+- 사이트에 필요한 것: 회원 작가 여럿이 한 전시를 준비할 때는 62차의 "Copy a message with the link"(줄마다 이름과 값)가 그대로 맞음. 따로 만들 쪽은 없음.
+- 62차 뒤: 새 여섯의 자체 사이트에서 전시와 대표 경로 확인(대표 경로 미확인 둘). 다음 세그먼트는 스웨덴의 대학·학생 또는 가게·진열.
+
 ## 61차 추가: 덴마크의 코펜하겐 밖 전시 제작·디자인 스튜디오, 스웨덴 북부의 공공 전시장 (근거 `docs/research/dk-studios-north-benchmark-61.md` A·B절)
 - 어디서 찾는가: 덴마크는 박물관(Trapholt 등)의 전시 사례에 이름이 나오는 제작사·스튜디오. 두 번(57차 0곳, 61차 3곳) 찾아 코펜하겐 밖은 6곳에 못 미침: 이 세그먼트는 코펜하겐에 몰려 있다고 봄(추정). 스웨덴 북부는 konstkalendern의 지역 목록.
 - 무엇을 사는가: 제작사(Stibo Complete, 1+1 Design)는 스스로 만든다고 적어 고객보다 협력·경쟁에 가까움(추정). 좌대를 사는 쪽은 전시장.

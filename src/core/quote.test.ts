@@ -2683,3 +2683,43 @@ describe('session 61', () => {
     expect(sv.answer.designerCheck).toContain('Har någon annan ritat möblerna?')
   })
 })
+
+describe('session 62', () => {
+  it('writes the whole order as one 3D model, one group per piece and every copy drawn (critique 61, no. 5)', async () => {
+    const { orderObj, designObj } = await import('./drawing')
+    const a = { product: 'podium', width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw', joinery: 'domino' } as never
+    const b = { product: 'podium', width: 400, depth: 400, height: 1000, thickness: 18, finish: 'raw', joinery: 'domino' } as never
+    const one = designObj(a, 'x')
+    const boxesA = (one.match(/^o /gm) ?? []).length
+    const all = orderObj([{ design: a, name: 'Anna Ö', qty: 1 }, { design: b, name: '', qty: 2 }], 'Sockel · 3D model of 3 pieces')
+    expect((all.match(/^g /gm) ?? []).map((l) => l)).toHaveLength(3)
+    expect(all).toContain('g Anna_O_line1')
+    expect(all).toContain('g piece_line2_1')
+    expect(all).toContain('g piece_line2_2')
+    const vs = (all.match(/^v .*$/gm) ?? []).map((l) => l.split(' ').slice(1).map(Number))
+    const fs = (all.match(/^f .*$/gm) ?? []).flatMap((l) => l.split(' ').slice(1).map(Number))
+    expect(Math.max(...fs)).toBe(vs.length)
+    expect(Math.min(...vs.map((v) => v[1]))).toBe(0)
+    expect(Math.max(...vs.map((v) => v[1]))).toBe(1000)
+    // a row along X: 300 + gap 300 + 400 + gap 300 + 400
+    expect(Math.min(...vs.map((v) => v[0]))).toBe(0)
+    expect(Math.max(...vs.map((v) => v[0]))).toBe(1700)
+    expect((all.match(/^o /gm) ?? []).length).toBeGreaterThan(boxesA * 2)
+  })
+  it('has the student walk wording in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en')
+    const sv = dictFor('sv')
+    const msg = en.order.linkMessageTogether(3, '16 937,50 kr incl. VAT, before freight', '- Anna: 1 × Podium 300 × 300 × 900 mm, Birch, unfinished (sanded), 5 312,50 kr', 'https://example.test/?order&items=x')
+    expect(msg).toContain('Our Sockel order so far: 3 pieces, 16 937,50 kr incl. VAT, before freight.')
+    expect(msg).toContain('- Anna: 1 × Podium')
+    expect(msg).toContain('Nothing is ordered yet.')
+    expect(msg.trim().endsWith('https://example.test/?order&items=x')).toBe(true)
+    expect(sv.order.linkMessageTogether(1, 'x', 'y', 'z')).toContain('1 möbel')
+    expect(en.order.linkMessageHandoff('', 2, 'x', 'y', 'z').startsWith('Sockel order: 2 pieces')).toBe(true)
+    expect(en.order.linkMessageHandoff('Hall A', 2, 'x', 'y', 'z')).toContain('Sockel order for Hall A: 2 pieces')
+    expect(en.landing.studentLines('5 312,50 kr', 5).join(' ')).toContain('There is no student discount')
+    expect(sv.landing.studentLines('5 312,50 kr', 5).join(' ')).toContain('Det finns ingen studentrabatt')
+    expect(en.order.linkMessageMore(1)).toBe('… and 1 more line in the link.')
+  })
+})

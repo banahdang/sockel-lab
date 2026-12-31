@@ -243,3 +243,48 @@ export function designObj(input: Design, title: string): string {
   }
   return out.join('\n') + '\n'
 }
+
+/**
+ * Session 62 (critique 61, no. 5): the whole order as one 3D model. Each piece is a group (`g`), named
+ * with the customer's own label when there is one, and the pieces stand in a row along X with a gap,
+ * every copy of a line drawn. Same conventions as designObj: millimetres, Y up, standing on Y = 0.
+ * Geometry only; not opened in a CAD program here.
+ */
+export function orderObj(pieces: { design: Design; name: string; qty: number }[], title: string, gap = 300): string {
+  const n = (v: number) => String(Math.round(v * 10) / 10)
+  const safe = (v: string) => v.normalize('NFKD').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'piece'
+  const out: string[] = [`# ${title.replace(/[\r\n]+/g, ' ')}`, '# Units: millimetres. Y is up. One group per piece, one object per plywood panel.', '# Pieces stand in a row along X in the order of the lines. Geometry only, from the configurator. Not a production drawing.']
+  let base = 0
+  let x = 0
+  pieces.forEach((piece, li) => {
+    const d = normalise(piece.design)
+    const { assembly } = quote(d)
+    const minY = Math.min(...assembly.panels.map((p) => p.center[1] - p.size[1] / 2))
+    const minX = Math.min(...assembly.panels.map((p) => p.center[0] - p.size[0] / 2))
+    const maxX = Math.max(...assembly.panels.map((p) => p.center[0] + p.size[0] / 2))
+    const copies = Math.max(1, Math.min(99, Math.floor(piece.qty)))
+    for (let c = 0; c < copies; c++) {
+      const group = `${safe(piece.name)}_line${li + 1}${copies > 1 ? `_${c + 1}` : ''}`
+      out.push(`g ${group}`)
+      const dx = x - minX
+      for (const p of assembly.panels) {
+        out.push(`o ${group}_${p.id.replace(/[^A-Za-z0-9_-]/g, '_')}`)
+        const [cx, cy, cz] = [p.center[0] + dx, p.center[1] - minY, p.center[2]]
+        const [hx, hy, hz] = [p.size[0] / 2, p.size[1] / 2, p.size[2] / 2]
+        for (const sz of [-1, 1]) for (const sy of [-1, 1]) for (const sx of [-1, 1]) out.push(`v ${n(cx + sx * hx)} ${n(cy + sy * hy)} ${n(cz + sz * hz)}`)
+        for (const f of [
+          [1, 3, 4, 2],
+          [5, 6, 8, 7],
+          [1, 2, 6, 5],
+          [3, 7, 8, 4],
+          [1, 5, 7, 3],
+          [2, 4, 8, 6],
+        ])
+          out.push(`f ${f.map((k) => k + base).join(' ')}`)
+        base += 8
+      }
+      x += maxX - minX + gap
+    }
+  })
+  return out.join('\n') + '\n'
+}

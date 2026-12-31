@@ -742,6 +742,11 @@ Sockel에 쓴 것(39차)
 - Sockel과 견줌: 값이 바로 나오고 큰 주문만 견적으로 넘기는 꼴은 Sockel과 같음. 하중은 시험한 모델에만 수치를 적음: Sockel이 시험 전에 수치를 넣지 않는 것과 맞음. 새로 쓸 것: 없음(바퀴는 PLAN 9절의 후보에 이미 있음, 값이 와야 셈).
 - 60차 뒤: 가게용 집기의 갈래는 닫음(표준품의 장바구니 판매라 맞춤 구성기와 다름). 다음은 스칸디나비아의 맞춤 합판 가구 구성기 한 곳(59차에서 넘어옴).
 
+## 62차 추가: 새로 연 곳 없음 (근거 `docs/research/kkv-studios-referensranta-62.md` C절)
+- 리서치가 웹 호출 30을 잠재 고객과 referensränta에 다 써 벤치마크는 검색 한 번뿐: 어떤 쪽도 열지 못함. 구성기·값 표시·주문 방식·선택 사양은 모두 **미확인**.
+- 검색 결과에 나온 후보 셋(미열람, 좌대 대여): cityfurniturehireltd.com의 "1100mm white exhibition plinth hire", plinthsandpedestals.co.uk, dressityourself.co.uk의 "art exhibition display plinths". 63차에 하나를 열어 대여의 값·기간·반납을 봄(학생에게는 사는 것보다 빌리는 것이 맞을 수 있음: 추정).
+- 이번에 구현한 것의 출처는 벤치마크가 아니라 비평 61(3위 메시지, 5위 주문 전체의 3D 파일).
+
 ## 61차 추가: 맞춤 좌대의 계산기와 납기를 품목마다 적는 곳 (근거 `docs/research/dk-studios-north-benchmark-61.md` C절. 요약 열람 2026-12-31: 인용은 원문과 글자가 다를 수 있음)
 - **Plinths and Display Cases (plinthsanddisplaycases.ie)**: "Calculate your plinth here"로 재료와 치수를 스스로 정함(입력 칸과 한계는 보지 못함). 값은 부가세 별도와 포함을 나란히, 장바구니에 담아 주문, 큰 치수는 견적. 납기를 품목마다 영업일로 적음(맞춤 흰 좌대 9 ~ 11일, 유리 좌대 24 ~ 27일). 주문 뒤의 상태 쪽·변경·취소는 쪽에 없음. 쪽에 "Solits plinth colour"가 있어 9차에 본 Solits와 이어진 곳일 수 있음(미확인): 독립된 새 벤치마크로 세지 않을 수 있음.
 - Sockel에 쓸 것: 부가세 두 값을 나란히(59차부터 보낸 뒤 화면에 있음), 한계를 넘는 치수의 견적 길(있음). 품목마다의 납기는 목공소의 값이 와야 함. 이번에 구현한 것은 벤치마크에서 온 것이 아니라 비평 61에서 옴.
