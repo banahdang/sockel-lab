@@ -255,6 +255,9 @@ export interface LinkNote {
   project: string
   heaviest: string
   cablePieces: string
+  /** Session 61 (critique 61, no. 6): the day the quote is wanted (ISO) and whether the pieces travel again ('packaging' | 'flat'). Neither is a contact detail. */
+  quoteBy?: string
+  travel?: string
 }
 export const PROJECT_MAX = 60
 export const cleanProject = (s: string | null | undefined) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trimStart().slice(0, PROJECT_MAX)
@@ -263,6 +266,8 @@ export function noteToLink(n: LinkNote): string {
   if (cleanProject(n.project).trim() !== '') q.set('pn', cleanProject(n.project).trim())
   if (/^\d{1,4}$/.test(n.heaviest)) q.set('kg', n.heaviest)
   if (cleanProject(n.cablePieces).trim() !== '') q.set('cp', n.cablePieces.replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80))
+  if (n.quoteBy && ISO_DAY.test(n.quoteBy) && !Number.isNaN(Date.parse(n.quoteBy))) q.set('qb', n.quoteBy)
+  if (n.travel === 'packaging' || n.travel === 'flat') q.set('tr', n.travel)
   const out = q.toString()
   return out ? `&${out}` : ''
 }
@@ -273,6 +278,8 @@ export function noteFromLink(search: string): LinkNote {
     project: cleanProject(q.get('pn')).trim(),
     heaviest: /^\d{1,4}$/.test(kg) ? kg : '',
     cablePieces: (q.get('cp') ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80),
+    quoteBy: ISO_DAY.test(q.get('qb') ?? '') && !Number.isNaN(Date.parse(q.get('qb') ?? '')) ? (q.get('qb') as string) : '',
+    travel: ['packaging', 'flat'].includes(q.get('tr') ?? '') ? (q.get('tr') as string) : '',
   }
 }
 const PROJECT_KEY = 'sockel-project-v1'

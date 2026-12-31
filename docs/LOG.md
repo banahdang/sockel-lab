@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2026-12-31 00:52 UTC (61차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 60차 항목의 "다음에 볼 것"과 검수 60이 남긴 것. **푸시 권한 통과**(`git push origin main` → "Everything up-to-date"). 프로젝트 문서의 갱신(12-30 19:21 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(192 → 194개). 메일 0통. (예약 알림의 "1:52am"은 현지 시각이고 셸의 UTC 시계로는 00:52.)
+
+평가(60차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 5 / 인계 4. 상세는 `docs/SESSIONS.md`. 60차의 판단은 모두 유지. 독립 검수를 받지 않았던 60차의 마지막 고침(2eace26)을 이 세션이 화면에서 봄: 마감을 맞춘 뒤 줄을 지우면 마감 되돌리기가 사라지고, 그 줄을 되살리면 다시 나옴(맞음).
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(아홉째 바퀴. Göteborg의 작은 사무소가 시(구매자는 공공 기관)의 공모 전시를 준비: 모형 테이블 1800 × 900 × 750 하나, 포디움 300 × 300 × 900 / 1000 / 1100 / 1200 넷, 자기 번호 T-01, P-01 ~ P-04. 책상에서 영어 1280, 휴대폰에서 스웨덴어 390. 첫 화면 → 구성 → 주문 → 번호 → 도면·CAD → 링크로 구매 담당에게 넘김 → 구매 담당이 채워 보냄 → 보낸 뒤 → 답 쪽). **opus 비평**(`docs/design/critique-61.md`: 열 곳과 물음 넷. 결론은 "요청은 메일 없이 나감. 일 전체는 아직 아님: 건축가가 견적의 사본을 받으려면 구매 담당에게 써야 하고, 날짜의 답은 그대로 넘길 수 없고, 고른 것 둘이 링크에서 말없이 빠짐"). 스크립트 `docs/design/walk-61.cjs`, 화면 `docs/design/sent61-1280-en.png`, `sent61-390-sv.png`. 찾은 막힘과 고친 것:
+1. **날짜 판정이 받는 날을 "작업장을 떠나는 날"로 말함**(비평 1위, 높음. `#strip-verdict`: "The pieces leave the workshop by 21 March 2027 if the drawings are approved by 14 February 2027 …": 3월 21일은 그가 받아야 하는 마지막 날인데, 2월 14일에 승인하면 그날에야 떠남) → 말을 바꿈: "You want the pieces by 21 March 2027. Approving the drawings on 14 February 2027 would be too late: the pieces would only leave the workshop by 21 March 2027, with no days left for the carrier. The quote gives the carrier's days and the last day to approve." 개막일만 적은 배송도 "Not an answer yet: with the drawings approved on …, the pieces would only leave the workshop by the opening day itself. …". 그리고 판정 밑에 **"Copy this answer" / "Kopiera svaret"**(`#strip-copy`: 납기 줄과 판정을 글로 복사해 발주처에 넘김). "가능해 보임 · 45일 남음" 같은 긍정 판정은 넣지 않음(운송 일수가 YJ의 값이라 없음: 판단).
+2. **두 링크가 고른 것을 말없이 빠뜨림**(비평 6위. 결함): 보낸 뒤의 "Copy a link to these pieces"가 프로젝트 이름·가장 무거운 전시물·**케이블을 낼 가구**를 싣지 않아, "P-02에만 케이블"로 보낸 요청의 링크를 다시 열면 모든 가구가 됨. 넘기는 링크는 "견적을 원하는 날"과 "가구를 다시 옮김"을 싣지 않음 → 두 링크가 같은 것을 실음(`pn`·`kg`·`cp`에 더해 새 `qb`·`tr`). 링크 밑의 말도 사실에 맞춤("Not in the link: contact details, addresses, receiving hours, the way in, notes, which piece the heaviest object stands on and what the benches are for.").
+3. **지운 줄을 되살릴 수 없고 알림에 자기 번호가 없음**(비평 9위) → `#line-removed` "Line removed: P-04: 1 × Podium 300 × 300 × 1200. Put it back"(`#line-removed-undo`: 그 자리에 수량·번호 그대로 돌아옴. 다른 줄이 그 뒤로 바뀌면 단추가 없음).
+4. **링크로 연 주문에서 "Remove the name"을 누르면 프로젝트 이름이 사라지고 되돌릴 길이 없음**(비평 7위) → "Project name removed. Undo" / "Projektnamnet är borttaget. Ångra"(`#link-project-undo`, 초점이 그 단추로 감).
+5. **링크로 연 주문에는 넘기기 묶음이 없음**(비평 7위: 휴대폰에서 번호 하나를 고친 뒤 고친 링크를 복사할 수 없음. 새로고침해야 나옴) → 링크 주문에도 `#handoff`를 보임, 제목은 "Send this order on to someone else" / "Skicka beställningen vidare till någon annan".
+6. **전체 도면의 제목에서 자기 번호가 셋째**(비평 10위: "Line 2 · 1 × · P-01 Podium …") → "P-01 · Line 2 · 1 × Podium 300 × 300 × 900 mm"(SVG·DXF·주문서의 도면). 글자 크기를 파일 하나에 하나로 맞추는 것은 하지 않음(62차).
+7. **답 쪽이 남이 그린 도면을 승인하라고 함**(비평 4위) → 선택 위에 `#answer-designer-check` "Did someone else draw the pieces? Let them check the sizes and position numbers in the drawings before you approve." 답 링크에 프로젝트 이름을 싣는 것은 하지 않음(62차).
+8. 검수 60의 낮음 하나(N3): 마감을 맞춘 뒤 초점이 `<body>`로 감 → 적용 뒤에는 되돌리기 단추, 되돌린 뒤에는 선택으로.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 8.
+- 서비스의 폭(나): 고를 수 있는 것 **39 / 45** 그대로(새 선택 없음: 되돌리기 둘과 복사 하나는 선택 사양이 아님). 품목 7종 그대로.
+- 자동 연계(다): **내부 문서의 부가세 포함 값을 öre까지**(60차가 넘긴 것. `documents.ts`의 `kr` 둘: 견적 초안과 고객용 견적서의 합계·부가세 줄이 6 312,50 kr을 6 313 kr로 적던 것). 고객 화면·답 쪽·견적서가 같은 값을 말함. 조건 6 / 12 그대로. AUTOMATION 61차 절.
+- 잠재 고객(라): **533 → 539곳**(덴마크의 코펜하겐 밖 전시 제작·디자인 스튜디오 3: Horsens의 Stibo Complete, Aarhus의 1+1 Design, 도시 미확인의 Make Me Feel. 스웨덴 북부의 공공 전시장 3: Umeå konsthall, Kvinnohistoriskt museum, Östersund의 Ahlbergshallen). 리서치가 낸 8행 가운데 제목만 본 둘(Gävle Konstcentrum, Fotomuseet Sundsvall)은 넣지 않음. Norrköping의 셋(P-531 ~ 533)은 자체 사이트가 열리지 않아 그대로 미확인. MARKETING 61차 절.
+- 벤치마크: 새 곳 1(plinthsanddisplaycases.ie, 요약 열람. Solits와 이어진 곳일 수 있음: 미확인). BENCHMARK 61차 절.
+- 운영(마): Riksbank의 2027 상반기 referensränta는 **미확인**(쪽의 앞 100,000자만 읽혔고 표가 그 뒤에 있음. "미게시"가 아님). OPS 61차 절.
+- 테스트 194개(+2: 링크의 `qb`·`tr`, 건축가의 말).
+
+내린 판단(DIRECTION 표에 7줄): 두 링크는 같은 것을 싣고 `qb`·`tr`을 더함 / 날짜 판정은 여유 없는 승인일을 목표처럼 적지 않고, 긍정 판정은 운송 일수 없이는 넣지 않음 / 지운 줄은 다른 줄이 그대로일 때만 되살림 / 링크 주문에도 넘기기 묶음 / 도면 제목은 자기 번호가 앞 / 내부 문서도 öre / 리서치 8행 가운데 6행, 비평 61의 2·3·5·8위는 62차.
+
+### 검수 목록 (61차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2026-12-31에 잼. 날짜 문장의 날짜는 보는 날에 따라 달라짐. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-61.cjs`)
+ARCH = `?order&items=table.1800.900.750.18.birch.domino*1~podium.300.300.900.18.birch.domino*1~podium.300.300.1000.18.birch.domino*1~podium.300.300.1100.18.birch.domino*1~podium.300.300.1200.18.birch.domino*1`
+1. `ARCH&c=deadline.2027-03-31~receiveBy.2027-03-21`의 `#strip-verdict`: "You want the pieces by 21 March 2027. Approving the drawings on 14 February 2027 would be too late: the pieces would only leave the workshop by 21 March 2027, with no days left for the carrier. The quote gives the carrier's days and the last day to approve." / "Ni vill ha möblerna senast 21 mars 2027. Att godkänna ritningarna 14 februari 2027 är för sent: …"(`#strip-date` 1280에서 (64, 2293) 687 × 143, 390에서 350 × 177, 320에서 280 × 234). "The pieces leave the workshop by 21 March 2027 if" / "Möblerna lämnar verkstaden senast" 로 시작하지 않음.
+2. `ARCH&c=deadline.2027-03-31`의 `#strip-verdict`: "Not an answer yet: with the drawings approved on 24 February 2027, the pieces would only leave the workshop by the opening day itself. Delivery and setting up need days before that." / "Inget svar än: godkänns ritningarna 24 februari 2027 lämnar möblerna verkstaden först till själva öppningsdagen. …" 뒤에 "Add the latest day you can receive them" 링크.
+3. 1번 화면의 `#strip-copy` "Copy this answer" / "Kopiera svaret"(1280에서 (64, 2396) 114 × 40, 390에서 95 × 40). 누르면 클립보드에 "About 5 weeks from the day you approve the drawings, … You want the pieces by 21 March 2027. …"(납기 줄 + 판정)이 들어가고 단추가 잠깐 "Copied" / "Kopierat".
+4. `ARCH&pn=Competition%20G%C3%B6teborg`: `.link-loaded`의 `#link-project-clear`("Not this project? Remove the name" / "Inte det här projektet? Ta bort namnet")를 누르면 `#link-project-removed` "Project name removed." / "Projektnamnet är borttaget."와 `#link-project-undo` "Undo" / "Ångra"(1280에서 (204, 244) 32 × 40. 초점이 이 단추에 있음). 누르면 `#link-project` "Order for Competition Göteborg."가 돌아옴.
+5. 같은 화면(링크로 연 주문)에 `#handoff`가 있고 제목이 "Send this order on to someone else" / "Skicka beställningen vidare till någon annan"(예전에는 새로고침 전까지 없음). 링크 없이 연 주문(`?order`에 가구를 담아 감)에서는 "Is someone else placing the order?" 그대로.
+6. `ARCH`에서 줄마다 "+ Add a label"(390에서는 "Details and drawing"을 연 뒤)로 `mark-1` ~ `mark-5`에 T-01, P-01 ~ P-04를 적고 다섯째 줄의 "Remove" / "Ta bort"를 누르면 `#line-removed` "Line removed: P-04: 1 × Podium 300 × 300 × 1200. Put it back" / "Raden togs bort: P-04: … Lägg tillbaka den"(`#line-removed-undo` 1280에서 (369, 244) 62 × 40, 390에서 (20, 219) 101 × 40). 누르면 "Put back: P-04: 1 × Podium 300 × 300 × 1200." / "Tillbakalagd: …", 줄이 다시 다섯이고 마지막 줄의 번호가 P-04.
+7. 6번처럼 번호를 적은 뒤 "Download all drawings in one file (SVG)" / "Ladda ner alla ritningar i en fil (SVG)"로 받은 파일의 제목에 "P-01 · Line 2 · 1 × Podium 300 × 300 × 900 mm" / "P-01 · Rad 2 · …". `#order-dxf`로 받은 DXF에 "P-01 \U+00B7 Line 2 \U+00B7 1 x Podium 300 x 300 x 900". 번호가 없는 줄은 "Line 2 · 1 × Podium …" 그대로.
+8. `ARCH`에서 `#quote-by`에 2027-01-20(보는 날보다 뒤의 날), `#travel-packaging`을 누르고, `#handoff`를 열어 `.order-link`("Copy link to this order")를 누르면 클립보드의 주소 끝에 `&qb=2027-01-20&tr=packaging`. 그 주소를 새 창에서 열면 `#quote-by`의 값이 2027-01-20, `#travel-packaging`이 눌려 있고, 번호 다섯이 그대로. `#handoff`의 마지막 작은 글: "Not in the link: contact details, addresses, receiving hours, the way in, notes, which piece the heaviest object stands on and what the benches are for." / "Följer inte med i länken: … vilken möbel det tyngsta föremålet står på och vad bänkarna ska användas till."
+9. 8번에 이어 `organisation`·`name`·`email`·`deliveryAddress`를 채우고, "More choices"에서 케이블 "notch at the floor" / "urtag vid golvet"를 골라 `cablePieces`에 P-02, `heaviestObjectKg`에 40을 적어 보내기 → 보낸 뒤 화면의 `#done-link-btn`("Copy a link to these pieces")을 누르면 클립보드의 주소 끝이 `&c=cable.base&kg=40&cp=P-02&qb=2027-01-20&tr=packaging`(예전에는 `&c=cable.base`뿐). 프로젝트 이름을 적었으면 `pn=`도.
+10. `?answer&lang=en`(견적 링크 없이 연 답 쪽)의 `#answer-designer-check`: "Did someone else draw the pieces? Let them check the sizes and position numbers in the drawings before you approve." / "Har någon annan ritat möblerna? Låt dem kontrollera mått och positionsnummer på ritningarna innan ni godkänner."(1280에서 (64, 524) 512 × 38, 390에서 350 × 38).
+11. `?order&items=riser.400.250.150.18.raw.domino*3~cube.400.400.400.18.birch.domino*2`에서 `#same-finish-select`로 `birch`를 고르고 `#same-finish-apply`를 누르면 초점이 `#same-finish-undo`에, 그것을 누르면 초점이 `#same-finish-select`에 있음(`document.activeElement.id`).
+12. 내부 문서의 öre(화면이 아니라 코드): `src/core/documents.ts`의 `quoteDraftHtml`과 고객용 견적서의 `kr`이 정수가 아닌 값을 두 자리로 적음(6 312,50 kr). `grep -n "Session 61: an amount incl. VAT" src/core/documents.ts`가 두 줄.
+13. `npm test` 194개 통과. 그 가운데 "session 61" 묶음(테스트 둘).
+14. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 `ARCH`, 보낸 뒤 화면, 답 쪽, 11번 화면.
+
+### 검수 결과
+- 검수는 이 커밋을 푸시한 뒤에 하고 다음 커밋에서 적음.
+
+막힌 것(오류 문구)
+- 리서치(sonnet): 웹 호출 30 / 30. 열람 실패 5: raybender.dk("failed at its site (client_error), and nothing of the page was retrieved."), operateexperience.dk("ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched."), konstforumnorrkoping.se("REDIRECT DETECTED … Status: 302 Found")와 그 목적지("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), verkstadkonst.se("REDIRECT DETECTED …": http와 https 사이를 되돌아옴). 코펜하겐 밖의 덴마크 스튜디오는 3곳뿐(Odense·Aalborg·Kolding·Vejle·Esbjerg에서는 0). 새 6곳은 모두 열람 도구의 요약이고 스웨덴 3곳은 제3자 목록만 봄. 벤치마크는 1곳, 요약 열람, 구성기의 입력 칸은 보지 못함. referensränta는 쪽의 뒷부분을 읽지 못해 미확인.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). DXF·OBJ는 글로만 읽고 CAD에서 열지 않음. 답 쪽은 견적 링크 없이 연 화면만 봄. 새 스웨덴어 문장은 원어민 검토 아님. 품목과 고를 수 있는 것은 늘지 않음. 비평 61의 2위(구매 담당에게 "이미 정해진 것 / 채울 것" 상자), 3위(링크와 함께 복사하는 메시지), 5위(주문 전체의 OBJ와 구성기 파일의 번호), 8위(다른 높이 더하기)와 비평 60의 남은 것(세트 블록의 자리, 늘 열린 물음 넷 접기)은 하지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (62차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 검수 61이 남긴 것(위 검수 결과).
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(아홉째 바퀴). 비평 61의 남은 것: 링크로 연 주문 맨 위의 "이미 정해진 것 / 채울 것" 상자와 번호를 글로 보이기(2위), "Copy a message with the link"(3위), 주문 전체의 3D 파일(OBJ)과 구성기에서 받는 파일의 번호(5위), 줄에서 "다른 높이 더하기"(8위), 전체 도면의 글자 크기(10위), 답 링크의 프로젝트 이름(4위의 나머지), 파일 이름들의 말((c)). 비평 60의 남은 것: 세트 블록을 마감 아래로, 늘 열린 물음 넷 접기, 휴대폰의 Shops 지름길, "Order sheet for approval"의 이름.
+- 자동 연계: 답 쪽 요약의 가구 목록과 프로젝트 이름(링크의 꼴을 바꿔야 함). 날짜 판정의 "예 / 아니오"는 운송 일수(`transitWorkingDays`)가 와야 함.
+- 잠재 고객: 스웨덴 북부의 새 3곳과 Norrköping의 셋은 자체 사이트로 확인. 덴마크의 코펜하겐 밖 스튜디오는 두 번 찾아 6곳: 더 찾지 않고 다른 세그먼트로(스웨덴의 가게·진열 또는 대학).
+- 운영: referensränta 2027 상반기는 riksbank.se 쪽의 뒷부분(100,000자 뒤)을 한 번 읽고 닫음.
+
 ## 2026-12-30 18:52 UTC (60차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

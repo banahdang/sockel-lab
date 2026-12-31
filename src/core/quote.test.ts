@@ -1733,7 +1733,7 @@ describe('session 41', () => {
   it('carries the project name, the heaviest object and the cable pieces in the order link, and nothing else', () => {
     const q = noteToLink({ project: '  Kv. Abborren <b>, plan 2 ', heaviest: '45', cablePieces: 'P-01, P-02' })
     expect(q.startsWith('&pn=')).toBe(true)
-    expect(noteFromLink(`?order${q}`)).toEqual({ project: 'Kv. Abborren b , plan 2', heaviest: '45', cablePieces: 'P-01, P-02' })
+    expect(noteFromLink(`?order${q}`)).toEqual({ project: 'Kv. Abborren b , plan 2', heaviest: '45', cablePieces: 'P-01, P-02', quoteBy: '', travel: '' })
     expect(noteToLink({ project: '   ', heaviest: 'abc', cablePieces: '' })).toBe('')
     expect(noteFromLink('?order&kg=99999&pn=' + 'x'.repeat(200)).heaviest).toBe('')
     expect(noteFromLink('?order&pn=' + 'x'.repeat(200)).project.length).toBe(60)
@@ -1801,7 +1801,7 @@ describe('session 42', () => {
   })
   it('puts the project, the weight and the cable pieces on a link made from the order sheet too', () => {
     const q = `${orderLinkQuery(addToOrder([], defaultDesign(products[0].id), 1), defaultLinkChoices)}${noteToLink({ project: 'Kv. Abborren', heaviest: '45', cablePieces: 'P-01' })}`
-    expect(noteFromLink(`?${q}`)).toEqual({ project: 'Kv. Abborren', heaviest: '45', cablePieces: 'P-01' })
+    expect(noteFromLink(`?${q}`)).toEqual({ project: 'Kv. Abborren', heaviest: '45', cablePieces: 'P-01', quoteBy: '', travel: '' })
     expect(orderFromLink(`?${q}`)?.length).toBe(1)
   })
 })
@@ -2650,5 +2650,33 @@ describe('session 60', () => {
     const q = quote(d)
     expect(Math.round(q.priceIncVat * 100) / 100).toBe(q.priceExVat * 1.25)
     expect(Number.isInteger((q.priceExVat * 1.25 * 100) / 50)).toBe(true)
+  })
+})
+
+describe('session 61', () => {
+  it('carries the day the quote is wanted and "travel again" in the order link, and reads nothing else from them (critique 61, no. 6)', async () => {
+    const { noteToLink, noteFromLink } = await import('./cart')
+    const q = noteToLink({ project: 'Tävling Göteborg', heaviest: '', cablePieces: 'P-02', quoteBy: '2027-01-20', travel: 'packaging' })
+    expect(q).toContain('qb=2027-01-20')
+    expect(q).toContain('tr=packaging')
+    expect(noteFromLink(`?order${q}`)).toEqual({ project: 'Tävling Göteborg', heaviest: '', cablePieces: 'P-02', quoteBy: '2027-01-20', travel: 'packaging' })
+    expect(noteFromLink('?order&qb=tomorrow&tr=yes')).toEqual({ project: '', heaviest: '', cablePieces: '', quoteBy: '', travel: '' })
+    expect(noteToLink({ project: '', heaviest: '', cablePieces: '', quoteBy: '2027-13-45', travel: 'x' })).toBe('')
+  })
+  it('has the architect walk wording in both languages (critique 61)', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en')
+    const sv = dictFor('sv')
+    expect(en.order.stripLeaves('21 March 2027', '14 February 2027')).toContain('Approving the drawings on 14 February 2027 would be too late')
+    expect(sv.order.stripLeaves('21 mars 2027', '14 februari 2027')).toContain('Att godkänna ritningarna 14 februari 2027 är för sent')
+    expect(en.order.stripOpeningOnly('24 February 2027')).toContain('Not an answer yet')
+    expect(sv.order.stripOpeningOnly('24 februari 2027')).toContain('Inget svar än')
+    expect(en.order.lineRemovedUndo).toBe('Put it back')
+    expect(sv.order.lineRemovedUndo).toBe('Lägg tillbaka den')
+    expect(en.order.orderLinkProjectRemoved).toBe('Project name removed.')
+    expect(sv.order.orderLinkProjectRemoved).toBe('Projektnamnet är borttaget.')
+    expect(en.order.orderLinkHint).toContain('which piece the heaviest object stands on')
+    expect(en.answer.designerCheck).toContain('Did someone else draw the pieces?')
+    expect(sv.answer.designerCheck).toContain('Har någon annan ritat möblerna?')
   })
 })

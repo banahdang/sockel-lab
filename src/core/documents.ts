@@ -753,7 +753,11 @@ const quoteBlank: Record<ManualReason, string> = {
  * never a guess. `seller` is the one-line seller text or null while the business is unregistered.
  */
 export function quoteDraftHtml(r: OrderRecord, o: { vatRate: number; seller: string | null; todayIso: string; revision?: number }): string {
-  const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+  // Session 61: an amount incl. VAT can end in .50; the öre are shown then instead of a rounded krona (the customer pages do the same since session 60).
+  const kr = (n: number) => {
+    const v = Math.round(n * 100) / 100
+    return `${Number.isInteger(v) ? v.toLocaleString('sv-SE') : v.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`.replace(/\u00a0|\u202f/g, ' ')
+  }
   const number = quoteNumber(r.ref, o.revision ?? 1)
   const blank = '<span class="blank">__________</span>'
   const rows = r.lines
@@ -1095,7 +1099,11 @@ export function quoteHtml(
   const missing = quoteMissing(r, a, o.todayIso)
   if (missing.length) return { missing }
   const l = quoteLabels[o.lang]
-  const kr = (n: number) => `${Math.round(n).toLocaleString('sv-SE').replace(/\u00a0|\u202f/g, ' ')} kr`
+  // Session 61: an amount incl. VAT can end in .50; the öre are shown then instead of a rounded krona (the customer pages do the same since session 60).
+  const kr = (n: number) => {
+    const v = Math.round(n * 100) / 100
+    return `${Number.isInteger(v) ? v.toLocaleString('sv-SE') : v.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kr`.replace(/\u00a0|\u202f/g, ' ')
+  }
   // Session 44 (E8): the line a manager signs shows the same figure as the answer page, öre included when there are any.
   const krOre = (n: number) => {
     const v = Math.round(n * 100) / 100

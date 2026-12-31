@@ -768,6 +768,9 @@ export function Order() {
   useEffect(() => saveContactDraft(contact), [contact])
   const [project, setProject] = useState(() => (linkedNote ? linkedNote.project : loadProject()))
   useEffect(() => saveProject(project), [project])
+  /** Session 61 (critique 61, no. 7): the name a link brought can be put back after "Remove the name". */
+  const [projectWas, setProjectWas] = useState('')
+  const [verdictCopied, setVerdictCopied] = useState(false)
   // Session 41: the finishes before "all unfinished instead", so one tap puts them back.
   const [rawUndo, setRawUndo] = useState<OrderItem['design']['finish'][] | null>(null)
   const [sameFinishDone, setSameFinishDone] = useState<{ finish: OrderItem['design']['finish']; before: OrderItem['design']['finish'][]; sig: string } | null>(null)
@@ -792,11 +795,11 @@ export function Order() {
     const q = new URLSearchParams(window.location.search)
     q.delete('items')
     q.delete('c')
-    for (const k of ['pn', 'kg', 'cp']) q.delete(k)
+    for (const k of ['pn', 'kg', 'cp', 'qb', 'tr']) q.delete(k)
     window.history.replaceState(null, '', `${window.location.pathname}?${q.toString().replace(/=(&|$)/g, '$1')}`)
   }, [])
   const copyOrderLink = async () => {
-    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}${noteToLink({ project, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces })}${customer === 'private' ? '&buyer=private' : ''}`
+    const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(items, linkChoices())}${noteToLink({ project, heaviest: draft.heaviest, cablePieces: cable === 'none' ? '' : cablePieces, quoteBy: draft.quoteBy, travel: draft.travel })}${customer === 'private' ? '&buyer=private' : ''}`
     try {
       await navigator.clipboard.writeText(link)
       setLinkCopied(true)
@@ -814,7 +817,7 @@ export function Order() {
     download(
       `sockel-drawings${ref ? `-${ref}` : ''}.svg`,
       orderDrawingSvg(
-        list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `) })),
+        list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${it.mark ? `${it.mark} · ` : ''}${o.drawingLine(i + 1, it.qty)} `) })),
         o.allDrawingsTitle(list.reduce((n, it) => n + it.qty, 0)) + (ref ? ` · ${ref}` : ''),
       ),
       'image/svg+xml',
@@ -822,7 +825,7 @@ export function Order() {
   const allDrawingsDxf = (list: OrderItem[], ref = '') =>
     download(
       `sockel-drawings${ref ? `-${ref}` : ''}.dxf`,
-      orderDrawingDxf(list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `) }))),
+      orderDrawingDxf(list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${it.mark ? `${it.mark} · ` : ''}${o.drawingLine(i + 1, it.qty)} `) }))),
       'application/dxf',
     )
   // Session 27: the seller's details, or the sentence that says where they will be given.
@@ -863,9 +866,9 @@ export function Order() {
       orderSheetHtml(
         // Up to three lines: one drawing at a common scale. More: one drawing per line, so the printout breaks between them.
         list.length > 3
-          ? list.map((it, i) => dimensionDrawingSvg(it.design, labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `)))
+          ? list.map((it, i) => dimensionDrawingSvg(it.design, labelsFor(it.design, `${it.mark ? `${it.mark} · ` : ''}${o.drawingLine(i + 1, it.qty)} `)))
           : orderDrawingSvg(
-              list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${o.drawingLine(i + 1, it.qty)}${it.mark ? ` · ${it.mark}` : ''} `) })),
+              list.map((it, i) => ({ design: it.design, labels: labelsFor(it.design, `${it.mark ? `${it.mark} · ` : ''}${o.drawingLine(i + 1, it.qty)} `) })),
               o.allDrawingsTitle(count) + (ref ? ` · ${ref}` : ''),
             ),
         {
@@ -1035,7 +1038,7 @@ export function Order() {
   const [placement, setPlacement] = useState<PlacementId>(linkedChoices.placement)
   const [sample, setSample] = useState(linkedChoices.sample)
   // Session 38: notes, the heaviest object and the way in are kept for the tab (they were lost on a trip to the 3D view).
-  const [draft, setDraft] = useState(() => (linkedNote ? { ...loadOrderDraft(), heaviest: linkedNote.heaviest, heaviestOn: linkedNote.heaviest === '' ? '' : loadOrderDraft().heaviestOn } : loadOrderDraft()))
+  const [draft, setDraft] = useState(() => (linkedNote ? { ...loadOrderDraft(), heaviest: linkedNote.heaviest, heaviestOn: linkedNote.heaviest === '' ? '' : loadOrderDraft().heaviestOn, quoteBy: linkedNote.quoteBy ?? '', travel: linkedNote.travel ?? '' } : loadOrderDraft()))
   useEffect(() => saveOrderDraft(draft), [draft])
   const heaviest = draft.heaviest
   const setHeaviest = (v: string) => setDraft((d) => ({ ...d, heaviest: v }))
@@ -1248,10 +1251,24 @@ export function Order() {
     setMarkOpen((list) => [...list.filter((i) => i !== index).map((i) => (i > index ? i + n - 1 : i)), ...Array.from({ length: n }, (_, k) => index + k)])
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`input[name="mark-${index + 1}"]`)?.focus())
   }
+  const [removedUndo, setRemovedUndo] = useState<{ item: OrderItem; index: number; sig: string } | null>(null)
+  const [removedRestored, setRemovedRestored] = useState(false)
+  const undoRemove = () => {
+    if (!removedUndo) return
+    const at = Math.min(removedUndo.index, items.length)
+    setItems((list) => [...list.slice(0, at), removedUndo.item, ...list.slice(at)])
+    setRemovedUndo(null)
+    setRemovedRestored(true)
+    setRawUndo(null)
+    requestAnimationFrame(() => document.getElementById('line-removed')?.focus())
+  }
   const remove = (index: number) => {
     const gone = items[index]
     // Session 43: the keyboard used to fall to the page body after a line was removed, with no word that it was gone.
-    if (gone) setRemovedNote(`${gone.qty} × ${t.products[gone.design.product].name} ${gone.design.width} × ${gone.design.depth} × ${gone.design.height}`)
+    if (gone) setRemovedNote(`${gone.mark?.trim() ? `${gone.mark.trim()}: ` : ''}${gone.qty} × ${t.products[gone.design.product].name} ${gone.design.width} × ${gone.design.depth} × ${gone.design.height}`)
+    // Session 61 (critique 61, no. 9): a removed line can be put back in its place while the other lines are the lines that were left.
+    setRemovedRestored(false)
+    if (gone) setRemovedUndo({ item: gone, index, sig: linesSig(items.filter((_, i) => i !== index)) })
     requestAnimationFrame(() => document.getElementById('line-removed')?.focus())
     // Session 49 (verification 48, D3): the count in the key moves up when an identical line above is removed, so the open lines are keyed again.
     const wasOpen = items.map((it) => lineOpen.includes(lineKey(it)))
@@ -1593,7 +1610,7 @@ export function Order() {
           <p id="done-link" className="no-print">
             <button type="button" className="linklike" id="done-link-btn" aria-live="polite" onClick={async () => {
                 const c = sent.choices
-                const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(sent.items, { handover: c.handover, packing: c.packing, edges: c.edges ?? 'eased', access: c.access ?? 'kerb', speed: c.speed ?? 'usual', cable: c.cable ?? 'none', feet: !!c.feet, exactDay: !!c.exactDay, bothTotals: !!c.bothTotals, sample: c.sample, matched: c.matched, placement: c.placement, deadline: c.deadline, receiveBy: c.receiveBy })}${customer === 'private' ? '&buyer=private' : ''}`
+                const link = `${window.location.origin}${window.location.pathname}?${orderLinkQuery(sent.items, { handover: c.handover, packing: c.packing, edges: c.edges ?? 'eased', access: c.access ?? 'kerb', speed: c.speed ?? 'usual', cable: c.cable ?? 'none', feet: !!c.feet, exactDay: !!c.exactDay, bothTotals: !!c.bothTotals, sample: c.sample, matched: c.matched, placement: c.placement, deadline: c.deadline, receiveBy: c.receiveBy })}${noteToLink({ project: c.project ?? '', heaviest: c.heaviestObjectKg ? String(c.heaviestObjectKg) : '', cablePieces: (c.cable ?? 'none') === 'none' ? '' : c.cablePieces ?? '', quoteBy: c.quoteBy ?? '', travel: c.travel ?? '' })}${customer === 'private' ? '&buyer=private' : ''}`
                 try {
                   await navigator.clipboard.writeText(link)
                   setLinkCopied(true)
@@ -1794,7 +1811,7 @@ export function Order() {
           )}
           {emptyWithdrawn !== '' && <p className="replaces-line" id="empty-withdrawn" role="status" tabIndex={-1}>{o.withdrawnLine(emptyWithdrawn)}</p>}
           {keptNote !== '' && replaces === '' && <p className="muted small" id="empty-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
-          {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{o.lineRemoved(removedNote)}</p>}
+          {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{removedRestored ? o.lineRestored(removedNote) : o.lineRemoved(removedNote)}{removedUndo && removedUndo.sig === linesSig(items) && <>{' '}<button type="button" className="linklike no-print" id="line-removed-undo" onClick={undoRemove}>{o.lineRemovedUndo}</button></>}</p>}
           {asideNote}
           <a className="cta" href="/#pieces">
             {o.choose}
@@ -1818,7 +1835,7 @@ export function Order() {
           <p className="eyebrow">{o.eyebrow}</p>
           <h1>{o.heading}</h1>
           {asideNote}
-          {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{o.lineRemoved(removedNote)}</p>}
+          {removedNote !== '' && <p className="muted small" id="line-removed" role="status" tabIndex={-1}>{removedRestored ? o.lineRestored(removedNote) : o.lineRemoved(removedNote)}{removedUndo && removedUndo.sig === linesSig(items) && <>{' '}<button type="button" className="linklike no-print" id="line-removed-undo" onClick={undoRemove}>{o.lineRemovedUndo}</button></>}</p>}
           {replaces !== '' && items.length > 0 && (
             <p className="replaces-line no-print" id="replaces-top" role="status" tabIndex={-1}>
               {o.replacesTop(replaces)}{' '}
@@ -1839,7 +1856,7 @@ export function Order() {
             </div>
           )}
           {keptNote !== '' && replaces === '' && replaceAsk === '' && <p className="muted small no-print" id="replaces-kept" role="status" tabIndex={-1}>{o.emptyKept(keptNote)}</p>}
-          {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => setProject('')}>{o.orderLinkProjectClear}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
+          {linked && <p className="muted small link-loaded" role="status">{project !== '' && <><strong id="link-project">{o.orderLinkProject(project)}</strong> <button type="button" className="linklike no-print" id="link-project-clear" onClick={() => { setProjectWas(project); setProject(''); requestAnimationFrame(() => document.getElementById('link-project-undo')?.focus()) }}>{o.orderLinkProjectClear}</button>{' '}</>}{project === '' && projectWas !== '' && <><span id="link-project-removed">{o.orderLinkProjectRemoved}</span> <button type="button" className="linklike no-print" id="link-project-undo" onClick={() => { setProject(projectWas); setProjectWas('') }}>{o.undo}</button>{' '}</>}{o.orderLinkLoaded}{linkedHasChoices ? ` ${o.orderLinkLoadedChoices}` : ''}{' '}<a href="#order-form-top" className="goto-form no-print">{o.gotoForm}</a></p>}
           <p className="print-only quote-meta">
             {o.printMeta(today.toLocaleDateString(dateLocale, { dateStyle: 'long' }))}{' '}
             {brand.quoteValidDays === null
@@ -2065,6 +2082,7 @@ export function Order() {
                   <button type="button" className="linklike" id="same-finish-undo" onClick={() => {
                       setItems((list) => list.map((it, i) => ({ ...it, design: { ...it.design, finish: done.before[i] } })))
                       setSameFinishDone(null)
+                      requestAnimationFrame(() => document.getElementById('same-finish-select')?.focus())
                     }}>
                     {o.allRawUndo}
                   </button>
@@ -2086,6 +2104,7 @@ export function Order() {
                         setRawUndo(null)
                         setItems((list) => list.map((it) => ({ ...it, design: { ...it.design, finish: f } })))
                         setSameFinishPick('')
+                        requestAnimationFrame(() => document.getElementById('same-finish-undo')?.focus())
                       }}>
                       {o.allRawApply}
                     </button>
@@ -2164,6 +2183,21 @@ export function Order() {
                 )}
               </span>
             )}
+            {/* Session 61 (critique 61, no. 1): the answer about the date in words that can be passed on to a client or a colleague. */}
+            {needed !== '' && !yearTyping && !pastDate && (
+              <button type="button" className="linklike" id="strip-copy" aria-live="polite" onClick={async () => {
+                  const text = `${document.getElementById('ready-strip')?.textContent ?? ''} ${(document.getElementById('strip-verdict')?.firstChild?.textContent ?? '').trim()}`.trim()
+                  try {
+                    await navigator.clipboard.writeText(text)
+                    setVerdictCopied(true)
+                    setTimeout(() => setVerdictCopied(false), 1800)
+                  } catch {
+                    window.prompt(t.config.copyPrompt, text)
+                  }
+                }}>
+                {verdictCopied ? o.stripCopied : o.stripCopy}
+              </button>
+            )}
           </p>
           <p className="muted small weight-line">{o.weightTotal(orderWeightKg(items))}</p>
           {/* Session 46 (critique 45, cut 2): the sizes matter when the customer loads a van, so only for collection. */}
@@ -2231,9 +2265,10 @@ export function Order() {
               </button>
               {items.length > LINK_MAX_LINES && <p className="warn order-link-cut" role="status">{o.linkCutBefore(items.length, LINK_MAX_LINES)}</p>}
             </details>
-          ) : linked ? null : (
+          ) : (
+            // Session 61 (critique 61, no. 7): an order opened from a link can be sent on too (it used to lose the block until a reload).
             <details className="handoff handoff-together no-print" id="handoff">
-              <summary>{o.handoffTitle}</summary>
+              <summary>{linked ? o.handoffTitleLinked : o.handoffTitle}</summary>
               <p>{o.handoffText}</p>
               <label className="project-name">
                 <span>

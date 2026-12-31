@@ -353,6 +353,8 @@ export function Answer() {
               <p className="muted small">{a.summaryNote}</p>
             </div>
           )}
+          {/* Session 61 (critique 61, no. 4): the person who answers is often not the person who drew the pieces. */}
+          <p className="muted small" id="answer-designer-check">{a.designerCheck}</p>
           <fieldset aria-describedby={problem === 'kind' ? 'answer-missing' : undefined}>
             <legend>{a.which}</legend>
             {(['approve', 'without', 'change', 'decline'] as QuoteReplyKind[]).map((k) => (
