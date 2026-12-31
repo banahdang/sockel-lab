@@ -49,7 +49,11 @@ ARCH = `?order&items=table.1800.900.750.18.birch.domino*1~podium.300.300.900.18.
 14. 화면 오류 0, 가로 넘침 0: 1280 영어·390 스웨덴어·320 영어의 `ARCH`, 보낸 뒤 화면, 답 쪽, 11번 화면.
 
 ### 검수 결과
-- 검수는 이 커밋을 푸시한 뒤에 하고 다음 커밋에서 적음.
+- **판정: 배포 보류 중: 떠 있는 것은 9779ef5(2026-12-30 07:22 UTC 배포), 푸시한 커밋 9654a91는 빌드로 검수(목록 14 / 14 있음).** 배포 0회.
+- 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 첫 푸시 **bb10c39**를 새 폴더에 복제·빌드해(테스트 194개) 1280 영어·390 스웨덴어, 14번은 320 영어로도 봄: **목록 14 / 14 있음**(자리와 크기가 목록과 같음), 화면 오류 0, 가로 넘침 0, 겹치는 id 0, SVG·DXF가 실제로 받아지고 클립보드의 글을 실제로 읽음. `netlify.toml`의 날짜 조건(`-lt 20270201`)과 커밋 메시지의 `[skip netlify]`도 확인. 12번은 코드로만 봄(öre가 있는 견적서를 만들어 보지는 않음). 보고 전문 `docs/design/verify-61.md`.
+- 검수가 찾은 목록 밖 결함 다섯 가운데 넷을 고쳐 다시 푸시(**9654a91**. 배포가 없어 크레딧이 들지 않음): **중간** "Copy this answer"가 양식을 채우는 사람에게 하는 말까지 복사함(빠듯한 날짜의 "choose \"Faster if possible\" in the form", 수령의 "Is that day an opening?") → 복사 단추는 판정이 답으로 읽히는 때에만 보임(빠듯함·한 주 안의 승인·수령의 개막일만·받는 날이 개막 뒤일 때는 없음) / **낮음** `&qb=2027-02-31`처럼 없는 날짜가 칸에는 비어 보이면서 3월 3일로 보내짐 → 없는 날짜는 링크에 싣지도 읽지도 않음(테스트에 더함) / **낮음** 이름을 지운 뒤 새 이름을 쳤다 지우면 옛 이름의 "Undo"가 돌아옴 → 새로 치면 사라짐 / **낮음** "Undo"를 Enter로 누르면 초점이 `<body>`로 → "Remove the name" 단추로. **이 고침(9654a91)은 독립 검수를 받지 않고 이 세션이 390·1280에서 잼**(복사 단추: 받는 날 있음 ○, 개막일만 ○, 빠듯함 ×, 수령의 개막일만 ×, 수령의 받는 날 있음 ○. 테스트 194개, 걷기 스크립트 오류 0, 넘침 0). 62차가 한 번 봄. 목록의 3번은 그대로 맞음(받는 날이 있는 배송).
+- **남은 결함(낮음, 62차로)**: 줄을 되살린 뒤 열려 있던 빈 라벨 칸이 다른 줄로 옮겨 감(적은 글은 그대로). "Line removed: P-04: 1 × …"의 쌍점 둘.
+- 검수가 보지 못한 것: 배포 주소의 화면(보류 중이라 바뀐 것이 없음), 실제 휴대폰·Safari·Firefox·낭독기, CAD에서 연 DXF, 실제 견적 링크로 연 답 쪽.
 
 막힌 것(오류 문구)
 - 리서치(sonnet): 웹 호출 30 / 30. 열람 실패 5: raybender.dk("failed at its site (client_error), and nothing of the page was retrieved."), operateexperience.dk("ROBOTS_UNREACHABLE … This site's rules for automated access (robots.txt) could not be read, so the page was not fetched."), konstforumnorrkoping.se("REDIRECT DETECTED … Status: 302 Found")와 그 목적지("PROVENANCE_REQUIRED … The permission request for this URL was not answered in time. Do not retry."), verkstadkonst.se("REDIRECT DETECTED …": http와 https 사이를 되돌아옴). 코펜하겐 밖의 덴마크 스튜디오는 3곳뿐(Odense·Aalborg·Kolding·Vejle·Esbjerg에서는 0). 새 6곳은 모두 열람 도구의 요약이고 스웨덴 3곳은 제3자 목록만 봄. 벤치마크는 1곳, 요약 열람, 구성기의 입력 칸은 보지 못함. referensränta는 쪽의 뒷부분을 읽지 못해 미확인.
