@@ -314,7 +314,7 @@ export function workInstruction(items: OrderItem[], c: OrderChoices): string {
   if (c.handover === 'deliver' && c.accessDetails) out.push(`- WAY IN as described by the customer: ${oneLine(c.accessDetails)}. Pass it to the carrier with the booking.`)
   // Session 64: which of the two standard unloadings it is goes to the carrier with the booking.
   if (c.handover === 'deliver' && c.access === 'dock') out.push('- UNLOADING: the customer has a loading dock. Say so in the carrier booking.')
-  if (c.handover === 'deliver' && c.access === 'kerb') out.push('- UNLOADING: at the street door (the customer did not choose a loading dock). Say so in the carrier booking.')
+  if (c.handover === 'deliver' && c.access === 'kerb') out.push('- UNLOADING: at the street door, the standard choice (no loading dock stated). Say so in the carrier booking.')
   if (c.handover === 'deliver' && isCarryIn(c.access))
     out.push(c.access === 'ground' ? '- CARRY-IN requested: indoors on the ground floor. Book as an extra service with the carrier.' : '- CARRY-IN requested: indoors, upstairs or by lift. Book as an extra service with the carrier.')
   if (c.handover === 'deliver') {
