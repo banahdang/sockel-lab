@@ -908,12 +908,14 @@ const en = {
     linkMessageCopied: 'Message copied',
     linkMessageHint: 'The message lists every line with its label and price, says what is left to do, and ends with the link.',
     linkMessageMore: (n: number) => `… and ${n} more ${n === 1 ? 'line' : 'lines'} in the link.`,
-    linkMessageTogether: (pieces: number, total: string, lines: string, link: string) =>
-      `Our Sockel order so far: ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}, ${total}.\n${lines}\nOpen the link and check your own line (size, finish, name), then tell me what to change. Nothing is ordered yet. One of us sends the request for a quote and gets the invoice; freight is one line in the quote, to split.\n${link}`,
-    linkMessageHandoff: (project: string, pieces: number, total: string, lines: string, link: string) =>
-      `Sockel order${project ? ` for ${project}` : ''}: ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}, ${total}.\n${lines}\nThe link opens the order with the pieces, position numbers and choices already filled in. Left to do: contact and invoice details, the delivery address, then "Send request for a quote". Nothing is ordered until the quote and drawings are approved.\n${link}`,
+    linkMessageTogether: (pieces: number, total: string, lines: string, link: string, collect = false) =>
+      `Our Sockel order so far: ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}, ${total}.\n${lines}\nOpen the link and check your own line (size, finish, name), then tell me what to change. Nothing is ordered yet. One of us sends the request for a quote and gets the invoice${collect ? '; we collect near Malmö, so there is no freight' : '; freight is one line in the quote, to split'}.\n${link}`,
+    linkMessageHandoff: (project: string, pieces: number, total: string, lines: string, link: string, collect = false) =>
+      `Sockel order${project ? ` for ${project}` : ''}: ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}, ${total}.\n${lines}\nThe link opens the order with the pieces, position numbers and choices already filled in. Left to do: contact and invoice details${collect ? '' : ', the delivery address'}, then "Send request for a quote". Nothing is ordered until the quote and drawings are approved.\n${link}`,
     messageInc: 'incl. VAT, before freight',
     messageEx: 'excl. VAT, before freight',
+    messageIncCollect: 'incl. VAT, no freight (collected near Malmö)',
+    messageExCollect: 'excl. VAT, no freight (collected near Malmö)',
     orderObjTitle: (pieces: number) => `Sockel · 3D model of ${pieces} ${pieces === 1 ? 'piece' : 'pieces'}`,
     orderObj: 'All pieces as one 3D model (OBJ)',
     orderObjHint: 'Every piece of the order in one file, in a row, each as a group named with your label. Millimetres, geometry only.',
@@ -1943,12 +1945,14 @@ freight: ['Frakt', 'ingår inte, anges i offerten'],
     linkMessageCopied: 'Meddelandet är kopierat',
     linkMessageHint: 'Meddelandet listar varje rad med etikett och pris, säger vad som återstår och slutar med länken.',
     linkMessageMore: (n) => `… och ${n} ${n === 1 ? 'rad' : 'rader'} till i länken.`,
-    linkMessageTogether: (pieces, total, lines, link) =>
-      `Vår Sockel-beställning hittills: ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'}, ${total}.\n${lines}\nÖppna länken och kontrollera din egen rad (mått, yta, namn) och säg vad som ska ändras. Inget är beställt än. En av oss skickar offertförfrågan och får fakturan; frakten är en rad i offerten, att dela på.\n${link}`,
-    linkMessageHandoff: (project, pieces, total, lines, link) =>
-      `Sockel-beställning${project ? ` för ${project}` : ''}: ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'}, ${total}.\n${lines}\nLänken öppnar beställningen med möbler, positionsnummer och val redan ifyllda. Kvar att göra: kontakt- och fakturauppgifter, leveransadressen och sedan "Skicka offertförfrågan". Inget är beställt förrän offert och ritningar har godkänts.\n${link}`,
+    linkMessageTogether: (pieces, total, lines, link, collect = false) =>
+      `Vår Sockel-beställning hittills: ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'}, ${total}.\n${lines}\nÖppna länken och kontrollera din egen rad (mått, yta, namn) och säg vad som ska ändras. Inget är beställt än. En av oss skickar offertförfrågan och får fakturan${collect ? '; vi hämtar nära Malmö, så ingen frakt tillkommer' : '; frakten är en rad i offerten, att dela på'}.\n${link}`,
+    linkMessageHandoff: (project, pieces, total, lines, link, collect = false) =>
+      `Sockel-beställning${project ? ` för ${project}` : ''}: ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'}, ${total}.\n${lines}\nLänken öppnar beställningen med möbler, positionsnummer och val redan ifyllda. Kvar att göra: kontakt- och fakturauppgifter${collect ? '' : ', leveransadressen'} och sedan "Skicka offertförfrågan". Inget är beställt förrän offert och ritningar har godkänts.\n${link}`,
     messageInc: 'inkl. moms, före frakt',
     messageEx: 'exkl. moms, före frakt',
+    messageIncCollect: 'inkl. moms, ingen frakt (hämtas nära Malmö)',
+    messageExCollect: 'exkl. moms, ingen frakt (hämtas nära Malmö)',
     orderObjTitle: (pieces) => `Sockel · 3D-modell av ${pieces} ${pieces === 1 ? 'möbel' : 'möbler'}`,
     orderObj: 'Alla möbler som en 3D-modell (OBJ)',
     orderObjHint: 'Beställningens alla möbler i en fil, på rad, var och en som en grupp med er etikett som namn. Millimeter, endast geometri.',

@@ -252,7 +252,7 @@ export function designObj(input: Design, title: string): string {
  */
 export function orderObj(pieces: { design: Design; name: string; qty: number }[], title: string, gap = 300): string {
   const n = (v: number) => String(Math.round(v * 10) / 10)
-  const safe = (v: string) => v.normalize('NFKD').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'piece'
+  const safe = (v: string) => v.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'piece'
   const out: string[] = [`# ${title.replace(/[\r\n]+/g, ' ')}`, '# Units: millimetres. Y is up. One group per piece, one object per plywood panel.', '# Pieces stand in a row along X in the order of the lines. Geometry only, from the configurator. Not a production drawing.']
   let base = 0
   let x = 0

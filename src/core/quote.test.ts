@@ -2721,5 +2721,11 @@ describe('session 62', () => {
     expect(en.landing.studentLines('5 312,50 kr', 5).join(' ')).toContain('There is no student discount')
     expect(sv.landing.studentLines('5 312,50 kr', 5).join(' ')).toContain('Det finns ingen studentrabatt')
     expect(en.order.linkMessageMore(1)).toBe('… and 1 more line in the link.')
+    // verification 62: a collected order does not speak of freight or a delivery address
+    expect(en.order.linkMessageTogether(1, 'x', 'y', 'z', true)).toContain('we collect near Malmö, so there is no freight')
+    expect(en.order.linkMessageTogether(1, 'x', 'y', 'z', true)).not.toContain('to split')
+    expect(sv.order.linkMessageHandoff('', 1, 'x', 'y', 'z', true)).not.toContain('leveransadressen')
+    const { orderObj } = await import('../core/drawing')
+    expect(orderObj([{ design: { product: 'podium', width: 300, depth: 300, height: 900, thickness: 18, finish: 'raw', joinery: 'domino' } as never, name: 'Åsa Björk', qty: 1 }], 't')).toContain('g Asa_Bjork_line1')
   })
 })

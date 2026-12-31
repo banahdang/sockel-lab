@@ -806,11 +806,14 @@ export function Order() {
     const inc = customer === 'private' || showInc
     const show = (exVat: number) => money(inc ? exVat * (1 + costs.vatRate) : exVat)
     const MAX = 12
+    // Verification 62: the link carries at most LINK_MAX_LINES lines, so the message does not promise more; a collected order has no freight to speak of.
+    const inLink = Math.min(lines.length, LINK_MAX_LINES)
+    const collect = handover === 'collect'
     const rows = lines.slice(0, MAX).map((l) => `- ${l.item.mark?.trim() ? `${l.item.mark.trim()}: ` : ''}${l.item.qty} × ${t.products[l.item.design.product].name} ${l.item.design.width} × ${l.item.design.depth} × ${l.item.design.height} mm, ${t.finishes[l.item.design.finish]}, ${show(l.unit * l.item.qty)}`)
-    if (lines.length > MAX) rows.push(o.linkMessageMore(lines.length - MAX))
+    if (inLink > MAX) rows.push(o.linkMessageMore(inLink - MAX))
     const pieces = items.reduce((n, it) => n + it.qty, 0)
-    const total = `${show(subtotal)} ${inc ? o.messageInc : o.messageEx}`
-    const text = customer === 'private' ? o.linkMessageTogether(pieces, total, rows.join('\n'), link) : o.linkMessageHandoff(project, pieces, total, rows.join('\n'), link)
+    const total = `${show(subtotal)} ${collect ? (inc ? o.messageIncCollect : o.messageExCollect) : inc ? o.messageInc : o.messageEx}`
+    const text = customer === 'private' ? o.linkMessageTogether(pieces, total, rows.join('\n'), link, collect) : o.linkMessageHandoff(project, pieces, total, rows.join('\n'), link, collect)
     try {
       await navigator.clipboard.writeText(text)
       setMessageCopied(true)
