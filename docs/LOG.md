@@ -12,7 +12,7 @@
 
 걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(열한째 바퀴. 5월 20일 개막, 포디움 300 × 300 × 900 하나, 무마감, 자기 돈으로 삼(개인), 말뫼 근처에서 직접 수령, 주로 휴대폰. 첫 화면 → Students 탭 → 단추 → 구성기 → 주문 → 수령 → 날짜 → 보내기 → 보낸 뒤 화면. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0, 겹치는 id 0). **opus 비평을 받음**(`docs/design/critique-67.md`, 10위까지). 스크립트 `docs/design/walk-67.cjs`(탐색용 `walk-67a/b/c.cjs`), 결과 `docs/design/walk-67.txt`, 화면 `docs/design/order67-390-sv.png`, `order67-1280-en.png`, `sent67-390-sv.png`. 찾은 막힘과 고친 것:
 1. **스웨덴어에서 개인 구매자를 "du"와 "ni"로 섞어 부름**("Du betalar …" 바로 아래 "Ni hämtar nära Malmö", "Vilka dagar och tider kan ni hämta?", 보낸 뒤 "Ni betalar mot faktura", "Era val") → 개인 구매자의 주문 화면과 보낸 뒤 화면은 주문 글 전체가 "du" 꼴(`src/core/du.ts`의 `duForm`·`duDict`: ni → du, er/era/ert → din/dina/ditt/dig). 회사는 그대로 "ni". 남긴 하나: "Beställer ni tillsammans, till exempel som klass?"(여럿에게 하는 말).
-2. **Students 탭은 수령을 권하는데 주문은 배송으로 열림**(비평 67의 5위: 주소 칸이 필수, 하역 방식 넷, 받는 시간) → Students의 두 단추가 `hand=collect`를 싣고, 그 탭이 아직 주문 화면을 연 적이 없으면 주문이 **수령으로 열림**(필수 칸이 이름·메일·확인 칸 셋). "Delivery" 한 번이면 배송. 탭의 글: "The buttons below start your order on collection; one press on the order page changes it to delivery."
+2. **Students 탭은 수령을 권하는데 주문은 배송으로 열림**(비평 67의 5위: 주소 칸이 필수, 하역 방식 넷, 받는 시간) → Students의 두 단추가 `hand=collect`를 싣고, 그 탭이 아직 주문 화면을 연 적이 없으면 주문이 **수령으로 열림**(필수 칸이 이름·메일·확인 칸 셋). "Delivery" 한 번이면 배송. 탭의 글: "The buttons below start a new order on collection; one press on the order page changes it to delivery."
 3. **"가장 싼 포디움" 단추가 같은 쪽의 "From 3 400 kr"보다 비싼 것으로 감**(비평 4위), "더 작은 포디움"이라는데 300 × 300이 이미 최소 → 단추 **"Start with 300 × 300 × 900, unfinished" / "Börja med 300 × 300 × 900, obehandlad"**, 글은 "a lower plinth (300 × 300 mm is already the smallest footprint)".
 4. **개인에게 "To our loading dock"** → 개인 구매자에게는 하역 방식 셋(하역장 없음. 링크로 이미 하역장이 골라져 온 경우만 보임).
 5. **혼자 13 kg 한 점을 가지러 오는 사람에게 문 폭 칸과 "밴이나 리프트"**(비평 8위) → 개인 + 수령이면 문 폭 칸 없음(값이 이미 있으면 남음). 무게 줄의 "Useful when you book a van or a lift."는 25 kg부터.
@@ -35,7 +35,7 @@
 ONE = `?order&items=podium.300.300.900.18.raw.domino*1&buyer=private`
 ARCH = `?order&items=podium.400.400.900.18.birch.domino*2~podium.400.400.1100.18.birch.domino*1~table.1800.800.750.18.birch.domino*1&buyer=organisation`
 1. 첫 화면(`?lang=en` / `?lang=sv`)에서 "Students" / "Studenter" 탭을 누르면 단추 `#student-start`: **"Start with 300 × 300 × 900, unfinished" / "Börja med 300 × 300 × 900, obehandlad"**. 자리: 1280에서 (64, 4046) 328 × 49, 390에서 (20, 4316) 341 × 49, 320에서 (20, 4606) 280 × 68. `href`가 `&buyer=private&hand=collect`로 끝남.
-2. 같은 탭(`#students`)의 글: "The buttons below start your order on collection; one press on the order page changes it to delivery." / "Knapparna nedan börjar beställningen med hämtning; ett tryck på beställningssidan ändrar till leverans." 그리고 "What lowers it is unfinished birch, a lower plinth (300 × 300 mm is already the smallest footprint), and collecting it yourself." / "Det som sänker det är obehandlad björk, ett lägre podium (300 × 300 mm är redan den minsta bottenytan) och att hämta själv."
+2. 같은 탭(`#students`)의 글: "The buttons below start a new order on collection; one press on the order page changes it to delivery." / "Knapparna nedan börjar en ny beställning med hämtning; ett tryck på beställningssidan ändrar till leverans." 그리고 "What lowers it is unfinished birch, a lower plinth (300 × 300 mm is already the smallest footprint), and collecting it yourself." / "Det som sänker det är obehandlad björk, ett lägre podium (300 × 300 mm är redan den minsta bottenytan) och att hämta själv."
 3. `#student-start`를 누르고 구성기에서 "Add to order" / "Lägg till i beställning"을 누르면 주문 화면에서 눌려 있는 단추가 "Private" / "Privatperson"과 "Collection near Malmö (no freight)" / "Hämtning nära Malmö (ingen frakt)". `textarea[name="deliveryAddress"]`, `#access-choices`, `#narrowest-mm`가 없음. 필수 칸은 `name`, `email`, `consumerAck` 셋. 쪽 길이: 1280 영어 2 617 px, 390 스웨덴어 4 180 px, 320 영어 4 729 px.
 4. 그 화면에서 "Delivery" / "Leverans"를 누르면 주소 칸과 `#access-choices`의 단추 **셋**("To the street door (standard)", "Carried indoors, ground floor", "Carried indoors, stairs or lift" / "Till porten (standard)", "Inbärning, markplan", "Inbärning via trappa eller hiss"), `#narrowest-mm`가 다시 보임. "Company or organisation" / "Företag eller organisation"을 누르면 단추 넷(하역장 포함).
 5. 390 스웨덴어, 3번의 화면(개인 + 수령): `#handover-note`가 "Ingen fraktrad. Du hämtar nära Malmö på en tid vi bokar tillsammans; …", 칸의 이름 "Vilka dagar och tider kan du hämta?", 맨 위 건너뛰기 링크(`.skip-link`) "Hoppa till dina uppgifter". 쪽의 글에 낱말 ni / er / era / ert는 "Beställer ni tillsammans, till exempel som klass?"의 한 번뿐.
@@ -49,7 +49,16 @@ ARCH = `?order&items=podium.400.400.900.18.birch.domino*2~podium.400.400.1100.18
 13. 화면 오류 0, 가로 넘침 0, 겹치는 id 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면(Students 탭), 3번의 주문 화면, 보낸 뒤 화면.
 
 ### 검수 결과
-- 독립 검수 중(결과는 다음 커밋에 적음).
+- **판정: 배포 보류 중: 떠 있는 것은 9779ef5(2026-12-30 07:22 UTC 배포), 푸시한 커밋 9c9639d는 빌드로 검수(목록 13 / 13 있음).** 배포 0회.
+- 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 **9c9639d**를 새 폴더에 복제·빌드해(테스트 212개, "session 67" 다섯) 1280 영어·390 스웨덴어·320 영어로 봄: **목록 13 / 13 있음**(다름·없음 0), 자리와 쪽 길이의 차이 1 px 미만, 견적서 .html이 실제로 받아짐, 화면 오류 0, 가로 넘침 0, 겹치는 id 0. `netlify.toml`의 날짜 조건(`-lt 20270201`)과 커밋 메시지의 `[skip netlify]`도 확인. "du" 꼴로 생긴 틀린 스웨덴어는 개인의 주문 화면(묶음을 모두 연 상태)과 보낸 뒤 화면에서 찾지 못함(원어민 검토 아님). 보고 전문 `docs/design/verify-67.md`.
+- 검수가 찾은 목록 밖 결함 다섯(높음 0, 중간 0, 낮음 5)과 한 것(**이 고침들은 독립 검수 없이 이 세션이 테스트 212개·빌드와 따로 쓴 확인(390 스웨덴어)으로만 봄**. 배포가 없어 크레딧이 들지 않음):
+  1. **낮음** 주문 화면을 이미 연 탭에서 Students 단추를 누르면 배송으로 열려 탭의 글("start your order on collection")과 어긋남 → 동작은 그대로(이미 고른 것을 말없이 바꾸지 않음), 글을 "The buttons below start a **new** order on collection; …" / "Knapparna nedan börjar en ny beställning med hämtning; …"로.
+  2. **낮음** 개인 + 수령에서 문 폭 칸의 값을 지우는 순간 칸이 사라지고 초점을 잃음 → 한 번 적은 칸은 남음(확인: 지운 뒤에도 칸이 있고 초점이 `narrowest-mm`).
+  3. **낮음** 회사로 하역장을 고른 뒤 개인으로 바꾸면 하역장이 골라진 채 남고 "din lastkaj"가 보임 → 개인으로 바뀌면 "Till porten (standard)"로 돌아가고 하역장 단추는 없음(확인: 단추 셋, 쪽에 "lastkaj" 없음). 링크로 하역장이 실려 온 개인 주문도 같음(검수 목록 4번의 "링크로 온 경우만 보임"은 이제 해당 없음).
+  4. **낮음** Students 단추만 누르고 나가 다른 탭(갤러리)의 단추로 주문해도 같은 브라우저 탭에서는 개인·수령이 유지됨 → 고치지 않음(개인 표시는 37차부터 같은 동작이고, 주문 화면에서 한 번씩 누르면 바뀜).
+  5. **낮음(글)** Students 탭의 "one delivery, and one freight line to split."가 수령으로 시작하는 것과 맞지 않음 → "one collection, or one delivery with one freight line to split." / "en hämtning, eller en leverans med en fraktrad att dela på.".
+- 검수가 바로잡은 기록: 위에 "승인용 주문서의 스웨덴어는 개인에게도 아직 ni"라고 적었으나 **주문 화면에서 받는 승인용 주문서는 이미 "du" 꼴**(같은 사전을 씀). 아직 "ni"인 것은 답 쪽과 내부 화면이 만드는 견적서.
+- 검수가 보지 못한 것: 배포 주소(보류 중), 실제 Netlify Forms, 실제 휴대폰·Safari·Firefox·낭독기, 인쇄 결과, 개인 주문의 견적서와 답 쪽, 원어민 수준의 스웨덴어.
 
 막힌 것(오류 문구)
 - 첫 푸시 시험: "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again."(작업 폴더가 63차 커밋에 머물러 있었음. 권한 문제 아님, fetch 뒤 통과).

@@ -18,7 +18,7 @@ for(const [w,lang] of [[1280,'en'],[390,'sv'],[320,'en']]){ const ctx=await b.ne
  await p.goto(B+'?lang='+lang); await p.waitForTimeout(500);
  await p.evaluate(()=>{const t=[...document.querySelectorAll('button,[role=tab]')].find(x=>/^(Students|Studenter)/.test(x.textContent.trim())); t&&t.click()}); await p.waitForTimeout(200);
  console.log(' 1 button:',await tx('#student-start'),'|',await bx('#student-start'),'| href',await p.getAttribute('#student-start','href'));
- const st=await tx('#students'); console.log(' 1 lines:',(st.match(/(The buttons below start your order on collection[^.]*\.|Knapparna nedan börjar beställningen med hämtning[^.]*\.)/)||['NONE'])[0],'||',(st.match(/(What lowers it is[^.]*\.|Det som sänker det är[^.]*\.)/)||['NONE'])[0],'| ov',await ov(),'dup',await dup());
+ const st=await tx('#students'); console.log(' 1 lines:',(st.match(/(The buttons below start a new order on collection[^.]*\.|Knapparna nedan börjar en ny beställning med hämtning[^.]*\.)/)||['NONE'])[0],'||',(st.match(/(What lowers it is[^.]*\.|Det som sänker det är[^.]*\.)/)||['NONE'])[0],'| ov',await ov(),'dup',await dup());
  // 2 the button -> configurator -> order opens on collection, private
  await p.click('#student-start'); await p.waitForTimeout(900);
  await p.evaluate(()=>{const t=[...document.querySelectorAll('button')].find(x=>/^(Add to order|Lägg till i beställning)/.test(x.textContent.trim())); t&&t.click()}); await p.waitForSelector('form'); await p.waitForTimeout(400);

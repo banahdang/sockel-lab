@@ -1002,6 +1002,12 @@ export function Order() {
   useEffect(() => saveCablePieces(cablePieces), [cablePieces])
   const [feet, setFeet] = useState(linkedChoices.feet)
   const [access, setAccess] = useState<AccessId>(linkedChoices.access)
+  // Verification 67 (D3): a private buyer has no loading dock, so a dock chosen as a company (or carried by a link) falls back to the street door.
+  useEffect(() => {
+    if (customer === 'private' && access === 'dock') setAccess('kerb')
+  }, [customer, access])
+  // Verification 67 (D2): once the door field has been typed in it stays, so emptying it does not take the field (and the focus) away.
+  const [doorTouched, setDoorTouched] = useState(false)
   const address = contact.address
   const setAddress = (v: string) => setContact((c) => ({ ...c, address: v }))
   const [speed, setSpeed] = useState<SpeedId>(linkedChoices.speed)
@@ -2708,13 +2714,13 @@ export function Order() {
             </>
           )}
           {/* Session 67 (critique 67, no. 8): a private person who collects is not asked about the door on the way in. The field stays when a width is already typed or came with a link. */}
-          {!(customer === 'private' && handover === 'collect' && draft.narrowest.trim() === '') && (<>
+          {!(customer === 'private' && handover === 'collect' && draft.narrowest.trim() === '' && !doorTouched) && (<>
           {/* Session 49 (benchmark 48): the narrowest opening on the way in, compared with the pieces as they are built. Optional; nothing is assumed when it is empty. */}
           <label className="narrowest" htmlFor="narrowest-mm">
             {o.narrowest} <span className="opt">{o.optional}</span>
           </label>
           {/* Session 50 (verification 49, E7, E9): the hint is outside the label, and a value outside 300 to 5000 mm is explained under the field instead of blocking the send button. Only a usable value is sent. */}
-          <input className="narrowest-input" id="narrowest-mm" type="text" inputMode="numeric" value={draft.narrowest} aria-describedby={narrowestBad ? 'narrowest-range narrowest-hint' : 'narrowest-hint'} aria-invalid={narrowestBad || undefined} onChange={(e) => setDraft((d) => ({ ...d, narrowest: e.target.value.slice(0, 24) }))} />
+          <input className="narrowest-input" id="narrowest-mm" type="text" inputMode="numeric" value={draft.narrowest} aria-describedby={narrowestBad ? 'narrowest-range narrowest-hint' : 'narrowest-hint'} aria-invalid={narrowestBad || undefined} onChange={(e) => { setDoorTouched(true); setDraft((d) => ({ ...d, narrowest: e.target.value.slice(0, 24) })) }} />
           {narrowestMm !== null && <input type="hidden" name="narrowestMm" value={narrowestMm} />}
           <p className="field-hint below" id="narrowest-hint">{o.narrowestHint}</p>
           {narrowestBad && (
@@ -2767,7 +2773,7 @@ export function Order() {
             <>
               <h3 className="sub-choice">{o.access}</h3>
               <div className="choices choices-stack" id="access-choices" role="group" aria-label={o.access}>
-                {accessOptions.filter((a) => a.id !== 'dock' || customer !== 'private' || access === 'dock').map((a) => (
+                {accessOptions.filter((a) => a.id !== 'dock' || customer !== 'private').map((a) => (
                   <button key={a.id} type="button" className={access === a.id ? 'on' : ''} aria-pressed={access === a.id} onClick={() => setAccess(a.id)}>
                     {o.accessOpts[a.id]}
                   </button>
