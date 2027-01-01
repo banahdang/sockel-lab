@@ -1007,6 +1007,7 @@ const quoteLabels = {
     delivered: 'Delivered to the address in your request',
     risk: 'Delivery terms: delivered free to that address (fritt levererat). We arrange the transport, and the risk for the pieces passes to you when they have arrived there.',
     collected: 'Collected near Malmö at a booked time, no freight',
+    unloading: { kerb: 'Unloaded at the street door (standard)', dock: 'Unloaded at your loading dock (standard)', ground: 'Carried indoors, ground floor: its price is a line above', upstairs: 'Carried indoors, stairs or lift: its price is a line above' } as Record<string, string>,
     assembled: 'assembled',
     flat: 'flat-packed',
     hours: 'Someone receives the delivery',
@@ -1060,6 +1061,7 @@ const quoteLabels = {
     delivered: 'Levereras till adressen i er förfrågan',
     risk: 'Leveransvillkor: fritt levererat till den adressen. Vi ordnar transporten, och risken för möblerna går över när de har kommit fram dit.',
     collected: 'Hämtas nära Malmö på bokad tid, ingen frakt',
+    unloading: { kerb: 'Lossas vid porten (standard)', dock: 'Lossas vid er lastkaj (standard)', ground: 'Inbärning, markplan: priset står på en rad ovan', upstairs: 'Inbärning via trappa eller hiss: priset står på en rad ovan' } as Record<string, string>,
     assembled: 'monterad',
     flat: 'platt emballerad',
     hours: 'Någon tar emot leveransen',
@@ -1167,6 +1169,7 @@ ${collectRow}
 <h2>${l.terms}</h2>
 <ul>
 <li>${c.handover === 'collect' ? l.collected : l.delivered}, ${c.packing === 'flat' ? l.flat : l.assembled}</li>
+${c.handover !== 'collect' ? `<li id="quote-unloading">${l.unloading[c.access ?? 'kerb'] ?? l.unloading.kerb}</li>` : ''}
 ${c.handover !== 'collect' ? `<li id="delivery-terms">${l.risk}</li>` : ''}
 ${c.handover !== 'collect' && c.receivingHours ? `<li>${l.hours}: ${esc(c.receivingHours)}</li>` : ''}
 ${c.deadline ? `<li>${l.needed}: ${esc(c.deadline)}</li>` : ''}

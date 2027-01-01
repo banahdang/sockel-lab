@@ -2,6 +2,63 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2027-01-01 00:52 UTC (65차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 64차 항목의 "다음에 볼 것"과 검수 64가 남긴 것. **푸시 권한 통과**(작업 폴더가 ba69314에 머물러 있어 첫 `git push`는 "hint: … use 'git pull' before pushing again"으로 거부 → `git fetch`·`merge --ff-only`로 b8b5095에 맞춘 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(12-31 19:10 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(200 → 202개). 메일 0통.
+
+평가(64차, 합계 19): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 4. 상세는 `docs/SESSIONS.md`. 64차의 판단은 모두 유지. 64차의 독립 검수 없는 고침(작업 지시서의 "no loading dock stated" 줄)은 이 세션이 `documents.ts` 317행과 테스트 "session 64"로 봄: 적은 대로.
+
+걸어 본 가상 고객: **진열대가 필요한 가게 주인**(열째 바퀴. 도자·디자인 소품 가게의 쇼윈도와 탁자 진열에 진열 받침 300 × 300 × 150 무마감 여섯과 진열 큐브 400 투명 오일 둘, 회사, Helsingborg의 문 앞 배송. 첫 화면 → 받침 구성기 → 주문 → 조립 여부를 찾음 → 주문서를 받아 봄 → 보내기. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0, 겹치는 id 0). **opus 비평을 받음**(`docs/design/critique-65.md`, 열 가지). 스크립트 `docs/design/walk-65.cjs`, 화면 `docs/design/order65-1280-en.png`, `order65-390-sv.png`, `config65-390-sv.png`. 찾은 막힘과 고친 것:
+1. **"조립돼서 오나?"의 답이 주문 화면에 없음**(비평 65의 2위. 접힌 "More choices"의 머리말에만 있고 영어는 "packing", 스웨덴어는 "montering") → 합계 아래 `#assembled-line`: **"The pieces arrive assembled, ready to use." / "Möblerna kommer monterade, färdiga att använda."** 옆의 "Flat-packed instead?" / "Platt paket i stället?"가 접힌 묶음을 열고 조립 단추로 초점을 옮김. 납작 포장을 고르면 "Flat-packed is chosen: the quote says if that is possible and what is assembled on site." 머리말은 "More choices: assembled or flat-packed, edges, …" / "Fler val: monterat eller platt paket, kanter, …".
+2. **마감 일괄 바꾸기가 값과 납기 사이에 펼쳐져 있음**(비평 63의 8위, 비평 65) → 닫힌 한 줄 `#same-finish-fold` "Same finish on all pieces" / "Samma ytbehandling på alla möbler". 바꾼 뒤의 "All pieces are now: …"와 "Put the finishes back"은 펼쳐진 채.
+3. **승인용 주문서와 견적서에 하역 방식이 없음**(검수 64의 낮음) → 주문서의 "요청" 묶음에 "Unloaded at the street door (standard)" / "Lossas vid porten (standard)"(하역장·반입도 제 말로, 수령이면 없음)와 "Assembled" / "Monterade". 고객 견적서의 조건에 `<li id="quote-unloading">`.
+4. **보낸 뒤 화면에서 "이제 무엇을 하나"가 아래에 묻힘**(비평 65의 8위) → 번호 바로 아래 `#done-nothing-to-do`: **"You do not need to do anything until the quote arrives." / "Ni behöver inte göra något förrän offerten kommer."**(개인은 "Du …").
+5. **받침이 175 cm 사람 옆 바닥에 점처럼 보임**(비평 65의 9위) → 받침의 구성기는 "None" / "Ingen"이 눌린 채 열려 받침이 화면을 채움. 다른 품목은 그대로 "Man, 175 cm". 사람 단추 셋에 aria-pressed.
+걷기에서 본 그 밖의 것(고치지 않음): 회사의 390 폭 주문 화면 5,858 px(비평의 추정으로 약 1,200 px을 줄일 수 있음: 큰 조직용 칸, 파일·승인 도구). 운임·운송 일수·받을 사람이 꼭 있어야 하는지는 YJ·운송사의 값.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 5.
+- 서비스의 폭(나): 고를 수 있는 것 **41 / 47 그대로**(새 선택지 없음, 있던 선택이 보이는 자리를 늘림). 품목 7종 그대로, 새 품목 검토 없음. PLAN 65차.
+- 자동 연계(다): 하역 방식이 승인용 주문서와 견적서까지(되묻는 자리 둘을 닫음: 측정 없음). 조건 6 / 12, 관리자 개입 그대로. AUTOMATION 65차 절.
+- 잠재 고객(라): **552 → 556곳**(가게·진열 120 → 124: Halmstad의 Steninge Glashytta·Perstorp 101·Mia's Inspiration och Inredning, Linköping의 Holms Magasin). 리서치의 5행 가운데 하나는 넣지 않음. **넷 모두 대표 경로 미확인, 자체 사이트 미열람.** Helsingborg·Kalmar 0곳. MARKETING 65차 절.
+- 운영(마): 회계 프로그램 값의 2027 확인: Bokio·Fortnox·Spiris의 월 값 그대로, **Fortnox K2 제출 200 → 209 kr**, Bokio의 값은 "부가세 별도"로 확인. 요금제별 Peppol 포함 여부는 여전히 미확인. OPS 65차 절.
+- 벤치마크: Luminati(영국): 고정 치수는 담기·맞춤은 문의, 맞춤 최소 £250, 휴무 중 주문의 처리 시작일을 날짜로. BENCHMARK 65차 절.
+- 테스트 202개(+2: 견적서의 하역 줄, 조립 줄과 접는 줄의 말).
+
+내린 판단(DIRECTION 표에 8줄): 조립 여부는 합계 옆 한 줄 / 마감 일괄은 닫힌 한 줄 / 하역 방식은 주문서·견적서까지 / 받침만 사람 없이 열림 / "받을 사람이 꼭 있어야 한다"는 적지 않음(운송사의 사실) / 합계 옆 날짜 칸과 가게 진입로는 그대로 / 비평 65의 1·7·4·10위는 66차로 / 가게 5행 가운데 4행.
+
+### 검수 목록 (65차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2027-01-01에 잼. **자리는 문서 좌표이고, 쪽을 연 그대로의 상태**(줄의 "Details"나 접힌 묶음을 따로 열지 않음). 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-65.cjs`)
+SHOP = `?order&items=riser.300.300.150.18.raw.domino*6~cube.400.400.400.18.birch.domino*2&buyer=organisation` (마감 id는 실제 값: `raw` 무마감, `birch` 투명 오일)
+1. `SHOP`의 합계 아래 `#assembled-line`: "The pieces arrive assembled, ready to use. Flat-packed instead?" / "Möblerna kommer monterade, färdiga att använda. Platt paket i stället?". 자리: 1280에서 (64, 1785) 687 × 40, 390에서 (20, 1702) 350 × 59, 320에서 (20, 2037) 280 × 59.
+2. `#assembled-goto`("Flat-packed instead?")를 누르면 `details.more-choices`가 열리고 초점이 `#packing-choices`의 첫 단추("Assembled" / "Monterade")에 감. 둘째 단추를 누르면 `#assembled-line`이 "Flat-packed is chosen: the quote says if that is possible and what is assembled on site." / "Platt paket är valt: offerten säger om det går och vad som monteras på plats."이고 `#assembled-goto`는 없음.
+3. 접힌 묶음의 머리말(`details.more-choices .more-title`): "More choices: assembled or flat-packed, edges, cable opening, feet, load, matching, sample" / "Fler val: monterat eller platt paket, kanter, kabelöppning, fötter, belastning, matchning, ytprov".
+4. `SHOP`(마감이 둘)에서 `#same-finish-fold`가 닫힌 채, 머리말 `#same-finish-summary`가 "Same finish on all pieces" / "Samma ytbehandling på alla möbler". 자리: 1280에서 (64, 1505) 687 × 32, 390에서 (20, 1366) 350 × 32, 320에서 (20, 1640) 280 × 32. 열어 `#same-finish-select`에서 Birch, clear oil을 고르고 `#same-finish-apply`를 누르면 접는 줄이 사라지고 "All pieces are now: Birch, clear oil. Put the finishes back" / "Alla möbler har nu: Björk, klar olja. Återställ ytbehandlingarna". `#same-finish-undo`를 누르면 접는 줄이 돌아옴.
+5. `#order-sheet-send`로 받은 주문서(.html)에 "Unloaded at the street door (standard)" / "Lossas vid porten (standard)"와 "Assembled" / "Monterade". 반입의 둘째 단추(하역장)를 누르고 받으면 "Unloaded at your loading dock (standard)" / "Lossas vid er lastkaj (standard)". `#handover-collect`를 누르고 받으면 "Unloaded at" / "Lossas vid"가 없음.
+6. 회사·이름·e-mail·주소를 채워 보내면 보낸 뒤 화면의 번호 문단 바로 아래 `#done-nothing-to-do`: "You do not need to do anything until the quote arrives." / "Ni behöver inte göra något förrän offerten kommer." 자리: 1280에서 (64, 444) 632 × 20, 390에서 (20, 404) 350 × 40, 320에서 (20, 453) 280 × 40. `&buyer=private`의 스웨덴어는 "Du behöver inte göra något förrän offerten kommer."
+7. `?p=riser&w=300&d=300&h=150&t=18&f=raw`의 `.figure-pick`에서 "None" / "Ingen"이 눌린 상태(aria-pressed true)이고 사람이 보이지 않음. "Man, 175 cm"를 누르면 사람이 나옴. `?p=podium&w=400&d=400&h=1000&t=18&f=birch`에서는 "Man, 175 cm"가 눌린 상태.
+8. `npm test` 202개 통과. 그 가운데 "session 65" 묶음(테스트 둘: 견적서의 `<li id="quote-unloading">`가 하역장·문 앞에 있고 수령에 없음 / 조립 줄과 접는 줄의 두 말). 견적서의 줄은 화면이 아니라 테스트로만 봄.
+9. 화면 오류 0, 가로 넘침 0, 겹치는 id 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, 받침 구성기, `SHOP`(칸을 채운 뒤)과 보낸 뒤 화면.
+
+### 검수 결과
+VERIFY_PLACEHOLDER
+
+막힌 것(오류 문구)
+- 첫 푸시 시험: "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again."(작업 폴더가 63차 커밋에 머물러 있었음. 권한 문제 아님, fetch 뒤 통과).
+- 리서치(sonnet, 가게·벤치마크): 웹 호출 30 / 30. 열람 실패 6(perstorp101.se, miasinspiration.com/butik, atelje18.se, hbgcity.se의 세 쪽): `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}` 사이트가 거부한 것이 아니라 열람 권한 요청에 답이 없어 막힌 것(무인 실행). 새 4곳 모두 대표 경로 미확인. 벤치마크는 한 곳, 북유럽 업체 없음.
+- 리서치(sonnet, 회계 프로그램): 웹 호출 15(한도 14를 1 넘김, 마지막 검색은 쓰지 않음). 열람 실패 없음. 모든 값은 도구 요약, 일부 저장본.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장은 원어민 검토 아님. 비평 65의 1·4·7·10위, 비평 63의 2위(참조 코드)·10위(Podium / plinth), 휴대폰 주문 화면의 길이, 답 쪽 요약의 가구 목록은 하지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (66차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 작업 폴더가 옛 커밋에 머물러 있을 수 있으니 fetch·ff부터. 검수 65가 남긴 것.
+- 사이트: 가상 고객은 **건축·디자인 사무소 직원**(열째 바퀴). 비평 65의 1위(큰 조직용 칸을 "For larger organisations and special cases (all optional)" / "För större organisationer och särskilda fall (allt valfritt)" 한 묶음으로: 참조·PO, 사본, 문 폭, 제작 시간, 견적 기한, 다시 운반. 묶음의 머리말에 바뀐 수를 보일 것)와 7위(파일·승인 도구 접기)로 390 폭 5,858 px을 줄임. 4위(첫 화면 03 단계), 10위(예시 값의 부가세 기준).
+- 자동 연계: 답 쪽 요약의 가구 목록과 프로젝트 이름. 연말·공휴일에 들어온 요청을 언제부터 다루는지 날짜로(Luminati).
+- 잠재 고객: P-553 ~ P-556의 대표 경로 확인(휴대전화뿐이면 뺌). 가게·진열의 Helsingborg·Kalmar는 다시(관광 안내의 shopping 목록으로).
+- 벤치마크: 북유럽의 소매 진열 업체는 세 번 찾지 못함: 독일어권으로 넓힘.
+- 운영: 다음 항목은 보험(제품 책임) 값의 공개 예.
+
 ## 2026-12-31 18:52 UTC (64차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

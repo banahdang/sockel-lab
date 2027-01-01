@@ -767,6 +767,13 @@ Sockel에 쓴 것(39차)
 - **Plinths and Display Cases (plinthsanddisplaycases.ie)**: "Calculate your plinth here"로 재료와 치수를 스스로 정함(입력 칸과 한계는 보지 못함). 값은 부가세 별도와 포함을 나란히, 장바구니에 담아 주문, 큰 치수는 견적. 납기를 품목마다 영업일로 적음(맞춤 흰 좌대 9 ~ 11일, 유리 좌대 24 ~ 27일). 주문 뒤의 상태 쪽·변경·취소는 쪽에 없음. 쪽에 "Solits plinth colour"가 있어 9차에 본 Solits와 이어진 곳일 수 있음(미확인): 독립된 새 벤치마크로 세지 않을 수 있음.
 - Sockel에 쓸 것: 부가세 두 값을 나란히(59차부터 보낸 뒤 화면에 있음), 한계를 넘는 치수의 견적 길(있음). 품목마다의 납기는 목공소의 값이 와야 함. 이번에 구현한 것은 벤치마크에서 온 것이 아니라 비평 61에서 옴.
 
+## 65차 추가: Luminati (영국, 전시 좌대. 근거 `docs/research/shops-luminati-accounting-65.md` A절. 도구 요약으로 읽음 2027-01-01: 인용은 원문과 글자 대조를 하지 않음)
+- https://www.luminati.co.uk/display-plinths/custom-display-plinths/ , https://www.luminati.co.uk/flat-pack-plinth-display/
+- 구성기 없음: 고정 치수(300 × 300 × 400 / 800 mm)는 "Add to cart", 맞춤은 같은 쪽의 "Bespoke Enquiry"(양식·메일·전화). 값은 "From £137.66 £114.72 Ex VAT"처럼 두 숫자(큰 쪽이 부가세 포함이라는 말은 없음, 비율로 추정). 맞춤의 최소 주문 £250 ex VAT. 납기 기간은 적지 않음. "SPEND £125 EX VAT FOR FREE UK* DELIVERY ON SELECTED ITEMS"(별표의 조건 미확인). 12-24 ~ 01-03의 주문은 "will be processed on the 4th of January 2027".
+- 쓸 것: 휴무 중에 들어온 요청을 언제부터 다루는지 날짜로 말하기(Sockel은 여름 휴업 알림이 있음: 연말·공휴일은 66차에 볼 것). 맞춤의 최소 금액은 Sockel에 없음(가장 싼 받침 1,800 kr 한 점도 받음: 그대로, 판단은 목공소의 최소 작업비가 온 뒤).
+- 쓰지 않을 것: 라벨 없는 두 값, 납기 없는 쪽, 조건 없는 "무료 배송".
+- 북유럽의 소매 진열 업체는 이번에도 찾지 못함.
+
 ## 다음 차례
 - 58차 뒤: 사양서의 갈래는 닫음. 다음은 맞춤 가구 사이트의 "보낸 뒤 화면이 무엇을 되풀이해 보여 주는가"(부가세 포함 합계, 참조 번호).
 - 57차 뒤: "주문 뒤 무엇이 언제"의 갈래는 닫음(값이 와야 함). 다음은 맞춤 가구 판매자가 **견적서의 긴 승인 링크를 어떻게 보이는지**(단추·짧은 주소·QR) 한 곳.

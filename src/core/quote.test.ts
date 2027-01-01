@@ -2797,3 +2797,40 @@ describe('session 64', () => {
     expect(en.accessOpts.kerb).not.toContain('dock')
   })
 })
+
+describe('session 65', () => {
+  it('states in the customer quote how far the carrier brings the pieces, and leaves it out for collection', () => {
+    const names = { product: (id: string) => id, finish: (id: string) => id }
+    const baseChoices = { customer: 'organisation' as const, handover: 'collect' as const, packing: 'assembled' as const, invoice: 'email' as const, placement: 'unknown' as const, sample: false, matched: false, heaviestObjectKg: null, deadline: '', receiveBy: '', notes: '' }
+    const a = { ...emptyQuoteAnswers(), customer: 'Butik X AB\nGatan 1', readyDate: '2027-02-15', validUntil: '2027-01-20', paymentDays: 30, toleranceMm: 2 }
+    const make = (extra: Record<string, unknown>) => {
+      const rec = readOrderRecord(orderRecordJson(addToOrder([], defaultDesign('riser'), 6), { ...baseChoices, ...extra, ref: 'SK-20270101-AAAA' } as never, [], '2027-01-01T08:00:00.000Z'))
+      if ('error' in rec) throw new Error(rec.error)
+      return rec
+    }
+    const html = (extra: Record<string, unknown>, lang: 'en' | 'sv') => {
+      const h = quoteHtml(make(extra), a, { vatRate: 0.25, seller: null, todayIso: '2027-01-02', lang, names })
+      if (typeof h !== 'string') throw new Error(h.missing.join())
+      return h
+    }
+    expect(html({ handover: 'deliver', access: 'dock' }, 'en')).toContain('<li id="quote-unloading">Unloaded at your loading dock (standard)</li>')
+    expect(html({ handover: 'deliver', access: 'dock' }, 'sv')).toContain('<li id="quote-unloading">Lossas vid er lastkaj (standard)</li>')
+    expect(html({ handover: 'deliver', access: 'kerb' }, 'en')).toContain('Unloaded at the street door (standard)')
+    expect(html({ handover: 'deliver' }, 'sv')).toContain('Lossas vid porten (standard)')
+    expect(html({ handover: 'collect', access: 'dock' }, 'en')).not.toContain('quote-unloading')
+  })
+  it('answers "does it come assembled?" and folds the same-finish offer, in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en').order
+    const sv = dictFor('sv').order
+    expect(en.assembledLine.assembled).toBe('The pieces arrive assembled, ready to use.')
+    expect(sv.assembledLine.assembled).toBe('Möblerna kommer monterade, färdiga att använda.')
+    expect(Object.keys(en.assembledLine).sort()).toEqual(['assembled', 'flat'])
+    expect(Object.keys(sv.assembledLine).sort()).toEqual(['assembled', 'flat'])
+    expect(en.moreChoices).toContain('assembled or flat-packed')
+    expect(sv.moreChoices).toContain('monterat eller platt paket')
+    expect(en.sameFinishFold).toBe('Same finish on all pieces')
+    expect(sv.doneNothingToDo(true)).toMatch(/^Du /)
+    expect(sv.doneNothingToDo(false)).toMatch(/^Ni /)
+  })
+})

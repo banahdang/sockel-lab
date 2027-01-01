@@ -475,6 +475,12 @@
 - 광고 경로·비용: 새로 본 것 없음. 집행하지 않음.
 - 사이트에 필요한 것: 설계자가 짜고 발주처가 사는 길(이번에 고침: 넘기는 링크, 날짜의 답 복사). 덴마크어 쪽은 여전히 없음(덴마크 판매 조건이 정해진 뒤).
 
+## 65차 추가: Halmstad·Linköping의 가게 넷 (근거: prospects.csv의 P-553 ~ P-556 행의 출처 URL과 `docs/research/shops-luminati-accounting-65.md` C절. 552 → 556곳)
+- 넣은 것: Steninge Glashytta(Halmstad, 유리 공방과 판매), Perstorp 101(Getinge 근처, 농가 인테리어 상점), Mia's Inspiration och Inredning(Eldsberga, 인테리어·꽃), Holms Magasin(Linköping 근교, 여러 작가의 공예 부티크). **넷 모두 관광 안내 쪽을 도구 요약으로 읽음, 자체 사이트는 열지 못함, 대표 경로 미확인**(휴대전화뿐이면 뺄 것), 영업 지속 여부 미확인.
+- 넣지 않은 것: Skattkammaren(적합도 2), Hallands Konstmuseum의 숍(P-16과 같은 기관), Handmålat, Ateljé 18, Silfver by Borg(도시 밖). Helsingborg·Kalmar는 0곳(hbgcity의 쪽들은 권한 요청 시간 초과로 열리지 않음).
+- 어디서 찾는가(보탬): 도시 관광 안내의 "shopping" 목록(destinationhalmstad.se, visitlinkoping.se)이 독립 가게를 한 쪽에 모아 둠. 상점가 협회(hbgcity.se)도 같은 쓰임이나 이번에는 열지 못함.
+- 가게 주인에게 사이트가 이번에 답하게 된 것: "조립돼서 오나"(합계 옆), 받침이 화면을 채우는 구성기. 광고 문안·집행은 없음.
+
 ## 다음 차례
 - 58차 뒤: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴 전역의 대학·학생(Umeå·Luleå·Örebro·Växjö). 가게·진열은 스웨덴 115곳으로 당분간 닫음.
 - 57차 뒤: 스웨덴 전역의 가게·진열(Västerås·Norrköping·Sundsvall·Gävle·Karlstad) 또는 덴마크의 전시 디자인 스튜디오. 검색 결과에 나온 주소만 엶.

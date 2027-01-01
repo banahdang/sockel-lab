@@ -121,7 +121,11 @@ export function Configurator() {
   /** Session 40: the line as it stood when this view opened. Changing a line means the same product: after a switch to another product tab the view adds, it does not overwrite a podium with a bench. */
   const [lineWas] = useState<Design | null>(() => (lineIndex !== null ? (loadOrder()[lineIndex]?.design ?? null) : null))
   const [copied, setCopied] = useState(false)
-  const [figure, setFigure] = useState<FigureId | null>('man')
+  // Session 65 (critique 65, no. 9): a riser stands on a counter or in a shop window, so it opens without the person beside it and fills the view.
+  // The choice stays with the visitor once a figure button has been pressed.
+  const [figurePick, setFigurePick] = useState<FigureId | null | undefined>(undefined)
+  const figure: FigureId | null = figurePick !== undefined ? figurePick : design.product === 'riser' ? null : 'man'
+  const setFigure = (f: FigureId | null) => setFigurePick(f)
   const product = productById(design.product)
   const editLine = lineIndex !== null && lineWas !== null && lineWas.product === design.product ? lineIndex : null
   /** "Add as a new line instead" only once something differs from the line: the same design added again merges into the line and only raises its quantity. */
@@ -590,11 +594,11 @@ export function Configurator() {
         <div className="figure-pick" role="group" aria-label={t.config.figure}>
           <span>{t.config.figure}</span>
           {(Object.keys(FIGURES) as FigureId[]).map((id) => (
-            <button key={id} className={figure === id ? 'on' : ''} onClick={() => setFigure(id)}>
+            <button key={id} className={figure === id ? 'on' : ''} aria-pressed={figure === id} onClick={() => setFigure(id)}>
               {t.config[id]}
             </button>
           ))}
-          <button className={figure === null ? 'on' : ''} onClick={() => setFigure(null)}>
+          <button className={figure === null ? 'on' : ''} aria-pressed={figure === null} onClick={() => setFigure(null)}>
             {t.config.none}
           </button>
         </div>

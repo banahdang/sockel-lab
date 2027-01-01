@@ -943,6 +943,9 @@ export function Order() {
                 ...(lc.receiveBy !== '' ? [(lc.exactDay ? o.doneExactDay : lc.handover === 'collect' ? o.doneChoice.collectBy : o.doneChoice.receiveBy)(longDate(lc.receiveBy))] : []),
                 // Session 48 (verification 45, G6): the sheet that gets approved says that two totals were asked for.
                 ...(lc.handover === 'deliver' && lc.bothTotals ? [o.doneBothTotals] : []),
+                // Session 65 (verification 64): the sheet that gets approved says how far the carrier brings the pieces, and that they come assembled or flat.
+                ...(lc.handover !== 'collect' ? [o.doneAccess[lc.access ?? 'kerb']] : []),
+                o.doneChoice.packing[lc.packing],
               ],
             },
             { title: s.terms, lines: o.terms(!isPrivate, brand.paymentDays, brand.toleranceMm, brand.quoteValidDays) },
@@ -1659,6 +1662,8 @@ export function Order() {
           <p className="lede" role="status">
             {o.doneBefore} <strong>{sent.ref}</strong>. {o.doneAfter}
           </p>
+          {/* Session 65 (critique 65, no. 8): the one thing to know first. */}
+          <p id="done-nothing-to-do"><strong>{o.doneNothingToDo(c.customer === 'private')}</strong></p>
           {/* Session 42: where the quote goes, that no automatic e-mail comes, and the copy at the top. */}
           <p id="done-email">
             {sent.email ? <>{o.doneEmailBefore} <strong>{sent.email}</strong>. </> : null}{o.doneNoAutoMail}{' '}
@@ -2211,8 +2216,9 @@ export function Order() {
             const mixed = new Set(items.map((it) => it.design.finish)).size > 1
             const done = sameFinishDone !== null && sameFinishDone.sig === linesSig(items) && items.every((it) => it.design.finish === sameFinishDone.finish) ? sameFinishDone : null
             if (!mixed && !done) return null
-            return (
-              <p className="all-raw same-finish no-print" id="same-finish">
+            // Session 65 (critique 63 no. 8, critique 65): mixed finishes are usually chosen on purpose, so the offer to change them all is one closed row.
+            const body = (
+              <>
                 <span role="status">{mixed ? o.mixedFinishes : o.sameFinishDone(t.finishes[done!.finish])}</span>{' '}
                 {done && !mixed ? (
                   <button type="button" className="linklike" id="same-finish-undo" onClick={() => {
@@ -2246,7 +2252,15 @@ export function Order() {
                     </button>
                   </>
                 )}
-              </p>
+              </>
+            )
+            return mixed ? (
+              <details className="same-finish-fold no-print" id="same-finish-fold">
+                <summary id="same-finish-summary">{o.sameFinishFold}</summary>
+                <p className="all-raw same-finish" id="same-finish">{body}</p>
+              </details>
+            ) : (
+              <p className="all-raw same-finish no-print" id="same-finish">{body}</p>
             )
           })()}
           {rawUndo && rawUndoSig === linesSig(items) && items.every((it) => it.design.finish === 'raw') ? (
@@ -2350,6 +2364,22 @@ export function Order() {
               )}
             </p>
           )}
+          {/* Session 65 (critique 65, no. 2): "does it come assembled?" is answered beside the total, not only inside a closed group. */}
+          <p className="muted small weight-line" id="assembled-line">
+            {o.assembledLine[packing]}{' '}
+            {packing === 'assembled' && (
+              <button type="button" className="linklike no-print" id="assembled-goto" onClick={() => {
+                  setMoreOpen(true)
+                  requestAnimationFrame(() => {
+                    const el = document.getElementById('packing-choices')
+                    el?.scrollIntoView({ block: 'center' })
+                    el?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true })
+                  })
+                }}>
+                {o.assembledChange}
+              </button>
+            )}
+          </p>
           <p className="muted small weight-line load-line" id="load-line">
             {o.loadLine}{' '}
             <button type="button" className="linklike no-print" id="load-goto" onClick={() => {
@@ -2879,7 +2909,7 @@ export function Order() {
               <span className="more-hint">{changedCount > 0 ? o.moreChoicesChanged(changedCount) : o.moreChoicesHint}</span>
             </summary>
           <h3 className="sub-choice">{o.packing}</h3>
-          <div className="choices">
+          <div className="choices" id="packing-choices">
             {packingOptions.map((p) => (
               <button key={p.id} type="button" className={packing === p.id ? 'on' : ''} aria-pressed={packing === p.id} onClick={() => setPacking(p.id)}>
                 {o.packingOpts[p.id]}
