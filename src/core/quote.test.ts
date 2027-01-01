@@ -2877,3 +2877,64 @@ describe('session 66: the answer page says which order it is; rarely used fields
     expect(answerSummaryFromLink(`?${q}`)?.project).toBe('a'.repeat(59))
   })
 })
+
+describe('session 67: a private buyer is "du" in Swedish, the Students buttons start on collection, a light order is not told to book a van', () => {
+  it('rewrites the company form of address and nothing else', async () => {
+    const { duForm } = await import('./du')
+    expect(duForm('Ni hämtar nära Malmö på en tid vi bokar tillsammans.')).toBe('Du hämtar nära Malmö på en tid vi bokar tillsammans.')
+    expect(duForm('Levereras till er adress.')).toBe('Levereras till din adress.')
+    expect(duForm('Den innehåller möblerna, era egna märkningar och era val, inte era kontaktuppgifter.')).toBe('Den innehåller möblerna, dina egna märkningar och dina val, inte dina kontaktuppgifter.')
+    expect(duForm('Den dagen är räknad till ert öppningsdatum: godkänner ni då')).toBe('Den dagen är räknad till ditt öppningsdatum: godkänner du då')
+    expect(duForm('När måste möblerna vara hos er?')).toBe('När måste möblerna vara hos dig?')
+    expect(duForm('Därifrån tar ni in möblerna själva.')).toBe('Därifrån tar du in möblerna själv.')
+    expect(duForm('Vill ni själva få offerten')).toBe('Vill du själv få offerten')
+    // Words that only contain the letters, and "the very day", stay.
+    expect(duForm('idéer, över, verkstaden på själva öppningsdagen, offerten, byråer')).toBe('idéer, över, verkstaden på själva öppningsdagen, offerten, byråer')
+    // A class ordering together is still several people.
+    expect(duForm('Beställer ni tillsammans, till exempel som klass?')).toBe('Beställer ni tillsammans, till exempel som klass?')
+  })
+  it('leaves no company form in any Swedish order text a private buyer can meet', async () => {
+    const { duDict } = await import('./du')
+    const { dictFor } = await import('../i18n')
+    const left: string[] = []
+    const walk = (v: unknown, path: string) => {
+      if (typeof v === 'string') {
+        if (/(?<![\p{L}\d])(ni|er|era|ert|Ni|Er|Era|Ert)(?![\p{L}\d])/u.test(v) && !/Beställer ni /.test(v)) left.push(`${path}: ${v}`)
+      } else if (typeof v === 'function') {
+        let r: unknown
+        try { r = (v as (...a: unknown[]) => unknown)(1, 2, 3, 4, 5, 6) } catch { return }
+        walk(r, `${path}()`)
+      } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`))
+      else if (v !== null && typeof v === 'object' && !('$$typeof' in v)) for (const k of Object.keys(v)) walk((v as Record<string, unknown>)[k], `${path}.${k}`)
+    }
+    walk(duDict(dictFor('sv').order), 'order')
+    expect(left).toEqual([])
+    // English and the company's Swedish are untouched.
+    expect(duDict(dictFor('sv').order).collectionTimes).toBe('Vilka dagar och tider kan du hämta?')
+    expect(dictFor('sv').order.collectionTimes).toBe('Vilka dagar och tider kan ni hämta?')
+    expect(duDict(dictFor('sv').order).nextSteps(true)[1]).toMatch(/^Du godkänner offert och ritningar/)
+  })
+  it('reads hand=collect from a link and nothing else', async () => {
+    const { rememberCollectFromLink } = await import('./cart')
+    expect(rememberCollectFromLink('?p=podium&hand=deliver')).toBe(false)
+    expect(rememberCollectFromLink('?p=podium')).toBe(false)
+    // Without a browser there is no tab to remember it in.
+    expect(rememberCollectFromLink('?p=podium&hand=collect')).toBe(false)
+  })
+  it('names the size on the Students button and says what a lower price comes from', async () => {
+    const { dictFor } = await import('../i18n')
+    expect(dictFor('en').landing.studentCta).toBe('Start with 300 × 300 × 900, unfinished')
+    expect(dictFor('sv').landing.studentCta).toBe('Börja med 300 × 300 × 900, obehandlad')
+    expect(dictFor('en').landing.studentLines('1 kr', 5).join(' ')).toContain('a lower plinth (300 × 300 mm is already the smallest footprint)')
+    expect(dictFor('sv').landing.studentLines('1 kr', 5).join(' ')).toContain('ett lägre podium (300 × 300 mm är redan den minsta bottenytan)')
+    expect(products.find((p) => p.id === 'podium')?.ranges.width.min).toBe(300)
+  })
+  it('mentions a van or a lift only from 25 kg', async () => {
+    const { dictFor } = await import('../i18n')
+    expect(dictFor('en').order.weightTotal(13)).not.toContain('van')
+    expect(dictFor('en').order.weightTotal(25)).toContain('Useful when you book a van or a lift.')
+    expect(dictFor('sv').order.weightTotal(13)).not.toContain('lyfthjälp')
+    expect(dictFor('en').order.privateNote).toContain('as a PDF to your e-mail')
+    expect(dictFor('sv').order.privateNote).toContain('som PDF till din e-post')
+  })
+})

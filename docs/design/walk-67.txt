@@ -1,0 +1,50 @@
+== 1280 en
+ 1 button: Start with 300 × 300 × 900, unfinished | doc(64, 4046) 328 x 49 | href ?p=podium&w=300&d=300&h=900&t=18&f=raw&vat=inc&buyer=private&hand=collect
+ 1 lines: The buttons below start your order on collection; one press on the order page changes it to delivery. || What lowers it is unfinished birch, a lower plinth (300 × 300 mm is already the smallest footprint), and collecting it yourself. | ov 0 dup 0
+ 2 pressed in form: Private | Collection near Malmö (no freight) | Usual time (about 5 weeks) |  |  |  | 
+ 2 address field NONE | access NONE | door field NONE | required: name, email, consumerAck | h 2617 ov 0
+ 2 weight line: Calculated weight of the order: about 13 kg. Worked out from the plywood, not weighed, and without packaging.
+ 2 pay note has PDF: true
+ 4 delivery: address doc(854, 1068) 388 x 58 | access buttons: To the street door (standard) | Carried indoors, ground floor | Carried indoors, stairs or lift | door field doc(854, 957) 160 x 41
+ 4 as organisation: access buttons: 4
+ 5 sent: posts 1 | handover handover=collect | customerType customerType=private | ov 0 dup 0
+ 6 organisation: skip link: Skip to your details | address doc(854, 1209) 388 x 58 | access buttons 4 | weight line: Calculated weight of the order: about 96 kg. Worked out from the plywood, not weighed, and without packaging. Useful when you book a van or a lift.
+ 7 stored choices before "" after a hand=collect link ""
+ 7 empty tab after a hand=collect link "handover.collect"
+ 8 request sent, orderRecord chars 5445
+ 8 quote form fields: q-customer, q-amount-freight, q-ready, q-valid, q-paydays, q-tolerance
+ 8 missing line: Nothing blank. Total 23 850 kr ex VAT. The seller is not registered, so the file is marked as a specimen.
+ 8 quote file sockel-quote-SK-20270101-G4T5-Q1.html 4407 bytes | answer link: http://localhost:4173/?answer=SK-20270101-G4T5-Q1&total=23850&until=2027-01-29&n=4&ho=d&fr=1200&rd=2027-03-12&pd=30&pk=podium.3~table.1&pn=Kv%20Exempel%2C%20showroom
+ 8 answer page: project: Project: Kv Exempel, showroom | pieces: 4 pieces: 3 × Podium, 1 × Display table. Sizes and finishes as listed in the quote.
+ errors 0 []
+== 390 sv
+ 1 button: Börja med 300 × 300 × 900, obehandlad | doc(20, 4316) 341 x 49 | href ?p=podium&w=300&d=300&h=900&t=18&f=raw&vat=inc&buyer=private&hand=collect
+ 1 lines: Knapparna nedan börjar beställningen med hämtning; ett tryck på beställningssidan ändrar till leverans. || Det som sänker det är obehandlad björk, ett lägre podium (300 × 300 mm är redan den minsta bottenytan) och att hämta själv. | ov 0 dup 0
+ 2 pressed in form: Privatperson | Hämtning nära Malmö (ingen frakt) | Vanlig tid (cirka 5 veckor) |  |  |  | 
+ 2 address field NONE | access NONE | door field NONE | required: name, email, consumerAck | h 4180 ov 0
+ 2 weight line: Beräknad vikt för beställningen: cirka 13 kg. Uträknad från plywooden, inte vägd, och utan emballage.
+ 2 pay note has PDF: true
+ 3 company form left on the private order page: 1 [ 'ni tillsammans, till exempel som klass? Beställningsblad för g' ]
+ 3 collect note: Ingen fraktrad. Du hämtar nära Malmö på en tid vi bokar tillsammans; offerten anger plats och vecka. Möblerna lämnas över monterade och inplastade, och vi går igenom dem tillsammans vid hämtningen. | times label: Vilka dagar och tider kan du hämta? | skip link: Hoppa till dina uppgifter
+ 4 delivery: address doc(20, 2738) 350 x 60 | access buttons: Till porten (standard) | Inbärning, markplan | Inbärning via trappa eller hiss | door field doc(20, 2626) 160 x 42
+ 4 as organisation: access buttons: 4
+ 5 sent: posts 1 | handover handover=collect | customerType customerType=private | ov 0 dup 0
+ 5 company form left on the sent page: 0 [] | Du betalar mot faktura efter att du har fått möblerna | NONE
+ 6 organisation: skip link: Hoppa till era uppgifter | address doc(20, 3563) 350 x 60 | access buttons 4 | weight line: Beräknad vikt för beställningen: cirka 96 kg. Uträknad från plywooden, inte vägd, och utan emballage. Bra att veta när ni bokar bil eller lyfthjälp.
+ 7 stored choices before "" after a hand=collect link ""
+ 7 empty tab after a hand=collect link "handover.collect"
+ errors 0 []
+== 320 en
+ 1 button: Start with 300 × 300 × 900, unfinished | doc(20, 4606) 280 x 68 | href ?p=podium&w=300&d=300&h=900&t=18&f=raw&vat=inc&buyer=private&hand=collect
+ 1 lines: The buttons below start your order on collection; one press on the order page changes it to delivery. || What lowers it is unfinished birch, a lower plinth (300 × 300 mm is already the smallest footprint), and collecting it yourself. | ov 0 dup 0
+ 2 pressed in form: Private | Collection near Malmö (no freight) | Usual time (about 5 weeks) |  |  |  | 
+ 2 address field NONE | access NONE | door field NONE | required: name, email, consumerAck | h 4729 ov 0
+ 2 weight line: Calculated weight of the order: about 13 kg. Worked out from the plywood, not weighed, and without packaging.
+ 2 pay note has PDF: true
+ 4 delivery: address doc(20, 3182) 280 x 60 | access buttons: To the street door (standard) | Carried indoors, ground floor | Carried indoors, stairs or lift | door field doc(20, 3055) 160 x 42
+ 4 as organisation: access buttons: 4
+ 5 sent: posts 1 | handover handover=collect | customerType customerType=private | ov 0 dup 0
+ 6 organisation: skip link: Skip to your details | address doc(20, 4112) 280 x 60 | access buttons 4 | weight line: Calculated weight of the order: about 96 kg. Worked out from the plywood, not weighed, and without packaging. Useful when you book a van or a lift.
+ 7 stored choices before "" after a hand=collect link ""
+ 7 empty tab after a hand=collect link "handover.collect"
+ errors 0 []

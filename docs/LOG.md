@@ -2,6 +2,71 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2027-01-01 12:52 UTC (67차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 66차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 또 ba69314에 머물러 있어 첫 `git push`는 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → `git fetch`·`merge --ff-only`로 22c7815에 맞춘 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(01-01 07:18 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, published 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음). `npm ci`·테스트·빌드 통과(207 → 212개). 메일 0통.
+
+평가(66차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 66차의 판단은 모두 유지. 66차가 테스트로만 본 것(견적서의 답 링크에 `pk`·`pn`)은 이 세션이 내부 화면에서 실제 파일로 확인: 적은 대로.
+
+걸어 본 가상 고객: **졸업 전시를 앞둔 대학생**(열한째 바퀴. 5월 20일 개막, 포디움 300 × 300 × 900 하나, 무마감, 자기 돈으로 삼(개인), 말뫼 근처에서 직접 수령, 주로 휴대폰. 첫 화면 → Students 탭 → 단추 → 구성기 → 주문 → 수령 → 날짜 → 보내기 → 보낸 뒤 화면. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0, 겹치는 id 0). **opus 비평을 받음**(`docs/design/critique-67.md`, 10위까지). 스크립트 `docs/design/walk-67.cjs`(탐색용 `walk-67a/b/c.cjs`), 결과 `docs/design/walk-67.txt`, 화면 `docs/design/order67-390-sv.png`, `order67-1280-en.png`, `sent67-390-sv.png`. 찾은 막힘과 고친 것:
+1. **스웨덴어에서 개인 구매자를 "du"와 "ni"로 섞어 부름**("Du betalar …" 바로 아래 "Ni hämtar nära Malmö", "Vilka dagar och tider kan ni hämta?", 보낸 뒤 "Ni betalar mot faktura", "Era val") → 개인 구매자의 주문 화면과 보낸 뒤 화면은 주문 글 전체가 "du" 꼴(`src/core/du.ts`의 `duForm`·`duDict`: ni → du, er/era/ert → din/dina/ditt/dig). 회사는 그대로 "ni". 남긴 하나: "Beställer ni tillsammans, till exempel som klass?"(여럿에게 하는 말).
+2. **Students 탭은 수령을 권하는데 주문은 배송으로 열림**(비평 67의 5위: 주소 칸이 필수, 하역 방식 넷, 받는 시간) → Students의 두 단추가 `hand=collect`를 싣고, 그 탭이 아직 주문 화면을 연 적이 없으면 주문이 **수령으로 열림**(필수 칸이 이름·메일·확인 칸 셋). "Delivery" 한 번이면 배송. 탭의 글: "The buttons below start your order on collection; one press on the order page changes it to delivery."
+3. **"가장 싼 포디움" 단추가 같은 쪽의 "From 3 400 kr"보다 비싼 것으로 감**(비평 4위), "더 작은 포디움"이라는데 300 × 300이 이미 최소 → 단추 **"Start with 300 × 300 × 900, unfinished" / "Börja med 300 × 300 × 900, obehandlad"**, 글은 "a lower plinth (300 × 300 mm is already the smallest footprint)".
+4. **개인에게 "To our loading dock"** → 개인 구매자에게는 하역 방식 셋(하역장 없음. 링크로 이미 하역장이 골라져 온 경우만 보임).
+5. **혼자 13 kg 한 점을 가지러 오는 사람에게 문 폭 칸과 "밴이나 리프트"**(비평 8위) → 개인 + 수령이면 문 폭 칸 없음(값이 이미 있으면 남음). 무게 줄의 "Useful when you book a van or a lift."는 25 kg부터.
+6. **개인의 청구서가 어떤 꼴로 오는지 없음**(비평 9위) → 개인 안내에 "as a PDF to your e-mail" / "som PDF till din e-post".
+길이: 학생 주문(390 스웨덴어, 연 그대로) **4 698 → 4 180 px**, 1280 영어 3 997 → 2 617 px(수령으로 열려 주소·하역·받는 시간·문 폭이 빠짐).
+걷기에서 본 그 밖의 것(고치지 않음): 비평 1위(보낸 뒤 답하는 날·자동 접수 메일·물을 곳 없음: 값과 실제 발송은 YJ의 것, decisions의 "견적을 며칠 안에"), 2위(개막일을 적으면 "In time: ready to collect by 20 May"가 초록으로 뜨고 "Is that day an opening?"에 답할 단추가 없음, 날짜를 두 곳에서 물음), 3위(390 폭에서 양식이 약 1 900 px 아래에서 시작: 이미 있는 아래 띠 "fill bar"로만 감), 6위(수령 장소·시간: YJ의 값), 7위(하중 물음이 접힌 묶음 안), 9위의 확인 칸 문장(법률 문장이라 손대지 않음), 10위(작은 글씨, 구성기 위의 품목 단추 일곱). 승인용 주문서·견적서 같은 문서의 스웨덴어는 개인에게도 아직 "ni".
+
+바꾼 것
+- 사이트(가): 위 1 ~ 6.
+- 서비스의 폭(나): 고를 수 있는 것 **41 / 47 그대로**(새 선택지 없음). 품목 7종 그대로. **새 품목 후보 "미디어 좌대"(뒤가 열리고 안에 선반이 있어 프로젝터·플레이어를 넣는 좌대)의 ROI를 봄: 넣지 않음**(값이 적힌 전용 제품을 찾지 못했고, 찾은 수요 근거는 "좌대 위에 모니터·프로젝터를 올린다"까지. 그 쓰임은 포디움 + 케이블 구멍으로 이미 됨). PLAN 67차.
+- 자동 연계(다): **내부 화면을 화면으로 걸음**(57차 뒤 처음): 사무소 주문을 보내 그 `orderRecord`를 `?order&internal`에 붙여 넣고 칸 여섯(고객, 운임, 완성일, 유효일, 지급 일수, 공차)을 채워 견적서를 내려받음 → 파일의 답 링크에 `pk=podium.3~table.1&pn=Kv%20Exempel%2C%20showroom`이 있고, 그 링크의 답 쪽이 "Project: Kv Exempel, showroom", "4 pieces: 3 × Podium, 1 × Display table."을 보임. 코드 변경 없음. 조건 6 / 12, 관리자 개입 그대로. AUTOMATION 67차 절.
+- 잠재 고객(라): **556 → 558곳, 제외 2 → 3**. 스웨덴 중부의 미술·디자인·건축 업종: 찾던 6 ~ 10곳에 못 미쳐 **둘**(P-557 Konsthantverkarna Örebro, 적합도 5 / P-558 Gästriklands Hemslöjdsförening, 적합도 2). 검색 제목만 본 셋은 넣지 않음. **P-554 Perstorp 101은 제외**(자체 연락 쪽에 휴대전화와 개인 이름의 메일뿐). MARKETING 67차 절.
+- 운영(마): 회계 프로그램의 Peppol 발송: **업체 쪽에서 "PEPPOL BIS Billing 3, 공공 부문 발송"을 읽은 것은 Bokio뿐**(Basic 269 kr/월(연 결제) + 청구 추가 89 kr, 또는 Premium 359 kr, 건당 3 kr → 월 2 ~ 10건이면 약 364 ~ 389 kr, 부가세 별도. 도구 요약). Fortnox(0 또는 99 kr + 3 kr/건)와 Björn Lundén(159 kr + 3,50 kr/건)은 더 쌀 수 있으나 그 요금제에서 Peppol 발송이 되는지 읽지 못함. Spiris는 건당 값 미확인. OPS 67차 절.
+- 벤치마크: The Plinth Store(호주, 맞춤 좌대, 값 없음, 양식 → 견적), Discount Displays의 AV 캐비닛(영국, 좌대 아님). 쓸 것 없음. BENCHMARK 67차 절.
+- 테스트 212개(+5: "session 67" 묶음).
+
+내린 판단(DIRECTION 표에 9줄): 스웨덴어의 개인 구매자는 "du" / Students 단추는 수령으로 시작 / 개인에게 하역장 없음 / 개인 + 수령이면 문 폭 칸 없음, 밴 문장은 25 kg부터 / 개인의 청구서는 PDF 메일 / 미디어 좌대는 넣지 않음 / 날짜 묶음 다시 짜기(비평 2위)와 하중 칸(7위)은 68차로, 확인 칸 문장은 그대로 / P-554 제외, 제목만 본 셋은 넣지 않음 / Peppol은 "현재 최선 Bokio"로 적되 가입·결정은 YJ.
+
+### 검수 목록 (67차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2027-01-01에 잼. **자리는 문서 좌표이고, 쪽을 연 그대로의 상태.** 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 항목마다 새 탭(또는 `sessionStorage.clear()`)에서 시작할 것: 수령으로 시작하는 것은 그 탭이 주문 화면을 연 적이 없을 때만임. 따라 할 스크립트: `docs/design/walk-67.cjs`)
+ONE = `?order&items=podium.300.300.900.18.raw.domino*1&buyer=private`
+ARCH = `?order&items=podium.400.400.900.18.birch.domino*2~podium.400.400.1100.18.birch.domino*1~table.1800.800.750.18.birch.domino*1&buyer=organisation`
+1. 첫 화면(`?lang=en` / `?lang=sv`)에서 "Students" / "Studenter" 탭을 누르면 단추 `#student-start`: **"Start with 300 × 300 × 900, unfinished" / "Börja med 300 × 300 × 900, obehandlad"**. 자리: 1280에서 (64, 4046) 328 × 49, 390에서 (20, 4316) 341 × 49, 320에서 (20, 4606) 280 × 68. `href`가 `&buyer=private&hand=collect`로 끝남.
+2. 같은 탭(`#students`)의 글: "The buttons below start your order on collection; one press on the order page changes it to delivery." / "Knapparna nedan börjar beställningen med hämtning; ett tryck på beställningssidan ändrar till leverans." 그리고 "What lowers it is unfinished birch, a lower plinth (300 × 300 mm is already the smallest footprint), and collecting it yourself." / "Det som sänker det är obehandlad björk, ett lägre podium (300 × 300 mm är redan den minsta bottenytan) och att hämta själv."
+3. `#student-start`를 누르고 구성기에서 "Add to order" / "Lägg till i beställning"을 누르면 주문 화면에서 눌려 있는 단추가 "Private" / "Privatperson"과 "Collection near Malmö (no freight)" / "Hämtning nära Malmö (ingen frakt)". `textarea[name="deliveryAddress"]`, `#access-choices`, `#narrowest-mm`가 없음. 필수 칸은 `name`, `email`, `consumerAck` 셋. 쪽 길이: 1280 영어 2 617 px, 390 스웨덴어 4 180 px, 320 영어 4 729 px.
+4. 그 화면에서 "Delivery" / "Leverans"를 누르면 주소 칸과 `#access-choices`의 단추 **셋**("To the street door (standard)", "Carried indoors, ground floor", "Carried indoors, stairs or lift" / "Till porten (standard)", "Inbärning, markplan", "Inbärning via trappa eller hiss"), `#narrowest-mm`가 다시 보임. "Company or organisation" / "Företag eller organisation"을 누르면 단추 넷(하역장 포함).
+5. 390 스웨덴어, 3번의 화면(개인 + 수령): `#handover-note`가 "Ingen fraktrad. Du hämtar nära Malmö på en tid vi bokar tillsammans; …", 칸의 이름 "Vilka dagar och tider kan du hämta?", 맨 위 건너뛰기 링크(`.skip-link`) "Hoppa till dina uppgifter". 쪽의 글에 낱말 ni / er / era / ert는 "Beställer ni tillsammans, till exempel som klass?"의 한 번뿐.
+6. 이름·메일을 적고 확인 칸을 누른 뒤 보내면: POST에 `handover=collect`, `customerType=private`. 보낸 뒤 화면(390 스웨덴어)에 "Du betalar mot faktura efter att du har fått möblerna", 머리말 "Dina val", 글에 ni / er / era / ert가 0번.
+7. `ARCH`(회사, 스웨덴어): 건너뛰기 링크 "Hoppa till era uppgifter"(회사는 그대로 "ni" 꼴), 주소 칸이 있음(배송으로 열림), `#access-choices`의 단추 넷.
+8. 무게 줄(`.weight-line`): 3번의 화면에서 "Calculated weight of the order: about 13 kg. Worked out from the plywood, not weighed, and without packaging."(밴 문장 없음) / "Beräknad vikt för beställningen: cirka 13 kg. Uträknad från plywooden, inte vägd, och utan emballage.". `ARCH`에서는 "… about 96 kg. … Useful when you book a van or a lift.".
+9. 3번의 화면의 개인 안내: "… we send an invoice then, as a PDF to your e-mail, and you pay it by bank transfer …" / "… vi skickar då en faktura som PDF till din e-post, och du betalar den med banköverföring …".
+10. 주문 화면을 이미 연 탭은 바뀌지 않음: `ARCH`를 연 뒤 같은 탭에서 `?p=podium&hand=collect`를 열어도 `sessionStorage`의 `sockel-order-choices-v1`이 ""(배송) 그대로. 빈 탭에서 `?p=podium&hand=collect`를 열면 "handover.collect".
+11. 내부 화면(코드 변경 없음, 66차의 링크를 화면으로 확인): `ARCH`에서 묶음을 열어 `#project-name`에 "Kv Exempel, showroom"을 적고 필수 칸을 채워 보낸 뒤, POST의 `orderRecord` 값을 `?order&internal`(새 탭)의 `#record-paste`에 붙여 넣고 `#q-customer`, `#q-amount-freight`(1200), `#q-ready`(2027-03-12), `#q-valid`(2027-01-29), `#q-paydays`(30), `#q-tolerance`(1)를 채우면 `#quote-missing`이 "Nothing blank. Total 23 850 kr ex VAT. …", `#quote-final`로 받은 .html 파일(약 4.4 kB)의 답 링크에 `pk=podium.3~table.1&pn=Kv%20Exempel%2C%20showroom`. 그 링크를 열면 `#answer-summary-project` "Project: Kv Exempel, showroom", `#answer-summary-pieces` "4 pieces: 3 × Podium, 1 × Display table. Sizes and finishes as listed in the quote.".
+12. `npm test` 212개 통과. 그 가운데 "session 67" 묶음 다섯(du 꼴의 규칙 / 개인이 만나는 스웨덴어 주문 글에 회사 꼴이 남지 않음 / `hand=collect`만 읽음 / Students 단추와 글 / 밴 문장은 25 kg부터와 PDF 청구서).
+13. 화면 오류 0, 가로 넘침 0, 겹치는 id 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면(Students 탭), 3번의 주문 화면, 보낸 뒤 화면.
+
+### 검수 결과
+- 독립 검수 중(결과는 다음 커밋에 적음).
+
+막힌 것(오류 문구)
+- 첫 푸시 시험: "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again."(작업 폴더가 63차 커밋에 머물러 있었음. 권한 문제 아님, fetch 뒤 통과).
+- 첫 Bash 호출 두 번: "This is not a judgement against Bash. Repeat the identical Bash call once now; it will be reviewed with the repository it runs in."(같은 호출을 한 번 더 해 통과).
+- 리서치(sonnet, 잠재 고객): 웹 호출 33(상한 약 30을 3 넘김), 열람 실패 1: regionvastmanland.se의 PDF `{"error_type":"PROXY_REJECTED","source":"proxy","message":"The WebFetch proxy rejected the request (HTTP 403): url exceeds the maximum fetchable length"}`. 목표 6 ~ 10곳에 못 미쳐 확인한 새 후보 둘.
+- 리서치(sonnet, 회계·벤치마크): 웹 호출 33, 열람 실패 1: spiris.se의 FAQ "Not fetched: … failed at its site (client_error), and nothing of the page was retrieved.". Fortnox·Spiris·Björn Lundén의 Peppol 발송 요금제는 미확인. 값이 적힌 미디어 좌대는 찾지 못함.
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). "du" 꼴은 규칙으로 바꾼 것이고 원어민 검토가 아님(이 세션이 바뀐 글 62줄을 읽어 봄). 승인용 주문서·견적서·답 쪽의 스웨덴어는 개인에게도 아직 "ni". 비평 67의 1·2·3·6·7·10위는 하지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (68차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 작업 폴더가 옛 커밋에 머물러 있을 수 있으니 fetch·ff부터. 검수 67이 남긴 것.
+- 사이트: 가상 고객은 **시립 전시장의 전시 기술자**(열한째 바퀴). 비평 67의 2위(날짜 묶음 하나로: 먼저 "개막일 / 받을 수 있는 마지막 날"을 고르게 하고 초록은 받는 날에만), 7위(하중 칸을 구성기의 "Object height" 옆에), 10위(구성기 위 품목 단추 일곱을 "Podium · Change"로). 개인 구매자의 문서(승인용 주문서, 견적서, 답 쪽)도 "du"로. 비평 65의 10위, 비평 63의 2·10위.
+- 서비스의 폭: 새 품목 후보는 쉼(미디어 좌대 닫음). 41 / 47의 남은 여섯 가운데 세션이 값 없이 열 수 있는 것이 있는지.
+- 자동 연계: 개인 구매자의 견적을 내부 화면에서 화면으로 걷기(판매자 정보 빈칸의 꼴).
+- 잠재 고객: 대학·학생(스웨덴 중부·북부의 졸업전 2027 날짜). 중부의 미술·디자인·건축 업종은 검색 제목만 본 셋(Galleri R, Arkitektgruppen i Gävle, Västmanlands läns hemslöjdsförbund)을 읽기.
+- 운영: Fortnox·Björn Lundén의 어느 요금제에서 Peppol 발송이 되는지 한 번 더, 또는 6번(납품)의 남은 것.
+
 ## 2027-01-01 06:52 UTC (66차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

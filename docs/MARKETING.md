@@ -482,6 +482,7 @@
 - 가게 주인에게 사이트가 이번에 답하게 된 것: "조립돼서 오나"(합계 옆), 받침이 화면을 채우는 구성기. 광고 문안·집행은 없음.
 
 ## 다음 차례
+- 67차 뒤: 대학·학생(스웨덴 중부·북부의 졸업전 2027 날짜). 제목만 본 셋을 읽기. 다른 도시의 공예 협동조합 가게(검색어 "konsthantverkare butik galleri").
 - 58차 뒤: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴 전역의 대학·학생(Umeå·Luleå·Örebro·Växjö). 가게·진열은 스웨덴 115곳으로 당분간 닫음.
 - 57차 뒤: 스웨덴 전역의 가게·진열(Västerås·Norrköping·Sundsvall·Gävle·Karlstad) 또는 덴마크의 전시 디자인 스튜디오. 검색 결과에 나온 주소만 엶.
 - 56차 뒤: **새 곳을 늘릴 것**(56차는 0곳). 덴마크의 미술·디자인·건축 업종 또는 스웨덴 전역의 가게·진열. 자체 사이트 확인은 닫음(접촉 때).
@@ -542,3 +543,11 @@
 - Helsingborg·Kalmar의 새 가게: 이름은 아홉(Wallåkra는 이미 P-198, Raus Stenkärlsfabrik och konsthall, Enkla Ting, Spritan, Ceramics and Me, Kalmar Slott의 가게, Galleri Tinnert의 가게는 이미 P-232, Smycka, Valdi smycken)이나 **일반 연락 경로를 확인한 곳 0** → 한 곳도 넣지 않음. Raus는 휴대전화뿐. 세 세션째 이 두 도시에서 0곳: 관광 안내의 shopping 목록은 이름만 주고 연락처는 각 가게의 자체 사이트에 있는데, 그 사이트들이 무인 실행에서 열리지 않음(권한 요청 무응답).
 - 세그먼트 메모: 가게·진열은 124곳 가운데 대표 경로가 "미확인"인 행이 많음. 목록을 더 늘리기보다 있는 행의 경로를 채우는 쪽이 접촉 가능한 수를 늘림. 광고는 검토만, 집행 없음.
 - 66차 뒤: 다음 세그먼트는 미술·디자인·건축 업종(스웨덴 중부). 가게·진열의 새 도시는 자체 사이트가 열릴 때까지 쉼.
+
+## 67차 추가: 스웨덴 중부의 미술·디자인·건축 업종 (근거 `docs/research/artdesign-central-67.md`. sonnet 리서치, 웹 호출 33, 열람 실패 1)
+- 찾던 것 6 ~ 10곳, 확인한 것 **둘**: P-557 Konsthantverkarna Örebro(공예가 협동조합의 가게 겸 갤러리, 대표 메일을 자체 웹숍 쪽에서 읽음, 적합도 5), P-558 Gästriklands Hemslöjdsförening(Gävle, 수공예 협회, 전시 근거 없음, 적합도 2).
+- 넣지 않음(검색 제목만 봄): Västmanlands läns hemslöjdsförbund, Galleri R(Linköping), Arkitektgruppen i Gävle AB. 중복으로 걸러진 것: MTAB, Molnhavet, Spektra, Independent Dekor, Konsthantverkarna Karlstad, Hemslöjden i Östergötland.
+- P-554 Perstorp 101: 자체 연락 쪽에 휴대전화와 개인 이름의 메일뿐 → 제외(제외 3곳: P-203, P-555, P-554).
+- 읽은 것에서: 중부의 이 업종은 건축 사무소보다 **공예 협동조합의 가게 겸 갤러리**(Örebro, Karlstad, Stockholm에 같은 꼴)가 좌대·진열대의 쓰임에 가깝다(추정). 검색어 후보 "konsthantverkare butik galleri" + 도시.
+- 학생 세그먼트의 사이트 쪽(이 세션): Students 단추가 수령으로 시작, 스웨덴어 "du". 광고 문안·집행 없음.
+- 합계 558곳: 가게·진열 124 / 공공 전시장 121 / 상업 갤러리 117 / 미술·디자인·건축 업종 94 / 대학·학생 91 / 기타 11. 스웨덴 458, 덴마크 100. 보류 97, 제외 3.

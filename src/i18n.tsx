@@ -111,14 +111,14 @@ const en = {
     studentTitle: 'Degree show, or a small budget',
     studentLines: (price: string, weeks: number) => [
       `The lowest price is unfinished birch in 18 mm: you oil or paint it yourself. A 300 × 300 × 900 plinth is ${price} incl. VAT.`,
-      'Collect near Malmö and there is no freight line. You choose it on the order page.',
+      'Collect near Malmö and there is no freight line. The buttons below start your order on collection; one press on the order page changes it to delivery.',
       'A nesting set of three plinths stores and travels inside the largest one.',
       `Count back from your opening: the planned production time is about ${weeks} weeks from approved drawings. Enter the date on the order page and it shows the last day to approve.`,
       'Paying yourself? Choose "Private": prices are shown incl. VAT, and the terms for made-to-measure pieces are shown before you send. You pay by bank transfer against an invoice: no card and no account are needed. If your school pays, choose "Organisation" and give its invoice address and reference.',
       'Ordering as a class? Put everyone\'s pieces in one order and write a name on each line with "+ Add a label". On the order page, "Copy a message with the link" gives a text for the class chat with every line, its name and its price: one delivery, and one freight line to split.',
-      'There is no student discount: the price is the same for everyone. What lowers it is unfinished birch, a smaller plinth, and collecting it yourself.',
+      'There is no student discount: the price is the same for everyone. What lowers it is unfinished birch, a lower plinth (300 × 300 mm is already the smallest footprint), and collecting it yourself.',
     ],
-    studentCta: 'Start from the lowest-priced plinth',
+    studentCta: 'Start with 300 × 300 × 900, unfinished',
     studentNest: 'Design a nesting set',
     trustTitle: 'What is settled, and what is not yet',
     trust: [
@@ -469,7 +469,7 @@ const en = {
     weight: 'Weight',
     weightEach: (kg: number) => `about ${kg} kg each`,
     weightTotal: (kg: number) =>
-      `Calculated weight of the order: about ${kg} kg. Worked out from the plywood, not weighed, and without packaging. Useful when you book a van or a lift.`,
+      `Calculated weight of the order: about ${kg} kg. Worked out from the plywood, not weighed, and without packaging.${kg >= 25 ? ' Useful when you book a van or a lift.' : ''}`,
     handling: (pieces: number, base: string, baseHeight: number, tallest: number, tallestBase: string, heaviestKg: number) =>
       pieces === 1
         ? `One piece: ${base} mm footprint, ${baseHeight} mm high, about ${heaviestKg} kg.`
@@ -503,7 +503,7 @@ const en = {
     organisation: 'Company or organisation',
     private: 'Private',
     privateNote:
-      'You pay after you have received the pieces: we send an invoice then, and you pay it by bank transfer (bankgiro or account number on the invoice). Card and Swish are not offered. The quote states how many days you have to pay.',
+      'You pay after you have received the pieces: we send an invoice then, as a PDF to your e-mail, and you pay it by bank transfer (bankgiro or account number on the invoice). Card and Swish are not offered. The quote states how many days you have to pay.',
     optional: 'optional',
     orgNumber: 'Organisation number',
     reference: 'Your reference or PO number',
@@ -1180,14 +1180,14 @@ const sv: Dict = {
     studentTitle: 'Examensutställning, eller liten budget',
     studentLines: (price, weeks) => [
       `Lägsta pris är obehandlad björk i 18 mm: du oljar eller målar själv. Ett podium 300 × 300 × 900 kostar ${price} inkl. moms.`,
-      'Hämta nära Malmö så tillkommer ingen frakt. Du väljer det på beställningssidan.',
+      'Hämta nära Malmö så tillkommer ingen frakt. Knapparna nedan börjar beställningen med hämtning; ett tryck på beställningssidan ändrar till leverans.',
       'Ett set med tre podier i varandra förvaras och fraktas inuti det största.',
       `Räkna bakåt från vernissagen: planerad produktionstid är cirka ${weeks} veckor från godkända ritningar. Ange datumet på beställningssidan så visas sista dag att godkänna.`,
       'Betalar du själv? Välj "Privatperson": priserna visas inkl. moms, och villkoren för måttbeställda möbler visas innan du skickar. Du betalar med banköverföring mot faktura: inget kort och inget konto behövs. Om skolan betalar, välj "Organisation" och ange skolans fakturaadress och referens.',
       'Beställer ni som klass? Lägg allas möbler i en beställning och skriv ett namn på varje rad med "+ Lägg till en egen etikett". På beställningssidan ger "Kopiera ett meddelande med länken" en text till klasschatten med varje rad, dess namn och pris: en leverans, och en fraktrad att dela på.',
-      'Det finns ingen studentrabatt: priset är detsamma för alla. Det som sänker det är obehandlad björk, ett mindre podium och att hämta själv.',
+      'Det finns ingen studentrabatt: priset är detsamma för alla. Det som sänker det är obehandlad björk, ett lägre podium (300 × 300 mm är redan den minsta bottenytan) och att hämta själv.',
     ],
-    studentCta: 'Börja med podiet med lägst pris',
+    studentCta: 'Börja med 300 × 300 × 900, obehandlad',
     studentNest: 'Designa ett set i varandra',
     trustTitle: 'Vad som är klart, och vad som inte är det än',
     trust: [
@@ -1538,7 +1538,7 @@ const sv: Dict = {
     weight: 'Vikt',
     weightEach: (kg) => `cirka ${kg} kg per styck`,
     weightTotal: (kg) =>
-      `Beräknad vikt för beställningen: cirka ${kg} kg. Uträknad från plywooden, inte vägd, och utan emballage. Bra att veta när ni bokar bil eller lyfthjälp.`,
+      `Beräknad vikt för beställningen: cirka ${kg} kg. Uträknad från plywooden, inte vägd, och utan emballage.${kg >= 25 ? ' Bra att veta när ni bokar bil eller lyfthjälp.' : ''}`,
     handling: (pieces, base, baseHeight, tallest, tallestBase, heaviestKg) =>
       pieces === 1
         ? `En möbel: bottenyta ${base} mm, höjd ${baseHeight} mm, cirka ${heaviestKg} kg.`
@@ -1571,7 +1571,7 @@ const sv: Dict = {
     who: 'Vem beställer?',
     organisation: 'Företag eller organisation',
     private: 'Privatperson',
-    privateNote: 'Du betalar när du har fått möblerna: vi skickar då en faktura som du betalar med banköverföring (bankgiro eller kontonummer står på fakturan). Kort och Swish erbjuds inte. Offerten anger hur många dagar du har på dig att betala.',
+    privateNote: 'Du betalar när du har fått möblerna: vi skickar då en faktura som PDF till din e-post, och du betalar den med banköverföring (bankgiro eller kontonummer står på fakturan). Kort och Swish erbjuds inte. Offerten anger hur många dagar du har på dig att betala.',
     optional: 'valfritt',
     orgNumber: 'Organisationsnummer',
     reference: 'Er referens eller inköpsordernummer',

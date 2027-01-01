@@ -419,6 +419,26 @@ export function saveChoices(c: LinkChoices): void {
   }
 }
 
+/**
+ * Session 67 (student walk, critique 67 no. 5): the Students tab says "collect near Malmö and there is no freight line",
+ * but the order then opened on delivery with an address box. A link with `hand=collect` (the Students buttons) starts the
+ * tab's order on collection. It never overrides choices this tab already holds, and one press on "Delivery" changes it.
+ */
+export function rememberCollectFromLink(search: string = typeof window === 'undefined' ? '' : window.location.search): boolean {
+  if (new URLSearchParams(search).get('hand') !== 'collect') return false
+  try {
+    // null = this tab has not opened the order page yet (the order page stores its choices, even the standard ones, as soon as it opens).
+    if (window.sessionStorage.getItem(CHOICES_KEY) !== null) return false
+    saveChoices({ ...defaultLinkChoices, handover: 'collect' })
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Read when this module loads, before the order page reads the tab's choices.
+if (typeof window !== 'undefined') rememberCollectFromLink()
+
 export function loadChoices(): LinkChoices {
   try {
     return choicesFromLink(`?c=${window.sessionStorage.getItem(CHOICES_KEY) ?? ''}`)

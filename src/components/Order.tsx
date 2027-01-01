@@ -12,6 +12,7 @@ import { approveBy, leaveBy, workingDayBefore, neededBy, pauseWithin, readyFrom,
 import { handlingSummary, orderRecordLines, orderWeightKg } from '../core/sets'
 import { designToQuery } from '../core/url'
 import { loadBuyer, saveBuyer, useVatView } from '../core/vatview'
+import { duDict } from '../core/du'
 import { workOrder } from '../core/workorder'
 import { dictFor, LangSwitch, useLang, type Lang } from '../i18n'
 import { productById, products } from '../products'
@@ -758,7 +759,9 @@ function describe(item: OrderItem, link: string): string {
 
 export function Order() {
   const { t, lang } = useLang()
-  const o = t.order
+  const [customer, setCustomer] = useState<CustomerType>(() => loadBuyer())
+  // Session 67 (student walk): Swedish says "du" to one private person. The order texts are written with "ni"; a private buyer gets the same texts in the "du" form.
+  const o = useMemo(() => (lang === 'sv' && customer === 'private' ? duDict(t.order) : t.order), [lang, customer, t])
   const [items, setItems] = useState<OrderItem[]>(() => linked ?? loadOrder())
   // Session 32: the mark field is folded behind a button per line; lines whose field the customer opened (a line with a mark is always open).
   const [markOpen, setMarkOpen] = useState<number[]>([])
@@ -974,7 +977,6 @@ export function Order() {
       }),
       'image/svg+xml',
     )
-  const [customer, setCustomer] = useState<CustomerType>(() => loadBuyer())
   useEffect(() => {
     saveBuyer(customer)
     // Session 38 (session 37 verification, defect 2): the tab remembers the choice, so a `buyer=` left in the address must not win over it on a reload.
@@ -2705,6 +2707,8 @@ export function Order() {
               <p className="field-hint below" id="collection-times-hint">{o.collectionTimesHint}</p>
             </>
           )}
+          {/* Session 67 (critique 67, no. 8): a private person who collects is not asked about the door on the way in. The field stays when a width is already typed or came with a link. */}
+          {!(customer === 'private' && handover === 'collect' && draft.narrowest.trim() === '') && (<>
           {/* Session 49 (benchmark 48): the narrowest opening on the way in, compared with the pieces as they are built. Optional; nothing is assumed when it is empty. */}
           <label className="narrowest" htmlFor="narrowest-mm">
             {o.narrowest} <span className="opt">{o.optional}</span>
@@ -2736,6 +2740,7 @@ export function Order() {
                   : o.narrowestOk(narrowestMm)}
             </p>
           )}
+          </>)}
           {customer === 'organisation' && handover === 'deliver' && (
             <label className="check" id="invoice-address-differs-line">
               <input type="checkbox" id="invoice-address-differs" checked={invoiceAddressDiffers} onChange={(e) => setInvoiceAddressDiffers(e.target.checked)} />
@@ -2762,7 +2767,7 @@ export function Order() {
             <>
               <h3 className="sub-choice">{o.access}</h3>
               <div className="choices choices-stack" id="access-choices" role="group" aria-label={o.access}>
-                {accessOptions.map((a) => (
+                {accessOptions.filter((a) => a.id !== 'dock' || customer !== 'private' || access === 'dock').map((a) => (
                   <button key={a.id} type="button" className={access === a.id ? 'on' : ''} aria-pressed={access === a.id} onClick={() => setAccess(a.id)}>
                     {o.accessOpts[a.id]}
                   </button>

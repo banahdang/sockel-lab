@@ -491,6 +491,7 @@
 - 미확인: 각 요금제의 Peppol 발송 포함 여부(가입 전 문의가 필요하나 세션은 연락하지 않음), Spiris의 부가세 표기.
 
 ## 다음 차례
+- 67차 뒤: Fortnox·Björn Lundén의 어느 요금제에서 Peppol(공공 부문) 발송이 되는지 한 번 더 읽고 닫음. 그다음 6번(납품)의 남은 것.
 - 63차 뒤: 새 법의 공제는 닫음. 다음 항목: 벤치에 적용되는 가구 표준(49차부터 넘어옴).
 - 57차 뒤: Riksbank의 2027 상반기 referensränta(12-31 뒤 한 번).
 - 50차 뒤: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 공포본이 검색에 나오면 공제액 조항의 삭제만 대조하고 닫음. 그다음 벤치에 적용되는 가구 표준.
@@ -532,3 +533,15 @@
 - 잠재 문제: 외주 목공소가 만든 것을 자기 이름으로 파는 경우가 덮이는지, 제품 자체의 손해·순수 재산 손해의 제외는 공개 쪽에서 확인 못 함(미확인: 견적 때 물을 것, 질문 19개는 7번 27차 절). 새 제조물책임법(2027-01-01 시행)에 대한 보험사의 공개 언급은 찾지 못함.
 - 현재 최선: 사이트·계획의 자리값으로 "책임보험 연 2 000 ~ 15 000 kr(가정, 2차 출처의 범위)"를 쓰고, 실제 값은 견적 2곳(decisions의 항목 그대로)으로만 확정. 이 범위는 값 계산에 넣지 않음(PRICING 그대로).
 - 다음 항목: 6번(납품)의 남은 것 또는 3번(회계)의 요금제별 Peppol 포함 여부.
+
+## 67차 추가: 3번(전자청구서), 회계 프로그램의 어느 요금제에서 Peppol 발송이 되는가 (공개 자료 정리, 세무·법률 자문 아님. 근거 `docs/research/accounting-peppol-mediaplinth-67.md` A절. 도구 요약으로 읽음, 2027-01-01)
+| 프로그램 | 가장 낮은 요금제(월, 부가세 별도) | Peppol 발송 | 읽은 곳 |
+| --- | --- | --- | --- |
+| Bokio | Basic 269 kr(연 결제) + 청구 추가 89 kr, 또는 Premium 359 kr | **됨**: 도움말에 PEPPOL BIS Billing 3, 공공 부문 발송, access point Crediflow. 건당 3 kr(받는 것도 3 kr). 개인에게는 못 보냄 | bokio.se의 가격표·도움말 |
+| Fortnox | Fakturering Enkel 0 kr, Standard 99 kr, Plus 169 kr | "Skicka e-faktura: 3 kr/st". 어느 요금제부터인지와 "Peppol"이라는 말은 읽은 쪽에 없음(**미확인**) | fortnox.se의 가격표(저장본) |
+| Björn Lundén (Lundify) | Fakturering 159 kr | e-faktura 3,50 kr/st. 공공 부문 Peppol 발송이 되는지 **미확인** | bjornlunden.com의 가격 쪽 |
+| Spiris (전 Visma eEkonomi) | Starta 199 kr(부가세 표시 없음) | e-faktura 발송 기능은 있음. 건당 값과 Peppol **미확인**(FAQ 열람 실패) | spiris.se의 가격 쪽 |
+- 선택지: 회계 프로그램 안에서 보내기(위) / 무료 발송 경로(InExchange·B2Brouter: decisions 8번, 실제로 열어 봐야 함).
+- 잠재 문제: 값은 도구가 요약한 것(일부 저장본)이라 가입 전에 눈으로 다시 볼 것. Bokio의 값에는 회계 기능이 들어 있어 청구만 하는 요금제와 같은 조건의 비교가 아님.
+- 현재 최선(읽은 범위): 월 2 ~ 10건이면 **Bokio 약 364 ~ 389 kr/월**(Basic + 추가 또는 Premium, 건당 3 kr 포함)이 Peppol이 확인된 유일한 길. Fortnox(0 또는 99 kr + 3 kr/건)나 Björn Lundén(166 ~ 194 kr)이 되면 더 쌈.
+- 미확인: Fortnox·Björn Lundén·Spiris의 Peppol 발송 요금제, Wint·Kleer의 값 전체.
