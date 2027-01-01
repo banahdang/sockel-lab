@@ -2224,14 +2224,16 @@ export function Order() {
                   <button type="button" className="linklike" id="same-finish-undo" onClick={() => {
                       setItems((list) => list.map((it, i) => ({ ...it, design: { ...it.design, finish: done.before[i] } })))
                       setSameFinishDone(null)
-                      requestAnimationFrame(() => document.getElementById('same-finish-select')?.focus())
+                      // Verification 65: the list is inside a closed row again after undoing, so the row's heading takes the focus.
+                      requestAnimationFrame(() => (document.getElementById('same-finish-summary') ?? document.getElementById('same-finish-select'))?.focus())
                     }}>
                     {o.allRawUndo}
                   </button>
                 ) : (
                   <>
                     <label>
-                      {o.sameFinish}{' '}
+                      {/* Verification 65: the closed row's heading already says it; the list is named for screen readers. */}
+                      <span className="visually-hidden">{o.sameFinish}</span>
                       <select id="same-finish-select" value={sameFinishPick} onChange={(e) => setSameFinishPick(e.target.value as OrderItem['design']['finish'] | '')}>
                         <option value="">{o.sameFinishChoose}</option>
                         {finishes.map((f) => (

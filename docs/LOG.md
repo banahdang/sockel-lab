@@ -11,10 +11,10 @@
 평가(64차, 합계 19): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 4. 상세는 `docs/SESSIONS.md`. 64차의 판단은 모두 유지. 64차의 독립 검수 없는 고침(작업 지시서의 "no loading dock stated" 줄)은 이 세션이 `documents.ts` 317행과 테스트 "session 64"로 봄: 적은 대로.
 
 걸어 본 가상 고객: **진열대가 필요한 가게 주인**(열째 바퀴. 도자·디자인 소품 가게의 쇼윈도와 탁자 진열에 진열 받침 300 × 300 × 150 무마감 여섯과 진열 큐브 400 투명 오일 둘, 회사, Helsingborg의 문 앞 배송. 첫 화면 → 받침 구성기 → 주문 → 조립 여부를 찾음 → 주문서를 받아 봄 → 보내기. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0, 겹치는 id 0). **opus 비평을 받음**(`docs/design/critique-65.md`, 열 가지). 스크립트 `docs/design/walk-65.cjs`, 화면 `docs/design/order65-1280-en.png`, `order65-390-sv.png`, `config65-390-sv.png`. 찾은 막힘과 고친 것:
-1. **"조립돼서 오나?"의 답이 주문 화면에 없음**(비평 65의 2위. 접힌 "More choices"의 머리말에만 있고 영어는 "packing", 스웨덴어는 "montering") → 합계 아래 `#assembled-line`: **"The pieces arrive assembled, ready to use." / "Möblerna kommer monterade, färdiga att använda."** 옆의 "Flat-packed instead?" / "Platt paket i stället?"가 접힌 묶음을 열고 조립 단추로 초점을 옮김. 납작 포장을 고르면 "Flat-packed is chosen: the quote says if that is possible and what is assembled on site." 머리말은 "More choices: assembled or flat-packed, edges, …" / "Fler val: monterat eller platt paket, kanter, …".
+1. **"조립돼서 오나?"의 답이 주문 화면에 없음**(비평 65의 2위. 접힌 "More choices"의 머리말에만 있고 영어는 "packing", 스웨덴어는 "montering") → 합계 아래 `#assembled-line`: **"The pieces come assembled, ready to use." / "Möblerna är monterade och färdiga att använda."** 옆의 "Flat-packed instead?" / "Platt paket i stället?"가 접힌 묶음을 열고 조립 단추로 초점을 옮김. 납작 포장을 고르면 "Flat-packed is chosen: the quote says if that is possible and what is assembled on site." 머리말은 "More choices: assembled or flat-packed, edges, …" / "Fler val: monterat eller platt paket, kanter, …".
 2. **마감 일괄 바꾸기가 값과 납기 사이에 펼쳐져 있음**(비평 63의 8위, 비평 65) → 닫힌 한 줄 `#same-finish-fold` "Same finish on all pieces" / "Samma ytbehandling på alla möbler". 바꾼 뒤의 "All pieces are now: …"와 "Put the finishes back"은 펼쳐진 채.
 3. **승인용 주문서와 견적서에 하역 방식이 없음**(검수 64의 낮음) → 주문서의 "요청" 묶음에 "Unloaded at the street door (standard)" / "Lossas vid porten (standard)"(하역장·반입도 제 말로, 수령이면 없음)와 "Assembled" / "Monterade". 고객 견적서의 조건에 `<li id="quote-unloading">`.
-4. **보낸 뒤 화면에서 "이제 무엇을 하나"가 아래에 묻힘**(비평 65의 8위) → 번호 바로 아래 `#done-nothing-to-do`: **"You do not need to do anything until the quote arrives." / "Ni behöver inte göra något förrän offerten kommer."**(개인은 "Du …").
+4. **보낸 뒤 화면에서 "이제 무엇을 하나"가 아래에 묻힘**(비평 65의 8위) → 번호 바로 아래 `#done-nothing-to-do`: **"The next step is ours: you get the quote by e-mail." / "Nästa steg är vårt: ni får offerten via e-post."**(개인은 "du får …").
 5. **받침이 175 cm 사람 옆 바닥에 점처럼 보임**(비평 65의 9위) → 받침의 구성기는 "None" / "Ingen"이 눌린 채 열려 받침이 화면을 채움. 다른 품목은 그대로 "Man, 175 cm". 사람 단추 셋에 aria-pressed.
 걷기에서 본 그 밖의 것(고치지 않음): 회사의 390 폭 주문 화면 5,858 px(비평의 추정으로 약 1,200 px을 줄일 수 있음: 큰 조직용 칸, 파일·승인 도구). 운임·운송 일수·받을 사람이 꼭 있어야 하는지는 YJ·운송사의 값.
 
@@ -31,18 +31,28 @@
 
 ### 검수 목록 (65차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2027-01-01에 잼. **자리는 문서 좌표이고, 쪽을 연 그대로의 상태**(줄의 "Details"나 접힌 묶음을 따로 열지 않음). 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-65.cjs`)
 SHOP = `?order&items=riser.300.300.150.18.raw.domino*6~cube.400.400.400.18.birch.domino*2&buyer=organisation` (마감 id는 실제 값: `raw` 무마감, `birch` 투명 오일)
-1. `SHOP`의 합계 아래 `#assembled-line`: "The pieces arrive assembled, ready to use. Flat-packed instead?" / "Möblerna kommer monterade, färdiga att använda. Platt paket i stället?". 자리: 1280에서 (64, 1785) 687 × 40, 390에서 (20, 1702) 350 × 59, 320에서 (20, 2037) 280 × 59.
+1. `SHOP`의 합계 아래 `#assembled-line`: "The pieces come assembled, ready to use. Flat-packed instead?" / "Möblerna är monterade och färdiga att använda. Platt paket i stället?". 자리: 1280에서 (64, 1785) 687 × 40, 390에서 (20, 1702) 350 × 59, 320에서 (20, 2037) 280 × 59.
 2. `#assembled-goto`("Flat-packed instead?")를 누르면 `details.more-choices`가 열리고 초점이 `#packing-choices`의 첫 단추("Assembled" / "Monterade")에 감. 둘째 단추를 누르면 `#assembled-line`이 "Flat-packed is chosen: the quote says if that is possible and what is assembled on site." / "Platt paket är valt: offerten säger om det går och vad som monteras på plats."이고 `#assembled-goto`는 없음.
 3. 접힌 묶음의 머리말(`details.more-choices .more-title`): "More choices: assembled or flat-packed, edges, cable opening, feet, load, matching, sample" / "Fler val: monterat eller platt paket, kanter, kabelöppning, fötter, belastning, matchning, ytprov".
 4. `SHOP`(마감이 둘)에서 `#same-finish-fold`가 닫힌 채, 머리말 `#same-finish-summary`가 "Same finish on all pieces" / "Samma ytbehandling på alla möbler". 자리: 1280에서 (64, 1505) 687 × 32, 390에서 (20, 1366) 350 × 32, 320에서 (20, 1640) 280 × 32. 열어 `#same-finish-select`에서 Birch, clear oil을 고르고 `#same-finish-apply`를 누르면 접는 줄이 사라지고 "All pieces are now: Birch, clear oil. Put the finishes back" / "Alla möbler har nu: Björk, klar olja. Återställ ytbehandlingarna". `#same-finish-undo`를 누르면 접는 줄이 돌아옴.
 5. `#order-sheet-send`로 받은 주문서(.html)에 "Unloaded at the street door (standard)" / "Lossas vid porten (standard)"와 "Assembled" / "Monterade". 반입의 둘째 단추(하역장)를 누르고 받으면 "Unloaded at your loading dock (standard)" / "Lossas vid er lastkaj (standard)". `#handover-collect`를 누르고 받으면 "Unloaded at" / "Lossas vid"가 없음.
-6. 회사·이름·e-mail·주소를 채워 보내면 보낸 뒤 화면의 번호 문단 바로 아래 `#done-nothing-to-do`: "You do not need to do anything until the quote arrives." / "Ni behöver inte göra något förrän offerten kommer." 자리: 1280에서 (64, 444) 632 × 20, 390에서 (20, 404) 350 × 40, 320에서 (20, 453) 280 × 40. `&buyer=private`의 스웨덴어는 "Du behöver inte göra något förrän offerten kommer."
+6. 회사·이름·e-mail·주소를 채워 보내면 보낸 뒤 화면의 번호 문단 바로 아래 `#done-nothing-to-do`: "The next step is ours: you get the quote by e-mail." / "Nästa steg är vårt: ni får offerten via e-post." 자리: 1280에서 (64, 444) 632 × 20, 390에서 (20, 404) 350 × 20, 320에서 (20, 453) 280 × 40. `&buyer=private`의 스웨덴어는 "Nästa steg är vårt: du får offerten via e-post."
 7. `?p=riser&w=300&d=300&h=150&t=18&f=raw`의 `.figure-pick`에서 "None" / "Ingen"이 눌린 상태(aria-pressed true)이고 사람이 보이지 않음. "Man, 175 cm"를 누르면 사람이 나옴. `?p=podium&w=400&d=400&h=1000&t=18&f=birch`에서는 "Man, 175 cm"가 눌린 상태.
 8. `npm test` 202개 통과. 그 가운데 "session 65" 묶음(테스트 둘: 견적서의 `<li id="quote-unloading">`가 하역장·문 앞에 있고 수령에 없음 / 조립 줄과 접는 줄의 두 말). 견적서의 줄은 화면이 아니라 테스트로만 봄.
 9. 화면 오류 0, 가로 넘침 0, 겹치는 id 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, 받침 구성기, `SHOP`(칸을 채운 뒤)과 보낸 뒤 화면.
 
 ### 검수 결과
-VERIFY_PLACEHOLDER
+- **판정: 배포 보류 중: 떠 있는 것은 9779ef5(2026-12-30 07:22 UTC 배포), 푸시한 커밋 a6a2df8은 빌드로 검수(목록 9 / 9 있음).** 배포 0회.
+- 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 첫 푸시 **a6a2df8**을 새 폴더에 복제·빌드해(테스트 202개, "session 65" 둘) 1280 영어·390 스웨덴어·320 영어로 봄: **목록 9 / 9 있음**, 자리 수치는 1·4·6번 모두 0 px 차이, 화면 오류 0, 가로 넘침 0, 겹치는 id 0. `netlify.toml`의 날짜 조건(`-lt 20270201`)과 커밋 메시지의 `[skip netlify]`도 확인. 8번(견적서의 하역 줄)은 테스트로만. 보고 전문 `docs/design/verify-65.md`.
+- **위 목록의 글은 검수 뒤에 바뀐 것이 있음**(아래 고침 2·3: 검수가 본 a6a2df8에서는 1번이 "The pieces arrive assembled, ready to use." / "Möblerna kommer monterade, färdiga att använda.", 6번이 "You do not need to do anything until the quote arrives." / "Ni behöver inte göra något förrän offerten kommer."였고, 목록은 고친 뒤의 글로 적어 둠. 6번의 390 자리는 고친 뒤 350 × 20).
+- 검수가 찾은 목록 밖 결함 다섯(높음 없음)과 한 것(**이 고침들은 독립 검수 없이 이 세션이 테스트 202개·빌드·`walk-65.cjs`로만 확인**. 배포가 없어 크레딧이 들지 않음):
+  1. **중간** "Put the finishes back" 뒤에 초점이 BODY로 감(되돌리면 목록이 다시 닫힌 줄 안에 있음) → 초점이 `#same-finish-summary`로 감(세 폭에서 봄).
+  2. **중간 ~ 낮음** 보낸 뒤 화면의 "You do not need to do anything …"가 같은 화면의 "keep a copy now", 빠듯한 날짜의 "Approve earlier, or change the request …"와 어긋날 수 있음 → 글을 **"The next step is ours: you get the quote by e-mail." / "Nästa steg är vårt: ni får offerten via e-post."**(개인은 "du får")로 바꿈.
+  3. **낮음** 수령을 골라도 "The pieces arrive assembled" → **"The pieces come assembled, ready to use." / "Möblerna är monterade och färdiga att använda."**(배송·수령 어디에도 맞는 말).
+  4. **낮음** 연 묶음이 머리말을 되풀이함("Same finish on all pieces" 아래 "Same finish on all pieces:") → 안의 글은 화면에서 숨기고 낭독기용 이름으로만 둠.
+  5. **낮음** 납작 포장을 고른 뒤 합계 옆 줄에 되돌아가는 단추가 없음 → 그대로(접힌 묶음의 머리말이 "1 changed"를 보임. 66차에 볼 것).
+- 검수가 목록 밖에서 정상으로 본 것: 닫힌 줄의 키보드 조작(초점, Enter, Tab), "Flat-packed instead?"의 초점, 네 하역 선택 모두의 주문서 줄과 수령의 없음, "Change in 3D"·품목 탭을 오갈 때의 사람 상태, 인쇄에서 새 조작이 숨는 것, 320 폭 스웨덴어의 넘침 0.
+- 검수가 보지 못한 것: 배포 주소(보류 중), 실제 휴대폰·Safari·낭독기, 원어민 수준의 스웨덴어, 견적서의 줄을 화면으로, 실제 PDF 출력.
 
 막힌 것(오류 문구)
 - 첫 푸시 시험: "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again."(작업 폴더가 63차 커밋에 머물러 있었음. 권한 문제 아님, fetch 뒤 통과).

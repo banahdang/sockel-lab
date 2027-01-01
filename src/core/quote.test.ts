@@ -2823,14 +2823,14 @@ describe('session 65', () => {
     const { dictFor } = await import('../i18n')
     const en = dictFor('en').order
     const sv = dictFor('sv').order
-    expect(en.assembledLine.assembled).toBe('The pieces arrive assembled, ready to use.')
-    expect(sv.assembledLine.assembled).toBe('Möblerna kommer monterade, färdiga att använda.')
+    expect(en.assembledLine.assembled).toBe('The pieces come assembled, ready to use.')
+    expect(sv.assembledLine.assembled).toBe('Möblerna är monterade och färdiga att använda.')
     expect(Object.keys(en.assembledLine).sort()).toEqual(['assembled', 'flat'])
     expect(Object.keys(sv.assembledLine).sort()).toEqual(['assembled', 'flat'])
     expect(en.moreChoices).toContain('assembled or flat-packed')
     expect(sv.moreChoices).toContain('monterat eller platt paket')
     expect(en.sameFinishFold).toBe('Same finish on all pieces')
-    expect(sv.doneNothingToDo(true)).toMatch(/^Du /)
-    expect(sv.doneNothingToDo(false)).toMatch(/^Ni /)
+    expect(sv.doneNothingToDo(true)).toContain('du får offerten')
+    expect(sv.doneNothingToDo(false)).toContain('ni får offerten')
   })
 })

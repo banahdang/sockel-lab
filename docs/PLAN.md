@@ -830,6 +830,6 @@
 
 ### 65차 추가: 가게 주인의 길(열째 바퀴)과 비평 65 (비평 `docs/design/critique-65.md`)
 - 걸은 주문: 진열 받침 300 × 300 × 150 무마감 여섯 + 진열 큐브 400 투명 오일 둘 = 18 900 kr(부가세 별도, 운임 전), 회사, Helsingborg의 문 앞 배송.
-- 고친 것 다섯: 합계 옆 "The pieces arrive assembled, ready to use."(접힌 묶음으로 가는 "Flat-packed instead?"), 닫힌 "Same finish on all pieces", 보낸 뒤 "You do not need to do anything until the quote arrives.", 승인용 주문서·견적서의 하역 방식, 받침의 구성기는 사람 없이.
+- 고친 것 다섯: 합계 옆 "The pieces come assembled, ready to use."(접힌 묶음으로 가는 "Flat-packed instead?"), 닫힌 "Same finish on all pieces", 보낸 뒤 "The next step is ours: you get the quote by e-mail.", 승인용 주문서·견적서의 하역 방식, 받침의 구성기는 사람 없이.
 - 고를 수 있는 것 **41 / 47 그대로**(새 선택지 없음: 있던 선택이 보이는 자리를 늘림). 품목 7종 그대로, 새 품목 검토 없음.
 - 남은 것(비평 65): 큰 조직용 칸을 한 묶음으로(1위), 파일·승인 도구 접기(7위), 첫 화면 03 단계의 한 문장(4위), 예시 값의 부가세 기준(10위). 비평 63의 참조 코드(2위), Podium / plinth(10위).

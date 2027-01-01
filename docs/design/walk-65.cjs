@@ -24,7 +24,7 @@ for(const [w,lang] of [[1280,'en'],[390,'sv'],[320,'en']]){ const ctx=await b.ne
  await p.click('#packing-choices button:nth-child(2)'); await p.waitForTimeout(100); console.log(' 1 flat chosen:',await tx('#assembled-line')); await p.click('#packing-choices button:nth-child(1)');
  await p.click('#same-finish-summary'); await p.waitForTimeout(100); await p.selectOption('#same-finish-select','birch'); await p.click('#same-finish-apply'); await p.waitForTimeout(150);
  console.log(' 2 after apply:',await tx('#same-finish'),'| fold gone',await p.evaluate(()=>!document.getElementById('same-finish-fold')),'| undo',await bx('#same-finish-undo'));
- await p.click('#same-finish-undo'); await p.waitForTimeout(150); console.log(' 2 after undo: fold back',await p.evaluate(()=>!!document.getElementById('same-finish-fold')));
+ await p.click('#same-finish-undo'); await p.waitForTimeout(150); console.log(' 2 after undo: fold back',await p.evaluate(()=>!!document.getElementById('same-finish-fold')),'| focus on',await p.evaluate(()=>document.activeElement.id||document.activeElement.tagName));
  // 5 order sheet before sending
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#order-sheet-send')]); const f=`${out}/sheet65-${w}-${lang}.html`; await dl.saveAs(f); const sheet=fs.readFileSync(f,'utf8');
  console.log(' 5 sheet has unloading:',/Unloaded at the street door \(standard\)|Lossas vid porten \(standard\)/.test(sheet),'| assembled:',/>Assembled<|>Monterade</.test(sheet)||/Assembled|Monterade/.test(sheet));
