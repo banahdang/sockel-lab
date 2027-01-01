@@ -2,6 +2,67 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2027-01-01 06:52 UTC (66차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 65차 항목의 "다음에 볼 것"과 검수 65가 남긴 것. **푸시 권한 통과**(작업 폴더가 또 ba69314에 머물러 있어 첫 `git push`는 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → `git fetch`·`merge --ff-only`로 c377ef0에 맞춘 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(01-01 01:15 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(202 → 206개). 메일 0통.
+
+평가(65차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 65차의 판단은 유지, 하나 수정(P-555를 제외로: 65차가 적어 둔 기준대로). 65차의 독립 검수 없는 고침 넷은 이 세션이 지금 빌드에서 `SHOP`으로 다시 봄(`#assembled-line`의 글, "Put the finishes back" 뒤의 초점이 가는 닫힌 줄, 보낸 뒤의 "The next step is ours …"): 적은 대로.
+
+걸어 본 가상 고객: **건축·디자인 사무소 직원**(열째 바퀴. 의뢰인의 쇼룸에 포디움 400 × 400 × 900 둘과 400 × 400 × 1100 하나, 전시 테이블 1800 × 800 × 750 하나, 투명 오일, 회사, 말뫼 배송. 첫 화면 → 주문 → 참조·동료 사본 적기 → 전자청구서로 바꿔 봄 → CAD 파일 받기 → 납작 포장을 골랐다 되돌림 → 보내기 → 견적의 답 쪽. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0, 겹치는 id 0). opus 비평은 받지 않음(판단: 비평 65의 남은 것을 닫는 세션). 스크립트 `docs/design/walk-66.cjs`, 결과 `docs/design/walk-66.txt`, 화면 `docs/design/order66-1280-en.png`, `order66-390-sv.png`, `answer66-390-sv.png`. 찾은 막힘과 고친 것:
+1. **작은 구매자도 큰 조직용 칸을 지나야 함**(비평 65의 1위: 참조·PO, 동료 사본, 견적을 받고 싶은 날, 다시 운반이 필수 칸 사이에 열려 있음) → 닫힌 한 묶음 `#special-cases`: **"For larger organisations and special cases" / "För större organisationer och särskilda fall"**(개인은 "Special cases" / "Särskilda fall"), 머리말 아래 "All optional: reference or PO number, a copy to a colleague, a day for the quote, pieces that travel again.". 값을 적으면 "2 filled in" / "2 ifyllda", 값이 있는 채로 열면 열린 채 뜸. 전자청구서를 골랐거나 공공 조직번호면 참조 칸만 예전 자리(조직번호 아래)에 열려 있음. 닫힌 묶음 안의 틀린 사본 주소로 보내면 묶음이 열리고 보내지지 않음.
+2. **합계와 양식 사이에 파일 단추 넷**(비평 65의 7위) → 인쇄와 CAD(DXF)는 묶음 `#order-downloads` 안으로, 머리말 **"More files: CAD (DXF), print or save as PDF, drawings as SVG, 3D model, piece list" / "Fler filer: CAD (DXF), skriv ut eller spara som PDF, ritningar som SVG, 3D-modell, möbellista"**. 열린 단추는 승인용 주문서 하나.
+3. **납작 포장을 고른 뒤 합계 옆에서 되돌아갈 수 없음**(검수 65의 낮음 5) → `#assembled-back` **"Assembled instead" / "Monterade i stället"**. 누르면 줄이 "The pieces come assembled, ready to use."로 돌아가고 초점이 "Flat-packed instead?"로 감.
+4. **첫 화면 03 단계가 조립·인도를 말하지 않음**(비평 65의 4위) → "Made to order in plywood by our workshop. The pieces come assembled and ready to use: delivered to your door, or collected near Malmö." / "Tillverkas på beställning i plywood av vår verkstad. Möblerna är monterade och färdiga att använda: levererade till dörren, eller hämtade nära Malmö." 주 수는 적지 않음(판단).
+5. **답 쪽이 어느 주문의 견적인지 번호로만 알 수 있음**(56차부터 넘어옴) → 견적서의 답 링크가 `pk`(품목별 수)와 `pn`(프로젝트 이름)을 싣고, 답 쪽 요약이 `#answer-summary-project` "Project: Kv Exempel, showroom" / "Projekt: …"와 `#answer-summary-pieces` "4 pieces: 3 × Podium, 1 × Display table. Sizes and finishes as listed in the quote." / "4 möbler: 3 × Podium, 1 × Utställningsbord. Mått och ytbehandling enligt offertens rader.". 맞지 않는 목록이면 요약 전체가 없음.
+걷기에서 본 그 밖의 것(고치지 않음): 회사의 390 폭 주문 화면은 가게 주문 5 304 px, 이 주문 5 425 px로 여전히 김(청구 방식 묶음, 문 폭·받는 시간, 날짜 묶음). 묶음을 모두 열고 채우면 6 948 px. 첫 화면 예시 값의 부가세 기준(비평 65의 10위)은 그대로.
+
+바꾼 것
+- 사이트(가): 위 1 ~ 4.
+- 서비스의 폭(나): 고를 수 있는 것 **41 / 47 그대로**. 품목 7종 그대로, 새 품목 검토 없음(세 세션째). PLAN 66차.
+- 자동 연계(다): 위 5. 조건 6 / 12, 관리자 개입 그대로. AUTOMATION 66차 절.
+- 잠재 고객(라): **556곳 그대로, 제외 1 → 2**. P-553 Steninge Glashytta와 P-556 Holms Magasin의 대표 메일을 읽음(제3자 목록·관광 안내 쪽, 현행 미확인). P-554 Perstorp 101은 여전히 미확인. **P-555 Mia's Inspiration och Inredning은 제외**(읽은 범위에서 휴대전화뿐). Helsingborg·Kalmar는 이름 아홉이나 일반 연락 경로 확인 0 → 넣지 않음. MARKETING 66차 절.
+- 운영(마): 보험(제품 책임)의 공개 값 예: **가구·제품 판매업 기준의 보험료는 찾지 못함**. 비교 사이트의 "från" 월 245 ~ 345 kr(컨설팅 AB 예시, 사이트 스스로 미검증), enskild firma 연 약 2 000 ~ 5 000 kr(2차 출처). If: produktansvar 포함, självrisk 10 000 kr. prisbasbelopp 2027 = 59 600 kr(SCB). 외주 제작품의 보장 여부는 미확인. OPS 66차 절.
+- 벤치마크: Modulor(독일)의 표준 좌대: 값 옆에 "incl. VAT / excl. shipping", 장바구니, 2 ~ 3일. 쓸 것은 이미 있는 것뿐. BENCHMARK 66차 절.
+- 테스트 206개(+4: "session 66" 셋과 첫 화면 03 단계).
+
+내린 판단(DIRECTION 표에 9줄): 큰 조직용 칸 넷을 닫힌 한 묶음으로 / 참조는 Peppol·공공이면 밖에 / 문 폭·받는 시간·청구 방식은 그대로 / 인쇄·CAD는 파일 묶음 안, 주문서만 열린 단추 / 03 단계에 주 수는 적지 않음 / 답 링크는 품목별 수와 프로젝트 이름까지만 / 공휴일의 처리일은 적지 않음(YJ의 값) / P-555 제외, 새 이름 아홉은 넣지 않음 / opus 비평은 67차에.
+
+### 검수 목록 (66차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2027-01-01에 잼. **자리는 문서 좌표이고, 쪽을 연 그대로의 상태**(묶음을 따로 열지 않음). 닫힌 묶음 안의 요소는 `getBoundingClientRect`가 크기를 돌려주므로 보이는지는 `checkVisibility()`로 볼 것. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 따라 할 스크립트: `docs/design/walk-66.cjs`)
+ARCH = `?order&items=podium.400.400.900.18.birch.domino*2~podium.400.400.1100.18.birch.domino*1~table.1800.800.750.18.birch.domino*1&buyer=organisation`
+SHOP = `?order&items=riser.300.300.150.18.raw.domino*6~cube.400.400.400.18.birch.domino*2&buyer=organisation`
+ANS = `?answer=SK-20270101-AB12-Q1&total=28450&until=2027-01-20&n=4&ho=d&fr=1200&rd=2027-02-12&pd=30&pk=podium.3~table.1&pn=Kv%20Exempel%2C%20showroom`
+1. `ARCH`에서 `#special-cases`가 닫힌 채. 머리말 `#special-cases .more-title`: "For larger organisations and special cases" / "För större organisationer och särskilda fall", `#special-cases-hint`: "All optional: reference or PO number, a copy to a colleague, a day for the quote, pieces that travel again." / "Allt är valfritt: referens eller inköpsordernummer, kopia till en kollega, dag för offerten, möbler som ska flyttas igen.". 자리(`#special-cases-summary`): 1280에서 (854, 2273) 388 × 48, 390에서 (20, 4454) 350 × 64, 320에서 (20, 5059) 280 × 80. 닫힌 동안 `input[name="reference"]`(양식 안), `#copy-to`, `#quote-by`, `#travel-choices`는 보이지 않음. 머리말을 누르면 넷이 보임.
+2. 열어 참조에 "PO 4471", `#copy-to`에 주소를 적으면 `#special-cases-hint`가 "2 filled in" / "2 ifyllda". `#invoice-peppol`을 누르면 참조 칸이 묶음 밖에 있고 값 "PO 4471"이 그대로, 안내는 "1 filled in" / "1 ifyllt". `#invoice-email`을 누르면 다시 묶음 안, 값 그대로.
+3. 필수 칸을 채우고 `#copy-to`에 "kollega"(주소 아님)를 적은 뒤 묶음을 닫고 보내기를 누르면: 보내지지 않고(POST 0) 묶음이 열림. 주소를 고치면 보내지고 POST에 참조와 사본 주소가 있음.
+4. `ARCH`의 합계 아래에 열린 파일 단추는 `#order-sheet` 하나(1280에서 (64, 2240) 306 × 39, 390에서 (20, 2107) 350 × 56). `#order-downloads`는 닫힌 채, 머리말 "More files: CAD (DXF), print or save as PDF, drawings as SVG, 3D model, piece list" / "Fler filer: CAD (DXF), skriv ut eller spara som PDF, ritningar som SVG, 3D-modell, möbellista". 열면 단추 다섯(인쇄, `#order-dxf`, SVG 도면, `#order-obj`, `#piece-list`), `#order-dxf`를 누르면 .dxf 파일이 받아짐(약 14 kB).
+5. `#assembled-goto`를 누르고 `#packing-choices`의 둘째 단추(납작 포장)를 누르면 `#assembled-line` 안에 `#assembled-back` "Assembled instead" / "Monterade i stället"(1280에서 (638, 2049) 112 × 40, 390에서 (261, 1882) 109 × 40). 누르면 줄이 "The pieces come assembled, ready to use. Flat-packed instead?"로 돌아가고 초점이 `#assembled-goto`, `#packing-choices`의 눌린 단추는 "Assembled" / "Monterade".
+6. `ARCH`의 `buyer=private`: 묶음의 머리말 "Special cases" / "Särskilda fall", 안내 "All optional: a day for the quote, pieces that travel again." / "Allt är valfritt: dag för offerten, möbler som ska flyttas igen.", 양식 안에 참조 칸 없음(`form.order-form input[name="reference"]`. `index.html`의 숨은 Netlify 양식에는 같은 이름의 칸이 있음).
+7. 첫 화면(`?lang=en` / `?lang=sv`)의 03 단계: "Made to order in plywood by our workshop. The pieces come assembled and ready to use: delivered to your door, or collected near Malmö." / "Tillverkas på beställning i plywood av vår verkstad. Möblerna är monterade och färdiga att använda: levererade till dörren, eller hämtade nära Malmö.". 자리(그 단계의 상자): 1280에서 (866, 2260) 350 × 158, 390에서 (20, 2848) 350 × 158, 320에서 (20, 2843) 280 × 182.
+8. `ANS`(오늘이 2027-01-20 전일 때): `#answer-summary-project` "Project: Kv Exempel, showroom" / "Projekt: Kv Exempel, showroom"(1280에서 (97, 643) 464 × 20, 390에서 (53, 583) 302 × 20), `#answer-summary-pieces` "4 pieces: 3 × Podium, 1 × Display table. Sizes and finishes as listed in the quote." / "4 möbler: 3 × Podium, 1 × Utställningsbord. Mått och ytbehandling enligt offertens rader.". `pk=podium.9~table.1`로 바꾸면 `#answer-summary`가 없음. `&pk=…&pn=…`을 지우면 예전 문장 "4 pieces, as listed in the quote.".
+9. `SHOP`(65차의 주문)의 주문 화면 길이: 390 스웨덴어에서 5 304 px(65차 5 858), 1280 영어에서 3 130 px.
+10. `npm test` 206개 통과. 그 가운데 "session 66" 묶음 넷(답 링크의 `pk`·`pn`과 되읽기 / 맞지 않는 `pk`면 요약 없음 / 두 말의 글 / 첫 화면 03 단계). 견적서에 실리는 링크는 화면이 아니라 테스트로만 봄.
+11. 화면 오류 0, 가로 넘침 0, 겹치는 id 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, `ARCH`(칸을 채운 뒤)와 보낸 뒤 화면, `ANS`.
+
+### 검수 결과
+[[검수 대기: 첫 푸시 뒤 검수 에이전트가 봄]]
+
+막힌 것(오류 문구)
+- 첫 푸시 시험: "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again."(작업 폴더가 63차 커밋에 머물러 있었음. 권한 문제 아님, fetch 뒤 통과).
+- 리서치(sonnet, 가게·벤치마크): 웹 호출 30 / 30. 열람 실패 4: steningeglashytta.se의 연락 쪽 "Not fetched: … failed at its site (robots_disallowed), and nothing of the page was retrieved." / perstorp101.se `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}` / miasinspiration.com/butik `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The permission request for this URL was not answered in time. Do not retry. …"}` / kalmar.com의 기사 `{"error_type":"SERVER_ERROR","source":"target","message":"There was an error while fetching."}`. 새 가게 0곳. 벤치마크는 찾던 소매 진열 제작사가 아니라 자재몰의 표준 좌대 한 곳.
+- 리서치(sonnet, 보험): 웹 호출 15 / 15, 열람 실패 0. 가구·제품 판매업 기준의 보험료 없음. 모든 값은 도구 요약(일부 저장본), 2차 출처.
+- 이 세션의 한계: opus 비평 없음. 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 새 스웨덴어 문장은 원어민 검토 아님. 내부 화면(?internal)은 화면으로 걷지 않음(답 링크는 테스트로만). 새 품목 검토 없음. 비평 65의 10위, 비평 63의 2·10위는 하지 않음.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (67차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 작업 폴더가 옛 커밋에 머물러 있을 수 있으니 fetch·ff부터. 검수 66이 남긴 것.
+- 사이트: 가상 고객은 **졸업 전시를 앞둔 대학생**(열째 바퀴). **opus 비평을 받을 것**(66차는 건너뜀). 비평 65의 10위(첫 화면 예시 값의 부가세 기준), 390 폭의 남은 길이(청구 방식 묶음을 한 줄로 접을 수 있는지), 비평 63의 2위(참조 코드)·10위(Podium / plinth).
+- 서비스의 폭: 새 품목 후보 하나의 ROI를 다시 볼 것(64 ~ 66차에 검토 없음).
+- 자동 연계: 내부 화면을 화면으로 걸어(57차 뒤로 걷지 않음) 견적서의 새 링크(`pk`, `pn`)가 실제 파일에 나오는지.
+- 잠재 고객: 미술·디자인·건축 업종(스웨덴 중부). P-554의 연락 쪽 다시. 가게·진열의 새 도시는 쉼.
+- 운영: 6번(납품)의 남은 것 또는 회계 프로그램 요금제별 Peppol 포함 여부.
+
 ## 2027-01-01 00:52 UTC (65차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

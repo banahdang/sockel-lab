@@ -1,0 +1,66 @@
+== 1280 en
+ 0 landing h 4890 ov 0
+ 10 step 03: Made to order in plywood by our workshop. The pieces come assembled and ready to use: delivered to your door, or collected near Malmö. | doc(866, 2260) 350 x 158
+ 0 SHOP order h 3130
+ 0 ARCH order h 3130 ov 0
+ 1 special fold open? false | title: For larger organisations and special cases | hint: All optional: reference or PO number, a copy to a colleague, a day for the quote, pieces that travel again. | doc(854, 2273) 388 x 48
+ 1 closed: reference HIDDEN | copy HIDDEN | quote-by HIDDEN | travel HIDDEN
+ 1 open: reference doc(854, 2357) 388 x 41 | copy doc(854, 2468) 388 x 41 | quote-by doc(854, 2614) 388 x 43 | travel doc(854, 2732) 388 x 68
+ 2 hint after two fields: 2 filled in
+ 3 peppol: reference inside fold? false | value PO 4471 | hint: 1 filled in
+ 3 back to e-mail: inside fold? true | value PO 4471
+ 4 bad copy address: fold was open false -> after send press open true | sent? false | posts 0
+ 5 order sheet doc(64, 2240) 306 x 39 | downloads fold open? false | title: More files: CAD (DXF), print or save as PDF, drawings as SVG, 3D model, piece list | dxf HIDDEN
+ 5 dxf downloaded bytes 14281 | print button in fold 5
+ 6 flat: Flat-packed is chosen: the quote says if that is possible and what is assembled on site. Assembled instead | back doc(638, 2049) 112 x 40
+ 6 after back: The pieces come assembled, ready to use. Flat-packed instead? | focus on assembled-goto | packing on: Assembled
+ 7 before send h 4601 ov 0
+ 7 sent, posts 1 | reference in post true | copyTo in post true | ov 0
+ 8 private: title: Special cases | hint: All optional: a day for the quote, pieces that travel again. | reference field false | h 3069
+ 9 answer project: Project: Kv Exempel, showroom | doc(97, 643) 464 x 20 | pieces: 4 pieces: 3 × Podium, 1 × Display table. Sizes and finishes as listed in the quote. | ov 0
+ 9 kinds that do not add up: summary NONE
+ dup ids 0 | errors 0 []
+== 390 sv
+ 0 landing h 4386 ov 0
+ 10 step 03: Tillverkas på beställning i plywood av vår verkstad. Möblerna är monterade och färdiga att använda: levererade till dörren, eller hämtade nära Malmö. | doc(20, 2848) 350 x 158
+ 0 SHOP order h 5304
+ 0 ARCH order h 5425 ov 0
+ 1 special fold open? false | title: För större organisationer och särskilda fall | hint: Allt är valfritt: referens eller inköpsordernummer, kopia till en kollega, dag för offerten, möbler som ska flyttas igen. | doc(20, 4454) 350 x 64
+ 1 closed: reference HIDDEN | copy HIDDEN | quote-by HIDDEN | travel HIDDEN
+ 1 open: reference doc(20, 4554) 350 x 42 | copy doc(20, 4681) 350 x 42 | quote-by doc(20, 4843) 350 x 44 | travel doc(20, 4997) 350 x 68
+ 2 hint after two fields: 2 ifyllda
+ 3 peppol: reference inside fold? false | value PO 4471 | hint: 1 ifyllt
+ 3 back to e-mail: inside fold? true | value PO 4471
+ 4 bad copy address: fold was open false -> after send press open true | sent? false | posts 0
+ 5 order sheet doc(20, 2107) 350 x 56 | downloads fold open? false | title: Fler filer: CAD (DXF), skriv ut eller spara som PDF, ritningar som SVG, 3D-modell, möbellista | dxf HIDDEN
+ 5 dxf downloaded bytes 14467 | print button in fold 5
+ 6 flat: Platt paket är valt: offerten säger om det går och vad som monteras på plats. Monterade i stället | back doc(261, 1882) 109 x 40
+ 6 after back: Möblerna är monterade och färdiga att använda. Platt paket i stället? | focus on assembled-goto | packing on: Monterade
+ 7 before send h 6948 ov 0
+ 7 sent, posts 1 | reference in post true | copyTo in post true | ov 0
+ 8 private: title: Särskilda fall | hint: Allt är valfritt: dag för offerten, möbler som ska flyttas igen. | reference field false | h 5387
+ 9 answer project: Projekt: Kv Exempel, showroom | doc(53, 583) 302 x 20 | pieces: 4 möbler: 3 × Podium, 1 × Utställningsbord. Mått och ytbehandling enligt offertens rader. | ov 0
+ 9 kinds that do not add up: summary NONE
+ dup ids 0 | errors 0 []
+== 320 en
+ 0 landing h 4615 ov 0
+ 10 step 03: Made to order in plywood by our workshop. The pieces come assembled and ready to use: delivered to your door, or collected near Malmö. | doc(20, 2843) 280 x 182
+ 0 SHOP order h 6008
+ 0 ARCH order h 6136 ov 0
+ 1 special fold open? false | title: For larger organisations and special cases | hint: All optional: reference or PO number, a copy to a colleague, a day for the quote, pieces that travel again. | doc(20, 5059) 280 x 80
+ 1 closed: reference HIDDEN | copy HIDDEN | quote-by HIDDEN | travel HIDDEN
+ 1 open: reference doc(20, 5175) 280 x 42 | copy doc(20, 5318) 280 x 42 | quote-by doc(20, 5480) 280 x 44 | travel doc(20, 5634) 280 x 84
+ 2 hint after two fields: 2 filled in
+ 3 peppol: reference inside fold? false | value PO 4471 | hint: 1 filled in
+ 3 back to e-mail: inside fold? true | value PO 4471
+ 4 bad copy address: fold was open false -> after send press open true | sent? false | posts 0
+ 5 order sheet doc(20, 2464) 280 x 56 | downloads fold open? false | title: More files: CAD (DXF), print or save as PDF, drawings as SVG, 3D model, piece list | dxf HIDDEN
+ 5 dxf downloaded bytes 14281 | print button in fold 5
+ 6 flat: Flat-packed is chosen: the quote says if that is possible and what is assembled on site. Assembled instead | back doc(188, 2225) 112 x 40
+ 6 after back: The pieces come assembled, ready to use. Flat-packed instead? | focus on assembled-goto | packing on: Assembled
+ 7 before send h 7783 ov 0
+ 7 sent, posts 1 | reference in post true | copyTo in post true | ov 0
+ 8 private: title: Special cases | hint: All optional: a day for the quote, pieces that travel again. | reference field false | h 6108
+ 9 answer project: Project: Kv Exempel, showroom | doc(53, 641) 232 x 40 | pieces: 4 pieces: 3 × Podium, 1 × Display table. Sizes and finishes as listed in the quote. | ov 0
+ 9 kinds that do not add up: summary NONE
+ dup ids 0 | errors 0 []

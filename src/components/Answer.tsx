@@ -332,7 +332,11 @@ export function Answer() {
             <div className="answer-summary" id="answer-summary">
               <h2>{a.summaryTitle}</h2>
               <ul>
-                <li id="answer-summary-pieces">{a.summaryPieces(summary.pieces)}</li>
+                {/* Session 66: the project name and the kinds of pieces, so the page says which order this is, not only how many pieces. */}
+                {summary.project && <li id="answer-summary-project">{a.summaryProject(summary.project)}</li>}
+                <li id="answer-summary-pieces">
+                  {summary.kinds ? a.summaryKinds(summary.pieces, summary.kinds.map((k) => `${k.qty} × ${t.products[k.product]?.name ?? k.product}`).join(', ')) : a.summaryPieces(summary.pieces)}
+                </li>
                 <li id="answer-summary-handover">
                   {summary.handover === 'collect'
                     ? a.summaryCollect

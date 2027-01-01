@@ -7,7 +7,7 @@ import { nesting, nestSheets, nestSheetsByPiece, workOrder } from './workorder'
 import { designFromQuery, designToQuery } from './url'
 import type { Panel } from './types'
 import { blankOnly, emptyInvoiceDraft, parseInvoiceDraft } from './cart'
-import { answerFromLink, answerLinkQuery, answerSummaryFromLink, quoteDayWarnings, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteCollectTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
+import { answerFromLink, answerLinkQuery, answerSummaryFromLink, pieceKinds, quoteDayWarnings, applyQuoteReply, parseQuoteNumber, quoteReplyJson, readQuoteReply, quoteReplyText, approvalSoonLimit, cleanPieces, dueDate, markPaid, reminderText, todayInSweden, recordOverview, pricedReasons, currentQuoteNumber, invoiceDraftHtml, markInvoiced, markStage, jobSheetFromRecord, markApproved, nextQuoteRevision, recordItems, cutListCsv, emptyQuoteAnswers, handoverReceiptHtml, markQuoted, quoteDraftHtml, quoteHtml, quoteMissing, quoteTotalExVat, quoteCollectTotalExVat, quoteNumber, readOrderRecord, recordProgress, sampleRef, sampleRequestText, orderRecordJson, orderSheetHtml, specSheetHtml, invoiceRowsTsv, manualReasons, requestCopyText, workInstruction, workshopCeilings, type OrderChoices } from './documents'
 import { dhlZones, freightPlaceholders, zoneForAddress } from '../config/freight'
 import { speedOptions } from '../config/options'
 import { designObj, dimensionDrawingDxf, dimensionDrawingSvg, orderDrawingDxf, orderDrawingSvg } from './drawing'
@@ -1716,7 +1716,7 @@ describe('session 40: the answer to a quote given on the site', () => {
     const names = { product: (id: string) => id, finish: (id: string) => id }
     const base = { vatRate: 0.25, seller: null, todayIso: '2026-12-24', names }
     const withLink = quoteHtml(rec, a, { ...base, lang: 'sv', siteUrl: 'https://example.test/' })
-    expect(withLink).toContain(`href="https://example.test/?answer=${rec.ref}-Q1&total=${rec.totalExVatKr}&until=2027-01-15&n=1&ho=c&rd=2027-02-01&pd=30&lang=sv"`)
+    expect(withLink).toContain(`href="https://example.test/?answer=${rec.ref}-Q1&total=${rec.totalExVatKr}&until=2027-01-15&n=1&ho=c&rd=2027-02-01&pd=30&pk=podium.1&lang=sv"`)
     expect(withLink).toContain('Svara på offerten')
     const without = quoteHtml(rec, a, { ...base, lang: 'en' })
     expect(without).toContain('To accept, reply in writing with the quote number.')
@@ -2488,9 +2488,9 @@ describe('session 54: pieces that travel again', () => {
       const a = { ...emptyQuoteAnswers(), customer: 'Butik AB\nGatan 2', amounts: { freight: 950 }, readyDate: '2027-02-12', validUntil: '2027-01-20', toleranceMm: 2, paymentDays: 30 }
       const html = quoteHtml(rec, a, { vatRate: 0.25, seller: null, todayIso: '2026-12-29', lang: 'en', siteUrl: 'https://example.test/', names: { product: (id: string) => id, finish: (id: string) => id } })
       if (typeof html !== 'string') throw new Error(JSON.stringify(html))
-      expect(html).toContain(`&until=2027-01-20&n=8&ho=d&fr=950&rd=2027-02-12&pd=30"`)
+      expect(html).toContain(`&until=2027-01-20&n=8&ho=d&fr=950&rd=2027-02-12&pd=30&pk=riser.6~cube.2"`)
       const href = /href="[^"]*\?([^"]+)"/.exec(html)![1]
-      expect(answerSummaryFromLink(`?${href}`)).toEqual({ pieces: 8, handover: 'deliver', freightExVatKr: 950, readyDate: '2027-02-12', paymentDays: 30 })
+      expect(answerSummaryFromLink(`?${href}`)).toEqual({ pieces: 8, handover: 'deliver', freightExVatKr: 950, readyDate: '2027-02-12', paymentDays: 30, kinds: [{ product: 'riser', qty: 6 }, { product: 'cube', qty: 2 }] })
     })
 
     it('has the new wording in both languages', async () => {
@@ -2832,5 +2832,42 @@ describe('session 65', () => {
     expect(en.sameFinishFold).toBe('Same finish on all pieces')
     expect(sv.doneNothingToDo(true)).toContain('du får offerten')
     expect(sv.doneNothingToDo(false)).toContain('ni får offerten')
+  })
+})
+
+describe('session 66: the answer page says which order it is; rarely used fields fold away', () => {
+  it('carries the kinds of pieces and the project name on the answer link, and reads them back', () => {
+    expect(pieceKinds([{ product: 'podium', qty: 2 }, { product: 'riser', qty: 3 }, { product: 'podium', qty: 1 }])).toEqual([{ product: 'podium', qty: 3 }, { product: 'riser', qty: 3 }])
+    const q = answerLinkQuery('SK-20270101-AB12-Q1', 28450, '2027-01-20', false, 'en', null, { pieces: 6, handover: 'deliver', freightExVatKr: 1200, readyDate: '2027-02-12', paymentDays: 30, kinds: [{ product: 'podium', qty: 3 }, { product: 'riser', qty: 3 }], project: 'Vårsalong 2027, rum 2' })
+    expect(q).toContain('&pk=podium.3~riser.3')
+    expect(q).toContain('&pn=V%C3%A5rsalong%202027%2C%20rum%202')
+    expect(answerSummaryFromLink(`?${q}`)).toEqual({ pieces: 6, handover: 'deliver', freightExVatKr: 1200, readyDate: '2027-02-12', paymentDays: 30, kinds: [{ product: 'podium', qty: 3 }, { product: 'riser', qty: 3 }], project: 'Vårsalong 2027, rum 2' })
+  })
+  it('shows no summary at all when the kinds on a link do not add up or name no product of the site', () => {
+    const base = '?answer=SK-20270101-AB12-Q1&total=28450&until=2027-01-20&n=6&ho=d&rd=2027-02-12&pd=30'
+    expect(answerSummaryFromLink(base)).not.toBeNull()
+    expect(answerSummaryFromLink(base)).not.toHaveProperty('kinds')
+    for (const bad of ['podium.5', 'podium.3~riser.4', 'sofa.6', 'podium.3~podium.3', 'podium.0~riser.6', 'podium.6~', 'podium', '<b>.6']) {
+      expect(answerSummaryFromLink(`${base}&pk=${bad}`)).toBeNull()
+    }
+    expect(answerSummaryFromLink(`${base}&pk=podium.6&pn=%3Cscript%3Ex`)?.project).toBe('script x')
+  })
+  it('has the words of the folded group and the way back to assembled, in both languages', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en')
+    const sv = dictFor('sv')
+    expect(en.order.specialTitleOrg).toBe('For larger organisations and special cases')
+    expect(sv.order.specialTitleOrg).toBe('För större organisationer och särskilda fall')
+    expect(en.order.specialFilled(2)).toBe('2 filled in')
+    expect(sv.order.specialFilled(1)).toBe('1 ifyllt')
+    expect(en.order.assembledBack).toBe('Assembled instead')
+    expect(sv.order.assembledBack).toBe('Monterade i stället')
+    expect(en.answer.summaryKinds(6, '3 × Podium, 3 × Display riser')).toBe('6 pieces: 3 × Podium, 3 × Display riser. Sizes and finishes as listed in the quote.')
+    expect(sv.answer.summaryProject('Vårsalong')).toBe('Projekt: Vårsalong')
+  })
+  it('says on the first page that the pieces come assembled, delivered or collected', async () => {
+    const { dictFor } = await import('../i18n')
+    expect(dictFor('en').landing.steps[2].text).toContain('come assembled and ready to use: delivered to your door, or collected near Malmö')
+    expect(dictFor('sv').landing.steps[2].text).toContain('monterade och färdiga att använda: levererade till dörren, eller hämtade nära Malmö')
   })
 })

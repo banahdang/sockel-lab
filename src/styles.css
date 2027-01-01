@@ -1501,6 +1501,7 @@ details.terms {
   padding-top: 0.7rem;
 }
 details.terms summary,
+details.special-cases summary,
 details.more-choices summary {
   cursor: pointer;
   font-weight: 600;
@@ -1513,10 +1514,12 @@ details.more-choices summary {
   padding-right: 2rem;
 }
 details.terms summary::-webkit-details-marker,
+details.special-cases summary::-webkit-details-marker,
 details.more-choices summary::-webkit-details-marker {
   display: none;
 }
 details.terms summary::after,
+details.special-cases summary::after,
 details.more-choices summary::after {
   content: '+';
   position: absolute;
@@ -1527,10 +1530,12 @@ details.more-choices summary::after {
   font-weight: 400;
 }
 details.terms[open] summary::after,
+details.special-cases[open] summary::after,
 details.more-choices[open] summary::after {
   content: '\2212';
 }
 details.terms summary:focus-visible,
+details.special-cases summary:focus-visible,
 details.more-choices summary:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -1544,15 +1549,18 @@ details.terms ul {
 details.terms li + li {
   margin-top: 0.35rem;
 }
+details.special-cases,
 details.more-choices {
   margin: 1.4rem 0 1rem;
   border-top: 1px solid rgba(0, 0, 0, 0.12);
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   padding: 0.4rem 0;
 }
+details.special-cases[open],
 details.more-choices[open] {
   padding-bottom: 1rem;
 }
+details.special-cases .more-hint,
 details.more-choices .more-hint {
   font-weight: 400;
   font-size: 0.85rem;
@@ -2983,4 +2991,16 @@ details.same-finish-fold .all-raw {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Session 66: the group of rarely used fields sits right above "More choices"; the two share one rule between them. */
+details.special-cases {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+details.special-cases + details.more-choices {
+  margin-top: 0;
+}
+details.order-downloads #order-dxf {
+  margin-left: 0;
 }

@@ -536,3 +536,9 @@
 - 넣지 않은 것: Kalmar의 Galleri Engleson(P-112와 이름이 같고 대표 경로 미확인), Teatergalleriet(비영리, 대표 경로 미확인), Eskilstuna의 Konst-igt(전화가 다른 곳과 겹침).
 - 읽은 것: 중간 도시의 갤러리는 협회·작가 모임이 운영하는 곳이 많아 "상업 갤러리"로 묶기 어렵고(여섯 가운데 둘 ~ 셋), 좌대를 사는 때는 입체 전시가 잡힐 때뿐(추정). 광고 경로로는 도시별 목록 사이트(konstkalendern.se의 도시 쪽)가 이들이 모이는 곳: 광고 값은 미확인, 집행하지 않음.
 - 60차 뒤: 덴마크의 전시 디자인 스튜디오 또는 스웨덴 북부의 공공 전시장. Norrköping의 셋은 자체 사이트를 열어 매체를 확인.
+
+## 66차 추가: 가게 넷의 대표 경로와 Helsingborg·Kalmar (근거 `docs/research/shops-modulor-66.md`. sonnet 리서치, 웹 호출 30 / 30, 어디에도 연락하지 않음)
+- P-553 Steninge Glashytta: info@ 주소와 유선을 제3자 목록에서 읽음(현행 미확인). P-556 Holms Magasin: info@ 주소를 관광 안내 쪽에서 읽음. P-554 Perstorp 101: 전화·메일이 목록 사이트에 없음, 자체 연락 쪽은 열지 못함. **P-555 Mia's Inspiration och Inredning: 읽은 범위에서 휴대전화뿐 → 제외**(65차의 기준. 되살리는 조건은 행에 적음).
+- Helsingborg·Kalmar의 새 가게: 이름은 아홉(Wallåkra는 이미 P-198, Raus Stenkärlsfabrik och konsthall, Enkla Ting, Spritan, Ceramics and Me, Kalmar Slott의 가게, Galleri Tinnert의 가게는 이미 P-232, Smycka, Valdi smycken)이나 **일반 연락 경로를 확인한 곳 0** → 한 곳도 넣지 않음. Raus는 휴대전화뿐. 세 세션째 이 두 도시에서 0곳: 관광 안내의 shopping 목록은 이름만 주고 연락처는 각 가게의 자체 사이트에 있는데, 그 사이트들이 무인 실행에서 열리지 않음(권한 요청 무응답).
+- 세그먼트 메모: 가게·진열은 124곳 가운데 대표 경로가 "미확인"인 행이 많음. 목록을 더 늘리기보다 있는 행의 경로를 채우는 쪽이 접촉 가능한 수를 늘림. 광고는 검토만, 집행 없음.
+- 66차 뒤: 다음 세그먼트는 미술·디자인·건축 업종(스웨덴 중부). 가게·진열의 새 도시는 자체 사이트가 열릴 때까지 쉼.

@@ -1350,6 +1350,18 @@ export function Order() {
     setMarkOpen((list) => list.filter((i) => i !== index).map((i) => (i > index ? i - 1 : i)))
   }
 
+  // Session 66: the reference stays in the open for an e-invoice or a public body (they need it on the invoice); otherwise it folds away with the other rarely used fields.
+  const referenceInFold = customer === 'organisation' && invoice !== 'peppol' && !isPublicBodyNumber(invoiceDraft.orgNumber)
+  const specialCount = [referenceInFold && invoiceDraft.reference.trim() !== '', customer === 'organisation' && contact.copyTo.trim() !== '', draft.quoteBy !== '', draft.travel !== ''].filter(Boolean).length
+  const [specialOpen, setSpecialOpen] = useState(() => specialCount > 0)
+  const referenceField = (
+              <label>
+                {o.reference} <span className="opt">{o.optional}</span>
+                <input name="reference" value={invoiceDraft.reference} onChange={(e) => setInvoiceDraft((d) => ({ ...d, reference: e.target.value }))} />
+                <span className="field-hint" id="reference-hint">{invoice === 'peppol' ? o.referenceHintPeppol : o.referenceHint}</span>
+              </label>
+  )
+
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     // Session 56 (verification 55, V3): a day with a year such as 0202 is not sent off as "no special day" without a word.
@@ -2381,6 +2393,15 @@ export function Order() {
                 {o.assembledChange}
               </button>
             )}
+            {/* Session 66 (verification 65, no. 5): one press back to the standard, beside the line that says flat-packed is chosen. */}
+            {packing === 'flat' && (
+              <button type="button" className="linklike no-print" id="assembled-back" onClick={() => {
+                  setPacking('assembled')
+                  requestAnimationFrame(() => document.getElementById('assembled-goto')?.focus())
+                }}>
+                {o.assembledBack}
+              </button>
+            )}
           </p>
           <p className="muted small weight-line load-line" id="load-line">
             {o.loadLine}{' '}
@@ -2466,14 +2487,15 @@ export function Order() {
             {o.sheet.button}
           </button>
           <p className="muted small no-print sheet-hint">{o.sheet.hint}</p>
+          <details className="order-downloads no-print" id="order-downloads">
+            <summary>{o.downloadsTitle}</summary>
+          {/* Session 66 (critique 65, no. 7): printing and the CAD file sit with the other files; the order sheet stays the one button in the open. */}
           <button type="button" className="secondary no-print" onClick={() => window.print()}>
             {o.print}
           </button>
           <button type="button" className="secondary no-print all-drawings all-drawings-dxf" id="order-dxf" onClick={() => allDrawingsDxf(items)}>
             {o.allDrawingsDxf}
           </button>
-          <details className="order-downloads no-print">
-            <summary>{o.downloadsTitle}</summary>
           <button type="button" className="secondary no-print all-drawings" onClick={() => allDrawings(items)}>
             {o.allDrawings}
           </button>
@@ -2602,11 +2624,7 @@ export function Order() {
                   </button>
                 </p>
               )}
-              <label>
-                {o.reference} <span className="opt">{o.optional}</span>
-                <input name="reference" value={invoiceDraft.reference} onChange={(e) => setInvoiceDraft((d) => ({ ...d, reference: e.target.value }))} />
-                <span className="field-hint" id="reference-hint">{invoice === 'peppol' ? o.referenceHintPeppol : o.referenceHint}</span>
-              </label>
+              {!referenceInFold && referenceField}
               <div className="invoice-how" role="group" aria-labelledby="invoice-how-title">
                 <p className="group-title" id="invoice-how-title">
                   {o.invoiceHow}
@@ -2662,15 +2680,6 @@ export function Order() {
             {o.phone} <span className="opt">{o.optional}</span>
             <input name="phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(e) => setContact((c) => ({ ...c, phone: e.target.value }))} />
           </label>
-          {customer === 'organisation' && (
-            <label>
-              {o.copyTo} <span className="opt">{o.optional}</span>
-              <input name="copyTo" type="email" id="copy-to" autoComplete="off" aria-describedby="copy-to-hint" value={contact.copyTo} onChange={(e) => setContact((c) => ({ ...c, copyTo: e.target.value }))} />
-              <span className="field-hint" id="copy-to-hint">
-                {o.copyToHint}
-              </span>
-            </label>
-          )}
           <h2 id="handover-title">{o.handover}</h2>
           <div className="choices" id="handover-choices" role="group" aria-labelledby="handover-title">
             <button type="button" id="handover-deliver" className={handover === 'deliver' && !bothTotals ? 'on' : ''} aria-pressed={handover === 'deliver' && !bothTotals} onClick={() => { setHandover('deliver'); setBothTotals(false) }}>
@@ -2864,31 +2873,7 @@ export function Order() {
               {approvalSoon && ` ${o.approvalSoon}`}
             </p>
           )}
-          {/* Session 54 (critique 53, no. 4): no reply time can be promised yet, so the customer says by when the quote is wanted. */}
-          <h3 className="sub-choice" id="quote-by-title">{o.quoteByTitle}</h3>
-          <label>
-            {o.quoteByField} <span className="opt">{o.optional}</span>
-            <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => { setQuoteByStop(false); setDraft((d) => ({ ...d, quoteBy: e.target.value })) }} />
-          </label>
-          {draft.quoteBy !== '' && !quoteByOk && !quoteByTyping ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
-          {quoteByTyping && quoteByStop ? <p className="field-error" id="quote-by-year" role="alert">{quoteByTooFar ? o.quoteByFar : o.quoteByYear}</p> : null}
-          {quoteByOk && approval !== '' && draft.quoteBy > approval ? <p className="warn" id="quote-by-late" role="status">{o.quoteByLate(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
-          {/* Session 55 (verification 54, D4): without an approve-by day (a tight or undated order) a quote wanted after the day the pieces are needed still gets a word. */}
-          {quoteByOk && approval === '' && needed !== '' && !pastDate && !yearTyping && draft.quoteBy > needed ? <p className="warn" id="quote-by-after" role="status">{o.quoteByAfter(new Date(`${needed}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
-          <p className="field-hint" id="quote-by-hint">{o.quoteByHint}</p>
 
-          {/* Session 54 (critique 54, no. 8): pieces that go on to a fair or another venue: asked in the open, answered in the quote. */}
-          <div className="bench-use" id="travel-block">
-            <h3 className="sub-choice" id="travel-title">{o.travel}</h3>
-            <div className="choices" id="travel-choices" role="group" aria-labelledby="travel-title">
-              {(['', 'packaging', 'flat'] as const).map((id) => (
-                <button key={id || 'no'} type="button" id={`travel-${id || 'no'}`} className={draft.travel === id ? 'on' : ''} aria-pressed={draft.travel === id} onClick={() => setDraft((d) => ({ ...d, travel: id }))}>
-                  {o.travelOpts[id || 'no']}
-                </button>
-              ))}
-            </div>
-            <p className="muted small" id="travel-note" role="status">{o.travelNote[(draft.travel || 'no') as 'no' | 'packaging' | 'flat']}</p>
-          </div>
 
           {/* Session 53 (critique 53, no. 3): a bench is the one piece people may sit on. The page asks, in the open, instead of leaving it to a kg field for "objects". */}
           {benchCount > 0 && (
@@ -2904,6 +2889,48 @@ export function Order() {
               <p className="muted small" id="bench-use-note" role="status">{o.benchUseNote[(draft.benchUse || 'open') as 'seat' | 'objects' | 'open']}</p>
             </div>
           )}
+
+          {/* Session 66 (critique 65, no. 1): what only a larger organisation or an unusual order fills in sits in one closed group, so a small buyer meets the required fields only. */}
+          <details className="special-cases" id="special-cases" open={specialOpen} onToggle={(e) => setSpecialOpen((e.currentTarget as HTMLDetailsElement).open)} onInvalid={() => setSpecialOpen(true)}>
+            <summary id="special-cases-summary">
+              <span className="more-title">{customer === 'organisation' ? o.specialTitleOrg : o.specialTitlePrivate}</span>
+              <span className="more-hint" id="special-cases-hint">{specialCount > 0 ? o.specialFilled(specialCount) : customer === 'organisation' ? o.specialHint : o.specialHintPrivate}</span>
+            </summary>
+            {referenceInFold && referenceField}
+          {customer === 'organisation' && (
+            <label>
+              {o.copyTo} <span className="opt">{o.optional}</span>
+              <input name="copyTo" type="email" id="copy-to" autoComplete="off" aria-describedby="copy-to-hint" value={contact.copyTo} onChange={(e) => setContact((c) => ({ ...c, copyTo: e.target.value }))} />
+              <span className="field-hint" id="copy-to-hint">
+                {o.copyToHint}
+              </span>
+            </label>
+          )}
+          {/* Session 54 (critique 53, no. 4): no reply time can be promised yet, so the customer says by when the quote is wanted. */}
+          <h3 className="sub-choice" id="quote-by-title">{o.quoteByTitle}</h3>
+          <label>
+            {o.quoteByField} <span className="opt">{o.optional}</span>
+            <input type="date" id="quote-by" aria-describedby="quote-by-hint" value={draft.quoteBy} onChange={(e) => { setQuoteByStop(false); setDraft((d) => ({ ...d, quoteBy: e.target.value })) }} />
+          </label>
+          {draft.quoteBy !== '' && !quoteByOk && !quoteByTyping ? <p className="warn" id="quote-by-past" role="status">{o.quoteByPast}</p> : null}
+          {quoteByTyping && quoteByStop ? <p className="field-error" id="quote-by-year" role="alert">{quoteByTooFar ? o.quoteByFar : o.quoteByYear}</p> : null}
+          {quoteByOk && approval !== '' && draft.quoteBy > approval ? <p className="warn" id="quote-by-late" role="status">{o.quoteByLate(new Date(`${approval}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
+          {/* Session 55 (verification 54, D4): without an approve-by day (a tight or undated order) a quote wanted after the day the pieces are needed still gets a word. */}
+          {quoteByOk && approval === '' && needed !== '' && !pastDate && !yearTyping && draft.quoteBy > needed ? <p className="warn" id="quote-by-after" role="status">{o.quoteByAfter(new Date(`${needed}T00:00:00Z`).toLocaleDateString(dateLocale, { dateStyle: 'long', timeZone: 'UTC' }))}</p> : null}
+          <p className="field-hint" id="quote-by-hint">{o.quoteByHint}</p>
+          {/* Session 54 (critique 54, no. 8): pieces that go on to a fair or another venue: asked in the open, answered in the quote. */}
+          <div className="bench-use" id="travel-block">
+            <h3 className="sub-choice" id="travel-title">{o.travel}</h3>
+            <div className="choices" id="travel-choices" role="group" aria-labelledby="travel-title">
+              {(['', 'packaging', 'flat'] as const).map((id) => (
+                <button key={id || 'no'} type="button" id={`travel-${id || 'no'}`} className={draft.travel === id ? 'on' : ''} aria-pressed={draft.travel === id} onClick={() => setDraft((d) => ({ ...d, travel: id }))}>
+                  {o.travelOpts[id || 'no']}
+                </button>
+              ))}
+            </div>
+            <p className="muted small" id="travel-note" role="status">{o.travelNote[(draft.travel || 'no') as 'no' | 'packaging' | 'flat']}</p>
+          </div>
+          </details>
 
           <details className="more-choices" open={moreOpen} onToggle={(e) => setMoreOpen((e.currentTarget as HTMLDetailsElement).open)}>
             <summary>

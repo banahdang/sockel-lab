@@ -3,8 +3,8 @@ import { zoneForAddress } from '../config/freight'
 import { cableSizes } from '../config/options'
 import { isCarryIn } from '../config/options'
 import type { AccessId, CableId, EdgeId, InvoiceId, PackingId, PlacementId, SpeedId } from '../config/options'
-import { productById } from '../products'
-import { cleanMark, type OrderItem } from './cart'
+import { productById, products } from '../products'
+import { cleanMark, cleanProject, type OrderItem } from './cart'
 import { normalise, quote } from './quote'
 import { approveBy, leaveBy, neededBy, pauseWithin } from './schedule'
 import { orderRecordLines, orderWeightKg } from './sets'
@@ -1184,7 +1184,7 @@ ${c.benchUse === 'objects' ? `<li id="quote-bench-use">${l.benchObjects}</li>` :
 ${worded.length ? `<h2>${l.answers}</h2><ul>${worded.map((q) => `<li>${esc(l.reasons[q])}: ${esc(a.words[q]!.trim())}</li>`).join('')}</ul>` : ''}
 ${c.customer !== 'private' && c.invoice === 'peppol' && c.peppolMissing === true ? `<p id="quote-peppol">${l.peppolMissing}</p>` : ''}
 ${c.customer !== 'private' ? `<div id="internal-approval" style="border:1px solid #111;padding:8px 12px;margin:18px 0;break-inside:avoid"><strong>${l.internalTitle}</strong><p style="margin:14px 0 6px">${l.internal(krOre(total * (1 + o.vatRate)))} <span style="display:inline-block;min-width:260px;border-bottom:1px solid #111">&nbsp;</span></p><small>${l.internalNote}</small></div>` : ''}
-<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang, collectTotal, { pieces: r.lines.reduce((sum, x) => sum + x.qty, 0), handover: c.handover === 'collect' ? 'collect' : 'deliver', freightExVatKr: c.handover !== 'collect' && r.openQuestions.includes('freight') && Number.isFinite(a.amounts.freight) ? a.amounts.freight! : null, readyDate: a.readyDate, paymentDays: c.customer === 'private' ? null : a.paymentDays })}`, esc(number)) : l.accept}</p>
+<p id="how-to-answer">${o.siteUrl ? l.acceptOnSite(`${o.siteUrl}?${answerLinkQuery(number, total, a.validUntil, inc, o.lang, collectTotal, { pieces: r.lines.reduce((sum, x) => sum + x.qty, 0), handover: c.handover === 'collect' ? 'collect' : 'deliver', freightExVatKr: c.handover !== 'collect' && r.openQuestions.includes('freight') && Number.isFinite(a.amounts.freight) ? a.amounts.freight! : null, readyDate: a.readyDate, paymentDays: c.customer === 'private' ? null : a.paymentDays, kinds: pieceKinds(r.lines), project: cleanPieces(c.project) })}`, esc(number)) : l.accept}</p>
 </body></html>\n`
 }
 
@@ -1678,14 +1678,25 @@ export function parseQuoteNumber(raw: string): { ref: string; revision: number; 
 /** The query the quote links to: `answer=<number>&total=<ex VAT>&until=<day>` and `&inc=1` for a private buyer. */
 export function answerLinkQuery(number: string, totalExVatKr: number, validUntil: string, priceInc: boolean, lang: 'en' | 'sv', collectTotalExVatKr: number | null = null, summary: AnswerSummary | null = null): string {
   // Session 55 (critique 54, no. 1): the link also says what is approved (pieces, freight, ready day, payment days), so the answer page shows more than a total.
-  const sum = summary === null ? '' : `&n=${summary.pieces}&ho=${summary.handover === 'collect' ? 'c' : 'd'}${summary.freightExVatKr === null ? '' : `&fr=${Math.round(summary.freightExVatKr * 100) / 100}`}&rd=${summary.readyDate}${summary.paymentDays === null ? '' : `&pd=${summary.paymentDays}`}`
+  const sum = summary === null ? '' : `&n=${summary.pieces}&ho=${summary.handover === 'collect' ? 'c' : 'd'}${summary.freightExVatKr === null ? '' : `&fr=${Math.round(summary.freightExVatKr * 100) / 100}`}&rd=${summary.readyDate}${summary.paymentDays === null ? '' : `&pd=${summary.paymentDays}`}${summary.kinds && summary.kinds.length > 0 ? `&pk=${summary.kinds.map((k) => `${k.product}.${k.qty}`).join('~')}` : ''}${summary.project && cleanProject(summary.project).trim() !== '' ? `&pn=${encodeURIComponent(cleanProject(summary.project).trim())}` : ''}`
   // Session 46: a quote with two totals carries the second one, so the answer page can ask "delivery or collection" instead of a message.
   const collect = collectTotalExVatKr === null ? '' : `&collect=${Math.round(collectTotalExVatKr * 100) / 100}`
   return `answer=${number}&total=${Math.round(totalExVatKr * 100) / 100}${collect}&until=${validUntil}${priceInc ? '&inc=1' : ''}${sum}${lang === 'sv' ? '&lang=sv' : ''}`
 }
 
 /** Session 55. What a quote says besides its total, short enough for a link: shown on the answer page as a reminder, the quote file decides. */
-export type AnswerSummary = { pieces: number; handover: 'deliver' | 'collect'; /** Freight line of the quote, ex VAT. Null when collected or when the quote had no freight line. */ freightExVatKr: number | null; readyDate: string; /** Null for a private buyer (paid as the quote words it). */ paymentDays: number | null }
+export type AnswerSummary = { pieces: number; handover: 'deliver' | 'collect'; /** Freight line of the quote, ex VAT. Null when collected or when the quote had no freight line. */ freightExVatKr: number | null; readyDate: string; /** Null for a private buyer (paid as the quote words it). */ paymentDays: number | null; /** Session 66. How many of each product, in the order of the quote lines. Left out by older links. */ kinds?: { product: string; qty: number }[]; /** Session 66. The customer's project name, when the request had one. */ project?: string }
+
+/** Session 66. The quote lines as "how many of each product", in the order the products first appear. */
+export function pieceKinds(lines: { product: string; qty: number }[]): { product: string; qty: number }[] {
+  const out: { product: string; qty: number }[] = []
+  for (const l of lines) {
+    const hit = out.find((k) => k.product === l.product)
+    if (hit) hit.qty += l.qty
+    else out.push({ product: l.product, qty: l.qty })
+  }
+  return out
+}
 
 /** Session 56 (V4). More pieces or payment days than these are not believed from a link. */
 export const ANSWER_SUMMARY_MAX_PIECES = 400
@@ -1713,7 +1724,22 @@ export function answerSummaryFromLink(search: string, todayIso?: string): Answer
   // A freight line can never be the whole total or more.
   const total = Number(q.get('total'))
   if (fr !== null && !(Number(fr) < total)) return null
-  return { pieces: Number(n), handover: ho === 'c' ? 'collect' : 'deliver', freightExVatKr: fr === null ? null : Number(fr), readyDate: rd, paymentDays: pd === null ? null : Number(pd) }
+  // Session 66: the kinds of pieces are believed only when every one is a product of the site and they add up to the piece count; a list that does not is a link changed by hand.
+  const pk = q.get('pk')
+  let kinds: { product: string; qty: number }[] | undefined
+  if (pk !== null) {
+    const parts = pk.split('~')
+    if (parts.length > products.length) return null
+    kinds = []
+    for (const part of parts) {
+      const m = /^([a-z]{2,12})\.([1-9]\d{0,2})$/.exec(part)
+      if (!m || !products.some((p) => p.id === m[1]) || kinds.some((k) => k.product === m[1])) return null
+      kinds.push({ product: m[1], qty: Number(m[2]) })
+    }
+    if (kinds.reduce((sum, k) => sum + k.qty, 0) !== Number(n)) return null
+  }
+  const project = cleanProject(q.get('pn')).trim()
+  return { pieces: Number(n), handover: ho === 'c' ? 'collect' : 'deliver', freightExVatKr: fr === null ? null : Number(fr), readyDate: rd, paymentDays: pd === null ? null : Number(pd), ...(kinds ? { kinds } : {}), ...(project !== '' ? { project } : {}) }
 }
 
 /** What an answer link carries, read defensively: a link typed by hand or cut short gives nulls, never a wrong figure. */
