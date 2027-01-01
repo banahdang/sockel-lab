@@ -6,7 +6,7 @@
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
 
-출발점: 65차 항목의 "다음에 볼 것"과 검수 65가 남긴 것. **푸시 권한 통과**(작업 폴더가 또 ba69314에 머물러 있어 첫 `git push`는 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → `git fetch`·`merge --ff-only`로 c377ef0에 맞춘 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(01-01 01:15 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(202 → 206개). 메일 0통.
+출발점: 65차 항목의 "다음에 볼 것"과 검수 65가 남긴 것. **푸시 권한 통과**(작업 폴더가 또 ba69314에 머물러 있어 첫 `git push`는 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → `git fetch`·`merge --ff-only`로 c377ef0에 맞춘 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(01-01 01:15 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, 배포 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. `survey` 브랜치는 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(202 → 207개). 메일 0통.
 
 평가(65차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 65차의 판단은 유지, 하나 수정(P-555를 제외로: 65차가 적어 둔 기준대로). 65차의 독립 검수 없는 고침 넷은 이 세션이 지금 빌드에서 `SHOP`으로 다시 봄(`#assembled-line`의 글, "Put the finishes back" 뒤의 초점이 가는 닫힌 줄, 보낸 뒤의 "The next step is ours …"): 적은 대로.
 
@@ -25,7 +25,7 @@
 - 잠재 고객(라): **556곳 그대로, 제외 1 → 2**. P-553 Steninge Glashytta와 P-556 Holms Magasin의 대표 메일을 읽음(제3자 목록·관광 안내 쪽, 현행 미확인). P-554 Perstorp 101은 여전히 미확인. **P-555 Mia's Inspiration och Inredning은 제외**(읽은 범위에서 휴대전화뿐). Helsingborg·Kalmar는 이름 아홉이나 일반 연락 경로 확인 0 → 넣지 않음. MARKETING 66차 절.
 - 운영(마): 보험(제품 책임)의 공개 값 예: **가구·제품 판매업 기준의 보험료는 찾지 못함**. 비교 사이트의 "från" 월 245 ~ 345 kr(컨설팅 AB 예시, 사이트 스스로 미검증), enskild firma 연 약 2 000 ~ 5 000 kr(2차 출처). If: produktansvar 포함, självrisk 10 000 kr. prisbasbelopp 2027 = 59 600 kr(SCB). 외주 제작품의 보장 여부는 미확인. OPS 66차 절.
 - 벤치마크: Modulor(독일)의 표준 좌대: 값 옆에 "incl. VAT / excl. shipping", 장바구니, 2 ~ 3일. 쓸 것은 이미 있는 것뿐. BENCHMARK 66차 절.
-- 테스트 206개(+4: "session 66" 셋과 첫 화면 03 단계).
+- 테스트 207개(+5: "session 66" 넷과 검수 뒤의 하나).
 
 내린 판단(DIRECTION 표에 9줄): 큰 조직용 칸 넷을 닫힌 한 묶음으로 / 참조는 Peppol·공공이면 밖에 / 문 폭·받는 시간·청구 방식은 그대로 / 인쇄·CAD는 파일 묶음 안, 주문서만 열린 단추 / 03 단계에 주 수는 적지 않음 / 답 링크는 품목별 수와 프로젝트 이름까지만 / 공휴일의 처리일은 적지 않음(YJ의 값) / P-555 제외, 새 이름 아홉은 넣지 않음 / opus 비평은 67차에.
 
@@ -46,7 +46,14 @@ ANS = `?answer=SK-20270101-AB12-Q1&total=28450&until=2027-01-20&n=4&ho=d&fr=1200
 11. 화면 오류 0, 가로 넘침 0, 겹치는 id 0: 1280 영어·390 스웨덴어·320 영어의 첫 화면, `ARCH`(칸을 채운 뒤)와 보낸 뒤 화면, `ANS`.
 
 ### 검수 결과
-[[검수 대기: 첫 푸시 뒤 검수 에이전트가 봄]]
+- **판정: 배포 보류 중: 떠 있는 것은 9779ef5(2026-12-30 07:22 UTC 배포), 푸시한 커밋 1d29b5c는 빌드로 검수(목록 11 / 11 있음).** 배포 0회.
+- 검수 에이전트(sonnet, 이 세션의 작업을 보지 않음)가 첫 푸시 **1d29b5c**를 새 폴더에 복제·빌드해(테스트 206개, "session 66" 넷) 1280 영어·390 스웨덴어·320 영어로 봄: **목록 11 / 11 있음**(다름·없음 0), 자리 수치는 모두 0 px 차이, .dxf 파일이 실제로 받아짐, 화면 오류 0, 가로 넘침 0, 겹치는 id 0. `netlify.toml`의 날짜 조건(`-lt 20270201`)과 커밋 메시지의 `[skip netlify]`도 확인. 보고 전문 `docs/design/verify-66.md`.
+- 검수가 찾은 목록 밖 결함 셋(높음 0, 중간 0, 낮음 3)과 한 것(**이 고침들은 독립 검수 없이 이 세션이 테스트 207개·빌드·`walk-66.cjs`와 따로 쓴 확인으로만 봄**. 배포가 없어 크레딧이 들지 않음):
+  1. **낮음** 참조 칸이 묶음 밖(Peppol·공공)에 있어도 묶음의 안내가 "reference or PO number"를 말함 → 그때의 안내는 "All optional: a copy to a colleague, a day for the quote, pieces that travel again." / "Allt är valfritt: kopia till en kollega, dag för offerten, möbler som ska flyttas igen."(`specialHintNoRef`).
+  2. **낮음** 지난 견적 희망일은 "1 filled in"으로 세지만 보낼 때는 "특별한 날 없음"이고, 묶음을 닫으면 그 경고가 가려짐 → 지난 날짜가 적혀 있는 동안은 묶음이 닫히지 않음(390 영어에서 봄: 닫으려 해도 열린 채, `#quote-by-past` 보임. 날짜를 지우면 닫힘). 세는 수는 그대로.
+  3. **낮음(드묾)** 프로젝트 이름의 60자 경계에 이모지가 걸리면 답 링크를 만들 때 `URIError` → `cleanProject`가 반쪽 문자를 버림(테스트 하나 추가).
+- 검수가 목록 밖에서 정상으로 본 것: 새 묶음과 `#assembled-back`의 키보드 사용, 닫힌 묶음 속 틀린 값의 전송 막힘, 참조 값 유지(Peppol·공공 조직번호를 오갈 때), 개인 주문에 조직용 칸 없음, 인쇄에서 새 조작이 숨는 것, 이상한 `pk`·`pn`의 답 링크(`<script>`, 긴 이름, 맞지 않는 합, `pk` 없는 링크), 스웨덴어에 영어가 섞이지 않음.
+- 검수가 보지 못한 것: 배포 주소(보류 중), 실제 Netlify Forms, 내부 화면의 견적 파일, 실제 휴대폰·Safari·낭독기, 원어민 수준의 스웨덴어.
 
 막힌 것(오류 문구)
 - 첫 푸시 시험: "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again."(작업 폴더가 63차 커밋에 머물러 있었음. 권한 문제 아님, fetch 뒤 통과).

@@ -2870,4 +2870,10 @@ describe('session 66: the answer page says which order it is; rarely used fields
     expect(dictFor('en').landing.steps[2].text).toContain('come assembled and ready to use: delivered to your door, or collected near Malmö')
     expect(dictFor('sv').landing.steps[2].text).toContain('monterade och färdiga att använda: levererade till dörren, eller hämtade nära Malmö')
   })
+  it('does not break the answer link on a project name cut through an emoji (verification 66)', () => {
+    const name = `${'a'.repeat(59)}😀`
+    const q = answerLinkQuery('SK-20270101-AB12-Q1', 28450, '2027-01-20', false, 'en', null, { pieces: 1, handover: 'collect', freightExVatKr: null, readyDate: '2027-02-12', paymentDays: 30, project: name })
+    expect(q).toContain(`&pn=${'a'.repeat(59)}`)
+    expect(answerSummaryFromLink(`?${q}`)?.project).toBe('a'.repeat(59))
+  })
 })

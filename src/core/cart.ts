@@ -273,7 +273,7 @@ export interface LinkNote {
   travel?: string
 }
 export const PROJECT_MAX = 60
-export const cleanProject = (s: string | null | undefined) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trimStart().slice(0, PROJECT_MAX)
+export const cleanProject = (s: string | null | undefined) => (s ?? '').replace(/[<>\r\n\t]/g, ' ').replace(/\s+/g, ' ').trimStart().slice(0, PROJECT_MAX).replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
 /** A calendar day that exists: 2027-02-31 is not one (Date.parse would roll it over to March). Verification 61. */
 export const realDay = (iso: string | null | undefined): iso is string => !!iso && ISO_DAY.test(iso) && !Number.isNaN(Date.parse(`${iso}T00:00:00Z`)) && new Date(`${iso}T00:00:00Z`).toISOString().slice(0, 10) === iso
 export function noteToLink(n: LinkNote): string {

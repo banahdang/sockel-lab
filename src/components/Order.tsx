@@ -2891,10 +2891,15 @@ export function Order() {
           )}
 
           {/* Session 66 (critique 65, no. 1): what only a larger organisation or an unusual order fills in sits in one closed group, so a small buyer meets the required fields only. */}
-          <details className="special-cases" id="special-cases" open={specialOpen} onToggle={(e) => setSpecialOpen((e.currentTarget as HTMLDetailsElement).open)} onInvalid={() => setSpecialOpen(true)}>
+          <details className="special-cases" id="special-cases" open={specialOpen || (draft.quoteBy !== '' && !quoteByOk && !quoteByTyping)} onToggle={(e) => {
+              const el = e.currentTarget as HTMLDetailsElement
+              // Verification 66: a quote day already gone keeps the group open, so its warning cannot be folded out of sight.
+              if (!el.open && draft.quoteBy !== '' && !quoteByOk && !quoteByTyping) el.open = true
+              else setSpecialOpen(el.open)
+            }} onInvalid={() => setSpecialOpen(true)}>
             <summary id="special-cases-summary">
               <span className="more-title">{customer === 'organisation' ? o.specialTitleOrg : o.specialTitlePrivate}</span>
-              <span className="more-hint" id="special-cases-hint">{specialCount > 0 ? o.specialFilled(specialCount) : customer === 'organisation' ? o.specialHint : o.specialHintPrivate}</span>
+              <span className="more-hint" id="special-cases-hint">{specialCount > 0 ? o.specialFilled(specialCount) : referenceInFold ? o.specialHint : customer === 'organisation' ? o.specialHintNoRef : o.specialHintPrivate}</span>
             </summary>
             {referenceInFold && referenceField}
           {customer === 'organisation' && (
