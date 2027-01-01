@@ -483,6 +483,7 @@
 
 ## 다음 차례
 - 67차 뒤: 대학·학생(스웨덴 중부·북부의 졸업전 2027 날짜). 제목만 본 셋을 읽기. 다른 도시의 공예 협동조합 가게(검색어 "konsthantverkare butik galleri").
+- 68차 뒤: 공공 전시장(아직 없는 län). 대학·학생의 2027 날짜는 3월에 한 번 더.
 - 58차 뒤: 덴마크의 전시 디자인 스튜디오(57차에 0) 또는 스웨덴 전역의 대학·학생(Umeå·Luleå·Örebro·Växjö). 가게·진열은 스웨덴 115곳으로 당분간 닫음.
 - 57차 뒤: 스웨덴 전역의 가게·진열(Västerås·Norrköping·Sundsvall·Gävle·Karlstad) 또는 덴마크의 전시 디자인 스튜디오. 검색 결과에 나온 주소만 엶.
 - 56차 뒤: **새 곳을 늘릴 것**(56차는 0곳). 덴마크의 미술·디자인·건축 업종 또는 스웨덴 전역의 가게·진열. 자체 사이트 확인은 닫음(접촉 때).
@@ -551,3 +552,18 @@
 - 읽은 것에서: 중부의 이 업종은 건축 사무소보다 **공예 협동조합의 가게 겸 갤러리**(Örebro, Karlstad, Stockholm에 같은 꼴)가 좌대·진열대의 쓰임에 가깝다(추정). 검색어 후보 "konsthantverkare butik galleri" + 도시.
 - 학생 세그먼트의 사이트 쪽(이 세션): Students 단추가 수령으로 시작, 스웨덴어 "du". 광고 문안·집행 없음.
 - 합계 558곳: 가게·진열 124 / 공공 전시장 121 / 상업 갤러리 117 / 미술·디자인·건축 업종 94 / 대학·학생 91 / 기타 11. 스웨덴 458, 덴마크 100. 보류 97, 제외 3.
+
+## 68차 추가: 대학·학생, 스웨덴 중부·북부의 졸업전 날짜 (근거 `docs/research/students-north-dates-68.md`. sonnet 리서치, 웹 호출 32, 2027-01-01)
+읽은 쪽 가운데 **2027년 날짜를 공지한 학교는 없음**. 아래 2027은 모두 지난해 날짜에서의 추정(YJ 지시 12-22의 차례대로).
+| 학교 | 확인한 날짜 | 2027 추정 | 출처 |
+| --- | --- | --- | --- |
+| Umeå konsthögskola (BFA3) | 2026-05-10 ~ 24, 개막 05-09 | 5월 중순 | https://www.umu.se/en/umea-academy-of-fine-arts/exhibitions/bfa3-2026/ |
+| Umeå Institute of Design | 2026-06-03 일반 공개 | 6월 초 | https://www.umu.se/en/umea-institute-of-design/uid26/public-exhibition/ |
+| Mittuniversitetet, Designdagen (Sundsvall) | 2026-05-28 | 5월 말 | https://www.miun.se/mot-mittuniversitetet/kalendarium/2026-5/valkomna-till-designdagen-2026/ |
+| Luleå tekniska universitet, 건축 | 2025-05-23 개막(Slöjd- och formcenter) | 5월 하순(한 해 근거) | https://www.ltu.se/aktuellt/nyheter/nyhetsarkiv/2025-06-02-arkitekturutbildningen-firade-20-ar-med-jubileum-och-vernissage |
+| Konstfack | 2026-05-13 ~ 24 | 5월 중순 | https://www.e-flux.com/announcements/6785592/konstfack-s-degree-exhibition-2026 |
+| Umeå School of Architecture, Högskolan i Gävle, Högskolan Dalarna(Designexit), Örebro konstskola, Karlstads universitet, MDU, KKH | 미확인 | 미확인 | 리서치 파일 A 표 |
+- LTU의 Exjobbsmässan은 졸업전이 아니라 10월의 기업 박람회로 보임(검색 제목만, 본문 미열람) → 그 줄(prospects.csv)의 "다음 행동"에서 졸업전 가정은 확인 전까지 쓰지 않음.
+- 언제 사는가: 5월 중순 ~ 6월 초 개막이면, 약 5주 제작 + 견적·승인을 거꾸로 세어 **3월 하순까지 요청**이 와야 함 → 학생용 광고·게시는 2월 ~ 3월 초(집행하지 않음, 달력만).
+- 새 후보: **확인 0곳**(Konstskolan Basis는 검색 제목뿐, Wiks·Västerås konstskola·Pernbys·Edelvik·Strömbäck은 학교 쪽이 검색에 나오지 않음). 제목만 본 셋: Västmanlands läns hemslöjdsförbund는 읽었으나 대표 연락 경로가 없고(개인 메일뿐) 자료가 2010 ~ 2011년 → 넣지 않음. Arkitektgruppen i Gävle·Galleri R은 자체 쪽을 찾지 못함 → 넣지 않고 닫음. 잠재 고객 558곳 그대로.
+- 68차 뒤: 다음 세그먼트는 공공 전시장(스웨덴 전역에서 아직 없는 län). 대학·학생의 2027 날짜는 3월에 한 번 더.

@@ -1,0 +1,45 @@
+== 1280 en
+ 1 field doc(287, 2068) 84 x 40 | block doc(28, 2068) 343 x 121 | text: Heaviest object you plan to place on it, in kg (optional) No load test has been done, so there is no figure in kg. Give the weight here: it goes with your order, and the quote answers whether this build carries it. The answer can be no. | ov 0 dup 0
+ 1 typed "4x0" -> 40 | hint: 40 kg goes with your order. You can change it here or on the order page. | draft {"notes":"","heaviest":"40","heaviestOn":"","accessDetails":"","ifUnsuitable":"","narrowest":"","collectionTimes":"","benchUse":"","quoteBy":"","travel":""}
+ 2 order: heaviest field value 40 | its group open true | load line: Heaviest object: 40 kg. Not load tested yet, benches included, so the quote answers whether the build carries it. The answer can be no. Change the weight
+ 2 bench configurator shows 40
+ 3 no date: kind group NONE
+ 3 date typed: group doc(64, 2036) 687 x 40 | It is the opening day=true | It is the last day we can receive the pieces=false | verdict: Not an answer yet: with the drawings approved on 13 February 2027, the pieces would only leave the workshop by the openi | form deadline 2027-03-20 receiveBy 
+ 4 pressed receive: It is the opening day=false | It is the last day we can receive the pieces=true | strip input 2027-03-20 | form deadline "" receiveBy 2027-03-20 | verdict class strip-note : There is room: for the pieces to be with you by 20 March 2027, approve the drawings some days before 13 February 2027. That day is counted from the production time alone, with no days for the carrier yet; the quote gives the carrier's days and the last day to approve. | ov 0
+ 4 changed in strip to 12 March: receiveBy 2027-03-12 deadline ""
+ 5 pressed opening: It is the opening day=true | It is the last day we can receive the pieces=false | deadline 2027-03-12 receiveBy "" | verdict: Not an answer yet: with the drawings approved on 5 February 
+ 6 both dates: group NONE | verdict: There is room: for the pieces to be with you by 12 March 2027, approve the drawings some days before 5 February 2027. That day is counted from the production time alone, with no days for the carrier yet; the quote gives the carrier's days and the last day to approve.
+ 7 collect: It is the opening day=true | It is the last day we can collect=false | verdict: In time: ready to collect by 20 May 2027 if you approve the drawings by 15 April 2027. The quote confirms the dates. Is that day an opening? Add the latest day you can collect, to leave days for setti
+ 7 collect, receive pressed: verdict strip-ok : In time for 20 May 2027, if the drawings are approved by 15 April 2027. The quote confirms the dates.
+ 8 sent: posts 1 | deadline= | receiveBy=2027-03-12 | ov 0 dup 0
+ errors 0 []
+== 390 sv
+ 1 field doc(286, 2316) 84 x 40 | block doc(20, 2316) 350 x 102 | text: Tyngsta föremål som ska stå på den, i kg (valfritt) Inget belastningsprov är gjort, så det finns ingen siffra i kg. Ange vikten här: den följer med beställningen, och offerten svarar om konstruktionen bär den. Svaret kan bli nej. | ov 0 dup 0
+ 1 typed "4x0" -> 40 | hint: 40 kg följer med beställningen. Vikten kan ändras här eller på beställningssidan. | draft {"notes":"","heaviest":"40","heaviestOn":"","accessDetails":"","ifUnsuitable":"","narrowest":"","collectionTimes":"","benchUse":"","quoteBy":"","travel":""}
+ 2 order: heaviest field value 40 | its group open true | load line: Tyngsta föremål: 40 kg. Möblerna är inte belastningsprovade än, det gäller även bänkarna, så offerten svarar om konstruktionen bär det. Svaret kan bli nej. Ändr
+ 2 bench configurator shows 40
+ 3 no date: kind group NONE
+ 3 date typed: group doc(20, 1802) 350 x 86 | Det är öppningsdagen=true | Det är sista dagen vi kan ta emot möblerna=false | verdict: Inget svar än: godkänns ritningarna 13 februari 2027 lämnar möblerna verkstaden först till själva öppningsdagen. Leveran | form deadline 2027-03-20 receiveBy 
+ 4 pressed receive: Det är öppningsdagen=false | Det är sista dagen vi kan ta emot möblerna=true | strip input 2027-03-20 | form deadline "" receiveBy 2027-03-20 | verdict class strip-note : Det finns utrymme: för att möblerna ska vara hos er senast 20 mars 2027 behöver ritningarna godkännas några dagar före 13 februari 2027. Den dagen är räknad enbart på produktionstiden, utan dagar för frakten än; offerten anger fraktdagarna och sista dag att godkänna. | ov 0
+ 4 changed in strip to 12 March: receiveBy 2027-03-12 deadline ""
+ 5 pressed opening: Det är öppningsdagen=true | Det är sista dagen vi kan ta emot möblerna=false | deadline 2027-03-12 receiveBy "" | verdict: Inget svar än: godkänns ritningarna 5 februari 2027 lämnar m
+ 6 both dates: group NONE | verdict: Det finns utrymme: för att möblerna ska vara hos er senast 12 mars 2027 behöver ritningarna godkännas några dagar före 5 februari 2027. Den dagen är räknad enbart på produktionstiden, utan dagar för frakten än; offerten anger fraktdagarna och sista dag att godkänna.
+ 7 collect: Det är öppningsdagen=true | Det är sista dagen vi kan hämta=false | verdict: Hinner: klart att hämta senast 20 maj 2027 om du godkänner ritningarna senast 15 april 2027. Offerten bekräftar datumen. Är den dagen en öppning? Ange sista dag du kan hämta, så finns dagar för uppstä
+ 7 collect, receive pressed: verdict strip-ok : Hinner till 20 maj 2027, om ritningarna godkänns senast 15 april 2027. Offerten bekräftar datumen.
+ 8 sent: posts 1 | deadline= | receiveBy=2027-03-12 | ov 0 dup 0
+ errors 0 []
+== 320 en
+ 1 field doc(216, 2553) 84 x 40 | block doc(20, 2553) 280 x 121 | text: Heaviest object you plan to place on it, in kg (optional) No load test has been done, so there is no figure in kg. Give the weight here: it goes with your order, and the quote answers whether this build carries it. The answer can be no. | ov 0 dup 0
+ 1 typed "4x0" -> 40 | hint: 40 kg goes with your order. You can change it here or on the order page. | draft {"notes":"","heaviest":"40","heaviestOn":"","accessDetails":"","ifUnsuitable":"","narrowest":"","collectionTimes":"","benchUse":"","quoteBy":"","travel":""}
+ 2 order: heaviest field value 40 | its group open true | load line: Heaviest object: 40 kg. Not load tested yet, benches included, so the quote answers whether the build carries it. The answer can be no. Change the weight
+ 2 bench configurator shows 40
+ 3 no date: kind group NONE
+ 3 date typed: group doc(20, 2177) 280 x 94 | It is the opening day=true | It is the last day we can receive the pieces=false | verdict: Not an answer yet: with the drawings approved on 13 February 2027, the pieces would only leave the workshop by the openi | form deadline 2027-03-20 receiveBy 
+ 4 pressed receive: It is the opening day=false | It is the last day we can receive the pieces=true | strip input 2027-03-20 | form deadline "" receiveBy 2027-03-20 | verdict class strip-note : There is room: for the pieces to be with you by 20 March 2027, approve the drawings some days before 13 February 2027. That day is counted from the production time alone, with no days for the carrier yet; the quote gives the carrier's days and the last day to approve. | ov 0
+ 4 changed in strip to 12 March: receiveBy 2027-03-12 deadline ""
+ 5 pressed opening: It is the opening day=true | It is the last day we can receive the pieces=false | deadline 2027-03-12 receiveBy "" | verdict: Not an answer yet: with the drawings approved on 5 February 
+ 6 both dates: group NONE | verdict: There is room: for the pieces to be with you by 12 March 2027, approve the drawings some days before 5 February 2027. That day is counted from the production time alone, with no days for the carrier yet; the quote gives the carrier's days and the last day to approve.
+ 7 collect: It is the opening day=true | It is the last day we can collect=false | verdict: In time: ready to collect by 20 May 2027 if you approve the drawings by 15 April 2027. The quote confirms the dates. Is that day an opening? Add the latest day you can collect, to leave days for setti
+ 7 collect, receive pressed: verdict strip-ok : In time for 20 May 2027, if the drawings are approved by 15 April 2027. The quote confirms the dates.
+ 8 sent: posts 1 | deadline= | receiveBy=2027-03-12 | ov 0 dup 0
+ errors 0 []

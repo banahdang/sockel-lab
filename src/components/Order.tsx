@@ -1216,6 +1216,8 @@ export function Order() {
   const openingOnly = handover === 'deliver' && deadline !== '' && receiveBy === ''
   /** Session 50 (verification 49, E5): a collection counted to the opening day itself leaves no day for collecting and setting up. */
   const collectOpeningOnly = handover === 'collect' && deadline !== '' && receiveBy === ''
+  /** Session 68: the one date given is the last day to receive (or collect), not an opening. */
+  const receiveOnly = deadline === '' && receiveBy !== ''
   /** Session 50 (E1): for a delivery the receiving day is the day the pieces leave the workshop until the carrier's days are known (site.ts). */
   const transitKnown = brand.transitWorkingDays !== null
   const leavesOnly = handover === 'deliver' && receiveBy !== '' && !transitKnown
@@ -2314,7 +2316,27 @@ export function Order() {
           {/* Session 48 (critique 47, no. 2): "is it in time for our opening?" is answered next to the total, not far down the form. Same value as the date field in the form. */}
           <p className="strip-date no-print" id="strip-date">
             <label htmlFor="strip-deadline">{o.stripDate}</label>
-            <input id="strip-deadline" type="date" min={isoDate(today)} value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+            <input id="strip-deadline" type="date" min={isoDate(today)} value={receiveOnly ? receiveBy : deadline} onChange={(e) => (receiveOnly ? setReceiveBy(e.target.value) : setDeadline(e.target.value))} />
+            {/* Session 68 (critique 67 no. 2, critique 68 no. 3): the page asked "Is that day an opening?" and gave no way to answer. One press says what the day is. */}
+            {(openingOnly || collectOpeningOnly || receiveOnly) && !yearTyping && (
+              <span className="strip-kind" id="strip-kind" role="group" aria-label={o.stripKindTitle}>
+                <button type="button" id="strip-kind-opening" aria-pressed={!receiveOnly} className={!receiveOnly ? 'on' : ''} onClick={() => {
+                    if (!receiveOnly) return
+                    setDeadline(receiveBy)
+                    setReceiveBy('')
+                  }}>
+                  {o.stripKindOpening}
+                </button>
+                <button type="button" id="strip-kind-receive" aria-pressed={receiveOnly} className={receiveOnly ? 'on' : ''} onClick={() => {
+                    if (receiveOnly) return
+                    setReceiveBy(deadline)
+                    setDeadline('')
+                    setDateMoreOpen(true)
+                  }}>
+                  {o.stripKindReceive(handover === 'collect')}
+                </button>
+              </span>
+            )}
             {/* Session 49 (verification 48, D1, D2, D7; critique 49, no. 2): the verdict is green only when a receiving day is known and the approval day is more than a week off. A year still being typed gets no verdict. */}
             {needed !== '' && !yearTyping && (
               <span id="strip-verdict" role="status" className={pastDate || receiveAfterOpening || tight || approvalSoon ? 'strip-warn' : openingOnly || leavesOnly || collectSameDay ? 'strip-note' : 'strip-ok'}>
@@ -2412,7 +2434,7 @@ export function Order() {
             )}
           </p>
           <p className="muted small weight-line load-line" id="load-line">
-            {o.loadLine}{' '}
+            {Number(heaviest) > 0 ? o.loadLineGiven(heaviest) : o.loadLine}{' '}
             <button type="button" className="linklike no-print" id="load-goto" onClick={() => {
                 setMoreOpen(true)
                 requestAnimationFrame(() => {
@@ -2421,7 +2443,7 @@ export function Order() {
                   el?.focus({ preventScroll: true })
                 })
               }}>
-              {o.loadGoto}
+              {Number(heaviest) > 0 ? o.loadChange : o.loadGoto}
             </button>
           </p>
           <p className="demo">{handover === 'collect' ? o.demoCollect : o.demo}</p>

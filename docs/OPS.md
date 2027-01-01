@@ -492,6 +492,7 @@
 
 ## 다음 차례
 - 67차 뒤: Fortnox·Björn Lundén의 어느 요금제에서 Peppol(공공 부문) 발송이 되는지 한 번 더 읽고 닫음. 그다음 6번(납품)의 남은 것.
+- 68차 뒤: 3번(전자청구서)은 닫음(68차 절). 다음은 6번(납품)의 남은 것.
 - 63차 뒤: 새 법의 공제는 닫음. 다음 항목: 벤치에 적용되는 가구 표준(49차부터 넘어옴).
 - 57차 뒤: Riksbank의 2027 상반기 referensränta(12-31 뒤 한 번).
 - 50차 뒤: Riksbank의 2027 상반기 referensränta(12-30 뒤 한 번, 그 뒤 닫음). 새 법은 공포본이 검색에 나오면 공제액 조항의 삭제만 대조하고 닫음. 그다음 벤치에 적용되는 가구 표준.
@@ -545,3 +546,17 @@
 - 잠재 문제: 값은 도구가 요약한 것(일부 저장본)이라 가입 전에 눈으로 다시 볼 것. Bokio의 값에는 회계 기능이 들어 있어 청구만 하는 요금제와 같은 조건의 비교가 아님.
 - 현재 최선(읽은 범위): 월 2 ~ 10건이면 **Bokio 약 364 ~ 389 kr/월**(Basic + 추가 또는 Premium, 건당 3 kr 포함)이 Peppol이 확인된 유일한 길. Fortnox(0 또는 99 kr + 3 kr/건)나 Björn Lundén(166 ~ 194 kr)이 되면 더 쌈.
 - 미확인: Fortnox·Björn Lundén·Spiris의 Peppol 발송 요금제, Wint·Kleer의 값 전체.
+
+## 68차 추가: 3번(전자청구서), Fortnox·Björn Lundén·Spiris와 구독 없는 길 (공개 자료 정리, 세무·법률 자문 아님. 근거 `docs/research/peppol-benchmark-68.md` A절. sonnet 리서치, 값은 2027-01-01에 읽음, 일부는 도구의 저장 사본)
+| 선택지 | Peppol 발송이 되는 가장 싼 요금제 | 월 값 | 건당 | 근거 | 미확인 |
+| --- | --- | --- | --- | --- | --- |
+| Fortnox | **Fakturering Plus**(도움말이 "BIS Billing 3"을 적음) | 169 kr | 3 kr | https://support.fortnox.se/produkthjalp/fakturering-plus/peppol , https://www.fortnox.se/program/prislista/ | Standard(99 kr)에서 되는지, 월 값의 부가세 포함 여부. 개인사업자의 Peppol 수신 등재는 지원팀에 문의라고 적힘(발송에 필요한지는 못 읽음) |
+| Björn Lundén | Lundify Fakturering(두 쪽을 합친 추론) | 159 kr, 부가세 별도 | 3,50 kr | https://bjornlunden.com/se/priser/ , https://bjornlunden.com/se/e-fakturering/ | 이 요금제의 Peppol 발송을 직접 적은 문장, 활성화 절차(도움말 두 쪽 열람 실패) |
+| Spiris | Fakturering / Starta | 199 kr, 부가세 별도 | 3,90 kr | https://spiris.se/priser , https://www.spiris.se/priser/prislista-foretagare | 읽은 쪽에 "Peppol"이라는 낱말 없음 |
+| Bokio(67차) | 청구 부가 기능 | 약 358 ~ 359 kr | 약 3 kr | OPS 67차 절 | 이번에 다시 읽지 않음 |
+| **Inexchange Free** | 구독 없음 | 0 | 0, **연 12장까지** | https://inexchange.com/product/customer-invoice-free | 초과 시 값(값 쪽 열람 실패), 저장 사본의 시점 |
+| **B2Brouter Basic** | 구독 없음 | 0 | 0, 연 24 transactions까지(송신·수신 합산) | https://www.b2brouter.net/se/priser/ | 가입 조건 |
+- 잠재 문제: 무료 포털은 회계와 이어지지 않아 같은 청구서를 장부에 한 번 더 적어야 함. 한도(12장·24건)를 넘으면 값이 바뀜(미확인).
+- **현재 최선(수정)**: 공공 기관 주문이 연 열두 건에 못 미치는 동안은 **구독 없는 포털(Inexchange Free)**로 Peppol만 보내고, 회계 프로그램은 Peppol과 따로 고름. 회계 프로그램 안에서 보내려면 업체 쪽에서 확인된 것은 Fortnox Fakturering Plus(169 kr + 3 kr/건)와 Bokio. 67차의 "Bokio뿐"은 이 절로 고침. 가입·결정은 YJ.
+- 열람 실패(권한 요청에 답이 없어 막힘): support.bjornlunden.com, support.lundify.com, inexchange.com/en/prices/customer-invoice: `{"error_type":"PROVENANCE_REQUIRED", … "Do not retry."}`.
+- 68차 뒤: 3번은 여기서 닫음(남은 미확인은 가입할 때 보면 됨). 다음은 6번(납품)의 남은 것.

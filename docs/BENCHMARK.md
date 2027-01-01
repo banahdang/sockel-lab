@@ -776,6 +776,7 @@ Sockel에 쓴 것(39차)
 
 ## 다음 차례
 - 67차 뒤: 개인 구매자(학생)에게 파는 맞춤 가구 사이트의 보낸 뒤 화면(접수 확인과 답하는 날을 어떻게 적는지) 한 곳.
+- 68차 뒤: 공공 기관의 조달 절차를 화면에서 돕는 곳 한 번 더. 없으면 닫음.
 - 58차 뒤: 사양서의 갈래는 닫음. 다음은 맞춤 가구 사이트의 "보낸 뒤 화면이 무엇을 되풀이해 보여 주는가"(부가세 포함 합계, 참조 번호).
 - 57차 뒤: "주문 뒤 무엇이 언제"의 갈래는 닫음(값이 와야 함). 다음은 맞춤 가구 판매자가 **견적서의 긴 승인 링크를 어떻게 보이는지**(단추·짧은 주소·QR) 한 곳.
 - 56차 뒤: 주문 상태 조회의 갈래는 닫음(서버 없이는 못 함). 다음은 맞춤 가구 판매자가 **주문 확인 쪽에 "무엇이 언제 일어나는지"를 적는 방식** 한 곳(8회 먼저).
@@ -831,3 +832,10 @@ Sockel에 쓴 것(39차)
 - **Discount Displays**(영국)의 "Wheeled AV Projector Cabinet": 전시 좌대가 아니라 바퀴 달린 AV 캐비닛(525 × 930 × 570 mm, MDF, 잠금 문, 선반, 케이블 구멍). 값 GBP 487.80은 쪽의 메타데이터에만 있고 부가세 포함 여부 미확인. "Add to basket".
 - 구성기·값 표시: 둘 다 Sockel에 없는 것이 없음. 쓸 것: 없음(Sockel은 값과 도면을 요청 전에 보임).
 - 열람 실패: 없음(이 절의 두 곳). 스웨덴·덴마크·독일의 해당 제품은 찾지 못함.
+
+## 68차 추가: 기관이 맞춤 좌대를 주문하는 곳을 찾다가 읽은 둘 (근거 `docs/research/peppol-benchmark-68.md` B절. sonnet 리서치, 도구 요약, 2027-01-01)
+- **Crown Fine Art**(국가 표기 없음, 메일 주소로 보아 UAE 추정. https://www.crownfineart.com/articles/new-range-bespoke-plinths-now-available ): "bespoke plinths", 바닥형·벽걸이형, 모양 다섯, 대상에 박물관·갤러리. 구성기·값·납기·개막일 칸·PO 없음, 하중은 수치 없이 "designed for the secure display of valuable artworks", 주문은 "Contact Us".
+- **Doika**(벨기에 도메인. https://doika.be/en/collections/pedestals?page=2 ): 석재·코르텐강 받침의 표준품. 값 표시, 품목별 "Delivery 2-3 weeks", 하중은 "Consider the height and weight capacity"뿐. 구성기·맞춤·개막일·PO 없음.
+- 쓸 것: 없음에 가까움. "이름 붙인 모양 먼저"는 Sockel의 "Common sizes"가 이미 함. 납기를 값 옆 한 줄로 적는 것도 구성기에 이미 있음("about 5 weeks from approved drawings").
+- 요청한 수준(구성기 + 값 + 기관 주문 절차)의 새 곳은 찾지 못함. 두 곳 모두 **하중을 수치 없이 말하고 묻지도 않음** → Sockel이 무게를 묻고 견적에서 답하는 것은 본 곳들보다 앞섬(68차가 그 칸을 구성기로 올림).
+- 68차 뒤: 공공 기관의 조달 절차(직접 조달 한도 안의 구매)를 화면에서 돕는 곳이 있는지 한 번 더. 없으면 이 축은 닫음.

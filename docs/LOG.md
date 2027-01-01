@@ -2,6 +2,64 @@
 
 6시간마다 운영 세션이 맨 위에 한 항목씩 추가한다.
 
+## 2027-01-01 18:52 UTC (68차)
+
+**배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.
+
+출발점: 67차 항목의 "다음에 볼 것". **푸시 권한 통과**(작업 폴더가 또 ba69314에 머물러 있어 첫 `git push`는 "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again." → `git fetch`·`merge --ff-only`로 09bbf98에 맞춘 뒤 "Everything up-to-date"). 프로젝트 문서의 갱신 시각(01-01 13:15 UTC)이 저장소 data.json과 같음 → 저장소가 기준. **떠 있는 커밋은 9779ef5**(state ready, published 2026-12-30 07:22:16 UTC. 이 세션이 Netlify에서 한 번 읽음): 보류 중이라 저장소 main보다 뒤처지는 것이 정상. `netlify.toml`의 날짜 조건(`-lt 20270201`) 그대로. 원본 `plywood-configurator` main은 여전히 **f6ebb29**(옮길 변경 없음. 원본에 `survey` 브랜치가 새로 보이나 main이 아니라 옮기지 않음). `npm ci`·테스트·빌드 통과(212 → 217개). 메일 0통.
+
+평가(67차, 합계 20): 근거 4 / 사업 진전 3 / 사이트·자료 4 / 자기 교정 4 / 인계 5. 상세는 `docs/SESSIONS.md`. 67차의 판단은 하나를 빼고 유지: "Peppol의 현재 최선은 Bokio"는 **수정**(구독 없는 포털, OPS 68차 절).
+
+걸어 본 가상 고객: **시립 전시장의 전시 기술자**(열한째 바퀴. 포디움 400 × 400 × 1000 여섯, 벤치 1500 둘, 캐비닛 하나 = 49 400 kr 부가세 별도, 3월 20일 개막, 40 kg 조각, 시의 조직번호, Peppol, 배송. 구성기 → 주문 → 날짜 → 조직번호 → Peppol → 보내기. 1280 영어·390 스웨덴어·320 영어, POST 가로챔: 막힘 없이 나감, 화면 오류 0, 넘침 0, 겹치는 id 0). **opus 비평을 받음**(`docs/design/critique-68.md`, 10위까지). 스크립트 `docs/design/walk-68.cjs`, 결과 `docs/design/walk-68.txt`, 화면 `docs/design/strip-load68-390-sv.png`(왼쪽 날짜 띠, 오른쪽 구성기의 하중 칸), `conf68-1280-en.png`. 찾은 막힘과 고친 것:
+1. **"40 kg을 올려도 되나"가 구성기에서는 "주문 화면에서 적으라", 주문 화면에서는 닫힌 "More choices" 안**(비평 67의 7위, 비평 68의 2위) → 구성기의 값 아래에 칸 `#config-load-kg`: "Heaviest object you plan to place on it, in kg (optional)" / "Tyngsta föremål som ska stå på den, i kg (valfritt)". 주문 화면의 칸과 같은 값이라 주문에 채워져 도착하고(그 묶음이 열려 있음), 합계 옆 줄이 "Heaviest object: 40 kg. Not load tested yet, … The answer can be no. Change the weight"로 되받음. 하중 수치는 어디에도 없음.
+2. **개막일을 적으면 "Is that day an opening?"이라 묻고 답할 길이 없음**(비평 67의 2위, 비평 68의 3위의 일부) → 합계 옆 날짜 아래 단추 둘 `#strip-kind`: "It is the opening day" / "It is the last day we can receive the pieces"(수령이면 "… we can collect"). 날짜가 하나일 때만 보임. 둘째를 누르면 그 날짜가 양식의 "Latest day you can receive the pieces"로 옮겨 가고 개막일 칸은 빔. 띠의 날짜 칸은 그 뒤로 받는 날을 고침.
+3. **받는 날을 적으면 "Approving the drawings on 5 February 2027 would be too late"**(비평 68의 1위: 바로 위 회색 상자의 "Not before 5 February"와 같은 날짜가 반대 뜻으로 읽힘. 실제로는 다섯 주가 남아 있음) → "There is room: for the pieces to be with you by 12 March 2027, approve the drawings some days before 5 February 2027. That day is counted from the production time alone, with no days for the carrier yet; the quote gives the carrier's days and the last day to approve." / "Det finns utrymme: …". 계산과 색(검정, 초록 아님)은 그대로.
+걷기에서 본 그 밖의 것(고치지 않음): 비평 68의 4위(승인용 주문서가 "보내기 전의 승인"인지 "견적의 승인"인지), 5위("Quote wanted by"가 닫힌 묶음 안), 6위(조직번호를 적기 전에는 PDF가 골라져 있고, 참조 칸이 뒤늦게 위에 나타남. Peppol ID를 조직번호에서 미리 채우는 것은 "대개 0007:"이라는 관행이라 하지 않음), 7위(390 폭에서 양식이 2 448 px에서 시작), 8위(합계 아래 회색 글), 9위(주소보다 문 폭이 먼저, 쿤스트할은 하역장이 있는데 "street door"가 골라져 있음), 10위(벤치 쓰임의 "Not decided"). 개인 구매자의 견적서·답 쪽의 스웨덴어는 아직 "ni"(67차가 넘긴 것, 이번에도 하지 않음).
+
+바꾼 것
+- 사이트(가): 위 1 ~ 3.
+- 서비스의 폭(나): 고를 수 있는 것 **41 / 47 그대로**(있던 선택지의 자리와 답하는 방법). 품목 7종 그대로, 새 품목 후보 없음. PLAN 68차.
+- 자동 연계(다): 코드 변경 없음. 하중 값은 같은 접수 필드(`heaviestObjectKg`)로, 받는 날만 있는 요청은 `deadline=`(빈 값)·`receiveBy=…`로 나감(POST로 확인). 조건 6 / 12, 관리자 개입 그대로. AUTOMATION 68차 절.
+- 잠재 고객(라): **558곳 그대로**(새로 확인한 곳 0). 대학·학생의 졸업전: 2027 날짜를 공지한 학교는 읽은 쪽 가운데 없음. 2026 날짜 다섯(Umeå konsthögskola 05-10 ~ 24, UID 06-03, Designdagen 05-28, Konstfack 05-13 ~ 24, LTU 건축 2025-05-23)으로 2027을 추정 → 학생 요청은 3월 하순까지 와야 함. 제목만 본 셋은 넣지 않고 닫음. MARKETING 68차 절.
+- 운영(마): Peppol 발송: **Fortnox Fakturering Plus(169 kr/월 + 3 kr/건)가 업체 도움말로 확인**, Björn Lundén Lundify(159 kr + 3,50 kr, 추론)·Spiris(199 kr + 3,90 kr, "Peppol" 낱말 미확인), **구독 없는 길: Inexchange Free(연 12장까지 0 kr), B2Brouter Basic(연 24건까지 0 kr)**. 현재 최선을 구독 없는 포털로 수정. OPS 68차 절.
+- 벤치마크: Crown Fine Art, Doika. 쓸 것 없음(둘 다 하중을 수치 없이 말하고 묻지 않음). BENCHMARK 68차 절.
+- 테스트 217개(+5: "session 68" 묶음). 61차 묶음의 한 줄(`stripLeaves`의 글)을 새 글로 고침.
+
+내린 판단(DIRECTION 표에 6줄): 하중은 구성기에서도 묻는다 / 날짜가 하나면 무슨 날인지 단추로(두 칸을 합치지는 않음) / 받는 날의 판정은 "There is room …"(61차 글 수정) / 벤치 쓰임의 미리 고름은 그대로 / Peppol의 현재 최선은 구독 없는 포털(67차 수정, 가입은 YJ) / 제목만 본 셋은 닫음.
+
+### 검수 목록 (68차가 사이트에서 바꾼 것. **배포 보류 중이라 아래 주소는 보류가 풀려 배포되면 볼 주소**: https://sockel-lab.netlify.app 뒤에 붙임. 지금은 푸시한 커밋을 빌드해 `http://localhost:4173/` 뒤에 붙여 봄. 영어는 `&lang=en`, 스웨덴어는 `&lang=sv`. 수치는 푸시 전 빌드에서 Chromium으로 2027-01-01에 잼. **자리는 문서 좌표이고, 쪽을 연 그대로의 상태.** 날짜에서 나오는 값(2월 5일, 2월 13일, 4월 15일)은 **2027-01-01에 열었을 때**의 것. 양식을 보낼 때는 POST를 가로챌 것. 보내기 단추는 `form button.primary`. 항목마다 새 탭(또는 `sessionStorage.clear()`)에서 시작. 따라 할 스크립트: `docs/design/walk-68.cjs`)
+TECH = `?order&items=podium.400.400.1000.18.birch.domino*6~bench.1500.400.450.18.birch.domino*2~cabinet.600.500.1000.18.birch.domino*1`
+1. 구성기 `?p=podium&w=400&d=400&h=1000&t=18&f=birch`: 값 아래(“Included: …” 문단 다음)에 묶음 `#config-load`, 그 안에 라벨 **"Heaviest object you plan to place on it, in kg (optional)" / "Tyngsta föremål som ska stå på den, i kg (valfritt)"**와 칸 `#config-load-kg`(자리값 "kg"). 칸의 자리: 1280에서 (287, 2068) 84 × 40, 390에서 (286, 2316) 84 × 40, 320에서 (216, 2553) 84 × 40. 아래 글 `#config-load-hint`: "No load test has been done, so there is no figure in kg. Give the weight here: it goes with your order, and the quote answers whether this build carries it. The answer can be no." / "Inget belastningsprov är gjort, så det finns ingen siffra i kg. Ange vikten här: den följer med beställningen, och offerten svarar om konstruktionen bär den. Svaret kan bli nej.". 옛 문단 "Something heavy going on it? …"은 없음.
+2. 그 칸에 `4x0`을 적으면 값이 `40`(숫자만, 네 자리까지), 아래 글이 "40 kg goes with your order. You can change it here or on the order page." / "40 kg följer med beställningen. Vikten kan ändras här eller på beställningssidan.".
+3. 이어서 "Add to order" / "Lägg till i beställning": 주문 화면의 `[name=heaviestObjectKg]` 값이 40이고 그 칸이 든 묶음("More choices …")이 열려 있음. 합계 옆 줄 `#load-line`: **"Heaviest object: 40 kg. Not load tested yet, benches included, so the quote answers whether the build carries it. The answer can be no."** + 단추 `#load-goto` "Change the weight" / "Tyngsta föremål: 40 kg. Möblerna är inte belastningsprovade än, det gäller även bänkarna, så offerten svarar om konstruktionen bär det. Svaret kan bli nej." + "Ändra vikten". 무게가 없으면 옛 글("Not load tested yet, benches included. Tell us the heaviest object under More choices …" + "Go to that field").
+4. 같은 탭에서 `?p=bench`를 열면 `#config-load-kg`에 40이 남아 있음.
+5. `TECH`: 날짜가 없으면 `#strip-kind` 없음. `#strip-deadline`에 2027-03-20을 적으면 묶음 `#strip-kind`(1280에서 (64, 2036) 687 × 40, 390에서 (20, 1802) 350 × 86, 320에서 (20, 2177) 280 × 94)에 단추 둘: `#strip-kind-opening` **"It is the opening day" / "Det är öppningsdagen"**(aria-pressed true), `#strip-kind-receive` **"It is the last day we can receive the pieces" / "Det är sista dagen vi kan ta emot möblerna"**(false). 판정은 옛 그대로 "Not an answer yet: …".
+6. `#strip-kind-receive`를 누르면: 눌림이 바뀌고, 양식의 `input[name=deadline]`이 비고 `input[name=receiveBy]`가 2027-03-20, `#strip-deadline`은 2027-03-20 그대로. 판정 `#strip-verdict`(class `strip-note`): **"There is room: for the pieces to be with you by 20 March 2027, approve the drawings some days before 13 February 2027. That day is counted from the production time alone, with no days for the carrier yet; the quote gives the carrier's days and the last day to approve."** / "Det finns utrymme: för att möblerna ska vara hos er senast 20 mars 2027 behöver ritningarna godkännas några dagar före 13 februari 2027. Den dagen är räknad enbart på produktionstiden, utan dagar för frakten än; offerten anger fraktdagarna och sista dag att godkänna.". 쪽의 어디에도 "would be too late" / "är för sent"가 이 판정으로는 나오지 않음.
+7. 그 상태에서 `#strip-deadline`을 2027-03-12로 고치면 `receiveBy`가 2027-03-12(개막일 칸은 빈 채). `#strip-kind-opening`을 누르면 `deadline`이 2027-03-12, `receiveBy`가 빔.
+8. 개막일 2027-03-20을 적고 `#receive-quick-7`("A week before (Fri 12 March)")을 누르면(날짜 둘) `#strip-kind`가 없고 판정이 "There is room: for the pieces to be with you by 12 March 2027, approve the drawings some days before 5 February 2027. …".
+9. 수령: `?order&items=podium.300.300.900.18.raw.domino*1&buyer=private`에서 "Collection near Malmö (no freight)" / "Hämtning nära Malmö (ingen frakt)"를 누르고 `#strip-deadline`에 2027-05-20: 둘째 단추가 **"It is the last day we can collect" / "Det är sista dagen vi kan hämta"**. 누르면 판정(class `strip-ok`) "In time for 20 May 2027, if the drawings are approved by 15 April 2027. The quote confirms the dates." / "Hinner till 20 maj 2027, om ritningarna godkänns senast 15 april 2027. Offerten bekräftar datumen.".
+10. `TECH`에서 `#strip-deadline`에 2027-03-12, `#strip-kind-receive`, 조직·이름·메일·주소를 채워 보내면 POST에 `deadline=`(빈 값)과 `receiveBy=2027-03-12`, 보낸 뒤 화면(`#order-done-heading`)이 뜸.
+11. `npm test` 217개 통과. 그 가운데 "session 68" 묶음 다섯.
+12. 화면 오류 0, 가로 넘침 0, 겹치는 id 0: 1280 영어·390 스웨덴어·320 영어의 구성기(1번), `TECH`의 주문 화면(6번의 상태), 보낸 뒤 화면.
+
+### 검수 결과
+- (검수 뒤에 적음)
+
+막힌 것(오류 문구)
+- 첫 푸시 시험: "hint: its remote counterpart. If you want to integrate the remote changes, hint: use 'git pull' before pushing again."(작업 폴더가 63차 커밋에 머물러 있었음. 권한 문제 아님, fetch 뒤 통과).
+- 리서치(sonnet, 회계·벤치마크): 웹 호출 34, 열람 실패 3(support.bjornlunden.com, support.lundify.com, inexchange.com/en/prices/customer-invoice): `{"error_type":"PROVENANCE_REQUIRED","source":"target","message":"The user did not answer an earlier permission request in time, so the request for this URL was not sent to them. Do not retry. Continue without this page and report the blocked URL in your findings."}`. Lundify의 Peppol 발송 문장, Spiris의 Peppol 경로, Inexchange의 한도 초과 값은 미확인.
+- 리서치(sonnet, 잠재 고객): 웹 호출 32, 오류 문구 0. 2027 졸업전 날짜 0, 새 후보 확인 0. KKH의 PDF는 "this page's text is 131048 characters long and the answer above covers only characters 0 to 100000".
+- 이 세션의 한계: 실제 휴대폰·Safari·낭독기로 보지 못함(Chromium만). 비평 68은 화면 캡처만 본 것(보낸 뒤 화면, 승인용 주문서는 보지 않음). 비평 68의 4 ~ 10위와 3위의 나머지(날짜 칸 하나로 합치기)는 하지 않음. 개인 구매자의 견적서·답 쪽은 아직 "ni". 새 스웨덴어 글은 원어민 검토가 아님.
+- Unsplash 연결 실패(쓰지 않는 도구): "SdkHttpError … (CLIENT_HTTP_NOT_IMPLEMENTED)". 사용자의 연결 하나가 로그인이 만료돼 빠져 있음(이 작업에는 쓰지 않음).
+
+다음에 볼 것 (69차)
+- **먼저**: 떠 있는 커밋이 9779ef5인지(한 번만). `netlify.toml`의 날짜 조건이 그대로인지. 작업 폴더가 옛 커밋에 머물러 있을 수 있으니 fetch·ff부터. 검수 68이 남긴 것.
+- 사이트: 가상 고객은 **상업 갤러리 운영자**(열한째 바퀴). 비평 68의 9위(배송 묶음: 주소 먼저, 문 폭은 "Carried indoors"일 때만 또는 링크로), 6위(참조 칸을 청구 방식 아래로), 8위(합계 아래 회색 글을 왼쪽 정렬 세 줄로), 4위(승인용 주문서의 이름과 "지금 / 견적과 함께" 두 때), 5위("Quote wanted by"를 판정 아래로). 날짜 칸을 한 곳으로 합치는 것은 판정 갈래의 테스트를 먼저 쓰고 나서. 개인 구매자의 견적서·답 쪽 "du".
+- 서비스의 폭: 41 / 47의 남은 여섯 가운데 세션이 값 없이 열 수 있는 것이 있는지.
+- 자동 연계: 개인 구매자의 견적을 내부 화면에서 화면으로 걷기.
+- 잠재 고객: 공공 전시장(아직 없는 län).
+- 운영: 6번(납품)의 남은 것.
+
 ## 2027-01-01 12:52 UTC (67차)
 
 **배포 보류 중(2027-01-31까지 또는 YJ가 풀 때까지).** 이 세션은 배포를 일으키지 않음(배포 0회). 모든 커밋에 `[skip netlify]`.

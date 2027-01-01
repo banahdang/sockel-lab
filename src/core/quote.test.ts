@@ -2670,8 +2670,8 @@ describe('session 61', () => {
     const { dictFor } = await import('../i18n')
     const en = dictFor('en')
     const sv = dictFor('sv')
-    expect(en.order.stripLeaves('21 March 2027', '14 February 2027')).toContain('Approving the drawings on 14 February 2027 would be too late')
-    expect(sv.order.stripLeaves('21 mars 2027', '14 februari 2027')).toContain('Att godkänna ritningarna 14 februari 2027 är för sent')
+    expect(en.order.stripLeaves('21 March 2027', '14 February 2027')).toContain('approve the drawings some days before 14 February 2027')
+    expect(sv.order.stripLeaves('21 mars 2027', '14 februari 2027')).toContain('godkännas några dagar före 14 februari 2027')
     expect(en.order.stripOpeningOnly('24 February 2027')).toContain('Not an answer yet')
     expect(sv.order.stripOpeningOnly('24 februari 2027')).toContain('Inget svar än')
     expect(en.order.lineRemovedUndo).toBe('Put it back')
@@ -2936,5 +2936,55 @@ describe('session 67: a private buyer is "du" in Swedish, the Students buttons s
     expect(dictFor('sv').order.weightTotal(13)).not.toContain('lyfthjälp')
     expect(dictFor('en').order.privateNote).toContain('as a PDF to your e-mail')
     expect(dictFor('sv').order.privateNote).toContain('som PDF till din e-post')
+  })
+})
+
+describe('session 68', () => {
+  it('leads the receiving-day verdict with the conclusion, not with "too late" (critique 68, no. 1)', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en').order.stripLeaves('12 March 2027', '5 February 2027')
+    const sv = dictFor('sv').order.stripLeaves('12 mars 2027', '5 februari 2027')
+    expect(en.startsWith('There is room: for the pieces to be with you by 12 March 2027, approve the drawings some days before 5 February 2027.')).toBe(true)
+    expect(sv.startsWith('Det finns utrymme: för att möblerna ska vara hos er senast 12 mars 2027 behöver ritningarna godkännas några dagar före 5 februari 2027.')).toBe(true)
+    expect(en).not.toContain('too late')
+    expect(sv).not.toContain('för sent')
+    expect(en).toContain("the quote gives the carrier's days and the last day to approve")
+  })
+  it('names the two kinds of day next to the date by the total, for a delivery and a collection', async () => {
+    const { dictFor } = await import('../i18n')
+    const { duDict } = await import('./du')
+    const en = dictFor('en').order
+    const sv = dictFor('sv').order
+    expect(en.stripKindOpening).toBe('It is the opening day')
+    expect(en.stripKindReceive(false)).toBe('It is the last day we can receive the pieces')
+    expect(en.stripKindReceive(true)).toBe('It is the last day we can collect')
+    expect(sv.stripKindOpening).toBe('Det är öppningsdagen')
+    expect(sv.stripKindReceive(false)).toBe('Det är sista dagen vi kan ta emot möblerna')
+    expect(sv.stripKindReceive(true)).toBe('Det är sista dagen vi kan hämta')
+    expect(duDict(sv).stripLeaves('12 mars 2027', '5 februari 2027')).toContain('hos dig senast 12 mars 2027')
+  })
+  it('asks for the weight of the object in the configurator without stating a load figure', async () => {
+    const { dictFor } = await import('../i18n')
+    const en = dictFor('en').config
+    const sv = dictFor('sv').config
+    expect(en.loadField).toBe('Heaviest object you plan to place on it, in kg (optional)')
+    expect(sv.loadField).toBe('Tyngsta föremål som ska stå på den, i kg (valfritt)')
+    expect(en.loadFieldHint).toContain('No load test has been done, so there is no figure in kg.')
+    expect(en.loadFieldHint).toContain('The answer can be no.')
+    expect(sv.loadFieldHint).toContain('Svaret kan bli nej.')
+    expect(en.loadFieldKept('40')).toBe('40 kg goes with your order. You can change it here or on the order page.')
+    expect(sv.loadFieldKept('40')).toBe('40 kg följer med beställningen. Vikten kan ändras här eller på beställningssidan.')
+  })
+  it('says the weight back next to the total once it is given', async () => {
+    const { dictFor } = await import('../i18n')
+    expect(dictFor('en').order.loadLineGiven('40')).toBe('Heaviest object: 40 kg. Not load tested yet, benches included, so the quote answers whether the build carries it. The answer can be no.')
+    expect(dictFor('sv').order.loadLineGiven('40')).toMatch(/^Tyngsta föremål: 40 kg\. .*Svaret kan bli nej\.$/)
+    expect(dictFor('en').order.loadChange).toBe('Change the weight')
+    expect(dictFor('sv').order.loadChange).toBe('Ändra vikten')
+  })
+  it('keeps the weight typed in the configurator in the order draft, digits only', async () => {
+    const { parseOrderDraft } = await import('./cart')
+    const kept = parseOrderDraft(JSON.stringify({ notes: '', heaviest: '40', heaviestOn: '', accessDetails: '', narrowest: '' }))
+    expect(kept.heaviest).toBe('40')
   })
 })

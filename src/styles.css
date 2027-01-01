@@ -3004,3 +3004,52 @@ details.special-cases + details.more-choices {
 details.order-downloads #order-dxf {
   margin-left: 0;
 }
+
+/* Session 68: the weight of the object is asked in the configurator, next to the price (same look as the object-height field). */
+.load-field {
+  margin: 8px 0;
+}
+.load-field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.load-field input {
+  width: 84px;
+  min-height: 40px;
+  padding: 5px 8px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.load-field p {
+  margin: 6px 0 0;
+}
+/* Session 68: "what is that day?" next to the date by the total. */
+.strip-date .strip-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-basis: 100%;
+}
+.strip-kind button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.strip-kind button.on {
+  background: var(--ink, #111);
+  border-color: var(--ink, #111);
+  color: #fff;
+}

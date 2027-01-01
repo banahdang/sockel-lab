@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { costs, currency, finishes, joinery, sheet, thicknesses } from '../config/pricing'
 import { brand } from '../config/site'
-import { addToOrder, loadOrder, replaceLine, saveOrder } from '../core/cart'
+import { addToOrder, loadOrder, loadOrderDraft, replaceLine, saveOrder, saveOrderDraft } from '../core/cart'
 import { defaultDesign, normalise, objectPosition, quote } from '../core/quote'
 import { addSetToOrder, NEST_CLEARANCE_MM, nestingMinHeight, nestingMinOuter, setsFor, type DesignSet } from '../core/sets'
 import { useVatView } from '../core/vatview'
@@ -50,6 +50,31 @@ function ObjectHeight({ plinthHeight }: { plinthHeight: number }) {
       </label>
       <p className="muted small" aria-live="polite">
         {pos ? t.config.objectResult(pos.centreMm, pos.topMm) : t.config.objectHint(plinthHeight)}
+      </p>
+    </div>
+  )
+}
+
+/**
+ * Session 68 (critique 67 no. 7, critique 68 no. 2): the weight of the object is asked where the piece is sized.
+ * It is the same value as "Heaviest object" on the order page (kept for the tab in the order draft), so it arrives there filled in.
+ */
+function LoadField() {
+  const { t } = useLang()
+  const [kg, setKg] = useState(() => (typeof window === 'undefined' ? '' : loadOrderDraft().heaviest))
+  const set = (raw: string) => {
+    const v = raw.replace(/[^\d]/g, '').slice(0, 4)
+    setKg(v)
+    saveOrderDraft({ ...loadOrderDraft(), heaviest: v })
+  }
+  return (
+    <div className="load-field" id="config-load">
+      <label>
+        <span>{t.config.loadField}</span>
+        <input id="config-load-kg" inputMode="numeric" autoComplete="off" value={kg} placeholder="kg" onChange={(e) => set(e.target.value)} aria-describedby="config-load-hint" />
+      </label>
+      <p className="muted small" id="config-load-hint" aria-live="polite">
+        {Number(kg) > 0 ? t.config.loadFieldKept(kg) : t.config.loadFieldHint}
       </p>
     </div>
   )
@@ -433,7 +458,7 @@ export function Configurator() {
           )}
           <p className="muted small price-includes">{t.config.includes}</p>
           {/* Session 44: the one question the site cannot answer is said where the piece is sized, not 4,000 px into the order form. */}
-          <p className="muted small load-line" id="config-load">{t.config.loadLine}</p>
+          <LoadField />
           <p className="muted small">{t.config.weight(Math.round(q.weightKg))}</p>
           <p className="muted small">
             {t.config.leadTime(brand.leadTimeWeeks)}
